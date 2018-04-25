@@ -1,0 +1,199 @@
+# -*- coding: utf-8 -*-
+
+from pulp import *
+
+from ...general.optim_elements import Quantity, Constraint, Objective, DynamicConstraint
+from .energy_units import EnergyUnit
+from ...energy.io.poles import Epole
+
+
+class ProductionUnit(EnergyUnit):
+    def __init__(self, time, name, p=None, energy_type=None, pmin=0, pmax=None, Peq=None, owner=None,
+                 CO2_out=None, prod_price=None, selling_price=None, starting_cost=None):
+        """
+
+        :type CO2_out: int or float or list - CO2 emission in kg/kWh
+        """
+        EnergyUnit.__init__(self, time=time, name=name, energy_type=energy_type,
+                            pmax_in=0, pmin_out=pmin, pmax_out=pmax, owner=owner, Peq_in=None, Peq_out=Peq)
+
+        self.u = Quantity(name='u', description='The ProductionUnit is working :1 or not :0', vtype=LpBinary,
+                          vlen=time.LEN, parent=self)
+
+        if p is not None:
+            if not len(p) == time.LEN:
+                raise IndexError('Your production profile should be as long as the time period.')
+            self.set_p_out = DynamicConstraint(name='set_p_out', exp_t='{0}_p_out[t] == {1}[t]'.format(self.name, p),
+                                               t_range='for t in time.I')
+
+        # Power/energy limits - set if the production unit is working or not
+        if pmin != 0:
+            self.p_min = DynamicConstraint(name='p_min', exp_t='{0}_u[t] * {1} - {0}_p_out[t] <= 0'.
+                                    format(self.name, self.pmin_out), t_range='for t in time.I')
+        else:
+            self.p_min = DynamicConstraint(name='p_min', exp_t='{0}_u[t] - {0}_p_out[t] <= 0'.
+                                    format(self.name), t_range='for t in time.I')
+
+        self.p_max = DynamicConstraint(name='p_max', exp_t='{0}_u[t] * {1} - {0}_p_out[t] >= 0'.
+                                format(self.name, self.pmax_out), t_range='for t in time.I')
+
+        # Add CO2 emissions from production
+        if CO2_out is not None:
+            self._calc_CO2_emissions(CO2_out)
+
+        # Adding a selling price
+        if selling_price is not None:
+            self.selling_price = StaticPricing(time, name='energy_sale', fix_part=0, variable_part=selling_price)
+            self.add_energy_contract(self.selling_price, exchange_type='selling', other_player=None)
+
+        # Adding a production price
+        if prod_price is not None:
+            self.prod_price = StaticPricing(time, name='prod_price', fix_part=0, variable_part=prod_price)
+            self.add_energy_contract(self.prod_price, exchange_type='buying', other_player=None)
+
+        # Adding a starting cost
+        if starting_cost is not None:
+            self.calc_starting_cost(starting_cost)
+
+        self.poles = {1: Epole(self.p_out, 'out', energy_type)}
+
+    def calc_starting_cost(self, start_cost):
+        self.starting_cost = Quantity(name='starting_cost', description='Dynamic cost for the start of production unit',
+                                      lb=0, vlen=self.time.LEN, parent=self)
+
+        self.calc_start_cost_1 = DynamicConstraint(name='calc_start_cost_1', exp_t='{0}_starting_cost[t+1] >= {1} *({0}_u[t+1] '
+                                                                          '- {0}_u[t]) '.format(self.name, start_cost),
+                                                   t_range='for t in time.I[:-1]')
+
+        self.calc_start_cost_2 = DynamicConstraint(name='calc_start_cost_2', exp_t='{0}_starting_cost[t+1] <= {1} * 0.5 * '
+                                                                          '(1 + {0}_u[t+1] - {0}_u[t])'
+                                            .format(self.name, start_cost), t_range='for t in time.I[:-1]')
+
+
+    def _calc_CO2_emissions(self, CO2_out):
+        self.CO2_emission = Quantity(name='CO2_emission', vlen=self.time.LEN, parent=self)
+
+        # CO2 emissions
+        if isinstance(CO2_out, int) or isinstance(CO2_out, float):
+            self.CO2_out = CO2_out
+            self.calc_CO2_emission = Constraint(name='calc_CO2_emission',
+                                                exp='{0}_CO2_emission[t] == {0}_p_out[t] * {1} for t in time.I'.
+                                                format(self.name, self.CO2_out))
+        elif isinstance(CO2_out, list):
+            if len(CO2_out) == self.time.LEN:
+                self.CO2_out = CO2_out
+
+            else:
+                self.CO2_out = self.time.select_data_on_period(CO2_out, average=True)
+
+            self.calc_CO2_emission = Constraint(name='calc_CO2_emission',
+                                                exp='{0}_CO2_emission[t] == {0}_p_out[t] * {1}[t] for t in time.I'.
+                                                format(self.name, self.CO2_out))
+
+    # OBJECTIVES #
+    def minimize_starting_cost(self):
+        self.min_start_cost = Objective(name='min_start_cost', exp='quicksum({0}_starting_cost[t] for t in time.I)'
+                                        .format(self.name), parent=self)
+
+
+class HeatProdUnit(ProductionUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, CO2_out=0.5,
+                 selling_price=None, supply_price=None, T_out=120):
+        ProductionUnit.__init__(self, time, name, p, 'Heat', pmin, pmax, Peq, owner, CO2_out, supply_price,
+                                selling_price)
+
+
+class ElecProdUnit(ProductionUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, CO2_out=0.073,
+                 selling_price=None, supply_price=None):
+        ProductionUnit.__init__(self, time, name, p, 'Electrical', pmin, pmax, Peq, owner, CO2_out, supply_price,
+                                selling_price)
+
+
+class GasProdUnit(ProductionUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, CO2_out=0.5,
+                 selling_price=None, supply_price=None):
+        ProductionUnit.__init__(self, time, name, p, 'Gas', pmin, pmax, Peq, owner, CO2_out, supply_price,
+                                selling_price)
+
+
+class CoalHeatProdUnit(HeatProdUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, selling_price=None,
+                 supply_price=0.03311, T_out=120):
+        HeatProdUnit.__init__(self, time, name, p, pmin, pmax, Peq, owner, CO2_out=0.384, selling_price=selling_price,
+                              supply_price=supply_price, T_out=T_out)
+
+
+class FuelHeatProdUnit(HeatProdUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, selling_price=None,
+                 supply_price=0.09986, T_out=120):
+        HeatProdUnit.__init__(self, time, name, p, pmin, pmax, Peq, owner, CO2_out=0.3, selling_price=selling_price,
+                              supply_price=supply_price, T_out=T_out)
+
+
+class NaturalGasHeatProdUnit(HeatProdUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, selling_price=None,
+                 supply_price=0.090, T_out=120):
+        HeatProdUnit.__init__(self, time, name, p, pmin, pmax, Peq, owner, CO2_out=0.234, selling_price=selling_price,
+                              supply_price=supply_price, T_out=T_out)
+
+
+class WoodHeatProdUnit(HeatProdUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, selling_price=None,
+                 supply_price=0.03273, T_out=120):
+        HeatProdUnit.__init__(self, time, name, p, pmin, pmax, Peq, owner, CO2_out=0.013, selling_price=selling_price,
+                              supply_price=supply_price, T_out=T_out)
+
+
+class GasHeatProdUnit(HeatProdUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, selling_price=None,
+                 supply_price=None, T_out=120):
+        HeatProdUnit.__init__(self, time, name, p, pmin, pmax, Peq, owner, CO2_out=0.274, selling_price=selling_price,
+                              supply_price=supply_price, T_out=T_out)
+
+
+class OtherFossilHeatProdUnit(HeatProdUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, selling_price=None,
+                 supply_price=None, T_out=120):
+        HeatProdUnit.__init__(self, time, name, p, pmin, pmax, Peq, owner, CO2_out=0.32, selling_price=selling_price,
+                              supply_price=supply_price, T_out=T_out)
+
+
+class WasteHeatProdUnit(HeatProdUnit):
+    def __init__(self, time, name, p=None, pmin=0, pmax=None, Peq=None, owner=None, selling_price=None,
+                 supply_price=0.025, T_out=120):
+        HeatProdUnit.__init__(self, time, name, p, pmin, pmax, Peq, owner, CO2_out=0.051, selling_price=selling_price,
+                              supply_price=supply_price, T_out=T_out)
+
+
+class FrenchElecProdUnit(ElecProdUnit):
+    def __init__(self, time, name="French_elec_prod_unit"):
+        CO2_emission_file = open("./environmental/data/2015_french_electrical_CO2_emissions.txt",
+                                 "r")  # TODO : .. instead of .
+        # CO2 emission from 2015 electrical production - calculated by RTE
+        # http://www.rte-france.com/fr/eco2mix/eco2mix-co2
+
+        annual_CO2_emission_profile = [float(i) for i in CO2_emission_file]
+        CO2_emission_profile = time.select_data_on_period(annual_CO2_emission_profile, average=True)
+
+        ElecProdUnit.__init__(self, time, name, CO2_out=CO2_emission_profile)
+
+
+class PVPanels(ProductionUnit):
+    """ This class containts the PV Panels models """
+
+    def __init__(self, time, name='PV1', description='PV Panels always connected to the grid'):
+        p = None  # TODO : Create the expression of p for PV panels
+
+        ProductionUnit.__init__(self, time=time, name=name, p=p)
+        self.description = description
+
+
+class WindTurbine(ProductionUnit):
+    """ This class contains the Wind Turbine models """
+
+    def __init__(self, time, name='WT1', description='Wind Turbine always connected to the grid'):
+        p = None  # # TODO : Create the expression of p for Wind Turbines
+
+        ProductionUnit.__init__(self, name=name, p=p)
+        self.description = description
