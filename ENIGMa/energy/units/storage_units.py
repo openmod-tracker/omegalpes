@@ -213,10 +213,14 @@ class ThermoclineStorage(StorageUnit):
         #                                     exp_t='{0}_e[t] >= (1-{1})*{0}_emax'.format(self.name, high_SOC),
         #                                     t_range='for t in time.I[:-1]', parent=self)
 
-        # Full state of charge definition
-        # self.def_SOC_max = DynamicConstraint(name='def_SOC_max',
-        #                                        exp_t='{0}_e[t] - ({0}_emax)*{0}_SOC_max[t+1] == 0'.
-        #                                        format(self.name), t_range='for t in time.I[:-1]', parent=self)
+        # Maximum state of charge definition
+        self.def_SOC_max_inf = DynamicConstraint(name='def_SOC_max_inf',
+                                               exp_t='({0}_e[t]-{0}_emax+1)/{0}_emax-{0}_SOC_max[t]) <= 0'.
+                                               format(self.name), t_range='for t in time.I[:-1]', parent=self)
+
+        self.def_SOC_max_sup = DynamicConstraint(name='def_SOC_max_sup',
+                                               exp_t='{0}_e[t]/{0}_emax-{0}_SOC_max[t] >= 0'.
+                                               format(self.name), t_range='for t in time.I[:-1]', parent=self)
         # Defining charging phases - Charging phase : Is charging or was charging before and not working now
 
         self.ch_phase = Quantity(name='ch_phase', opt=True, vlen=time.LEN, vtype=LpBinary,
