@@ -5,14 +5,14 @@
 """
 
 from pulp import *
-from OpenSourceDeveloppement.ENIGMa.general.optim_models import OptimisationModel
-from OpenSourceDeveloppement.ENIGMa.general.time import TimeUnit
-from OpenSourceDeveloppement.ENIGMa.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
-from OpenSourceDeveloppement.ENIGMa.energy.units.storage_units import ThermoclineStorage
-from OpenSourceDeveloppement.ENIGMa.energy.units.conversion_units import ConversionUnit, HeatPump
-from OpenSourceDeveloppement.ENIGMa.energy.units.production_units import ProductionUnit
-from OpenSourceDeveloppement.ENIGMa.energy.energy_nodes import EnergyNode
-from OpenSourceDeveloppement.ENIGMa.general.optim_models import DynamicConstraint, Objective
+from ENIGMa.general.optim_models import OptimisationModel
+from ENIGMa.general.time import TimeUnit
+from ENIGMa.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
+from ENIGMa.energy.units.storage_units import ThermoclineStorage
+from ENIGMa.energy.units.conversion_units import ConversionUnit, HeatPump
+from ENIGMa.energy.units.production_units import ProductionUnit
+from ENIGMa.energy.energy_nodes import EnergyNode
+from ENIGMa.general.optim_models import DynamicConstraint, Objective
 from .load_forecast.load_forecast import consumption_forecast
 
 

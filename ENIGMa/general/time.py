@@ -14,6 +14,25 @@ from ..geographical.zones import France
 
 
 class TimeUnit:
+    """
+    **Description**
+
+        Class defining the TimeUnits of modelst.
+
+    **Attributes**
+        - TBEG : beginning time
+        - TEND : final time
+        - step : time step
+        - DT
+        - year
+        - TIME : time vector
+        - DATES : dated list of simulation steps
+        - DAYS : days in dates
+        - LEN : number of simulation steps (length of DATES)
+        - I : index of time ([0 : LEN])
+        - country
+
+    """
     def __init__(self, TBEG='01/01 00:00', TEND='02/01 23:00', step='hour', year=2017, country=France):
 
         self.year = year
@@ -57,6 +76,23 @@ class TimeUnit:
             nb_half_hours = nb_days * 48 + (self.TEND - self.TBEG).seconds / 1800
 
             self.DATES = [self.TBEG + datetime.timedelta(minutes=30 * hh) for hh in range(nb_half_hours + 1)]
+
+        elif step == 'ten_minutes':
+            beg_hour = TBEG[6:11]
+            end_hour = TEND[6:11]
+
+            if not beg_hour:
+                beg_hour = '00:00'
+            if not end_hour:
+                end_hour = '23:30'
+
+            self.TBEG = datetime.datetime.strptime(str(year) + '/' + beg_date + ' ' + beg_hour, '%Y/%d/%m %H:%M')
+            self.TEND = datetime.datetime.strptime(str(year) + '/' + end_date + ' ' + end_hour, '%Y/%d/%m %H:%M')
+
+            nb_days = (self.TEND - self.TBEG).days
+            nb_ten_minutes = nb_days * 144 + (self.TEND - self.TBEG).seconds / 600
+
+            self.DATES = [self.TBEG + datetime.timedelta(minutes=10 * hh) for hh in range(nb_ten_minutes + 1)]
 
         elif step == 'day':
             self.TBEG = datetime.datetime.strptime(str(year) + '/' + beg_date, '%Y/%d/%m')
