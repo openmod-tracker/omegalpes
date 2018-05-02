@@ -71,4 +71,5 @@ class HeatPump(ConversionUnit):
                                 energy_type_in='Electrical', efficiency=COP, owner=owner, pmin_in=pmin_in,
                                 pmax_in=pmax_in, pmin_out=0, pmax_out=None, Peq_in=Peq_in, Peq_out=Peq_out)
 
+
     # sink / source

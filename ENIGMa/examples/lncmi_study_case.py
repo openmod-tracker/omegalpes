@@ -6,6 +6,7 @@
 
 from pulp import *
 from ENIGMa.general.optim_models import OptimisationModel
+from ENIGMa.general.optim_elements import ExternalConstraint
 from ENIGMa.general.time import TimeUnit
 from ENIGMa.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
 from ENIGMa.energy.units.storage_units import ThermoclineStorage
@@ -61,7 +62,7 @@ thermocline_storage = ThermoclineStorage(time, 'thermocline_storage', pc_max=pc_
 
 # Create the heat pump
 heat_pump = HeatPump(time, 'Heat_pump', COP=3.25, pmax_in=3638*2/3.25)
-#heat_pump._setattr('export_through_heat_pump', DynamicConstraint('Heat_pump_p_out[t] == export_p_in[t]'))
+# heat_pump._setattr('export_through_heat_pump', DynamicConstraint('Heat_pump_p_out[t] == export_p_in[t]'))
 
 # Create the heat production plants
 heat_production = ProductionUnit(time, name='heat_production', energy_type='Heat')
@@ -75,6 +76,12 @@ heat_node_before_heat_pump.connect_units(lncmi, thermocline_storage, dissipation
 heat_node_after_heat_pump.connect_units(heat_production, heat_pump, district_heat_load)
 model.addNode(time, heat_node_before_heat_pump, heat_node_after_heat_pump)
 
+# Constraints :
+# Definition of the Isere temperature constraint :
+#TODO : définir le vecteur T_Drac, les constantes m_flow_Drac et Cp_H2O, et les différentes puissances impliquées.
+isere_temp_constr = ExternalConstraint(name='isere_temp_constr',
+                                    exp_t='T_Drac+(P_LNCMI_OUT[t]-P_PAC_in_th[t]-P_sto_in[t])/(m_flow_Drac*Cp_H2O)<=29',
+                                    t_range='for t in time.I[:-1]', parent=None)
 # Objective : Minimize the part of the heat load covered by the heat production plants
 model.setObjective(Objective("heat_production_e_out"))
 

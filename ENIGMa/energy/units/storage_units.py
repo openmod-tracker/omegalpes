@@ -243,11 +243,6 @@ class ThermoclineStorage(StorageUnit):
                                                           .format(self.name, self.pmax_in),
                                                           t_range='for t in time.I[:-1]', parent=self)
 
-        # TODO : Check if this following constraint has to be defined or not
-        # # If we are not in the cycling period, the state of charge has to be below 80%
-        # self.SOC_below_80 = DynamicConstraint(name='SOC_below_80', exp_t='{0}_SOC[t] <= 0.8 + {0}_cycl[t] * 0.2'
-        #                                       .format(self.name), t_range='for t in time.I[:-1]', parent=self)
-
 class ForcedCyclingHeatingStorage(StorageUnit):
     def __init__(self, time, name, emin=0, emax=None, owner=None, e0=None, eF=None, eff_c=1, eff_d=1,
                      pc_min=0, pc_max=None, pd_min=0, pd_max=None, high_SOC=0.9):
