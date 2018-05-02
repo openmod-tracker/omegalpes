@@ -152,23 +152,42 @@ class ThermoclineStorage(StorageUnit):
         self.cycl = Quantity(name='cycl', opt=True, vlen=time.LEN, vtype=LpBinary,
                               description='The energy storage has already reached emax for a cycling process, but is not'
                                           ' below or equal to high_SOC 0:No 1:Yes', parent=self)
-        #Definition of cycl_index, and index including every cycling time over time.I, depending on Tcyle
-        self.cycl_index = [] #index including the times at which the storage must cycle
-        if time.step == 'hour':
-            for t in time.I:
-                if t % Tcycl == 0 and t != 0:
-                    self.cycl_index+=range(t, t+24)
 
+        #Definition of ts_fact : index factor depending on the time step
+        if time.step == 'hour':
+            ts_fact=1
         elif time.step == 'half_hour':
-            for t in time.I:
-                if t % Tcycl*2 == 0 and t != 0:
-                    self.cycl_index+=range(t, t+24*2)
+            ts_fact=2
         elif time.step == 'ten_minutes':
-            for t in time.I:
-                if t % Tcycl*6 == 0 and t != 0:
-                    self.cycl_index+=range(t, t+24*6)
+            ts_fact=6
+
+        #Definition of cycl_index, an index including every cycling time over time.I, depending on Tcyle
+        self.cycl_index1 = [] #index of the first hours of each cycling days
+        self.cycl_index2 = [] #index including the timesteps of the days at which the storage must cycle
+        # self.cycl_index3 = [] #index gathering timesteps of cycl_index1 day by day
+        #TODO: is cycl_index3 useful? If so, uncomment
+        for t in time.I:
+            if t % Tcycl == 0 and t != 0:
+                self.cycl_index1+=(t)
+                self.cycl_index2+=range(t, t+24*ts_fact)
+        # self.day_n = int(len(self.cycl_index1)/(24*ts_fact)-1) # number of cycling days -1 (cycling days indexes)
+        # for i in [0,self.day_n]:
+        #     lowb_index3=i*24*ts_fact
+        #     highb_index3=(i+1)*24*ts_fact
+        #     cycl_day=self.cycl_index1[lowb_index3, highb_index3]
+        #     self.cycl_index3.append(cycl_day)
 
         # CONSTRAINTS
+        # Constraints for cycling definition
+        self.def_cycl_inf = DynamicConstraint(name='def_cycl_inf',
+                                              exp_t='{0}_e[t] - (1-{1}*{0}_SOC_h[t+1] + {1})*{0}_emax <= 0'.
+                                               format(self.name, high_SOC), t_range='for t in time.I[:-1]', parent=self)
+
+        #Energy limits while not in a cycling day :
+        self.low_energy = DynamicConstraint(name='low_energy',
+                                            exp_t='{0}_e[t] => {1}*{0}_emax'.format(self.name, 1-high_SOC),
+                                            t_range='for t in time.I[:-1]', parent=self)
+
         # Thermocline constraints for charge and discharge
         # High state of charge definition
         self.def_SOC_h_inf = DynamicConstraint(name='def_SOC_h_inf',
@@ -178,80 +197,124 @@ class ThermoclineStorage(StorageUnit):
         self.def_SOC_h_sup = DynamicConstraint(name='def_SOC_h_sup',
                                                exp_t='{0}_e[t] - ({1}*{0}_emax + 1)*{0}_SOC_h[t+1] >= 0'.
                                                format(self.name, high_SOC), t_range='for t in time.I[:-1]', parent=self)
-        #
-        # # Low state of charge definition
-        # self.def_SOC_l_inf = DynamicConstraint(name='def_SOC_l_inf',
-        #                                        exp_t='{0}_e[t] + {1}*{0}_emax*({0}_SOC_l[t+1] - 1) >= 0'
-        #                                        .format(self.name, 1 - high_SOC), t_range='for t in time.I[:-1]',
-        #                                        parent=self)
-        #
-        # self.def_SOC_l_sup = DynamicConstraint(name='def_SOC_l_sup',
-        #                                        exp_t='{0}_e[t] - (1 -{1}*{0}_SOC_l[t+1])*{0}_emax + {0}_SOC_l[t+1] <= 0'
-        #                                        .format(self.name, high_SOC), t_range='for t in time.I[:-1]',
-        #                                        parent=self)
 
+        # The thermocline has to be evacuated depending on Tcycle, by setting at least one time the SOC = SOC_max
+        self.SOC_max_for_thermocline = DynamicConstraint(name='SOC_max_for_thermocline',
+                                                         exp_t='sum({0}_SOC_max[t]>=1 for t in range(k, k+24)'
+                                                         .format(self.name), t_range='for k in self.cycl_index1 ',
+                                                         parent=self)
 
-        # Storage state definition : is the storage charging ? discharging ?
-        # Binary product linearization : u[t] * uc[t] = is_ch[t]
-        # self.def_bin_prod_inf = DynamicConstraint(name='def_bin_prod_inf',
-        #                                           exp_t='{0}_is_ch[t] >= {0}_u[t] + {0}_uc[t] - 1'.format(self.name),
-        #                                           t_range='for t in time.I', parent=self)
-        # self.def_bin_prod_sup = DynamicConstraint(name='def_bin_prod_sup',
-        #                                           exp_t='{0}_is_ch[t] <= 0.5* ({0}_u[t] + {0}_uc[t])'.format(self.name),
-        #                                           t_range='for t in time.I', parent=self)
+        # Definition of the cycling period : the cycling period is the period that goes from the moment the storage
+        # energy reaches emax (that is to say when the thermocline is evacuated), to the moment the storage energy is
+        # below or equal to high_SOC * emax (the thermocline is generated)
+        # TODO : Explain the cycling period with the Thermocline aspects
+        # cycl : The energy storage has already reached emax for a cycling process, but is not below or equal to
+        # high_SOC
+        self.cycl = Quantity(name='cycl', opt=True, vlen=time.LEN, vtype=LpBinary,
+                              description='The energy storage has already reached emax for a cycling process, but is not'
+                                          ' below or equal to high_SOC 0:No 1:Yes', parent=self)
 
-        # Constraints for cycling definition
-        self.def_cycl_inf = DynamicConstraint(name='def_cycl_inf',
-                                              exp_t='{0}_e[t] - (1-{1}*{0}_SOC_h[t+1] + {1})*{0}_emax <= 0'.
-                                               format(self.name, high_SOC), t_range='for t in time.I[:-1]', parent=self)
+        self.def_cycl_sup1 = DynamicConstraint(name='def_cycl_sup1',
+                                               exp_t='{0}_cycl[t] <={0}_SOC_h[t]'.
+                                               format(self.name), t_range='for t in time.I', parent=self)
 
-                #Energy limits while not in a cycling day :
-        self.low_energy = DynamicConstraint(name='low_energy',
-                                            exp_t='{0}_e[t] => {1}*{0}_emax'.format(self.name, low_SOC),
-                                            t_range='for t in time.I[:-1]', parent=self)
-        # self.high_energy = DynamicConstraint(name='high_energy',
-        #                                     exp_t='{0}_e[t] >= (1-{1})*{0}_emax'.format(self.name, high_SOC),
-        #                                     t_range='for t in time.I[:-1]', parent=self)
+        self.def_cycl_sup2 = DynamicConstraint(name='def_cycl_sup2',
+                                               exp_t='{0}_cycl[t+1] - {0}_cycl[t] <= {0}_SOC_max[t+1]'
+                                               .format(self.name), t_range='for t in time.I[:-1]', parent=self)
 
-        # Maximum state of charge definition
-        self.def_SOC_max_inf = DynamicConstraint(name='def_SOC_max_inf',
-                                               exp_t='({0}_e[t]-{0}_emax+1)/{0}_emax-{0}_SOC_max[t]) <= 0'.
-                                               format(self.name), t_range='for t in time.I[:-1]', parent=self)
+        self.def_cycl_inf1 = DynamicConstraint(name='def_cycl_inf1',
+                                               exp_t='{0}_cycl[t] >= {0}_SOC_max[t]'.format(self.name),
+                                               t_range='for t in time.I', parent=self)
 
-        self.def_SOC_max_sup = DynamicConstraint(name='def_SOC_max_sup',
-                                               exp_t='{0}_e[t]/{0}_emax-{0}_SOC_max[t] >= 0'.
-                                               format(self.name), t_range='for t in time.I[:-1]', parent=self)
-        # Defining charging phases - Charging phase : Is charging or was charging before and not working now
+        self.def_cycl_inf2 = DynamicConstraint(name='def_cycl_inf2',
+                                               exp_t='{0}_cycl[t+1] - {0}_cycl[t] >= {0}_SOC_h[t+1] - 1'
+                                               .format(self.name), t_range='for t in time.I[:-1]', parent=self)
 
-        self.ch_phase = Quantity(name='ch_phase', opt=True, vlen=time.LEN, vtype=LpBinary,
-                                 description='indicates if the storage is in a charging phase 0:No 1:Yes', parent=self)
+        # If we are in the cycling period, we cannot charge
+        self.no_charge_during_cycling = DynamicConstraint(name='no_charge_during_cycling',
+                                                          exp_t='{0}_p_in[t] <= (1 - {0}_cycl[t]) * {1}'
+                                                          .format(self.name, self.pmax_in),
+                                                          t_range='for t in time.I[:-1]', parent=self)
 
-        self.def_ch_phase_sup1 = DynamicConstraint(name='def_ch_phase_sup1',
-                                                   exp_t='{0}_ch_phase[t] <= 1 - {0}_u[t] + {0}_is_ch[t]'.
-                                                   format(self.name), t_range='for t in time.I', parent=self)
+        # TODO : Check if this following constraint has to be defined or not
+        # # If we are not in the cycling period, the state of charge has to be below 80%
+        # self.SOC_below_80 = DynamicConstraint(name='SOC_below_80', exp_t='{0}_SOC[t] <= 0.8 + {0}_cycl[t] * 0.2'
+        #                                       .format(self.name), t_range='for t in time.I[:-1]', parent=self)
 
-        self.def_ch_phase_sup2 = DynamicConstraint(name='def_ch_phase_sup2',
-                                                   exp_t='{0}_ch_phase[t+1] - {0}_ch_phase[t] <= {0}_u[t+1]'
-                                                   .format(self.name), t_range='for t in time.I[:-1]', parent=self)
+class ForcedCyclingHeatingStorage(StorageUnit):
+    def __init__(self, time, name, emin=0, emax=None, owner=None, e0=None, eF=None, eff_c=1, eff_d=1,
+                     pc_min=0, pc_max=None, pd_min=0, pd_max=None, high_SOC=0.9):
+            StorageUnit.__init__(self, time, name=name, emin=emin, emax=emax, owner=owner, e0=e0, eF=eF, eff_c=eff_c,
+                                 eff_d=eff_d, energy_type='Heat', pc_min=pc_min, pc_max=pc_max, pd_min=pd_min,
+                                 pd_max=pd_max)
 
-        self.def_ch_phase_inf1 = DynamicConstraint(name='def_ch_phase_inf1',
-                                                   exp_t='{0}_ch_phase[t] >= {0}_is_ch[t]'.format(self.name),
-                                                   t_range='for t in time.I', parent=self)
+            # DECISION VARIABLES AND PARAMETERS
+            # Creation of quantities needed for the Thermocline model
+            self.SOC_h = Quantity(name='SOC_h', opt=True, vlen=time.LEN, vtype=LpBinary,
+                                  description='indicates if the storage is charged over x % 0:No 1:Yes', parent=self)
+            self.SOC_l = Quantity(name='SOC_l', opt=True, vlen=time.LEN, vtype=LpBinary,
+                                  description='indicates if the storage is charged less than y % 0:No 1:Yes', parent=self)
 
-        self.def_ch_phase_inf2 = DynamicConstraint(name='def_ch_phase_inf2',
-                                                   exp_t='{0}_ch_phase[t+1] - {0}_ch_phase[t] >= - {0}_u[t+1]'
-                                                   .format(self.name), t_range='for t in time.I[:-1]', parent=self)
+            # Is charging only if it is working and cannot discharge
+            self.is_ch = Quantity(name='is_ch', opt=True, vlen=time.LEN, vtype=LpBinary,
+                                  description='indicates if the storage is charging 0:No 1:Yes', parent=self)
 
-        # If we were in charging_phase at t-1 AND SOC < high_SOC, we can't discharge
-        # self.cstDch = DynamicConstraint(name='cstDch', exp_t='{0}_uc[t+1] >= {0}_ch_phase[t] - {0}_SOC_h[t+1]'
-        #                                 .format(self.name), t_range='for t in time.I[:-1]', parent=self)
-        #
-        # # If we were in discharging_phase at t-1 AND NOT (SOC < low_SOC) , we can't charge
-        # self.cstCh = DynamicConstraint(name='cstCh', exp_t='{0}_uc[t+1] <= {0}_ch_phase[t] + {0}_SOC_l[t+1]'
-        #                                .format(self.name), t_range='for t in time.I[:-1]', parent=self)
+            # CONSTRAINTS
+            # Thermocline constraints for charge and discharge
+            # High state of charge definition
+            self.def_SOC_h_inf = DynamicConstraint(name='def_SOC_h_inf',
+                                                   exp_t='{0}_e[t] - (1-{1}*{0}_SOC_h[t+1] + {1})*{0}_emax <= 0'.
+                                                   format(self.name, high_SOC), t_range='for t in time.I[:-1]', parent=self)
 
-        # The storage energy is forced at its maximum value for every cycling index time :
-        self.cyclCh = DynamicConstraint(name='cyclCh', exp_t='e(t) == emax'
-                                        .format(self.name), t_range='for t in cycl_index', parent=self)
+            self.def_SOC_h_sup = DynamicConstraint(name='def_SOC_h_sup',
+                                                   exp_t='{0}_e[t] - ({1}*{0}_emax + 1)*{0}_SOC_h[t+1] >= 0'.
+                                                   format(self.name, high_SOC), t_range='for t in time.I[:-1]', parent=self)
 
-        #If we start discharging from emax, we cannot stop discharging until SOC<=high_SOC
+            # Low state of charge definition
+            self.def_SOC_l_inf = DynamicConstraint(name='def_SOC_l_inf',
+                                                   exp_t='{0}_e[t] + {1}*{0}_emax*({0}_SOC_l[t+1] - 1) >= 0'
+                                                   .format(self.name, 1 - high_SOC), t_range='for t in time.I[:-1]',
+                                                   parent=self)
+
+            self.def_SOC_l_sup = DynamicConstraint(name='def_SOC_l_sup',
+                                                   exp_t='{0}_e[t] - (1 -{1}*{0}_SOC_l[t+1])*{0}_emax + {0}_SOC_l[t+1] <= 0'
+                                                   .format(self.name, high_SOC), t_range='for t in time.I[:-1]',
+                                                   parent=self)
+
+            # Storage state definition : is the storage charging ? discharging ?
+            # Binary product linearization : u[t] * uc[t] = is_ch[t]
+            self.def_bin_prod_inf = DynamicConstraint(name='def_bin_prod_inf',
+                                                      exp_t='{0}_is_ch[t] >= {0}_u[t] + {0}_uc[t] - 1'.format(self.name),
+                                                      t_range='for t in time.I', parent=self)
+            self.def_bin_prod_sup = DynamicConstraint(name='def_bin_prod_sup',
+                                                      exp_t='{0}_is_ch[t] <= 0.5* ({0}_u[t] + {0}_uc[t])'.format(self.name),
+                                                      t_range='for t in time.I', parent=self)
+
+            # Define charging phases - Charging phase : Is charging or was charging before and not working now
+            self.ch_phase = Quantity(name='ch_phase', opt=True, vlen=time.LEN, vtype=LpBinary,
+                                     description='indicates if the storage is in a charging phase 0:No 1:Yes', parent=self)
+
+            self.def_ch_phase_sup1 = DynamicConstraint(name='def_ch_phase_sup1',
+                                                       exp_t='{0}_ch_phase[t] <= 1 - {0}_u[t] + {0}_is_ch[t]'.
+                                                       format(self.name), t_range='for t in time.I', parent=self)
+
+            self.def_ch_phase_sup2 = DynamicConstraint(name='def_ch_phase_sup2',
+                                                       exp_t='{0}_ch_phase[t+1] - {0}_ch_phase[t] <= {0}_u[t+1]'
+                                                       .format(self.name), t_range='for t in time.I[:-1]', parent=self)
+
+            self.def_ch_phase_inf1 = DynamicConstraint(name='def_ch_phase_inf1',
+                                                       exp_t='{0}_ch_phase[t] >= {0}_is_ch[t]'.format(self.name),
+                                                       t_range='for t in time.I', parent=self)
+
+            self.def_ch_phase_inf2 = DynamicConstraint(name='def_ch_phase_inf2',
+                                                       exp_t='{0}_ch_phase[t+1] - {0}_ch_phase[t] >= - {0}_u[t+1]'
+                                                       .format(self.name), t_range='for t in time.I[:-1]', parent=self)
+
+            # If we were in charging_phase at t-1 AND SOC < high_SOC, we can't discharge
+            self.cstDch = DynamicConstraint(name='cstDch',
+                                            exp_t='{0}_uc[t+1] >= {0}_ch_phase[t] - {0}_SOC_h[t+1]'
+                                            .format(self.name), t_range='for t in time.I[:-1]', parent=self)
+
+            # If we were in discharging_phase at t-1 AND NOT (SOC < low_SOC) , we can't charge
+            self.cstCh = DynamicConstraint(name='cstCh', exp_t='{0}_uc[t+1] <= {0}_ch_phase[t] + {0}_SOC_l[t+1]'
+                                           .format(self.name), t_range='for t in time.I[:-1]', parent=self)

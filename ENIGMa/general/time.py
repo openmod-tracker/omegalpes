@@ -73,7 +73,7 @@ class TimeUnit:
             self.TEND = datetime.datetime.strptime(str(year) + '/' + end_date + ' ' + end_hour, '%Y/%d/%m %H:%M')
 
             nb_days = (self.TEND - self.TBEG).days
-            nb_half_hours = nb_days * 48 + (self.TEND - self.TBEG).seconds / 1800
+            nb_half_hours = int(nb_days * 48 + (self.TEND - self.TBEG).seconds / 1800)
 
             self.DATES = [self.TBEG + datetime.timedelta(minutes=30 * hh) for hh in range(nb_half_hours + 1)]
 
@@ -90,7 +90,7 @@ class TimeUnit:
             self.TEND = datetime.datetime.strptime(str(year) + '/' + end_date + ' ' + end_hour, '%Y/%d/%m %H:%M')
 
             nb_days = (self.TEND - self.TBEG).days
-            nb_ten_minutes = nb_days * 144 + (self.TEND - self.TBEG).seconds / 600
+            nb_ten_minutes = int(nb_days * 144 + (self.TEND - self.TBEG).seconds / 600)
 
             self.DATES = [self.TBEG + datetime.timedelta(minutes=10 * hh) for hh in range(nb_ten_minutes + 1)]
 
