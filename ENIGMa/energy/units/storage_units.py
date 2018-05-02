@@ -126,7 +126,7 @@ class ThermoclineStorage(StorageUnit):
     """
 
     def __init__(self, time, name, emin=0, emax=None, owner=None, e0=None, eF=None, eff_c=1, eff_d=1,
-                 pc_min=0, pc_max=None, pd_min=0, pd_max=None, high_SOC=0.8, low_SOC=0.2, Tcycl=120):
+                 pc_min=0, pc_max=None, pd_min=0, pd_max=None, high_SOC=0.8, Tcycl=120):
         StorageUnit.__init__(self, time, name=name, emin=emin, emax=emax, owner=owner, e0=e0, eF=eF, eff_c=eff_c,
                              eff_d=eff_d, energy_type='Heat', pc_min=pc_min, pc_max=pc_max, pd_min=pd_min,
                              pd_max=pd_max)
@@ -165,11 +165,13 @@ class ThermoclineStorage(StorageUnit):
         self.cycl_index1 = [] #index of the first hours of each cycling days
         self.cycl_index2 = [] #index including the timesteps of the days at which the storage must cycle
         # self.cycl_index3 = [] #index gathering timesteps of cycl_index1 day by day
-        #TODO: is cycl_index3 useful? If so, uncomment
+        self.op_days_index=[]#operation days index : index including the timesteps of the days at which the storage must
+        # not cycle
         for t in time.I:
             if t % Tcycl == 0 and t != 0:
                 self.cycl_index1+=(t)
                 self.cycl_index2+=range(t, t+24*ts_fact)
+                self.op_days_index = [t for t in time.I not in self.cycl_index2]
         # self.day_n = int(len(self.cycl_index1)/(24*ts_fact)-1) # number of cycling days -1 (cycling days indexes)
         # for i in [0,self.day_n]:
         #     lowb_index3=i*24*ts_fact
@@ -178,16 +180,6 @@ class ThermoclineStorage(StorageUnit):
         #     self.cycl_index3.append(cycl_day)
 
         # CONSTRAINTS
-        # Constraints for cycling definition
-        self.def_cycl_inf = DynamicConstraint(name='def_cycl_inf',
-                                              exp_t='{0}_e[t] - (1-{1}*{0}_SOC_h[t+1] + {1})*{0}_emax <= 0'.
-                                               format(self.name, high_SOC), t_range='for t in time.I[:-1]', parent=self)
-
-        #Energy limits while not in a cycling day :
-        self.low_energy = DynamicConstraint(name='low_energy',
-                                            exp_t='{0}_e[t] => {1}*{0}_emax'.format(self.name, 1-high_SOC),
-                                            t_range='for t in time.I[:-1]', parent=self)
-
         # Thermocline constraints for charge and discharge
         # High state of charge definition
         self.def_SOC_h_inf = DynamicConstraint(name='def_SOC_h_inf',
@@ -198,6 +190,14 @@ class ThermoclineStorage(StorageUnit):
                                                exp_t='{0}_e[t] - ({1}*{0}_emax + 1)*{0}_SOC_h[t+1] >= 0'.
                                                format(self.name, high_SOC), t_range='for t in time.I[:-1]', parent=self)
 
+        # Maximum state of charge definition
+        self.def_SOC_max_inf = DynamicConstraint(name='def_SOC_max_inf',
+                                               exp_t='{0}_SOC_max[t] >= ({0}_e[t]-{0}_emax+1)/{0}_emax'.
+                                               format(self.name), t_range='for t in time.I[:-1]', parent=self)
+
+        self.def_SOC_max_sup = DynamicConstraint(name='def_SOC_max_sup',
+                                               exp_t='{0}_SOC_max[t] <= {0}_e[t]/{0}_emax'.
+                                               format(self.name), t_range='for t in time.I[:-1]', parent=self)
         # The thermocline has to be evacuated depending on Tcycle, by setting at least one time the SOC = SOC_max
         self.SOC_max_for_thermocline = DynamicConstraint(name='SOC_max_for_thermocline',
                                                          exp_t='sum({0}_SOC_max[t]>=1 for t in range(k, k+24)'
@@ -207,7 +207,6 @@ class ThermoclineStorage(StorageUnit):
         # Definition of the cycling period : the cycling period is the period that goes from the moment the storage
         # energy reaches emax (that is to say when the thermocline is evacuated), to the moment the storage energy is
         # below or equal to high_SOC * emax (the thermocline is generated)
-        # TODO : Explain the cycling period with the Thermocline aspects
         # cycl : The energy storage has already reached emax for a cycling process, but is not below or equal to
         # high_SOC
         self.cycl = Quantity(name='cycl', opt=True, vlen=time.LEN, vtype=LpBinary,
@@ -229,6 +228,14 @@ class ThermoclineStorage(StorageUnit):
         self.def_cycl_inf2 = DynamicConstraint(name='def_cycl_inf2',
                                                exp_t='{0}_cycl[t+1] - {0}_cycl[t] >= {0}_SOC_h[t+1] - 1'
                                                .format(self.name), t_range='for t in time.I[:-1]', parent=self)
+
+        # Energy limits while not in a cycling day :
+        self.low_energy = DynamicConstraint(name='low_energy',
+                                            exp_t='{0}_e[t] => {1}*{0}_emax'.format(self.name, 1-high_SOC),
+                                            t_range='for t in time.I[:-1]', parent=self) #low_SOC = 1-high_SCO
+        self.high_energy = DynamicConstraint(name='high_energy',
+                                            exp_t='{0}_SOC_h[t] <= {0}_cycl[t]'.format(self.name),
+                                            t_range='for t in self.op_days_index', parent=self)
 
         # If we are in the cycling period, we cannot charge
         self.no_charge_during_cycling = DynamicConstraint(name='no_charge_during_cycling',
