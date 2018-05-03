@@ -64,7 +64,7 @@ class StorageUnit(EnergyUnit):
 
         # Relation power/energy
         self.soc = DynamicConstraint(name='soc',
-                                     exp_t='{0}_e[t+1] - {0}_e[t] + ({0}_p_out[t]/{1} - {0}_p_in[t]*{2})*time.DT == 0'
+                                     exp_t='{0}_e[t+1] - {0}_e[t] + ({0}_p_out[t]*1/{1} - {0}_p_in[t]*{2})*time.DT == 0'
                                      .format(self.name, eff_d, eff_c), t_range=' for t in time.I[:-1]', parent=self)
 
         # Limits to avoid charging and discharging at the same time
