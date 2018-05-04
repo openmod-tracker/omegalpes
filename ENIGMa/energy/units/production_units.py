@@ -20,36 +20,30 @@ class ProductionUnit(EnergyUnit):
         self.u = Quantity(name='u', description='The ProductionUnit is working :1 or not :0', vtype=LpBinary,
                           vlen=time.LEN, parent=self)
 
-        if p is not None:
-            if not len(p) == time.LEN:
-                raise IndexError('Your production profile should be as long as the time period.')
-            self.set_p_out = DynamicConstraint(name='set_p_out', exp_t='{0}_p_out[t] == {1}[t]'.format(self.name, p),
-                                               t_range='for t in time.I')
-
         # Power/energy limits - set if the production unit is working or not
         if pmin != 0:
             self.p_min = DynamicConstraint(name='p_min', exp_t='{0}_u[t] * {1} - {0}_p_out[t] <= 0'.
-                                    format(self.name, self.pmin_out), t_range='for t in time.I')
+                                           format(self.name, self.pmin_out), t_range='for t in time.I')
         else:
             self.p_min = DynamicConstraint(name='p_min', exp_t='{0}_u[t] - {0}_p_out[t] <= 0'.
-                                    format(self.name), t_range='for t in time.I')
+                                           format(self.name), t_range='for t in time.I')
 
         self.p_max = DynamicConstraint(name='p_max', exp_t='{0}_u[t] * {1} - {0}_p_out[t] >= 0'.
-                                format(self.name, self.pmax_out), t_range='for t in time.I')
+                                       format(self.name, self.pmax_out), t_range='for t in time.I')
 
         # Add CO2 emissions from production
         if CO2_out is not None:
             self._calc_CO2_emissions(CO2_out)
 
-        # Adding a selling price
-        if selling_price is not None:
-            self.selling_price = StaticPricing(time, name='energy_sale', fix_part=0, variable_part=selling_price)
-            self.add_energy_contract(self.selling_price, exchange_type='selling', other_player=None)
-
-        # Adding a production price
-        if prod_price is not None:
-            self.prod_price = StaticPricing(time, name='prod_price', fix_part=0, variable_part=prod_price)
-            self.add_energy_contract(self.prod_price, exchange_type='buying', other_player=None)
+        # # Adding a selling price
+        # if selling_price is not None:
+        #     self.selling_price = StaticPricing(time, name='energy_sale', fix_part=0, variable_part=selling_price)
+        #     self.add_energy_contract(self.selling_price, exchange_type='selling', other_player=None)
+        #
+        # # Adding a production price
+        # if prod_price is not None:
+        #     self.prod_price = StaticPricing(time, name='prod_price', fix_part=0, variable_part=prod_price)
+        #     self.add_energy_contract(self.prod_price, exchange_type='buying', other_player=None)
 
         # Adding a starting cost
         if starting_cost is not None:
@@ -65,13 +59,13 @@ class ProductionUnit(EnergyUnit):
         self.starting_cost = Quantity(name='starting_cost', description='Dynamic cost for the start of production unit',
                                       lb=0, vlen=self.time.LEN, parent=self)
 
-        self.calc_start_cost_1 = DynamicConstraint(name='calc_start_cost_1', exp_t='{0}_starting_cost[t+1] >= {1} *({0}_u[t+1] '
-                                                                          '- {0}_u[t]) '.format(self.name, start_cost),
-                                                   t_range='for t in time.I[:-1]')
+        self.calc_start_cost_1 = DynamicConstraint(name='calc_start_cost_1', exp_t='{0}_starting_cost[t+1] >= {1} * '
+                                                                                   '({0}_u[t+1] - {0}_u[t])'
+                                                   .format(self.name, start_cost), t_range='for t in time.I[:-1]')
 
-        self.calc_start_cost_2 = DynamicConstraint(name='calc_start_cost_2', exp_t='{0}_starting_cost[t+1] <= {1} * 0.5 * '
-                                                                          '(1 + {0}_u[t+1] - {0}_u[t])'
-                                            .format(self.name, start_cost), t_range='for t in time.I[:-1]')
+        self.calc_start_cost_2 = DynamicConstraint(name='calc_start_cost_2', exp_t='{0}_starting_cost[t+1] <= {1} * 0.5'
+                                                                                   ' * (1 + {0}_u[t+1] - {0}_u[t])'
+                                                   .format(self.name, start_cost), t_range='for t in time.I[:-1]')
 
     def calc_operating_cost(self, op_cost):
         self.operating_cost = Quantity(name='operating_cost', description='Dynamic cost for the operation of the '
@@ -116,6 +110,51 @@ class ProductionUnit(EnergyUnit):
     def minimize_costs(self):
         self.minimize_starting_cost()
         self.minimize_operating_cost()
+
+
+class FixedProductionUnit(ProductionUnit):
+    """
+    **Description**
+
+        Production unit with a fixed production profile.
+
+    **Attributs**
+
+        * p : instantaneous power production known by advance (kW)
+        * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * owner : stakeholder how owns the production unit
+
+    """
+
+    def __init__(self, time, name='FPU1', p=None, energy_type=None, owner=None, starting_cost=None,
+                 operating_cost=None):
+        ProductionUnit.__init__(self, time=time, name=name, energy_type=energy_type, p=p, owner=owner,
+                                starting_cost=starting_cost, operating_cost=operating_cost)
+
+        if not p:
+            raise ValueError("You have to define the production profile (p) for the FixedProductionUnit !")
+
+
+class VariableProductionUnit(ProductionUnit):
+    """
+    **Description**
+
+        Production unit with a variation of power between pmin et pmax.
+
+    **Attributs**
+
+        * pmax : maximal instantaneous power production (kW)
+        * pmin : minimal instantaneous power production (kW)
+        * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * owner : stakeholder how owns the production unit
+        * Peq : equivalent operating power during a day for a daily step
+
+    """
+
+    def __init__(self, time, name='VPU1', pmin=0, pmax=None, energy_type=None, owner=None, starting_cost=None,
+                 operating_cost=None):
+        ProductionUnit.__init__(self, time=time, name=name, pmin=pmin, pmax=pmax, energy_type=energy_type,
+                                owner=owner, starting_cost=starting_cost, operating_cost=operating_cost)
 
 
 class HeatProdUnit(ProductionUnit):
