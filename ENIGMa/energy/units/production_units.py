@@ -2,9 +2,9 @@
 
 from pulp import *
 
-from ...general.optim_elements import Quantity, Constraint, Objective, DynamicConstraint
 from .energy_units import EnergyUnit
 from ...energy.io.poles import Epole
+from ...general.optim_elements import Quantity, Constraint, Objective, DynamicConstraint
 
 
 class ProductionUnit(EnergyUnit):
@@ -92,7 +92,7 @@ class ProductionUnit(EnergyUnit):
 
     # OBJECTIVES #
     def minimize_starting_cost(self):
-        self.min_start_cost = Objective(name='min_start_cost', exp='quicksum({0}_starting_cost[t] for t in time.I)'
+        self.min_start_cost = Objective(name='min_start_cost', exp='lpSum({0}_starting_cost[t] for t in time.I)'
                                         .format(self.name), parent=self)
 
 

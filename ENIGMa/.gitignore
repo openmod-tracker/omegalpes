@@ -6,6 +6,11 @@
 *.pyc
 *.orig
 
+# Other files to exclude #
+##########################
+*.bak
+*.lp
+
 #Eclipse Settings #
 #####################
 /.settings

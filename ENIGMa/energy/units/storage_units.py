@@ -2,9 +2,9 @@
 
 from pulp import *
 
-from ...general.optim_elements import Quantity, Constraint, ExternalConstraint, Objective, DynamicConstraint
 from .energy_units import EnergyUnit
 from ...energy.io.poles import Epole
+from ...general.optim_elements import Quantity, ExternalConstraint, Objective, DynamicConstraint
 
 
 class StorageUnit(EnergyUnit):
@@ -200,7 +200,7 @@ class ThermoclineStorage(StorageUnit):
                                                format(self.name), t_range='for t in time.I[:-1]', parent=self)
         # The thermocline has to be evacuated depending on Tcycle, by setting at least one time the SOC = SOC_max
         self.SOC_max_for_thermocline = DynamicConstraint(name='SOC_max_for_thermocline',
-                                                         exp_t='sum({0}_SOC_max[t]>=1 for t in range(k, k+24)'
+                                                         exp_t='lpSum({0}_SOC_max[t]>=1 for t in range(k, k+24)'
                                                          .format(self.name), t_range='for k in self.cycl_index1 ',
                                                          parent=self)
 
