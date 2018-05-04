@@ -9,7 +9,7 @@ from ...general.optim_elements import Quantity, Constraint, Objective, DynamicCo
 
 class ProductionUnit(EnergyUnit):
     def __init__(self, time, name, p=None, energy_type=None, pmin=0, pmax=None, Peq=None, owner=None,
-                 CO2_out=None, prod_price=None, selling_price=None, starting_cost=None):
+                 CO2_out=None, prod_price=None, selling_price=None, starting_cost=None, operating_cost=None):
         """
 
         :type CO2_out: int or float or list - CO2 emission in kg/kWh
@@ -55,6 +55,10 @@ class ProductionUnit(EnergyUnit):
         if starting_cost is not None:
             self.calc_starting_cost(starting_cost)
 
+        # Adding an operating cost
+        if operating_cost is not None:
+            self.calc_operating_cost(operating_cost)
+
         self.poles = {1: Epole(self.p_out, 'out', energy_type)}
 
     def calc_starting_cost(self, start_cost):
@@ -69,6 +73,15 @@ class ProductionUnit(EnergyUnit):
                                                                           '(1 + {0}_u[t+1] - {0}_u[t])'
                                             .format(self.name, start_cost), t_range='for t in time.I[:-1]')
 
+    def calc_operating_cost(self, op_cost):
+        self.operating_cost = Quantity(name='operating_cost', description='Dynamic cost for the operation of the '
+                                                                          'production unit', lb=0,
+                                       vlen=self.time.LEN, parent=self)
+
+        self.calc_operating_cost = DynamicConstraint(name='calc_operating_cost', exp_t='{0}_operating_cost[t] == {1} * '
+                                                                                       '{0}_p_out[t]'.format(self.name,
+                                                                                                             op_cost),
+                                                     t_range='for t in time.I', parent=self)
 
     def _calc_CO2_emissions(self, CO2_out):
         self.CO2_emission = Quantity(name='CO2_emission', vlen=self.time.LEN, parent=self)
@@ -94,6 +107,15 @@ class ProductionUnit(EnergyUnit):
     def minimize_starting_cost(self):
         self.min_start_cost = Objective(name='min_start_cost', exp='lpSum({0}_starting_cost[t] for t in time.I)'
                                         .format(self.name), parent=self)
+
+    def minimize_operating_cost(self):
+        self.min_operating_cost = Objective(name='min_operating_cost',
+                                            exp='lpSum({0}_operating_cost[t] for t in time.I)'
+                                            .format(self.name), parent=self)
+
+    def minimize_costs(self):
+        self.minimize_starting_cost()
+        self.minimize_operating_cost()
 
 
 class HeatProdUnit(ProductionUnit):
