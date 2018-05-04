@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 
-from pulp import *
-
-from ...general.units import Unit
-from ...general.optim_elements import Quantity, Constraint, DynamicConstraint, Objective
 from ...energy.units.consumption_units import ConsumptionUnit
 from ...energy.units.production_units import ProductionUnit
+from ...general.optim_elements import Quantity, DynamicConstraint
+from ...general.units import Unit
 
 
 class ConversionUnit(Unit):
@@ -90,6 +88,7 @@ class ElectricalToHeatConversionUnit(ConsumptionUnit):
                                                  t_range='for t in time.I', name='conversion', parent=self)
         else:
             raise IndexError("Electricity to heat ratio should be a mean value or a vector for each time period !")
+
 
 class HeatPump(ElectricalToHeatConversionUnit):
     def __init__(self, time, name, pmin_in_elec, pmax_in_elec, p_in_elec, pmin_in_heat, pmax_in_heat, p_in_heat,

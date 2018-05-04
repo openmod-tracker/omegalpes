@@ -11,15 +11,16 @@
     The objective consists on minimizing the storage capacity.
 """
 
-from pulp import *
 from matplotlib import pyplot as plt
-from ENIGMa.general.utils import plotQuantity
-from ENIGMa.general.time import TimeUnit
-from ENIGMa.general.optim_models import OptimisationModel
-from ENIGMa.energy.units.production_units import ProductionUnit
-from ENIGMa.energy.units.consumption_units import FixedConsumptionUnit
-from ENIGMa.energy.units.storage_units import StorageUnit
+from pulp import *
+
 from ENIGMa.energy.energy_nodes import EnergyNode
+from ENIGMa.energy.units.consumption_units import FixedConsumptionUnit
+from ENIGMa.energy.units.production_units import ProductionUnit
+from ENIGMa.energy.units.storage_units import StorageUnit
+from ENIGMa.general.optim_models import OptimisationModel
+from ENIGMa.general.time import TimeUnit
+from ENIGMa.general.utils import plotQuantity
 
 # SIMULATION PARAMETERS #
 load_profile = [4, 5, 6, 2, 3, 4, 7, 8, 13, 24, 18, 16, 17, 12, 20, 15, 17, 21, 25, 23, 18, 16, 13, 4]  # Load
@@ -28,7 +29,7 @@ production_pmax = 15  # Production
 
 # Create an empty model
 mgm = OptimisationModel(name='example')  # Optimization model
-time =TimeUnit(TBEG='01/01 00:00', TEND='01/01 23:00', step='hour')  # Study on a day, hour steps
+time = TimeUnit(TBEG='01/01 00:00', TEND='01/01 23:00', step='hour')  # Study on a day, hour steps
 
 # Create the load - The load profile is known
 load = FixedConsumptionUnit(time, 'load', p=load_profile)
@@ -49,7 +50,7 @@ mgm.addNode(time, node)
 
 # Optimization process
 mgm.writeLP('optim_models\simple_storage_design.lp')
-print ("\n - - - - - RUN OPTIMIZATION - - - - - ")
+print("\n - - - - - RUN OPTIMIZATION - - - - - ")
 mgm.solve()
 mgm.updateUnits()
 
@@ -80,4 +81,4 @@ if LpStatus[mgm.status] == 'Optimal':
     plt.show()
 
 elif LpStatus[mgm.status] == 'Infeasible':
-    print ("Sorry, the optimization problem is infeasible !")
+    print("Sorry, the optimization problem is infeasible !")

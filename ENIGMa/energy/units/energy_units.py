@@ -4,9 +4,8 @@
 '''
 
 import numpy as np
-from pulp import *
 
-from ...general.optim_elements import Quantity, Constraint, DynamicConstraint, Objective
+from ...general.optim_elements import Quantity, Constraint, Objective
 from ...general.units import Unit
 
 
@@ -95,7 +94,7 @@ class EnergyUnit(Unit):
         self.e_in = Quantity(name='e_in', description='total energy consumed by the energy unit', opt=True,
                              lb=0, vlen=1, unit='kWh', parent=self)
         self.calc_e_in = Constraint(name='calc_e_in',
-                                    exp='{0}_e_in == sum({0}_p_in[t] for t in time.I)'.format(self.name))
+                                    exp='{0}_e_in == lpSum({0}_p_in[t] for t in time.I)'.format(self.name))
 
     def _add_energy_production(self, p_out):
         if p_out:
@@ -136,7 +135,7 @@ class EnergyUnit(Unit):
         self.e_out = Quantity(name='e_out', description='total energy produced by the energy unit', opt=True,
                               lb=0, vlen=1, unit='kWh', parent=self)
         self.calc_e_out = Constraint(name='calc_e_out',
-                                     exp='{0}_e_out == sum({0}_p_out[t] for t in time.I)'.format(self.name))
+                                     exp='{0}_e_out == lpSum({0}_p_out[t] for t in time.I)'.format(self.name))
 
     # Some typical constraints that can be added to the energy unit
     def set_energy_limits_on_time_period(self, e_min=None, e_max=None, time_period=None, sens='in'):
@@ -147,24 +146,24 @@ class EnergyUnit(Unit):
 
             if sens == 'in':
                 if e_min and e_min != e_max:
-                    self.min_e_in = Constraint(name='min_e_in', exp='sum({0}_p_in[t] for t in {1}) <= {2}'
+                    self.min_e_in = Constraint(name='min_e_in', exp='lpSum({0}_p_in[t] for t in {1}) <= {2}'
                                                .format(self.name, time_period, e_min))
                 elif e_min and e_min == e_max:
-                    self.set_e_in = Constraint(name='set_e_in', exp='sum({0}_p_in[t] for t in {1}) == {2}'
+                    self.set_e_in = Constraint(name='set_e_in', exp='lpSum({0}_p_in[t] for t in {1}) == {2}'
                                                .format(self.name, time_period, e_min))
                 if e_max and e_max != e_min:
-                    self.max_e_in = Constraint(name='max_e_in', exp='sum({0}_p_in[t] for t in {1}) >= {2}'
+                    self.max_e_in = Constraint(name='max_e_in', exp='lpSum({0}_p_in[t] for t in {1}) >= {2}'
                                                .format(self.name, time_period, e_max))
 
             elif sens == 'out':
                 if e_min and e_min != e_max:
-                    self.min_e_out = Constraint(name='min_e_out', exp='sum({0}_p_out[t] for t in {1}) <= {2}'
+                    self.min_e_out = Constraint(name='min_e_out', exp='lpSum({0}_p_out[t] for t in {1}) <= {2}'
                                                 .format(self.name, time_period, e_min))
                 elif e_min and e_min == e_max:
-                    self.set_e_out = Constraint(name='set_e_out', exp='sum({0}_p_out[t] for t in {1}) == {2}'
+                    self.set_e_out = Constraint(name='set_e_out', exp='lpSum({0}_p_out[t] for t in {1}) == {2}'
                                                 .format(self.name, time_period, e_min))
                 if e_max and e_max != e_min:
-                    self.max_e_out = Constraint(name='max_e_out', exp='sum({0}_p_out[t] for t in {1}) >= {2}'
+                    self.max_e_out = Constraint(name='max_e_out', exp='lpSum({0}_p_out[t] for t in {1}) >= {2}'
                                                 .format(self.name, time_period, e_max))
 
 
@@ -335,7 +334,7 @@ class EnergyUnit(Unit):
                 good = '{0} * {1}_op_hours_for_price_'.format(self.Peq_in, self.name) + str(p)
 
                 time_index = variable_part[price]
-                financial_exp = ' + {1} * sum({2}[t] for t in {3})'.format(fix_price, price, good, time_index)
+                financial_exp = ' + {1} * lpSum({2}[t] for t in {3})'.format(fix_price, price, good, time_index)
 
                 print (financial_exp)
 
@@ -398,24 +397,24 @@ class EnergyUnit(Unit):
 
         if sens == 'in':
             if e_min and e_min != e_max:
-                self.min_e_in = Constraint(name='min_e_in', exp='sum({0}_p_in[t] for t in {1}) <= {2}'
+                self.min_e_in = Constraint(name='min_e_in', exp='lpSum({0}_p_in[t] for t in {1}) <= {2}'
                                            .format(self.name, time_period, e_min))
             elif e_min and e_min == e_max:
-                self.set_e_in = Constraint(name='set_e_in', exp='sum({0}_p_in[t] for t in {1}) == {2}'
+                self.set_e_in = Constraint(name='set_e_in', exp='lpSum({0}_p_in[t] for t in {1}) == {2}'
                                            .format(self.name, time_period, e_min))
             if e_max and e_max != e_min:
-                self.max_e_in = Constraint(name='max_e_in', exp='sum({0}_p_in[t] for t in {1}) >= {2}'
+                self.max_e_in = Constraint(name='max_e_in', exp='lpSum({0}_p_in[t] for t in {1}) >= {2}'
                                            .format(self.name, time_period, e_max))
 
         elif sens == 'out':
             if e_min and e_min != e_max:
-                self.min_e_out = Constraint(name='min_e_out', exp='sum({0}_p_out[t] for t in {1}) <= {2}'
+                self.min_e_out = Constraint(name='min_e_out', exp='lpSum({0}_p_out[t] for t in {1}) <= {2}'
                                             .format(self.name, time_period, e_min))
             elif e_min and e_min == e_max:
-                self.set_e_out = Constraint(name='set_e_out', exp='sum({0}_p_out[t] for t in {1}) == {2}'
+                self.set_e_out = Constraint(name='set_e_out', exp='lpSum({0}_p_out[t] for t in {1}) == {2}'
                                             .format(self.name, time_period, e_min))
             if e_max and e_max != e_min:
-                self.max_e_out = Constraint(name='max_e_out', exp='sum({0}_p_out[t] for t in {1}) >= {2}'
+                self.max_e_out = Constraint(name='max_e_out', exp='lpSum({0}_p_out[t] for t in {1}) >= {2}'
                                             .format(self.name, time_period, e_max))
 
     def _test(self, good, energy_price):
@@ -427,7 +426,7 @@ class EnergyUnit(Unit):
         if variable_part is not None:
             for price in list(variable_part.keys()):
                 time_index = variable_part[price]
-                financial_exp += ' + {1} * sum({2}[t] for t in {3})'.format(fix_price, price, good, time_index)
+                financial_exp += ' + {1} * lpSum({2}[t] for t in {3})'.format(fix_price, price, good, time_index)
 
         return financial_exp
 
@@ -471,7 +470,7 @@ class EnergyUnit(Unit):
 
     def minimize_incomes(self):
         self.min_incomes = Objective(name='min_incomess',
-                                     exp='sum({0}_income[t] for t in time.I)'.format(self.name), parent=self)
+                                     exp='lpSum({0}_income[t] for t in time.I)'.format(self.name), parent=self)
 
     def maximize_expenses(self):
         self.max_expenses = Objective(name='max_expenses', exp='{0}_expense'.format(self.name), parent=self)

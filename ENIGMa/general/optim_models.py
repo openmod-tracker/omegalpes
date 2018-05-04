@@ -7,6 +7,7 @@
 
 import numpy as np
 from pulp import *
+
 from .optim_elements import Quantity, Constraint, DynamicConstraint, Objective
 from .time import TimeUnit
 from .units import Unit
@@ -229,7 +230,7 @@ class OptimisationModel(LpProblem):
             exp_f += name + '_f_exc[t] -' + name + '_f_fault[t]'
 
             tmp_unit.cost = Objective(name='excess_cost',
-                                      exp='quicksum(['
+                                      exp='lpSum(['
                                           + name + '_f_exc[t]*1e3 + ' + name
                                           + '_f_fault[t]*1e3 for t in time.I])')
 
