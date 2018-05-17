@@ -126,6 +126,81 @@ class ThermoclineStorage(StorageUnit):
     """
 
     def __init__(self, time, name, emin=0, emax=None, owner=None, e0=None, eF=None, eff_c=1, eff_d=1,
+                 pc_min=0, pc_max=None, pd_min=0, pd_max=None, SOC_min=0.2, Tcycl=120):
+        StorageUnit.__init__(self, time, name=name, emin=emin, emax=emax, owner=owner, e0=e0, eF=eF, eff_c=eff_c,
+                             eff_d=eff_d, energy_type='Heat', pc_min=pc_min, pc_max=pc_max, pd_min=pd_min,
+                             pd_max=pd_max)
+
+        # DECISION VARIABLES AND PARAMETERS
+        # Creation of quantities needed for the Thermocline model
+        self.is_SOC_max = Quantity(name='is_SOC_max', opt=True, vlen=time.LEN, vtype=LpBinary,
+                                   description='indicates if the storage is fully charged 0:No 1:Yes',
+                                   parent=self)
+
+        # CONSTRAINTS
+        # Thermocline constraints for charge and discharge
+        # Set when we are at the maximal state of charge (SOC_max) or not
+        epsilon = 1.
+
+        self.def_is_SOC_max_inf = DynamicConstraint(name='def_is_SOC_max_inf',
+                                                    exp_t='{0}_emax * {0}_is_SOC_max[t] >= ({0}_e[t] - {0}_emax + {1})'.
+                                                    format(self.name, epsilon), t_range='for t in time.I[:-1]',
+                                                    parent=self)
+
+        self.def_is_SOC_max_sup = DynamicConstraint(name='def_is_SOC_max_sup',
+                                                    exp_t='{0}_emax * {0}_is_SOC_max[t] <= {0}_e[t]'.
+                                                    format(self.name), t_range='for t in time.I[:-1]', parent=self)
+
+        # The state of charge always has to be more than SOC_min
+        self.set_SOC_min = DynamicConstraint(name='set_SOC_min',
+                                             exp_t='{0}_e[t] => {1}*{0}_emax'.format(self.name, SOC_min),
+                                             t_range='for t in time.I', parent=self)
+
+        # The SOC has to be at least one time at SOC_max during 5 days
+        # Definition of ts_fact : index factor depending on the time step
+        if time.step == 'hour':
+            ts_fact = 1
+        elif time.step == 'half_hour':
+            ts_fact = 2
+        elif time.step == 'ten_minutes':
+            ts_fact = 6
+
+        # Definition of cycl_index, an index including every cycling time over time.I, depending on Tcyle
+        self.cycl_index1 = []  # index of the first hours of each cycling days
+        self.cycl_index2 = []  # index including the timesteps of the days at which the storage must cycle
+        # self.cycl_index3 = [] # index gathering timesteps of cycl_index1 day by day
+        self.op_days_index = []  # operation days index : index including the timesteps of the days at which the storage
+        # must not cycle
+
+        for t in time.I:
+            if t % Tcycl == 0 and t != 0:
+                self.cycl_index1 += [t]
+                self.cycl_index2 += range(t, t + 24 * ts_fact)
+                self.op_days_index = [t for t in time.I not in self.cycl_index2]
+
+        # TODO : Check index_qui_va_bien ;)
+        index_qui_va_bien = Tcycl * ts_fact
+        self.force_SOC_max = DynamicConstraint(name='force_SOC_max',
+                                               exp_t='lpSum({0}_is_SOC_max[t] for t in range(k-{1}, k)) >= 1'
+                                               .format(self.name, index_qui_va_bien),
+                                               t_range='for k in time.I[{0};-1]'.format(index_qui_va_bien), parent=self)
+
+
+class PreviousThermoclineStorage(StorageUnit):
+    """
+    **Description**
+
+        Class ThermoclineStorage : class defining a thermocline heat storage, inheriting from StorageUnit.
+
+    **Attributes**
+        - name
+        - description
+        - quantities
+            * high_SOC : maximum State Of Charge
+            * Tcyc : Cycling time period (hours)
+    """
+
+    def __init__(self, time, name, emin=0, emax=None, owner=None, e0=None, eF=None, eff_c=1, eff_d=1,
                  pc_min=0, pc_max=None, pd_min=0, pd_max=None, high_SOC=0.8, Tcycl=120):
         StorageUnit.__init__(self, time, name=name, emin=emin, emax=emax, owner=owner, e0=e0, eF=eF, eff_c=eff_c,
                              eff_d=eff_d, energy_type='Heat', pc_min=pc_min, pc_max=pc_max, pd_min=pd_min,
@@ -242,6 +317,7 @@ class ThermoclineStorage(StorageUnit):
                                                           exp_t='{0}_p_in[t] <= (1 - {0}_cycl[t]) * {1}'
                                                           .format(self.name, self.pmax_in),
                                                           t_range='for t in time.I[:-1]', parent=self)
+
 
 class ForcedCyclingHeatingStorage(StorageUnit):
     def __init__(self, time, name, emin=0, emax=None, owner=None, e0=None, eF=None, eff_c=1, eff_d=1,
