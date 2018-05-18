@@ -64,18 +64,24 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
         ConversionUnit.__init__(self, time, name, prod_units=[self.heat_production_unit],
                                 cons_units=[self.heat_consumption_unit, self.elec_consumption_unit], owner=owner)
 
-        self.power_flow = DynamicConstraint(exp_t='{0}_p_out[t] == {1}_p_in[t] + {2}_p_in[t]'
-                                            .format(self.heat_production_unit.name, self.heat_consumption_unit.name,
-                                                    self.elec_consumption_unit.name), t_range='for t in time.I',
-                                            name='power_flow', parent=self)
+        self.conversion = DynamicConstraint(
+            exp_t='{0}_p_out[t] == {1} * {2}_p_in[t]'.format(self.heat_production_unit.name,
+                                                             elec_to_heat_ratio,
+                                                             self.elec_consumption_unit.name),
+            t_range='for t in time.I', name='conversion', parent=self)
+
         if isinstance(elec_to_heat_ratio, int) or isinstance(elec_to_heat_ratio, float):
-            self.conversion = DynamicConstraint(
-                exp_t='{0}_p_out[t] == {1} * {2}_p_in[t]'.format(self.heat_production_unit.name,
-                                                                 elec_to_heat_ratio,
-                                                                 self.elec_consumption_unit.name),
-                t_range='for t in time.I', name='conversion', parent=self)
+            if elec_to_heat_ratio >= 1:
+                self.power_flow = DynamicConstraint(exp_t='{0}_p_out[t] == {1}_p_in[t] + {2}_p_in[t]'
+                                                    .format(self.heat_production_unit.name,
+                                                            self.heat_consumption_unit.name,
+                                                            self.elec_consumption_unit.name), t_range='for t in time.I',
+                                                    name='power_flow', parent=self)
+            else:
+                pass
 
         elif len(elec_to_heat_ratio) == self.time_length:
+            # TODO : Check if >= 1
             self.conversion = DynamicConstraint(
                 exp_t='{0}_p_out[t] == {1}[t] * {2}_p_in[t]'.format(self.heat_production_unit.name,
                                                                     elec_to_heat_ratio,
