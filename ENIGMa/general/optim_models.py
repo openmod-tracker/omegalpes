@@ -152,7 +152,7 @@ class OptimisationModel(LpProblem):
                     loop_exp += '\t\tself += eval(cst.exp_t), newCst + "_" + str(t)\n'
                     loop_exp += '\texcept TypeError:\n'
                     loop_exp += "\t\t Warning('Possible error')"
-                    exec (loop_exp)
+                    exec(loop_exp)
 
                 else:
                     try:
@@ -183,10 +183,20 @@ class OptimisationModel(LpProblem):
         for unit in units:
             if self.verbose:
                 print(('\n### Adding Unit {0} to the model {1}'.format(unit.name, self.name)))
+            self.addSubUnit(time, unit)
             self.addVar(unit)
             self.addCst(time, unit)
             self.addObj(time, unit)
             self.units[unit.name] = unit
+
+    def addSubUnit(self, time, unit):
+        for key in list(unit.__dict__.keys()):
+            sub = getattr(unit, key)
+            if isinstance(sub, Unit):
+                self.addVar(sub)
+                self.addCst(time, sub)
+                self.addObj(time, sub)
+                self.units[sub.name] = sub
 
     def addNode(self, time, *nodes):
         # TODO : function to check
