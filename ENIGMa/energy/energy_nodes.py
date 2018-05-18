@@ -6,14 +6,14 @@ Models for energy transmission between production, consumption, conversion and s
     - For more advanced and detailed modeling, energy networks will be applied.
 """
 
-from ..general.optim_elements import Quantity, Constraint, Objective
-from ..general.units import Unit
 from .units.consumption_units import ConsumptionUnit
 from .units.conversion_units import ConversionUnit
 from .units.energy_units import EnergyUnit
 from .units.production_units import ProductionUnit
 from .units.storage_units import StorageUnit
 from ..energy.io.poles import Epole
+from ..general.optim_elements import Quantity, Constraint, DynamicConstraint
+from ..general.units import Unit
 
 
 class EnergyNode(Unit):
@@ -98,7 +98,7 @@ class EnergyNode(Unit):
             self._connected_nodes.append(node)
             node._connected_nodes.append(self)
 
-            self._poles.list.append(Epole(p=energy_export, sens='in', energy_type=node._energy_type))
+            self._poles_list.append(Epole(p=energy_export, sens='in', energy_type=node._energy_type))
 
     def _import_from_node(self, node, energy_export):
         # time = node.time
@@ -110,16 +110,15 @@ class EnergyNode(Unit):
 
         # Set the energy import equal to the energy export from the source node
         c_name = 'import_export_{0}_{1}'.format(node.name, self.name)
-        import_export = Constraint(exp='{0}_energy_export_to_{1}[t] == {1}_energy_import_from_{0}[t] for t in time.I'
-                                   .format(node.name, self.name), name=c_name)
+        import_export = DynamicConstraint(exp_t='{0}_energy_export_to_{1}[t] == {1}_energy_import_from_{0}[t]'
+                                          .format(node.name, self.name), t_range='for t in time.I', name=c_name)
         setattr(self, c_name, import_export)
 
         self._imports.append(energy_import)
         # self._imports.append(energy_export)
 
-
         # self._poles.list.append(Epole(p=energy_import, sens='out', energy_type=node._energy_type))
-        self._poles.list.append(Epole(p=energy_export, sens='out', energy_type=self._energy_type))
+        self._poles_list.append(Epole(p=energy_export, sens='out', energy_type=self._energy_type))
 
     def calc_energy_flux(self, model):
         # self._model.addVar(self)
