@@ -122,6 +122,9 @@ class ProductionUnit(EnergyUnit):
         self.minimize_starting_cost()
         self.minimize_operating_cost()
 
+    def minimize_production(self):
+        self.min_production = Objective(name='min_production', exp='lpSum({0}_p_out[t] for t in time.I)'
+                                        .format(self.name), parent=self)
 
 class FixedProductionUnit(ProductionUnit):
     """
