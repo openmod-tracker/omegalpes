@@ -29,7 +29,7 @@ class ProductionUnit(EnergyUnit):
                                            format(self.name), t_range='for t in time.I')
 
         self.p_max = DynamicConstraint(name='p_max', exp_t='{0}_u[t] * {1} - {0}_p_out[t] >= 0'.
-                                       format(self.name, self.pmax_out), t_range='for t in time.I')
+                                       format(self.name, pmax), t_range='for t in time.I')
 
         # Add CO2 emissions from production
         if CO2_out is not None:
@@ -72,10 +72,21 @@ class ProductionUnit(EnergyUnit):
                                                                           'production unit', lb=0,
                                        vlen=self.time.LEN, parent=self)
 
-        self.calc_operating_cost = DynamicConstraint(name='calc_operating_cost', exp_t='{0}_operating_cost[t] == {1} * '
-                                                                                       '{0}_p_out[t]'.format(self.name,
-                                                                                                             op_cost),
-                                                     t_range='for t in time.I', parent=self)
+        if isinstance(op_cost, int) or isinstance(op_cost, float):
+            self.calc_operating_cost = DynamicConstraint(name='calc_operating_cost',
+                                                         exp_t='{0}_operating_cost[t] == {1} * '
+                                                               '{0}_p_out[t]'.format(self.name,
+                                                                                     op_cost),
+                                                         t_range='for t in time.I', parent=self)
+        elif isinstance(op_cost, list):
+            if len(op_cost) != self.time.LEN:
+                raise IndexError("Your operating cost should be the size of the time period.")
+            else:
+                self.calc_operating_cost = DynamicConstraint(name='calc_operating_cost',
+                                                             exp_t='{0}_operating_cost[t] == {1}[t] * '
+                                                                   '{0}_p_out[t]'.format(self.name,
+                                                                                         op_cost),
+                                                             t_range='for t in time.I', parent=self)
 
     def _calc_CO2_emissions(self, CO2_out):
         self.CO2_emission = Quantity(name='CO2_emission', vlen=self.time.LEN, parent=self)
@@ -131,7 +142,7 @@ class FixedProductionUnit(ProductionUnit):
         ProductionUnit.__init__(self, time=time, name=name, energy_type=energy_type, p=p, owner=owner,
                                 starting_cost=starting_cost, operating_cost=operating_cost)
 
-        if not p:
+        if p is None:
             raise ValueError("You have to define the production profile (p) for the FixedProductionUnit !")
 
 
@@ -155,6 +166,83 @@ class VariableProductionUnit(ProductionUnit):
                  operating_cost=None):
         ProductionUnit.__init__(self, time=time, name=name, pmin=pmin, pmax=pmax, energy_type=energy_type,
                                 owner=owner, starting_cost=starting_cost, operating_cost=operating_cost)
+
+
+class PeriodicalProductionUnit(VariableProductionUnit):
+    """
+    **Description**
+        - Variable production unit producing by cycles
+
+    **Example**
+        - A production unit always produces during 5 consecutive hours and works 10 times during the time period
+            * period_length = 5
+            * period_nb = 10
+    """
+
+    def __init__(self, time, name='PPU1', pmin=0, pmax=None, period_length=1, period_nb_min=1, period_nb_max=None,
+                 energy_type=None, owner=None, starting_cost=None, operating_cost=None):
+
+        VariableProductionUnit.__init__(self, time, name, pmin, pmax, energy_type, owner, starting_cost, operating_cost)
+
+        # Values according to time steps
+        if time.step == 'hour':
+            time_window = 'range(t, t + {0})'.format(period_length)
+            time_window_large = 'range(t, t + 1 + {0})'.format(period_length)
+            period_length = period_length
+        else:
+            # TODO : Adapt for other time steps
+            pass
+
+        # Add a binary variable "is_a_period", 0: not a period start, 1: a period start
+        self.is_a_period = Quantity(name='is_a_period', vlen=time.LEN, vtype=LpBinary, parent=self)
+
+        # Add constraint(s) to fix the number of periods
+        self.set_min_periods_nb = Constraint(exp='lpSum({0}_is_a_period[t] for t in time.I) >= {1}'
+                                             .format(self.name, period_nb_min), name='set_min_periods_nb')
+
+        # Add a constraint for the minimal operation time
+        self.set_min_operation_time = Constraint(exp='lpSum({0}_u[t] for t in time.I) >= lpSum({0}_is_a_period[t] '
+                                                     'for t in time.I) * {1}'.format(self.name, period_length),
+                                                 name='set_min_operation_time')
+
+        if period_nb_max:
+            self.set_max_periods_nb = Constraint(exp='lpSum({0}_is_a_period[t] for t in time.I) <= {1}'
+                                                 .format(self.name, period_nb_max), name='set_max_periods_nb')
+
+            # Add a constraint for the maximal operation time
+            self.set_max_operation_time = Constraint(exp='lpSum({0}_u[t] for t in time.I) <= lpSum({0}_is_a_period[t] '
+                                                         'for t in time.I)* {1} '.format(self.name, period_length),
+                                                     name='set_max_operation_time')
+
+        # Add constraint to define when is_a_period has to be set to 0
+        self.def_is_a_period = DynamicConstraint(exp_t='{0} * {1}_is_a_period[t] <= lpSum({1}_u[k] for k in '
+                                                 .format(period_length, self.name) + time_window + ')',
+                                                 t_range='for t in time.I[:-{0}+1]'.format(period_length),
+                                                 name='def_is_a_period', parent=self)
+
+        self.def_is_not_a_period = DynamicConstraint(exp_t='{0}_is_a_period[t] == 0'.format(self.name),
+                                                     t_range='for t in time.I[-{0}+1:]'.format(period_length),
+                                                     name='def_is_not_a_period', parent=self)
+
+        # Add constraint to define when is_a_period has to be set to 1
+        self.def_is_a_period_2 = DynamicConstraint(exp_t='{0} * {1}_is_a_period[t] >= lpSum({1}_u[k] for k in '
+                                                   .format(period_length, self.name) + time_window + ') - {0} + 1 '
+                                                   .format(period_length),
+                                                   t_range='for t in time.I[:-{0}+1]'.format(period_length),
+                                                   name='def_is_a_period_2', parent=self)
+
+        # Add a constraint to avoid periods longer than period_length
+        self.no_longer_period = DynamicConstraint(exp_t='{0} >= lpSum({1}_u[k] for k in '.format(period_length,
+                                                                                                 self.name) +
+                                                        time_window_large + ')', t_range='for t in time.I[:-{0}]'
+                                                  .format(period_length), name='no_longer_period', parent=self)
+
+
+class SquareProductionUnit(PeriodicalProductionUnit):
+    def __init__(self, time, name='SqPU1', pmax=None, period_length=1, period_nb_min=1, period_nb_max=None,
+                 energy_type=None, owner=None, starting_cost=None, operating_cost=None):
+        PeriodicalProductionUnit.__init__(self, time, name, pmax, pmax, period_length, period_nb_min, period_nb_max,
+                                          energy_type, owner, starting_cost, operating_cost)
 
 
 class HeatProdUnit(ProductionUnit):
