@@ -24,12 +24,12 @@ class EnergyUnit(Unit):
 
         # Minimal and maximal values
         self.pmin_in = pmin_in
-        if pmax_in:
+        if pmax_in is not None:
             self.pmax_in = pmax_in
         else:
             self.pmax_in = 1e+100
         self.pmin_out = pmin_out
-        if pmax_out:
+        if pmax_out is not None:
             self.pmax_out = pmax_out
         else:
             self.pmax_out = 1e+100
@@ -89,7 +89,7 @@ class EnergyUnit(Unit):
                     raise ValueError("P_in should be positive.")
         else:
             self.p_in = Quantity(name='p_in', description='instantaneous demand of the energy unit',
-                                 lb=self.pmin_in, ub=self.pmax_in, vlen=self.time.LEN, unit='kW', parent=self)
+                                 lb=0, ub=self.pmax_in, vlen=self.time.LEN, unit='kW', parent=self)
 
         self.e_in = Quantity(name='e_in', description='total energy consumed by the energy unit', opt=True,
                              lb=0, vlen=1, unit='kWh', parent=self)
@@ -130,7 +130,7 @@ class EnergyUnit(Unit):
 
         else:
             self.p_out = Quantity(name='p_out', description='instantaneous production of the energy unit',
-                                  lb=self.pmin_out, ub=self.pmax_out, vlen=self.time.LEN, unit='kW', parent=self)
+                                  lb=0, ub=self.pmax_out, vlen=self.time.LEN, unit='kW', parent=self)
 
         self.e_out = Quantity(name='e_out', description='total energy produced by the energy unit', opt=True,
                               lb=0, vlen=1, unit='kWh', parent=self)
