@@ -144,16 +144,16 @@ class ThermoclineStorage(StorageUnit):
 
         self.def_is_SOC_max_inf = DynamicConstraint(name='def_is_SOC_max_inf',
                                                     exp_t='{0}_emax * {0}_is_SOC_max[t] >= ({0}_e[t] - {0}_emax + {1})'.
-                                                    format(self.name, epsilon), t_range='for t in time.I[:-1]',
+                                                    format(self.name, epsilon), t_range='for t in time.I',
                                                     parent=self)
 
         self.def_is_SOC_max_sup = DynamicConstraint(name='def_is_SOC_max_sup',
                                                     exp_t='{0}_emax * {0}_is_SOC_max[t] <= {0}_e[t]'.
-                                                    format(self.name), t_range='for t in time.I[:-1]', parent=self)
+                                                    format(self.name), t_range='for t in time.I', parent=self)
 
         # The state of charge always has to be more than SOC_min
         self.set_SOC_min = DynamicConstraint(name='set_SOC_min',
-                                             exp_t='{0}_e[t] => {1}*{0}_emax'.format(self.name, SOC_min),
+                                             exp_t='{0}_e[t] >= {1} * {0}_emax'.format(self.name, SOC_min),
                                              t_range='for t in time.I', parent=self)
 
         # The SOC has to be at least one time at SOC_max during 5 days
@@ -176,14 +176,15 @@ class ThermoclineStorage(StorageUnit):
             if t % Tcycl == 0 and t != 0:
                 self.cycl_index1 += [t]
                 self.cycl_index2 += range(t, t + 24 * ts_fact)
-                self.op_days_index = [t for t in time.I not in self.cycl_index2]
+
+        self.op_days_index = [t for t in time.I if t not in self.cycl_index2]
 
         # TODO : Check index_qui_va_bien ;)
         index_qui_va_bien = Tcycl * ts_fact
         self.force_SOC_max = DynamicConstraint(name='force_SOC_max',
-                                               exp_t='lpSum({0}_is_SOC_max[t] for t in range(k-{1}, k)) >= 1'
+                                               exp_t='lpSum({0}_is_SOC_max[k] for k in range(t-{1}+1, t)) >= 1'
                                                .format(self.name, index_qui_va_bien),
-                                               t_range='for k in time.I[{0};-1]'.format(index_qui_va_bien), parent=self)
+                                               t_range='for t in time.I[{0}:]'.format(index_qui_va_bien), parent=self)
 
 
 class PreviousThermoclineStorage(StorageUnit):
@@ -215,7 +216,6 @@ class PreviousThermoclineStorage(StorageUnit):
         # self.SOC_max = Quantity(name='SOC_max', opt=True, vlen=time.LEN, vtype=LpBinary,
         #                       description='indicates if the storage is fully charged 0:No 1:Yes', parent=self)
 
-
         # Is charging only if it is working and cannot discharge
         self.is_ch = Quantity(name='is_ch', opt=True, vlen=time.LEN, vtype=LpBinary,
                               description='indicates if the storage is charging 0:No 1:Yes', parent=self)
@@ -228,19 +228,19 @@ class PreviousThermoclineStorage(StorageUnit):
                              description='The energy storage has already reached emax for a cycling process, but is not'
                                          ' below or equal to high_SOC 0:No 1:Yes', parent=self)
 
-        #Definition of ts_fact : index factor depending on the time step
+        # Definition of ts_fact : index factor depending on the time step
         if time.step == 'hour':
-            ts_fact=1
+            ts_fact = 1
         elif time.step == 'half_hour':
-            ts_fact=2
+            ts_fact = 2
         elif time.step == 'ten_minutes':
-            ts_fact=6
+            ts_fact = 6
 
-        #Definition of cycl_index, an index including every cycling time over time.I, depending on Tcyle
-        self.cycl_index1 = [] #index of the first hours of each cycling days
-        self.cycl_index2 = [] #index including the timesteps of the days at which the storage must cycle
+        # Definition of cycl_index, an index including every cycling time over time.I, depending on Tcyle
+        self.cycl_index1 = []  # index of the first hours of each cycling days
+        self.cycl_index2 = []  # index including the timesteps of the days at which the storage must cycle
         # self.cycl_index3 = [] #index gathering timesteps of cycl_index1 day by day
-        self.op_days_index=[]#operation days index : index including the timesteps of the days at which the storage must
+        self.op_days_index = []  # operation days index : index including the timesteps of the days at which the storage must
         # not cycle
         for t in time.I:
             if t % Tcycl == 0 and t != 0:
@@ -267,12 +267,13 @@ class PreviousThermoclineStorage(StorageUnit):
 
         # Maximum state of charge definition
         self.def_SOC_max_inf = DynamicConstraint(name='def_SOC_max_inf',
-                                                 exp_t='{0}_SOC_max[t] >= ({0}_e[t]-{0}_emax+1)/{0}_emax'.
+                                                 exp_t='{0}_emax * {0}_SOC_max[t] >= ({0}_e[t]-{0}_emax+1)'.
                                                  format(self.name), t_range='for t in time.I[:-1]', parent=self)
 
         self.def_SOC_max_sup = DynamicConstraint(name='def_SOC_max_sup',
-                                                 exp_t='{0}_SOC_max[t] <= {0}_e[t]/{0}_emax'.
+                                                 exp_t='{0}_emax * {0}_SOC_max[t] <= {0}_e[t]'.
                                                  format(self.name), t_range='for t in time.I[:-1]', parent=self)
+
         # The thermocline has to be evacuated depending on Tcycle, by setting at least one time the SOC = SOC_max
         self.SOC_max_for_thermocline = DynamicConstraint(name='SOC_max_for_thermocline',
                                                          exp_t='lpSum({0}_SOC_max[t]>=1 for t in range(k, k+24)'
