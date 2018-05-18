@@ -5,23 +5,22 @@
 """
 
 from pulp import *
-from ENIGMa.general.optim_models import OptimisationModel
-from ENIGMa.general.optim_elements import ExternalConstraint
-from ENIGMa.general.time import TimeUnit
-from ENIGMa.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
-from ENIGMa.energy.units.storage_units import ThermoclineStorage
-from ENIGMa.energy.units.conversion_units import ConversionUnit, HeatPump
-from ENIGMa.energy.units.production_units import ProductionUnit
-from ENIGMa.energy.energy_nodes import EnergyNode
-from ENIGMa.general.optim_models import DynamicConstraint, Objective
-from .load_forecast.load_forecast import consumption_forecast
 
+from ENIGMa.energy.energy_nodes import EnergyNode
+from ENIGMa.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
+from ENIGMa.energy.units.conversion_units_new import ElectricalToHeatConversionUnit, HeatPump
+from ENIGMa.energy.units.production_units import ProductionUnit
+from ENIGMa.energy.units.storage_units import ThermoclineStorage
+from ENIGMa.examples.load_forecast.load_forecast import consumption_forecast
+from ENIGMa.general.optim_models import OptimisationModel
+from ENIGMa.general.time import TimeUnit
+from ENIGMa.general.utils import plotQuantity, plt
 
 ## PARAMETERS ##
 storage_config = 1
 
 lncmi_pmax = 24000
-e_lncmi = 1400
+e_lncmi = 14000000 / 52
 max_dissip_power = 12000
 
 
@@ -29,62 +28,97 @@ max_dissip_power = 12000
 model = OptimisationModel(name='lncmi_model')
 time = TimeUnit(TBEG='16/04', TEND='22/04', step='hour', year=2018)
 
+# LNCMI CREATION
 # Create the LNCMI
-lncmi = ConversionUnit(time, 'lncmi', pmax_in=lncmi_pmax, energy_type_in='Electrical', energy_type_out='Heat',
-                       efficiency=0.85)
-lncmi.set_energy_limits_on_time_period(e_min=e_lncmi, e_max=e_lncmi, sens='in')
+lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_elec=24000, pmax_in_heat=1, elec_to_heat_ratio=0.85)
+lncmi.elec_consumption_unit.set_energy_on_time_period(e_value=e_lncmi, sens='in')
 
 # Create units for heat dissipation and export from the LNCMI
 dissipation = VariableConsumptionUnit(time, 'dissipation', pmax=max_dissip_power, energy_type='Heat')
-export = VariableConsumptionUnit(time, 'export', energy_type='Heat')
 
-# Create the district heat load
-heat_load = consumption_forecast()
-
-district_heat_load = FixedConsumptionUnit(time, 'district_heat_load', p=heat_load, energy_type='Heat')
-
+# STORAGE SYSTEMS CREATION
 # Storage configurations
 if storage_config == 1:
-    pc_max = 2000
-    emax = 10000
+    pc_max_1 = 2000
+    pd_max_1 = pc_max_1
+    emax_1 = 10000
+
+    pc_max_2 = 2000
+    pd_max_2 = pc_max_2
+    emax_2 = 10000
+
 elif storage_config == 2:
-    pc_max = 5000
-    emax = 20000
+    pc_max_1 = 5000
+    pd_max_1 = pc_max_1
+    emax_1 = 20000
+
+    pc_max_2 = 2000
+    pd_max_2 = pc_max_2
+    emax_2 = 10000
+
 elif storage_config == 3:
-    pc_max = 10000
-    emax = 30000
+    pc_max_1 = 10000
+    pd_max_1 = pc_max_1
+    emax_1 = 30000
+
+    pc_max_2 = 2000
+    pd_max_2 = pc_max_2
+    emax_2 = 10000
+
 else:
     raise ValueError("The storage configuration should be 1, 2 or 3 and is set to {0}".format(storage_config))
 
-# Create the thermocline storage
-thermocline_storage = ThermoclineStorage(time, 'thermocline_storage', pc_max=pc_max, pd_max=pc_max, emax=emax,
-                                         high_SOC=0.8)
+# Create the first Thermocline storage (LNCMI side)
+thermocline_storage_1 = ThermoclineStorage(time, 'thermocline_storage_1', pc_max=pc_max_1, pd_max=pd_max_1, emax=emax_1)
 
+# Create the second Thermocline storage (consumption side)
+thermocline_storage_2 = ThermoclineStorage(time, 'thermocline_storage_2', pc_max=pc_max_2, pd_max=pd_max_2, emax=emax_2)
+
+# HEAT PUMP CREATION
 # Create the heat pump
-heat_pump = HeatPump(time, 'Heat_pump', COP=3.25, pmax_in=3638*2/3.25)
-# heat_pump._setattr('export_through_heat_pump', DynamicConstraint('Heat_pump_p_out[t] == export_p_in[t]'))
+heat_pump = HeatPump(time, 'heat_pump', COP=3.25, pmax_in_elec=3638 * 2 / 3.25)
 
+# DISTRICT HEAT LOAD CREATION
+# Create the district heat load
+heat_load = consumption_forecast()
+district_heat_load = FixedConsumptionUnit(time, 'district_heat_load', p=heat_load, energy_type='Heat')
+
+# CCIAG PRODUCTION CREATION
 # Create the heat production plants
 heat_production = ProductionUnit(time, name='heat_production', energy_type='Heat')
 
+# HEAT NODES CREATION
 # Create the heat node for the energy flows
-heat_node_before_heat_pump = EnergyNode(time, 'heat_node_before_hp', energy_type='Heat')
-heat_node_after_heat_pump = EnergyNode(time, 'heat_node_after_hp', energy_type='Heat')
+heat_node_bef_valve_1 = EnergyNode(time, 'heat_node_bef_valve_1', energy_type='Heat')
+heat_node_aft_valve_1 = EnergyNode(time, 'heat_node_aft_valve_1', energy_type='Heat')
+heat_node_bef_valve_2 = EnergyNode(time, 'heat_node_bef_valve_2', energy_type='Heat')
+heat_node_aft_valve_2 = EnergyNode(time, 'heat_node_aft_valve_2', energy_type='Heat')
 
-# Add the energy node to the model
-heat_node_before_heat_pump.connect_units(lncmi, thermocline_storage, dissipation, export)
-heat_node_after_heat_pump.connect_units(heat_production, heat_pump, district_heat_load)
-model.addNode(time, heat_node_before_heat_pump, heat_node_after_heat_pump)
+# Connect units to the nodes
+heat_node_bef_valve_1.connect_units(lncmi.heat_production_unit, dissipation)
+heat_node_bef_valve_1.export_to_node(heat_node_aft_valve_1)  # Export after the valve 1
+heat_node_aft_valve_1.connect_units(thermocline_storage_1, heat_pump.heat_consumption_unit)
+
+heat_node_bef_valve_2.connect_units(heat_pump.heat_production_unit, thermocline_storage_2)
+heat_node_bef_valve_2.export_to_node(heat_node_aft_valve_2)  # Export after the valve 2
+heat_node_aft_valve_2.connect_units(heat_production, district_heat_load)
+
+# OBJECTIVE CREATION
+# Objective : Minimize the part of the heat load covered by the heat production plants
+heat_production.minimize_production()
+
+# ADD ALL UNITS TO THE OPTIMIZATION MODEL
+model.addUnit(time, lncmi, heat_pump)
+model.addNode(time, heat_node_bef_valve_1, heat_node_aft_valve_1, heat_node_bef_valve_2, heat_node_aft_valve_2)
 
 # Constraints :
 # Definition of the Isere temperature constraint :
 #TODO : définir le vecteur T_Drac, les constantes m_flow_Drac et Cp_H2O, et les différentes puissances impliquées.
-isere_temp_constr = ExternalConstraint(name='isere_temp_constr',
-                                    exp_t='T_Drac+(P_LNCMI_OUT[t]-P_PAC_in_th[t]-P_sto_in[t])/(m_flow_Drac*Cp_H2O)<=29',
-                                    t_range='for t in time.I[:-1]', parent=None)
-# Objective : Minimize the part of the heat load covered by the heat production plants
-model.setObjective(Objective("heat_production_e_out"))
+# isere_temp_constr = ExternalConstraint(name='isere_temp_constr',
+#                                     exp_t='T_Drac+(P_LNCMI_OUT[t]-P_PAC_in_th[t]-P_sto_in[t])/(m_flow_Drac*Cp_H2O)<=29',
+#                                     t_range='for t in time.I[:-1]', parent=None)
 
+# RUN OPTIMIZATION
 # Optimization process
 model.writeLP('optim_models\lncmi_study_case.lp')
 print("\n - - - - - RUN OPTIMIZATION - - - - - ")
@@ -94,7 +128,40 @@ model.updateUnits()
 # Print results
 if LpStatus[model.status] == 'Optimal':
     print("\n - - - - - OPTIMIZATION RESULTS - - - - - ")
-    print("{0} % of the load comes from the LNCMI".format(export.e_in/district_heat_load.e_in*100))
+    print('District consumption during the year = ', district_heat_load.e_in, 'kWh.')
+    print('LNMCI consumption = ', lncmi.elec_consumption_unit.e_in)
+    print('CCIAG production = ', heat_production.e_out)
+    print("{0} % of the load comes from the LNCMI".format(round(lncmi.heat_production_unit.e_out.value /
+                                                                district_heat_load.e_in.value * 100)))
+
+    # Show the graph
+    fig = plt.figure()
+    ax = plt.axes()
+    legend = []
+
+    plotQuantity(time, district_heat_load.p_in, fig, ax)
+    legend += ['District heat consumption']
+
+    plotQuantity(time, heat_production.p_out, fig, ax)
+    legend += ['CCIAG heat production']
+
+    plotQuantity(time, heat_pump.heat_production_unit.p_out, fig, ax)
+    legend += ['Heat delivered by the heat pump']
+
+    plotQuantity(time, thermocline_storage_1.p, fig, ax)
+    legend += ['Thermocline 1']
+
+    plotQuantity(time, thermocline_storage_2.p, fig, ax)
+    legend += ['Thermocline 2']
+
+    plotQuantity(time, heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1, fig, ax)
+    legend += ['Recycled heat from the LNCMI']
+
+    plotQuantity(time, lncmi.heat_production_unit.p_out, fig, ax)
+    legend += ['LNCMI heat production']
+
+    plt.legend(legend)
+    plt.show()
 
 elif LpStatus[model.status] == 'Infeasible':
     print("Sorry, the problem is infeasible !")

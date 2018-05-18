@@ -25,8 +25,7 @@ def consumption_forecast(*args):
         day_type = ['working', 'working', 'working', 'working', 'working', 'non_working', 'non_working']
 
     # Temperature profile forecast from a file : week_temperature_forecast
-    T = read_temperature_profile("D:/09- Outil optimisation/02-Version_test/OpenSourceDeveloppement/ENIGMa/"
-                                 "examples/load_forecast/w_temperature_forecast.txt")
+    T = read_temperature_profile("load_forecast/w_temperature_forecast.txt")
 
     for day in range(nb_days):
         if day_type[day] == 'working':
@@ -42,13 +41,13 @@ def consumption_forecast(*args):
 
 
 def read_temperature_profile(file_name):
-    #file_name = 'w_temperature_forecast.txt'    # Temperature forecasts in a file
+    # file_name = 'w_temperature_forecast.txt'    # Temperature forecasts in a file
     temperature = open(file_name, "r")
 
     temp_profile = []
-    for line in range(24*7+1):
+    for line in range(24 * 7 + 1):
         temp_profile.append(float(temperature.readline()))
 
-    #temp_profile = [float(temperature.realine()) for line in range(24*7+1)]
+    # temp_profile = [float(temperature.realine()) for line in range(24*7+1)]
 
     return temp_profile
