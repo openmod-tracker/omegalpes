@@ -18,11 +18,9 @@ from ENIGMa.general.utils import plotQuantity, plt
 
 ## PARAMETERS ##
 storage_config = 1
-
 lncmi_pmax = 24000
 e_lncmi = 14000000 / 52
-max_dissip_power = 12000
-
+cciag_pmax = 2000
 
 # Create an empty model
 model = OptimisationModel(name='lncmi_model')
@@ -34,6 +32,17 @@ lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_elec=24000, pmax_i
 lncmi.elec_consumption_unit.set_energy_on_time_period(e_value=e_lncmi, sens='in')
 
 # Create units for heat dissipation and export from the LNCMI
+
+# TODO : Change the text file with temperatures of the Drac river, change the value of flow and check equations
+drac_temp_file = open("data/drac_temp", "r")  # Import Drac temperatures
+isere_max_temp = 29
+rho = 998.30  # Water density at 20 °C [kg·m-3]
+cp = 4185.5  # Water specific heat at 15°C [J·kg-1·K-1]
+cp /= 3600  # Water specific heat at 15°C [Wh·kg-1·K-1]
+flow = 0.01  # Water flow [m3.s-1]
+# magnet_temp = 35      # Temperature of water out of lncmi magnets [°C]
+
+max_dissip_power = [rho * cp * flow * (isere_max_temp - float(temp)) for temp in drac_temp_file]
 dissipation = VariableConsumptionUnit(time, 'dissipation', pmax=max_dissip_power, energy_type='Heat')
 
 # STORAGE SYSTEMS CREATION
@@ -85,7 +94,7 @@ district_heat_load = FixedConsumptionUnit(time, 'district_heat_load', p=heat_loa
 
 # CCIAG PRODUCTION CREATION
 # Create the heat production plants
-heat_production = ProductionUnit(time, name='heat_production', energy_type='Heat')
+heat_production = ProductionUnit(time, name='heat_production', energy_type='Heat', pmax=cciag_pmax)
 
 # HEAT NODES CREATION
 # Create the heat node for the energy flows
@@ -145,8 +154,8 @@ if LpStatus[model.status] == 'Optimal':
     plotQuantity(time, heat_production.p_out, fig, ax)
     legend += ['CCIAG heat production']
 
-    plotQuantity(time, heat_pump.heat_production_unit.p_out, fig, ax)
-    legend += ['Heat delivered by the heat pump']
+    # plotQuantity(time, heat_pump.heat_production_unit.p_out, fig, ax)
+    # legend += ['Heat delivered by the heat pump']
 
     plotQuantity(time, thermocline_storage_1.p, fig, ax)
     legend += ['Thermocline 1']
@@ -154,8 +163,8 @@ if LpStatus[model.status] == 'Optimal':
     plotQuantity(time, thermocline_storage_2.p, fig, ax)
     legend += ['Thermocline 2']
 
-    plotQuantity(time, heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1, fig, ax)
-    legend += ['Recycled heat from the LNCMI']
+    # plotQuantity(time, heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1, fig, ax)
+    # legend += ['Recycled heat from the LNCMI']
 
     plotQuantity(time, lncmi.heat_production_unit.p_out, fig, ax)
     legend += ['LNCMI heat production']
