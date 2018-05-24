@@ -18,31 +18,32 @@ from ENIGMa.general.utils import plotQuantity, plt
 
 ## PARAMETERS ##
 storage_config = 1
+ILL_ON = True  # ILL in operation or not
 lncmi_pmax = 24000
-e_lncmi = 14000000 / 52
-cciag_pmax = 2000
+e_lncmi = 14000000 / 52  # énergie fatale produite par le LNCMI sur une semaine (par an /52)
+cciag_pmax = 2000  # quelle limite pour la CCIAG?
 
-# Create an empty model
+# Creating an empty model
 model = OptimisationModel(name='lncmi_model')
 time = TimeUnit(TBEG='16/04', TEND='22/04', step='hour', year=2018)
 
 # LNCMI CREATION
-# Create the LNCMI
+# Creating the LNCMI unit
 lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_elec=24000, pmax_in_heat=1, elec_to_heat_ratio=0.85)
 lncmi.elec_consumption_unit.set_energy_on_time_period(e_value=e_lncmi, sens='in')
 
-# Create units for heat dissipation and export from the LNCMI
-
-# TODO : Change the text file with temperatures of the Drac river, change the value of flow and check equations
-drac_temp_file = open("data/drac_temp", "r")  # Import Drac temperatures
+# Creating unit for heat dissipation from the LNCMI
+drac_temp_file = open("data/drac_temp", "r")  # Import Drac temperatures (hourly temperatures from 16/04/18 to 22/04/18)
 isere_max_temp = 29
 rho = 998.30  # Water density at 20 °C [kg·m-3]
 cp = 4185.5  # Water specific heat at 15°C [J·kg-1·K-1]
 cp /= 3600  # Water specific heat at 15°C [Wh·kg-1·K-1]
-flow = 0.01  # Water flow [m3.s-1]
+max_flow_ILL_ON = 0.5  # Maximum water flow [m3.s-1] when the ILL is in operation (about 4 months a year)
+max_flow_ILL_OFF = 0.556  # Maximum water flow [m3.s-1] when the ILL is not in operation.
+max_flow = max_flow_ILL_ON if ILL_ON else max_flow_ILL_OFF
 # magnet_temp = 35      # Temperature of water out of lncmi magnets [°C]
 
-max_dissip_power = [rho * cp * flow * (isere_max_temp - float(temp)) for temp in drac_temp_file]
+max_dissip_power = [rho * cp * max_flow * (isere_max_temp - float(temp)) for temp in drac_temp_file]
 dissipation = VariableConsumptionUnit(time, 'dissipation', pmax=max_dissip_power, energy_type='Heat')
 
 # STORAGE SYSTEMS CREATION
@@ -54,7 +55,7 @@ if storage_config == 1:
 
     pc_max_2 = 2000
     pd_max_2 = pc_max_2
-    emax_2 = 10000
+    emax_2 = 15000
 
 elif storage_config == 2:
     pc_max_1 = 5000
@@ -63,7 +64,7 @@ elif storage_config == 2:
 
     pc_max_2 = 2000
     pd_max_2 = pc_max_2
-    emax_2 = 10000
+    emax_2 = 15000
 
 elif storage_config == 3:
     pc_max_1 = 10000
@@ -72,7 +73,7 @@ elif storage_config == 3:
 
     pc_max_2 = 2000
     pd_max_2 = pc_max_2
-    emax_2 = 10000
+    emax_2 = 15000
 
 else:
     raise ValueError("The storage configuration should be 1, 2 or 3 and is set to {0}".format(storage_config))
@@ -85,6 +86,7 @@ thermocline_storage_2 = ThermoclineStorage(time, 'thermocline_storage_2', pc_max
 
 # HEAT PUMP CREATION
 # Create the heat pump
+# TODO : Change value of pmax_in_elec
 heat_pump = HeatPump(time, 'heat_pump', COP=3.25, pmax_in_elec=3638 * 2 / 3.25)
 
 # DISTRICT HEAT LOAD CREATION
@@ -121,11 +123,7 @@ model.addUnit(time, lncmi, heat_pump)
 model.addNode(time, heat_node_bef_valve_1, heat_node_aft_valve_1, heat_node_bef_valve_2, heat_node_aft_valve_2)
 
 # Constraints :
-# Definition of the Isere temperature constraint :
-#TODO : définir le vecteur T_Drac, les constantes m_flow_Drac et Cp_H2O, et les différentes puissances impliquées.
-# isere_temp_constr = ExternalConstraint(name='isere_temp_constr',
-#                                     exp_t='T_Drac+(P_LNCMI_OUT[t]-P_PAC_in_th[t]-P_sto_in[t])/(m_flow_Drac*Cp_H2O)<=29',
-#                                     t_range='for t in time.I[:-1]', parent=None)
+# TODO : contraintes P>10MW pour valorisation
 
 # RUN OPTIMIZATION
 # Optimization process
