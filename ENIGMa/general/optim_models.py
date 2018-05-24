@@ -42,9 +42,21 @@ class OptimisationModel(LpProblem):
                         print(('Adding variable : {0}'.format(newName)))
                     exec(newName + '={}')
 
-                    cmd = newName + '= LpVariable.dicts(name="' + newName + '", indexs=v.keys(), lowBound=q.lb, ' \
-                                                                            'upBound=q.ub, cat=cat)'
-                    exec (cmd)
+                    if isinstance(q.lb, (int, float)) or q.lb is None:
+                        if isinstance(q.ub, int) or isinstance(q.ub, float) or q.ub is None:
+                            cmd = newName + '= LpVariable.dicts(name="{0}", indexs=v.keys(), lowBound=q.lb, ' \
+                                            'upBound=q.ub, cat=cat)'.format(newName)
+                        elif isinstance(q.ub, list):
+                            cmd = newName + '= LpVariable.dicts(name="{0}", indexs=v.keys(), lowBound=q.lb, ' \
+                                            'upBound=max(q.ub), cat=cat)'.format(newName)
+                    elif isinstance(q.lb, list):
+                        if isinstance(q.ub, int) or isinstance(q.ub, float) or q.ub is None:
+                            cmd = newName + '= LpVariable.dicts(name="{0}", indexs=v.keys(), lowBound=min(q.lb), ' \
+                                            'upBound=q.ub, cat=cat)'.format(newName)
+                        elif isinstance(q.ub, list):
+                            cmd = newName + '= LpVariable.dicts(name="{0}", indexs=v.keys(), lowBound=min(q.lb), ' \
+                                            'upBound=max(q.ub), cat=cat)'.format(newName)
+                    exec(cmd)
 
                 elif isinstance(v, list):
                     if self.verbose:
@@ -54,11 +66,28 @@ class OptimisationModel(LpProblem):
                     for i in range(len(opt)):
                         if opt[i]:
                             var_name = newName + '_{0}'.format(i)
-                            cmd = var_name + '= LpVariable(name="' + var_name +'", lowBound=q.lb, upBound=q.ub, cat=cat)'
-                            exec (cmd)
 
-                        else:  # faire ça en dehors de la boucle en une ligne !
-                            cmd = newName + '[i] = v[i]'
+                            if isinstance(q.lb, (int, float)) or q.lb is None:
+                                if isinstance(q.ub, (int, float)) or q.ub is None:
+                                    cmd = '{0} = LpVariable(name="{0}", lowBound=q.lb, upBound=q.ub, cat=cat)' \
+                                        .format(var_name)
+
+                                elif isinstance(q.ub, list):
+                                    cmd = '{0} = LpVariable(name="{0}", lowBound=q.lb, upBound=max(q.ub), cat=cat)' \
+                                        .format(var_name)
+                                exec(cmd)
+
+                            elif isinstance(q.lb, list):
+                                if isinstance(q.ub, int) or isinstance(q.ub, float):
+                                    cmd = '{0} = LpVariable(name="{0}", lowBound=min(q.lb), upBound=q.ub, cat=cat)' \
+                                        .format(var_name)
+                                elif isinstance(q.ub, list):
+                                    cmd = '{0} = LpVariable(name="{0}", lowBound=min(q.lb), upBound=max(q.ub), ' \
+                                          'cat=cat)'.format(var_name)
+                                exec(cmd)
+
+                        else:
+                            cmd = "{0}[i] = v[i]".format(newName)
                             exec(cmd)
 
                 elif isinstance(v, np.ndarray):
@@ -69,9 +98,10 @@ class OptimisationModel(LpProblem):
                                 if self.verbose:
                                     print(('Adding variable : {0}[{1}]'.format(newName, i)))
                                 var_name = newName + '_{0}'.format(i)
-                                cmd_1 = var_name + '= LpVariable(name="' + var_name + '", lowBound=q.lb, upBound=q.ub, cat=cat)'
+                                cmd_1 = '{0} = LpVariable(name="{0}", lowBound=q.lb, upBound=q.ub, cat=cat)' \
+                                    .format(var_name)
                                 exec(cmd_1)
-                                cmd = newName + '[i] = LpProblem.addVariable(self,' + var_name + ')'
+                                cmd = '{0}[i] = LpProblem.addVariable(self,' + var_name + ')'.format(newName)
                                 exec(cmd)
                             else:
                                 if self.verbose:
@@ -87,7 +117,8 @@ class OptimisationModel(LpProblem):
                                     if self.verbose:
                                         print(('Adding variable : {0}[{1},{2}]'.format(newName, i, j)))
                                     var_name = newName + '_{0}_{1}'.format(i, j)
-                                    cmd = var_name + '= LpVariable(name="' + var_name + '", lowBound=q.lb, upBound=q.ub, cat=cat)'
+                                    cmd = '{0} = LpVariable(name="{0}", lowBound=q.lb, upBound=q.ub, cat=cat)' \
+                                        .format(var_name)
                                     exec(cmd)
                                 else:
                                     if self.verbose:
@@ -104,8 +135,8 @@ class OptimisationModel(LpProblem):
                                         if self.verbose:
                                             print(('Adding variable : {0}[{1},{2},{3}]'.format(newName, i, j, k)))
                                         var_name = newName + '_{0}_{1}_{2}'.format(i, j, k)
-                                        cmd = var_name + '= LpVariable(name=' + var_name + '", lowBound=q.lb, upBound=q.ub, ' \
-                                                                                           'cat=cat)'
+                                        cmd = '{0} = LpVariable(name= "{0}", lowBound=q.lb, upBound=q.ub, ' \
+                                              'cat=cat)'.format(var_name)
                                         exec(cmd)
 
                                     else:
@@ -134,8 +165,6 @@ class OptimisationModel(LpProblem):
                     raise TypeError('Value type of the quantity {0} of unit {1} is unknown'.format(
                         getattr(unit, key).name, unit.name))
 
-                globals()[newName] = eval(newName)
-
                 # Adaptation when the bounds are lists (dynamic)
                 if isinstance(q.lb, list):
                     time = q.parent.time
@@ -145,28 +174,31 @@ class OptimisationModel(LpProblem):
                     if self.verbose:
                         print(('Adding constraint :' + newCst + ', exp = {0}'.format(exp_t)))
 
-                    loop_exp = 'for t in time.I:\n'
-                    loop_exp += '\ttry:\n'
-                    loop_exp += '\t\tself += {0}, newCst + "_" + str(t)\n'.format(exp_t)
-                    loop_exp += '\texcept TypeError:\n'
-                    loop_exp += "\t\t Warning('Possible error')"
-                    exec(loop_exp)
+                    for t in time.I:
+                        try:
+                            self += exp_t, "{0}_{1}".format(newCst, t)
+                        except TypeError:
+                            Warning('Possible error')
+
+                    q.lb = min(q.lb)
 
                 if isinstance(q.ub, list):
                     time = q.parent.time
                     exp_t = '{0}[t] <= {1}[t]'.format(newName, q.ub)
                     newCst = unit.name + '_' + q.name + '_max'
 
-                    loop_exp = 'for t in time.I:\n'
-                    loop_exp += '\ttry:\n'
-                    loop_exp += '\t\tself += {0}, newCst + "_" + str(t)\n'.format(exp_t)
-                    loop_exp += '\texcept TypeError:\n'
-                    loop_exp += "\t\t Warning('Possible error')"
-                    print(loop_exp)
-                    exec(loop_exp)
-
                     if self.verbose:
                         print(('Adding constraint :' + newCst + ', exp = {0}'.format(exp_t)))
+
+                    for t in time.I:
+                        try:
+                            self += exp_t, "{0}_{1}".format(newCst, t)
+                        except TypeError:
+                            Warning('Possible error')
+
+                    q.ub = max(q.ub)
+
+                globals()[newName] = eval(newName)
 
     def addCst(self, time, unit):
         for key in list(unit.__dict__.keys()):
@@ -177,12 +209,12 @@ class OptimisationModel(LpProblem):
 
                 # Print the constraint expression
                 if self.verbose:
-                    print(('Adding constraint :' + newCst + ', exp = {0}'.format(exp)))
+                    print(('Adding constraint : {0} , exp = {1}'.format(newCst, exp)))
 
                 if isinstance(cst, DynamicConstraint):
                     loop_exp = cst.t_range + ':\n'
                     loop_exp += '\ttry:\n'
-                    loop_exp += '\t\tself += eval(cst.exp_t), newCst + "_" + str(t)\n'
+                    loop_exp += '\t\tself += {0}, '.format(cst.exp_t) + "'{0}_{1}'.format(newCst, t)\n"
                     loop_exp += '\texcept TypeError:\n'
                     loop_exp += "\t\t Warning('Possible error')"
                     exec(loop_exp)
@@ -300,6 +332,7 @@ class OptimisationModel(LpProblem):
 
     def updateUnits(self):
         if LpStatus[self.status] == 'Optimal':
+            var_dict = self.variablesDict()
             for u in list(self.units.keys()):
                 print("Updating unit : {0}".format(self.units[u].name))
                 for key in list(self.units[u].__dict__.keys()):
@@ -309,20 +342,17 @@ class OptimisationModel(LpProblem):
                         v = getattr(q, 'value')
                         opt = getattr(q, 'opt')
                         if isinstance(v, (float, int)) and q.opt:
-                            q.value = eval(
-                                'self.variablesDict()["' + self.units[u].name + '_' + q.name + '"].varValue')
+                            q.value = var_dict["{0}_{1}".format(self.units[u].name, q.name)].varValue
                         elif isinstance(v, list):
                             for i in range(len(opt)):
                                 if q.opt[i]:
-                                    q.value[i] = eval(
-                                        'self.variablesDict()["' + self.units[u].name + '_' + q.name + '_' + str(
-                                            i) + '"].varValue')
+                                    q.value[i] = var_dict["{0}_{1}_{2}".format(self.units[u].name, q.name, i)].varValue
                         elif isinstance(v, np.ndarray):
                             if v.ndim == 1:
                                 for i in range(len(opt)):
                                     if q.opt[i]:
-                                        q.value[i] = eval(
-                                            'self.variablesDict()["' + self.units[u].name + '_' + q.name + '_' + str(
+                                        exec('q.value[i] = self.variablesDict()["' + self.units[
+                                            u].name + '_' + q.name + '_' + str(
                                                 i) + '"].varValue')
                             elif v.ndim == 2:
                                 for i in range(len(v)):
@@ -344,11 +374,7 @@ class OptimisationModel(LpProblem):
                             for i in list(v.keys()):
                                 if q.opt[i]:
                                     try:
-                                        q.value[i] = eval(
-                                            'self.variablesDict()["' + self.units[u].name + '_' + q.name + '_' + str(
-                                                i) + '"].varValue')
-                                    except KeyError:
-                                        # When the dynamic begins at t0+1, set the value equals to the value at t+1
-                                        q.value[i] = eval(
-                                            'self.variablesDict()["' + self.units[u].name + '_' + q.name + '_' + str(
-                                                i + 1) + '"].varValue')
+                                        q.value[i] = var_dict["{0}_{1}_{2}"
+                                            .format(self.units[u].name, q.name, i)].varValue
+                                    except:
+                                        KeyError

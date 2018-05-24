@@ -43,7 +43,7 @@ class Quantity:
 
             var0 = Quantity(name = 'STU1', ps = {-1:0}, vlen = 10, opt = True)
             var0
-            <microgrids.general.quantities.Quantitie :      (name:'STU1',
+            <ENIGMa.general.quantities.Quantitie :      (name:'STU1',
             value:{0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0,
             -1: 0}, opt:{0: True, 1: True, 2: True, 3: True, 4: True, 5: True,
             6: True, 7: True, 8: True, 9: True, -1: False}, vlen:10)>
@@ -151,10 +151,10 @@ class Quantity:
 
     def __repr__(self):
         if isinstance(self.opt, bool):
-            return '<microgrids.general.quantity.Quantity : (name:\'{0}\', ' \
+            return '<ENIGMa.general.quantity.Quantity : (name:\'{0}\', ' \
                    'opt:{1}, vlen:{1})> \n'.format(self.name, self.opt, self.vlen)
         else:
-            return '<microgrids.general.quantity.Quantity : (name:\'{0}\', ' \
+            return '<ENIGMa.general.quantity.Quantity : (name:\'{0}\', ' \
                    'opt[0]:{1}, vlen:{1})> \n'.format(
                 self.name, self.opt[0], self.vlen)
 
@@ -249,7 +249,7 @@ class Objective:
 
         Modification of the objective for the simple Thermal Unit::
 
-            from microgrids.units.thermalunits import SimpleThermalUnit
+            from ENIGMa.units.thermalunits import SimpleThermalUnit
             stu1 = SimpleThermalUnit(name='STU1', description = 'a simple thermal unit')
             stu1.cost.active = False  # this deactivate the default cost function
             stu1.cost2 = Objective(name = 'cost',

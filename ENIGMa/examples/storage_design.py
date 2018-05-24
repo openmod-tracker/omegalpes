@@ -56,7 +56,7 @@ mgm.updateUnits()
 
 # Print results
 if LpStatus[mgm.status] == 'Optimal':
-    print ("\n - - - - - OPTIMIZATION RESULTS - - - - - ")
+    print("\n - - - - - OPTIMIZATION RESULTS - - - - - ")
     print(("The optimal storage capacity is {0} kWh".format(storage.emax)))
 
     # Show the graph
