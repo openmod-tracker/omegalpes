@@ -14,7 +14,7 @@ class ProductionUnit(EnergyUnit):
 
         :type CO2_out: int or float or list - CO2 emission in kg/kWh
         """
-        EnergyUnit.__init__(self, time=time, name=name, energy_type=energy_type,
+        EnergyUnit.__init__(self, time=time, name=name, energy_type=energy_type, p_out=p,
                             pmax_in=0, pmin_out=pmin, pmax_out=pmax, owner=owner, Peq_in=None, Peq_out=Peq)
 
         self.u = Quantity(name='u', description='The ProductionUnit is working :1 or not :0', vtype=LpBinary,

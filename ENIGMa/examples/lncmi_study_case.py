@@ -22,6 +22,7 @@ ILL_ON = True  # ILL in operation or not
 lncmi_pmax = 24000
 e_lncmi = 14000000 / 52  # énergie fatale produite par le LNCMI sur une semaine (par an /52)
 cciag_pmax = 2000  # quelle limite pour la CCIAG?
+pmin_for_export = 10000
 
 # Creating an empty model
 model = OptimisationModel(name='lncmi_model')
@@ -107,7 +108,7 @@ heat_node_aft_valve_2 = EnergyNode(time, 'heat_node_aft_valve_2', energy_type='H
 
 # Connect units to the nodes
 heat_node_bef_valve_1.connect_units(lncmi.heat_production_unit, dissipation)
-heat_node_bef_valve_1.export_to_node(heat_node_aft_valve_1)  # Export after the valve 1
+heat_node_bef_valve_1.export_to_node(heat_node_aft_valve_1, export_min=pmin_for_export)  # Export after the valve 1
 heat_node_aft_valve_1.connect_units(thermocline_storage_1, heat_pump.heat_consumption_unit)
 
 heat_node_bef_valve_2.connect_units(heat_pump.heat_production_unit, thermocline_storage_2)

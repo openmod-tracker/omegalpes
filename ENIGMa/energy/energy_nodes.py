@@ -6,6 +6,8 @@ Models for energy transmission between production, consumption, conversion and s
     - For more advanced and detailed modeling, energy networks will be applied.
 """
 
+from pulp import LpBinary
+
 from .units.consumption_units import ConsumptionUnit
 from .units.conversion_units import ConversionUnit
 from .units.energy_units import EnergyUnit
@@ -84,11 +86,21 @@ class EnergyNode(Unit):
                 raise TypeError("The unit {0} to connect to an EnergyNode should be an EnergyUnit and is {1}"
                                 .format(unit.name, type(unit)))
 
-    def export_to_node(self, node):
+    def export_to_node(self, node, export_min=None, export_max=None):
         if node._energy_type == self._energy_type:
             energy_export = Quantity(name='energy_export_to_{0}'.format(node.name), opt=True, lb=0,
-                                     vlen=self.time.LEN, parent=self)
+                                     ub=export_max, vlen=self.time.LEN, parent=self)
+            is_exporting = Quantity(name='is_exporting_to_{0}'.format(node.name),
+                                    description='The node is exporting :1 or not :0',
+                                    vtype=LpBinary, vlen=self.time.LEN, parent=self)
             setattr(self, 'energy_export_to_{0}'.format(node.name), energy_export)
+            setattr(self, 'is_exporting_to_{0}'.format(node.name), is_exporting)
+
+            if isinstance(export_min, (int, float)):
+                set_export_min = DynamicConstraint(exp_t='{0}_is_exporting_to_{1}[t] * {2} <= '
+                                                         '{0}_energy_export_to_{1}[t]'
+                                                   .format(self.name, node.name, export_min))
+                setattr(self, 'set_export_min', set_export_min)
 
             self._exports.append(energy_export)
 
