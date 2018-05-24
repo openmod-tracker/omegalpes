@@ -67,25 +67,25 @@ class ProductionUnit(EnergyUnit):
                                                                                    ' * (1 + {0}_u[t+1] - {0}_u[t])'
                                                    .format(self.name, start_cost), t_range='for t in time.I[:-1]')
 
-    def calc_operating_cost(self, op_cost):
+    def calc_operating_cost(self, op_tariff):
         self.operating_cost = Quantity(name='operating_cost', description='Dynamic cost for the operation of the '
                                                                           'production unit', lb=0,
                                        vlen=self.time.LEN, parent=self)
 
-        if isinstance(op_cost, int) or isinstance(op_cost, float):
+        if isinstance(op_tariff, (int, float)):
             self.calc_operating_cost = DynamicConstraint(name='calc_operating_cost',
                                                          exp_t='{0}_operating_cost[t] == {1} * '
                                                                '{0}_p_out[t]'.format(self.name,
-                                                                                     op_cost),
+                                                                                     op_tariff),
                                                          t_range='for t in time.I', parent=self)
-        elif isinstance(op_cost, list):
-            if len(op_cost) != self.time.LEN:
+        elif isinstance(op_tariff, list):
+            if len(op_tariff) != self.time.LEN:
                 raise IndexError("Your operating cost should be the size of the time period.")
             else:
                 self.calc_operating_cost = DynamicConstraint(name='calc_operating_cost',
                                                              exp_t='{0}_operating_cost[t] == {1}[t] * '
                                                                    '{0}_p_out[t]'.format(self.name,
-                                                                                         op_cost),
+                                                                                         op_tariff),
                                                              t_range='for t in time.I', parent=self)
 
     def _calc_CO2_emissions(self, CO2_out):
