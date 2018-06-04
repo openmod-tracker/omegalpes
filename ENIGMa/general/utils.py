@@ -1,4 +1,6 @@
-# -*- coding: utf-8 -*-
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
 """
 **This  module includes the Utils, display and linearizing tools**
 """
@@ -9,7 +11,32 @@ import numpy as np
 from ..energy.energy_nodes import EnergyNode
 
 
-def plotQuantity(time, q, fig=None, ax=None):
+def draw_pareto(obj_1, obj_2):
+    # Sort the list in ascending order of obj_1
+    obj_values = sorted([[obj_1[i], obj_2[i]] for i in range(len(obj_1))])
+
+    # Start the Pareto frontier with the first value in the sorted list
+    p_front = [obj_values[0]]
+
+    # Loop through the sorted list
+    for pair in obj_values[1:]:
+        if pair[1] <= p_front[-1][1]:  # Look for lower values of Y…
+            p_front.append(pair)  # … and add them to the Pareto frontier
+
+    # Turn resulting pairs back into a list of obj_1 and obj_2
+    p_frontX = [pair[0] for pair in p_front]  # obj_1 on the X-axis
+    p_frontY = [pair[1] for pair in p_front]  # obj_2 on the Y-axis
+
+    # Plot a scatter graph of all results
+    plt.scatter(obj_1, obj_2)
+
+    # Then plot the Pareto frontier on the bottom
+    plt.plot(p_frontX, p_frontY)
+    plt.title('Pareto front')
+    plt.show()
+
+
+def plot_quantity(time, q, fig=None, ax=None):
     """
     **Description**
         function that plots a ENIGMa.general.optim_elements.Quantity
@@ -126,13 +153,17 @@ def plot_energy_mix(node):
     data = []
     legend = []
 
+    fig, ax = plt.subplots()
+    plt.axis('equal')  # Should be a circle
+
     for prod_flux in node._production_flux:
         energy_prod = sum(prod_flux.value.values())
         data.append(energy_prod)
         legend.append(prod_flux.parent.name)
 
-    plt.pie(data, labels=legend, autopct='%1.1f%%')
-    plt.axis('equal')
+    ax.pie(data, labels=legend, autopct='%1.1f%%')
+
+    plt.title('Energy mix of the node {0}'.format(node.name))
     plt.show()
 
 
