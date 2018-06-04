@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
 
-"""
-    This module includes the optimization model formulated in LP or MILP
-        - based on the package PuLP (LpProblem)
-"""
+import logging as lg
 
 import numpy as np
 from pulp import *
@@ -12,23 +10,47 @@ from .optim_elements import Quantity, Constraint, DynamicConstraint, Objective
 from .time import TimeUnit
 from .units import Unit
 from ..energy.io.poles import FluxPole
+from ..general.utils import draw_pareto
+
+"""
+    This module includes the optimization model formulated in LP or MILP
+        - based on the package PuLP (LpProblem)
+"""
 
 
 class OptimisationModel(LpProblem):
-    """
-        This class describes the optimisation model based on the class LpProblem from the PuLP package
-    """
 
     def __init__(self, name='optim_model'):
+        """
+
+        :param name:
+        :type name:
+        :return:
+        :rtype:
+        """
         LpProblem.__init__(self, name)
         self.verbose = 1
         self.objExp = ''
         self.units = {}
 
     def __setattr__(self, nameAtt, valAtt):
+        """
+
+        :param nameAtt:
+        :type nameAtt:
+        :param valAtt:
+        :type valAtt:
+        :return:
+        :rtype:
+        """
         object.__setattr__(self, nameAtt, valAtt)
 
     def addVar(self, unit):
+        """
+
+        :param unit:
+        :type unit:
+        """
         for key in list(unit.__dict__.keys()):
             q = getattr(unit, key)
             if isinstance(q, Quantity):
@@ -39,7 +61,7 @@ class OptimisationModel(LpProblem):
 
                 if isinstance(v, dict):
                     if self.verbose:
-                        print(('Adding variable : {0}'.format(newName)))
+                        print('Adding variable : {0}'.format(newName))
                     exec(newName + '={}')
 
                     if isinstance(q.lb, (int, float)) or q.lb is None:
@@ -201,6 +223,15 @@ class OptimisationModel(LpProblem):
                 globals()[newName] = eval(newName)
 
     def addCst(self, time, unit):
+        """
+
+        :param time:
+        :type time:
+        :param unit:
+        :type unit:
+        :return:
+        :rtype:
+        """
         for key in list(unit.__dict__.keys()):
             cst = getattr(unit, key)
             if isinstance(cst, Constraint) and cst.active:
@@ -226,6 +257,13 @@ class OptimisationModel(LpProblem):
                         Warning('Possible error')
 
     def addObj(self, time, unit):
+        """
+
+        :param time:
+        :type time:
+        :param unit:
+        :type unit:
+        """
         for key in list(unit.__dict__.keys()):
             obj = getattr(unit, key)
             if isinstance(obj, Objective) and obj.active:
@@ -242,6 +280,13 @@ class OptimisationModel(LpProblem):
                 self.objExp = newObjExp
 
     def addUnit(self, time, *units):
+        """
+
+        :param time:
+        :type time:
+        :param units:
+        :type units:
+        """
         if not isinstance(time, TimeUnit):
             raise AttributeError('The first argument should be a TimeUnit instance.')
 
@@ -255,6 +300,13 @@ class OptimisationModel(LpProblem):
             self.units[unit.name] = unit
 
     def addSubUnit(self, time, unit):
+        """
+
+        :param time:
+        :type time:
+        :param unit:
+        :type unit:
+        """
         for key in list(unit.__dict__.keys()):
             sub = getattr(unit, key)
             if isinstance(sub, Unit):
@@ -265,6 +317,13 @@ class OptimisationModel(LpProblem):
 
     def addNode(self, time, *nodes):
         # TODO : function to check
+        """
+
+        :param time:
+        :type time:
+        :param nodes:
+        :type nodes:
+        """
         for node in nodes:
             for unit in node._connected_units:
                 if unit not in list(self.units.values()):  # If unit not already in the model
@@ -275,8 +334,9 @@ class OptimisationModel(LpProblem):
 
             for c_node in node._connected_nodes:
                 if c_node not in nodes:
-                    print(("Warning : {0} is connected to the node {1}, but is not in the list of nodes added to " \
-                           "the optimisation model.".format(c_node.name, node.name)))
+                    lg.warning((
+                               "Warning : {0} is connected to the node {1}, but is not in the list of nodes added "
+                               "to the optimisation model.".format(c_node.name, node.name)))
 
     def addFluxConnection(self, time, name, excess, *argv):
         """
@@ -284,6 +344,17 @@ class OptimisationModel(LpProblem):
             This function adds a constraint to the model that fixes the sum of all
             flux quantities to be null.
             Arguments argv* should be poles heriting from a flux pole.
+
+            :param time:
+            :type time:
+            :param name:
+            :type name:
+            :param excess:
+            :type excess:
+            :param argv:
+            :type argv:
+            :return:
+            :rtype:
         """
         if not isinstance(excess, bool):
             raise TypeError('''argument excess of the addFluxConnection
@@ -330,51 +401,151 @@ class OptimisationModel(LpProblem):
         self.addUnit(time, tmp_unit)
         return tmp_unit
 
-    def updateUnits(self):
+    def solve_and_update(self, solver=None):
+        """
+
+        :param solver:
+        :type solver:
+        """
+        print("\n - - - - - RUN OPTIMIZATION - - - - - ")
+        self.solve(solver=solver)
+
         if LpStatus[self.status] == 'Optimal':
-            var_dict = self.variablesDict()
-            for u in list(self.units.keys()):
-                print("Updating unit : {0}".format(self.units[u].name))
-                for key in list(self.units[u].__dict__.keys()):
-                    q = getattr(self.units[u], key)
-                    if isinstance(q, Quantity):
-                        print("\tQuantity : {0}".format(q.name))
-                        v = getattr(q, 'value')
-                        opt = getattr(q, 'opt')
-                        if isinstance(v, (float, int)) and q.opt:
-                            q.value = var_dict["{0}_{1}".format(self.units[u].name, q.name)].varValue
-                        elif isinstance(v, list):
+            print("\n - - - - - UPDATE RESULTS - - - - - ")
+            self.updateUnits()
+        else:
+            lg.warning("Your optimization failed with status : {0}.".format(LpStatus[self.status]))
+
+    def _run_multi_objectives(self, obj_1='', obj_2='', solver=None):
+        """
+
+        :param obj_1:
+        :type obj_1:
+        :param obj_2:
+        :type obj_2:
+        :param solver:
+        :type solver:
+        """
+        nb_intervals = 5
+
+        # Solve the problem for objective 1 to get the minimal value of obj_1
+        print('\tLooking for minimal value for objective 1.')
+        exec('self.setObjective(LpAffineExpression(e={0}, name="obj_name"))'.format(obj_1))
+        self.solve(solver)
+        obj_1_min = value(getattr(self, 'objective'))
+        print('\tMinimal value for objective 1 found = {0}.'.format(obj_1_min))
+
+        # Solve the problem for - (objective 1) to get the maximal value of obj_1
+        print('\n\tLooking for maximal value for objective 1.')
+        exec('self.setObjective(LpAffineExpression(e=-{0}, name="obj_name"))'.format(obj_1))
+        self.solve(solver)
+        obj_1_max = - value(getattr(self, 'objective'))
+        print('\tMaximal value for objective 1 found = {0}.'.format(obj_1_max))
+
+        # Solve the problem for objective 2 to get the minimal value of obj_2
+        print('\n\tLooking for minimal value for objective 2.')
+        exec('self.setObjective(LpAffineExpression(e={0}, name="obj_name"))'.format(obj_2))
+        self.solve(solver)
+        obj_2_min = value(getattr(self, 'objective'))
+        print('\tMinimal value for objective 2 found = {0}.'.format(obj_2_min))
+
+        # Solve the problem for - (objective 2) to get the maximal value of obj_2
+        print('\n\tLooking for maximal value for objective 2.')
+        exec('self.setObjective(LpAffineExpression(e=-{0}, name="obj_name"))'.format(obj_2))
+        self.solve(solver)
+        obj_2_max = - value(getattr(self, 'objective'))
+        print('\tMaximal value for objective 2 found = {0}.'.format(obj_2_max))
+
+        obj_1_values = []
+        obj_2_values = []
+
+        for alpha in range(nb_intervals + 1):
+            print("\t\nRun for alpha = {0}".format(alpha))
+            alpha /= nb_intervals * 100
+            obj_exp = "{0} * ({1} - {2})/({3} - {2}) + (1 - {0}) * ({4} - {5})/({6} - {5})" \
+                .format(alpha, obj_1, obj_1_min, obj_1_max, obj_2, obj_2_min, obj_2_max)
+            exec('self.setObjective(LpAffineExpression(e=-{0}, name="obj_name"))'.format(obj_exp))
+            self.solve_and_update(solver)
+
+            obj_1_values.append(eval('value({0})'.format(obj_1)))
+            obj_2_values.append(eval('value({0})'.format(obj_2)))
+
+        print(obj_1_values)
+        print(obj_1_min, obj_1_max)
+        print("\n")
+        print(obj_2_values)
+        print(obj_2_min, obj_2_max)
+
+        draw_pareto(obj_1_values, obj_2_values)
+
+    def solve_multi_objectives_and_update(self, obj_1='', obj_2='', solver=None):
+        """
+
+        :param obj_1:
+        :type obj_1:
+        :param obj_2:
+        :type obj_2:
+        :param solver:
+        :type solver:
+        """
+        print("\n - - - - - RUN MULTI-OBJECTIVES OPTIMIZATION - - - - - ")
+        self._run_multi_objectives(obj_1=obj_1, obj_2=obj_2, solver=solver)
+
+        if LpStatus[self.status] == 'Optimal':
+            print("\n - - - - - UPDATE RESULTS - - - - - ")
+            self.updateUnits()
+        else:
+            lg.warning("Your optimization failed with status : {0}.".format(LpStatus[self.status]))
+
+    def updateUnits(self):
+        """
+
+        """
+        var_dict = self.variablesDict()
+        for u in list(self.units.keys()):
+            print("Updating unit : {0}".format(self.units[u].name))
+            for key in list(self.units[u].__dict__.keys()):
+                q = getattr(self.units[u], key)
+                if isinstance(q, Quantity):
+                    print("\tQuantity : {0}".format(q.name))
+                    v = getattr(q, 'value')
+                    opt = getattr(q, 'opt')
+                    if isinstance(v, (float, int)) and q.opt:
+                        q.value = var_dict["{0}_{1}".format(self.units[u].name, q.name)].varValue
+                    elif isinstance(v, list):
+                        for i in range(len(opt)):
+                            if q.opt[i]:
+                                q.value[i] = var_dict[
+                                    "{0}_{1}_{2}".format(self.units[u].name, q.name, i)].varValue
+                    elif isinstance(v, np.ndarray):
+                        if v.ndim == 1:
                             for i in range(len(opt)):
                                 if q.opt[i]:
-                                    q.value[i] = var_dict["{0}_{1}_{2}".format(self.units[u].name, q.name, i)].varValue
-                        elif isinstance(v, np.ndarray):
-                            if v.ndim == 1:
-                                for i in range(len(opt)):
-                                    if q.opt[i]:
-                                        exec('q.value[i] = self.variablesDict()["' + self.units[
-                                            u].name + '_' + q.name + '_' + str(
-                                                i) + '"].varValue')
-                            elif v.ndim == 2:
-                                for i in range(len(v)):
-                                    for j in range(len(v[i])):
-                                        if q.opt[i, j]:
-                                            q.value[i, j] = eval(
-                                                'self.variablesDict()["' + self.units[
+                                    exec('q.value[i] = self.variablesDict()["' + self.units[
+                                        u].name + '_' + q.name + '_' + str(
+                                        i) + '"].varValue')
+                        elif v.ndim == 2:
+                            for i in range(len(v)):
+                                for j in range(len(v[i])):
+                                    if q.opt[i, j]:
+                                        q.value[i, j] = eval(
+                                            'self.variablesDict()["' + self.units[
+                                                u].name + '_' + q.name + '_' + str(
+                                                i) + '_' + str(j) + '"].varValue')
+                        elif v.ndim == 3:
+                            for i in range(len(v)):
+                                for j in range(len(v[i])):
+                                    for k in range(len(v[i, j])):
+                                        if q.opt[i, j, k]:
+                                            q.value[i, j, k] = eval(
+                                                'self.variableDict()["' + self.units[
                                                     u].name + '_' + q.name + '_' + str(
-                                                    i) + '_' + str(j) + '"].varValue')
-                            elif v.ndim == 3:
-                                for i in range(len(v)):
-                                    for j in range(len(v[i])):
-                                        for k in range(len(v[i, j])):
-                                            if q.opt[i, j, k]:
-                                                q.value[i, j, k] = eval('self.variableDict()["' + self.units[
-                                                    u].name + '_' + q.name + '_' + str(i) + '_' + str(j) + '_' + str(
+                                                    i) + '_' + str(j) + '_' + str(
                                                     k) + '"].varValue')
-                        elif isinstance(v, dict):
-                            for i in list(v.keys()):
-                                if q.opt[i]:
-                                    try:
-                                        q.value[i] = var_dict["{0}_{1}_{2}"
-                                            .format(self.units[u].name, q.name, i)].varValue
-                                    except:
-                                        KeyError
+                    elif isinstance(v, dict):
+                        for i in list(v.keys()):
+                            if q.opt[i]:
+                                try:
+                                    q.value[i] = var_dict["{0}_{1}_{2}".format(self.units[u].name, q.name, i)].varValue
+                                except:
+                                    KeyError

@@ -151,12 +151,11 @@ class Quantity:
 
     def __repr__(self):
         if isinstance(self.opt, bool):
-            return '<ENIGMa.general.quantity.Quantity : (name:\'{0}\', ' \
+            return '<ENIGMa.general.optim_elements.Quantity : (name:\'{0}\', ' \
                    'opt:{1}, vlen:{1})> \n'.format(self.name, self.opt, self.vlen)
         else:
-            return '<ENIGMa.general.quantity.Quantity : (name:\'{0}\', ' \
-                   'opt[0]:{1}, vlen:{1})> \n'.format(
-                self.name, self.opt[0], self.vlen)
+            return '<ENIGMa.general.optim_elements.Quantity : (name:\'{0}\', ' \
+                   'opt[0]:{1}, vlen:{1})> \n'.format(self.name, self.opt[0], self.vlen)
 
     def __float__(self):
         return float(self.value)
