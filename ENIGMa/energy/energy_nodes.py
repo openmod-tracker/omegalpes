@@ -93,12 +93,13 @@ class EnergyNode(Unit):
             is_exporting = Quantity(name='is_exporting_to_{0}'.format(node.name),
                                     description='The node is exporting :1 or not :0',
                                     vtype=LpBinary, vlen=self.time.LEN, parent=self)
+
             setattr(self, 'energy_export_to_{0}'.format(node.name), energy_export)
             setattr(self, 'is_exporting_to_{0}'.format(node.name), is_exporting)
 
-            if isinstance(export_min, (int, float)):
+            if isinstance(export_min, (int, float)) or export_min is None:
                 if export_min is None:
-                    export_max = 1e-12
+                    export_min = 1e-12
                 set_export_min = DynamicConstraint(exp_t='{0}_is_exporting_to_{1}[t] * {2} <= '
                                                          '{0}_energy_export_to_{1}[t]'
                                                    .format(self.name, node.name, export_min),
