@@ -99,8 +99,18 @@ class EnergyNode(Unit):
             if isinstance(export_min, (int, float)):
                 set_export_min = DynamicConstraint(exp_t='{0}_is_exporting_to_{1}[t] * {2} <= '
                                                          '{0}_energy_export_to_{1}[t]'
-                                                   .format(self.name, node.name, export_min))
+                                                   .format(self.name, node.name, export_min),
+                                                   name='set_export_min')
                 setattr(self, 'set_export_min', set_export_min)
+
+            if isinstance(export_max, (int, float)) or export_max is None:
+                if export_max is None:
+                    export_max = 1e+12
+                set_export_max = DynamicConstraint(exp_t='{0}_is_exporting_to_{1}[t] * {2} >= '
+                                                         '{0}_energy_export_to_{1}[t]'
+                                                   .format(self.name, node.name, export_max),
+                                                   name='set_export_max')
+                setattr(self, 'set_export_max', set_export_max)
 
             self._exports.append(energy_export)
 
