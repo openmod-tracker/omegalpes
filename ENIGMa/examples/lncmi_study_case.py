@@ -242,7 +242,7 @@ def print_results():
         # legend1 += ['LNCMI exporting?']
         #
         # plt.legend(legend1)
-        # plt.show()
+        plt.show()
 
     elif LpStatus[model.status] == 'Infeasible':
         print("Sorry, the problem is infeasible !")
