@@ -5,7 +5,7 @@
     To fill
 """
 
-from pulp import LpStatus
+from pulp import LpStatus, GUROBI_CMD
 
 from ENIGMa.energy.energy_nodes import EnergyNode
 from ENIGMa.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
@@ -18,9 +18,13 @@ from ENIGMa.general.time import TimeUnit
 from ENIGMa.general.utils import plot_quantity, plt
 
 
-def main(study='week', storage_config=3, heat_pump_config=2, ill_on=True, lncmi_pmax=36000, annual_e_lncmi=35430000,
+def main(time_horizon='week', lncmi_cons_config='free', storage_config=3, heat_pump_config=2, ill_on=True, lncmi_pmax=36000, annual_e_lncmi=35430000,
          cciag_pmax=10000000, p_min_for_export=2000):
     """
+    :param time_horizon: Duration of the study: 'week' or 'year'
+    :type time_horizon: str
+    :param lncmi_cons_config: LNCMI consumption, can be: 'free' or 'fixed' (that is to say power profiles of the previous year)
+    :type lncmi_cons_config: str
     :param storage_config: Should be set to 1, 2, 3 or 4
     :type storage_config: int
     :param heat_pump_config: Should be set to 1, 2 or 3
@@ -35,8 +39,7 @@ def main(study='week', storage_config=3, heat_pump_config=2, ill_on=True, lncmi_
     :type cciag_p_max: int or float
     :param p_min_for_export: Minimal heating power required for the LNCMI to export
     :type p_min_for_export: int or float
-    :param study: Duration of the study: 'week' or 'year'
-    :type study: str
+
 
     """
 
@@ -48,30 +51,43 @@ def main(study='week', storage_config=3, heat_pump_config=2, ill_on=True, lncmi_
     model = OptimisationModel(name='lncmi_model')
 
     # Creating the unit dedicated to time management
-    if study == 'week':
+    if time_horizon == 'week':
         time = TimeUnit(TBEG='16/04', TEND='22/04', step='hour', year=2018)
         e_lncmi = annual_e_lncmi / 52
-    elif study == 'year':
+    elif time_horizon == 'year':
         time = TimeUnit(TBEG='01/01', TEND='31/12', step='hour')
         e_lncmi = annual_e_lncmi
+    else :
+        raise ValueError("The time horizon should be year or week and is set to {0}".format(time_horizon))
 
     # LNCMI CREATION
     # Creating the LNCMI unit
     lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_elec=lncmi_pmax, pmax_in_heat=1,
                                            elec_to_heat_ratio=0.85)
-    lncmi.elec_consumption_unit.set_energy_on_time_period(e_value=e_lncmi, sens='in')
+    if lncmi_cons_config == 'free':
+        lncmi.elec_consumption_unit.set_energy_on_time_period(e_value=e_lncmi, sens='in')
+    elif lncmi_cons_config == 'fixed':
+        lncmi_cons_file = open("data/lncmi_cons_v5_36MW_week.txt", "r")
+        lncmi_cons = [c for c in map(float, lncmi_cons_file)]
+        lncmi.elec_consumption_unit.set_p_in(p_in=lncmi_cons)
+    else :
+        raise ValueError("The lncmi consumption configuration should be free or fixed and is set to {0}"
+                         .format(time_horizon))
+
 
     # Creating unit for heat dissipation from the LNCMI
     # Importing Drac temperatures (hourly temperatures from 16/04/18 to 22/04/18)
-    drac_temp_file = open("data/drac_temp", "r")
+    drac_temp_file = open("data/drac_temp_2017.txt", "r")
     isere_max_temp = 29
     RHO = 998.30  # Water density at 20 °C [kg·m-3]
     cp = 4185.5  # Water specific heat at 15°C [J·kg-1·K-1]
-    cp /= 3600  # Water specific heat at 15°C [Wh·kg-1·K-1]
+    cp /= 1000  # Water specific heat at 15°C [kW.s·kg-1·K-1]
     MAX_FLOW_ILL_ON = 0.333  # Maximum water flow [m3.s-1] when the ILL is in operation
     # (about 4 months a year)
     MAX_FLOW_ILL_OFF = 0.5  # Maximum water flow [m3.s-1] when the ILL is not in operation.
     max_flow = MAX_FLOW_ILL_ON if ill_on else MAX_FLOW_ILL_OFF
+    #TEST
+    #max_flow*=100 #in order to make the model feasible
     # magnet_temp = 35      # Temperature of water out of lncmi magnets [°C]
 
     max_dissip_power = [RHO * cp * max_flow * (isere_max_temp - float(temp)) for temp in
@@ -102,10 +118,9 @@ def main(study='week', storage_config=3, heat_pump_config=2, ill_on=True, lncmi_
         emax_1 = 40000
 
     else:
-        raise ValueError("The storage configuration should be 1, 2, 3 or 4 and is set to {0}".format(
-            storage_config))
+        raise ValueError("The storage configuration should be 1, 2, 3 or 4 and is set to {0}".format(storage_config))
 
-    # Creating the Thermocline storage (LNCMI side)
+    # Creating the Thermocline storage
     thermocline_storage_1 = ThermoclineStorage(time, 'thermocline_storage_1', pc_max=pc_max_1, pd_max=pd_max_1,
                                                pc_min=0.2*pc_max_1, pd_min=0.2*pd_max_1, emax=emax_1, e0=0.2*emax_1)
 
@@ -130,13 +145,17 @@ def main(study='week', storage_config=3, heat_pump_config=2, ill_on=True, lncmi_
 
     # DISTRICT HEAT LOAD CREATION
     # Creating the district heat load
-    if study == 'week':
+
+
+    if time_horizon == 'week':
         heat_load = consumption_forecast()
-    elif study == 'year':
+    elif time_horizon == 'year':
         disctrict_consumption_file = open('data/district_heat_consumption_2017.txt', 'r')
         heat_load = [c for c in map(float, disctrict_consumption_file)]
-    district_heat_load = FixedConsumptionUnit(time, 'district_heat_load', p=heat_load,
-                                              energy_type='Heat')
+    else :
+        raise ValueError("The time horizon should be year or week and is set to {0}".format(time_horizon))
+    district_heat_load = FixedConsumptionUnit(time, 'district_heat_load', p=heat_load, energy_type='Heat')
+
 
     # CCIAG PRODUCTION CREATION
     # Creating the heat production plants
@@ -197,16 +216,14 @@ def print_results():
         print('LNMCI consumption = ', lncmi.elec_consumption_unit.e_in)
         print('CCIAG production = ', heat_production.e_out)
         print('LNMCI heat exported = ',
-              sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values())) #value is a dict, with
-        # time as a key, and power levels as values.
+              sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()))
         print('Storage consumption = ',thermocline_storage_1.e_in)
         print('Heat_pump consumption = ',heat_pump.heat_consumption_unit.e_in)
         print('Heat pump electricity consumption = ', heat_pump.elec_consumption_unit.e_in)
         print("{0} % of the load comes from the LNCMI".format(
             round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
-                  district_heat_load.e_in.value * 100)))
-        #TEST
-        print('LNMCI heat exported = ',heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values())
+                  district_heat_load.e_in.value * 100))) #value is a dict, with time as a key, and power levels as
+                                                         # values.
         # Show the graph
         fig = plt.figure(1)
         ax = plt.axes()
@@ -250,18 +267,19 @@ def print_results():
 
 if __name__ == "__main__":
     # PARAMETERS #
-    study = 'week'  # Choose between 'week' or 'year'
-    storage_config = 3
-    heat_pump_config = 2
-    ill_on = True  # ILL in operation or not
+    time_horizon = 'week'  # Choose between 'week' or 'year'
+    lncmi_cons_config= 'fixed' # Choose between 'free' and 'fixed'
+    storage_config = 4 # p (MW), e (MWh) : 1 :p=3.3 / e=10; 2 : p=5 / e=20 ; 3 :  p=10 / e= 30 ; 4 : p=13.3 / e=40
+    heat_pump_config = 2 # 1 : Carrier CCIAG, 2 : Carrier LST, 3 : Johnson LST
+    ill_on = False  # ILL in operation or not
     lncmi_pmax = 36000
     e_set_lncmi = 35430000  # Electrical power consumed by the LNCMI during a year [kW]
     pmin_export = 2000
 
-    main(study, storage_config, heat_pump_config, ill_on, lncmi_pmax, annual_e_lncmi=e_set_lncmi,
+    main(time_horizon, lncmi_cons_config, storage_config, heat_pump_config, ill_on, lncmi_pmax, annual_e_lncmi=e_set_lncmi,
          p_min_for_export=pmin_export)
 
-    model.solve_and_update()  # Run optimization and update values
+    model.solve_and_update(GUROBI_CMD())  # Run optimization and update values
     # model.solve_multi_objectives_and_update('heat_production_e_out', 'heat_pump_heat_prod_e_out')
 
     print_results()
