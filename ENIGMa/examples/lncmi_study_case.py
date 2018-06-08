@@ -219,9 +219,10 @@ def print_results():
             round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
                   district_heat_load.e_in.value * 100))) #value is a dict, with time as a key, and power levels as
                                                          # values.
-        print("{0} % of the LNCMI heat that is valorised".format(
-            round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
-                  dissipation.p_in.value * 100)))
+        # TODO : make it work (wrong p_in format)
+        # print("{0} % of the LNCMI heat that is valorised".format(
+        #     round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
+        #           dissipation.p_in.value * 100)))
 
         # Show the graph
         fig = plt.figure(1)
