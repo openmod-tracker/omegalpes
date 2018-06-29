@@ -5,7 +5,7 @@
 
 import numpy as np
 
-from ...general.optim_elements import Quantity, Constraint, Objective
+from ...general.optim_elements import Quantity, Constraint, Objective, DynamicConstraint
 from ...general.units import Unit
 
 
@@ -25,12 +25,30 @@ class EnergyUnit(Unit):
         # Minimal and maximal values
         self.pmin_in = pmin_in
         if pmax_in is not None:
-            self.pmax_in = pmax_in
+            if isinstance(pmax_in, float) or isinstance(pmax_in, int) :
+                self.pmax_in = pmax_in
+            elif isinstance(pmax_in, list): #Taking into account a variable pmax_in
+                self.pmax_in = max(pmax_in)
+                self.pmax_in_var = Quantity(name='pmax_in_var', value=pmax_in, opt=False, description='variable maximum input power', unit='kW',
+                             lb=0, vlen=time.LEN, parent=self)
+                self.max_p_in = DynamicConstraint(name='max_p_in', exp_t='{0}_p_in[t] <= {0}_pmax_in_var[t]'
+                                           .format(self.name), t_range='for t in time.I', parent=self)
+            else :
+                raise TypeError("pmax_in should be an integer, a float or a list, but is {0}".format(type(pmax_in)))
         else:
             self.pmax_in = 1e+100
         self.pmin_out = pmin_out
         if pmax_out is not None:
-            self.pmax_out = pmax_out
+            if isinstance(pmax_out, float) or isinstance(pmax_out, int) :
+                self.pmax_out = pmax_out
+            elif isinstance(pmax_out, list): #Taking into account a variable pmax_in
+                self.pmax_out = max(pmax_out)
+                self.pmax_out_var = Quantity(name='pmax_out_var', value=pmax_out, opt=False, description='variable maximum output power', unit='kW',
+                             lb=0, vlen=time.LEN, parent=self)
+                self.max_p_out = DynamicConstraint(name='max_p_out', exp_t='{0}_p_out[t] <= {0}_pmax_out_var[t]'
+                                           .format(self.name), t_range='for t in time.I', parent=self)
+            else :
+                raise TypeError("pmax_in should be an integer, a float or a list, but is {0}".format(type(pmax_out)))
         else:
             self.pmax_out = 1e+100
 
@@ -183,7 +201,7 @@ class EnergyUnit(Unit):
     def set_p_in(self, p_in=None):
         if p_in:
             if not len(p_in) == self.time.LEN:
-                raise ValueError('value\'s size should be vlen')
+                raise ValueError('value\'s size should be vlen : {0} but is {1}'.format(self.time.LEN, len(p_in)))
 
             else:
                 self.p_in.value = p_in

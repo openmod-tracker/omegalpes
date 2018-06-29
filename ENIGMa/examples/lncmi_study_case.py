@@ -17,7 +17,7 @@ from ENIGMa.general.optim_models import OptimisationModel
 from ENIGMa.general.time import TimeUnit
 from ENIGMa.general.utils import plot_quantity, plt
 
-
+#TODO : créer un paramètre time_step, avec boucles if pour choix des données horaires ou min
 def main(time_horizon='week', lncmi_cons_config='free', storage_config=3, heat_pump_config=2, ill_on=True,
          lncmi_pmax=36000, annual_e_lncmi=35430000, cciag_pmax=10000000, p_min_for_export=2000):
     """
@@ -53,11 +53,13 @@ def main(time_horizon='week', lncmi_cons_config='free', storage_config=3, heat_p
     # Creating the unit dedicated to time management, and importing time-dependent data
     if time_horizon == 'week':
         time = TimeUnit(TBEG='16/04', TEND='22/04', step='hour', year=2018)
+        drac_temp_file = open("data/drac_temp_week.txt", "r")
         e_lncmi = annual_e_lncmi / 52
         lncmi_cons_file = open("data/lncmi_cons_v5_36MW_week.txt", "r")
         heat_load = consumption_forecast()
     elif time_horizon == 'year':
         time = TimeUnit(TBEG='01/01', TEND='31/12', step='hour')
+        drac_temp_file = open("data/drac_temp_2017.txt", "r")
         e_lncmi = annual_e_lncmi
         lncmi_cons_file = open("data/lncmi_cons_v5_36MW.txt", "r")
         disctrict_consumption_file = open('data/district_heat_consumption_2017.txt', 'r')
@@ -81,7 +83,6 @@ def main(time_horizon='week', lncmi_cons_config='free', storage_config=3, heat_p
 
     # Creating unit for heat dissipation from the LNCMI
     # Importing Drac temperatures (hourly temperatures from 16/04/18 to 22/04/18)
-    drac_temp_file = open("data/drac_temp_2017.txt", "r")
     isere_max_temp = 29
     RHO = 998.30  # Water density at 20 °C [kg·m-3]
     cp = 4185.5  # Water specific heat at 15°C [J·kg-1·K-1]
@@ -91,7 +92,7 @@ def main(time_horizon='week', lncmi_cons_config='free', storage_config=3, heat_p
     MAX_FLOW_ILL_OFF = 0.5  # Maximum water flow [m3.s-1] when the ILL is not in operation.
     max_flow = MAX_FLOW_ILL_ON if ill_on else MAX_FLOW_ILL_OFF
     #TEST
-    #max_flow*=100 #in order to make the model feasible
+    max_flow*=1.1 #in order to make the model feasible
     # magnet_temp = 35      # Temperature of water out of lncmi magnets [°C]
 
     max_dissip_power = [RHO * cp * max_flow * (isere_max_temp - float(temp)) for temp in
@@ -215,10 +216,14 @@ def print_results():
         print('Storage consumption = ',thermocline_storage_1.e_in)
         print('Heat_pump consumption = ',heat_pump.heat_consumption_unit.e_in)
         print('Heat pump electricity consumption = ', heat_pump.elec_consumption_unit.e_in)
-        print("{0} % of the load comes from the LNCMI".format(
+        print("{0} % of the load coming from the LNCMI".format(
             round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
                   district_heat_load.e_in.value * 100))) #value is a dict, with time as a key, and power levels as
                                                          # values.
+        #DEBUG
+        print('Dissipation upper bound = ',dissipation.p_in.ub)
+        print('ub est : ', type(dissipation.p_in.ub))
+        print('pmax est : ', type(dissipation.pmax_in))
         # TODO : make it work (wrong p_in format)
         # print("{0} % of the LNCMI heat that is valorised".format(
         #     round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
@@ -247,27 +252,31 @@ def print_results():
         plot_quantity(time, dissipation.p_in, fig, ax)
         legend += ['Heat dissipated in the Isère river']
 
-        # TODO : plot pmax dissipation. Warning : not a quantity but a list
-        # plt.plot(time, dissipation.pmax_in)
-        # legend += ['Heat dissipated in the Isère river']
+        plot_quantity(time, dissipation.pmax_in_var, fig, ax)
+        legend += ['Maximum heat dissipated in the Isère river']
+
+        # ax.plot(time.I, dissipation.pmax_in, 'x-')
+        # legend += ['Maximum heat dissipated in the Isère river']
+        # ax.plot(time.I, dissipation.p_in.ub, 'x-')
+        # legend += ['Maximum heat dissipated in the Isère river']
 
         plt.legend(legend)
         # plt.show()
 
         #Other plots
         # TODO : revoir la double échelle pour que l'échelle; la légende et la couleur de la deuxième courbe soient cohérentes
-        fig2 = plt.figure(2)
-        ax1 = plt.axes()
-        ax2 = ax1.twinx()
-        legend1 = []
-
-        plot_quantity(time, thermocline_storage_1.e, fig2, ax1)
-        legend1 += ['Thermocline storage energy level']
-
-        plot_quantity(time, thermocline_storage_1.is_SOC_max, fig2, ax2)
-        legend1 += ['SOC max?']
-
-        plt.legend(legend1)
+        # fig2 = plt.figure(2)
+        # ax1 = plt.axes()
+        # ax2 = ax1.twinx()
+        # legend1 = []
+        #
+        # plot_quantity(time, thermocline_storage_1.e, fig2, ax1)
+        # legend1 += ['Thermocline storage energy level']
+        #
+        # plot_quantity(time, thermocline_storage_1.is_SOC_max, fig2, ax2)
+        # legend1 += ['SOC max?']
+        #
+        # plt.legend(legend1)
         plt.show()
 
     elif LpStatus[model.status] == 'Infeasible':
@@ -278,9 +287,9 @@ if __name__ == "__main__":
     # PARAMETERS #
     time_horizon = 'year'  # Choose between 'week' or 'year'
     lncmi_cons_config= 'fixed' # Choose between 'free' and 'fixed'
-    storage_config = 4 # p (MW), e (MWh) : 1 :p=3.3 / e=10; 2 : p=5 / e=20 ; 3 :  p=10 / e= 30 ; 4 : p=13.3 / e=40
+    storage_config = 1 # p (MW), e (MWh) : 1 :p=3.3 / e=10; 2 : p=5 / e=20 ; 3 :  p=10 / e= 30 ; 4 : p=13.3 / e=40
     heat_pump_config = 2 # 1 : Carrier CCIAG, 2 : Carrier LST, 3 : Johnson LST
-    ill_on = False  # ILL in operation or not
+    ill_on = False   # ILL in operation or not
     lncmi_pmax = 38000
     e_set_lncmi = 35430000  # Electrical power consumed by the LNCMI during a year [kW]
     pmin_export = 2000
