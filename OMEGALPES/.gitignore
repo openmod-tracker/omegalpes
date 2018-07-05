@@ -1,0 +1,45 @@
+# Ignore the following files in GIT #
+######################################
+
+# Python compiled files #
+#########################
+*.pyc
+*.orig
+
+# Other files to exclude #
+##########################
+*.bak
+*.lp
+
+#Eclipse Settings #
+#####################
+/.settings
+.project
+.pydevproject
+
+#Spyder Settings #
+#####################
+.spyderproject
+
+#PyCharm Settings #
+#####################
+.idea
+
+#Unit tests #
+#####################
+.cache/
+__pycache__/
+.coverage
+
+#pip install #
+#####################
+*.egg-info/
+*.egg/
+*.eggs
+dist
+*.pypirc
+
+#ignore docs#
+#####################
+
+doc/_build
