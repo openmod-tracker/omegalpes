@@ -1,0 +1,256 @@
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
+import numpy as np
+from pulp import *
+
+"""
+    This module includes the optimization elements (decision variables,
+    constraints and objectives) formulated in LP or MILP :
+
+        - Quantity : related to the decision variable or parameter
+        - Constraint : related to the constraint
+        - Objective : related to the objective function
+"""
+
+
+class Quantity(object):
+    """"
+    **Description**
+        Class that defines what is a physical quantity.
+
+    **Attributes**
+        - name (str) : the name of the quantity
+        - description (str) :  a description of the physical or mathematical meaning of the quantity
+        - vtype (PuLP) : the type, depending on PuLP :
+            * LpBinary (binary variable)
+            * LpInteger (integer variable)
+            * LpContinuous (continuous variable)
+        - vlen (int) : size of the variable
+        - unit (str) : unit of the quantity
+        - opt (binary) :
+            - True: this is an optimization variable
+            - False: this is a constant
+        - value (float, list, numpy.array, dict) : value (unused if opt=True)
+        - ub, lb : upper and lower bounds
+        - parent (Unit) : the quantity belongs to this unit
+
+    .. note::
+        Make sure that all the modifications on Quantities are made before
+        adding the unit to the Model
+    """
+
+    def __init__(self, name="var0", opt=True, unit="s.u", vlen=None,
+                 value=None, ps={}, description="", vtype=LpContinuous,
+                 lb=None, ub=None, parent=None):
+
+        self.name = name
+        if vlen is None:
+            try:
+                vlen = len(value)
+            except:
+                vlen = 1
+
+        if parent is None:
+            print(('Warning : Parent argument of {0} is None'.format(self.name)))
+
+        self.vlen = vlen
+        self.description = description
+        self.unit = unit
+        self.lb = lb
+        self.ub = ub
+        self.vtype = vtype
+        self.value = {}
+
+        if not isinstance(vlen, int):
+            raise TypeError('vlen should be of type int !')
+
+        if isinstance(opt, bool):
+
+            if isinstance(value, float) or isinstance(value, int):
+                self.opt = opt
+                if value:
+                    self.opt = False
+                self.value = value
+                if vlen >= 2:
+                    raise ValueError(
+                        'value\'s size should be vlen, but it is actually a float')
+
+            elif isinstance(value, list):
+                if value:
+                    self.opt = [False for i in range(vlen)]
+                if len(value) == vlen:
+                    self.value = value
+                else:
+                    raise ValueError('value\'s size should be vlen')
+
+            elif isinstance(value, np.ndarray):
+                if opt:
+                    self.opt = np.ones(value.shape, dtype=bool)
+                else:
+                    self.opt = np.zeros(value.shape, dtype=bool)
+                if len(value) == vlen:
+                    self.value = value
+                else:
+                    raise ValueError('value\'s size should be vlen')
+
+            elif isinstance(value, dict):
+                self.opt = dict([(i, opt) for i in list(value.keys())])
+                self.value = value
+                passed_i = np.array(list(value.keys()))
+
+                if opt:
+                    self.value.update({i: 0 for i in range(vlen)})
+                    self.opt.update({i: True for i in range(vlen)})
+                    self.opt.update({i: False for i in passed_i})
+                else:
+                    if not len(value) == vlen:
+                        raise ValueError('value\'s size should be vlen')
+
+            elif value is None:
+                if not opt:
+                    print('Warning If the Quantity.opt == False, Quantity.value could not be '
+                          'None. Value is required !')
+
+                if vlen >= 2:
+                    self.opt = {i: opt for i in range(vlen)}
+                    self.value = {i: 0 for i in range(vlen)}
+                    self.value.update(ps)
+                    self.opt.update({i: False for i in list(ps.keys())})
+                else:
+                    self.opt = opt
+                    self.value = 0
+
+            else:
+                raise TypeError('Unknown type for argument \'value\'')
+
+        elif isinstance(opt, list) or isinstance(opt, dict) or isinstance(opt, np.ndarray):
+            raise Exception('Not implemented yet...')
+
+        else:
+            raise TypeError('Unknown type for argument \'opt\'')
+
+        self.parent = parent
+
+    def __str__(self):
+        return str(self.value)
+
+    def __repr__(self):
+        if isinstance(self.opt, bool):
+            return '<OMEGALPES.general.optimisation.elements.Quantity : (name:\'{0}\', ' \
+                   'opt:{1}, vlen:{1})> \n'.format(self.name, self.opt, self.vlen)
+        else:
+            return '<OMEGALPES.general.optimisation.elements.Quantity : (name:\'{0}\', ' \
+                   'opt[0]:{1}, vlen:{1})> \n'.format(self.name, self.opt[0], self.vlen)
+
+    def __float__(self):
+        return float(self.value)
+
+
+class Constraint(object):
+    """
+    **Description**
+        Class that defines a constraint object
+
+    **Attributes**
+        - name: name of the constraint
+        - description: a description of the constraint
+        - active: False = non-active constraint, True = active constraint
+        - exp: (str) : expression of the constraint
+        - parent: (unit) : this constraint belongs to this unit
+
+    .. note::
+        Make sure that all the modifications on Constraints are made before
+        adding the unit to the Model (OptimisationModel.addUnit()).
+
+    """
+
+    def __init__(self, exp, name='CST0', description='', active=True,
+                 parent=None):
+        self.name = name
+        self.description = description
+        self.exp = exp
+        self.active = active
+        self.parent = parent
+
+
+class DynamicConstraint(Constraint):
+    """
+    Defining a constraint depending on the time.
+        - Mandatory for PuLP
+    """
+
+    def __init__(self, exp_t, t_range='for t in time.I', name='DCST0',
+                 description='dynamic constraint', active=True, parent=None):
+        if t_range[0] == ' ':
+            t_range = t_range[1:]
+        exp = exp_t + ' ' + t_range
+
+        Constraint.__init__(self, exp, name, description, active, parent)
+
+        self.exp_t = exp_t
+        self.t_range = t_range
+
+
+class ExternalConstraint(Constraint):
+    """
+    Defining a special type of constraint : the external constraint
+        - This constraint does not translate a physical constraint
+        - This constraint defines an external constraint, which could be relaxed
+
+    """
+
+    def __init__(self, exp, name='ExCST0', description='', active=True, parent=None):
+        Constraint.__init__(self, exp, name, description, active, parent)
+
+    def deactivate_constraint(self):
+        """
+            An external constraint can be deactivated :
+                - To compare scenarios
+                - To try a less constrained problem
+        """
+        self.active = False
+
+
+class ExternalDynamicConstraint(DynamicConstraint, ExternalConstraint):
+    """
+
+    """
+
+    def __init__(self, exp_t, t_range, name='EDCST0', active=True,
+                 description='Non-physical and dynamic constraint', parent=None):
+        ExternalConstraint.__init__(self, exp='', name=name, description=description,
+                                    active=active, parent=None)
+        DynamicConstraint.__init__(self, exp_t=exp_t, t_range=t_range, name=name,
+                                   description=description, active=active, parent=parent)
+
+
+class Objective(object):
+    """
+     **Description**
+        Class that defines an optimisation objective
+
+     **Attributes**
+          - name (str) :
+          - description (str) :
+          - active (bool) :
+          - exp (str) :
+          - coef (float) : weighted factor of the objective
+          - parent (unit)
+          - unit (str) : unit of the cost expression
+
+     .. note::
+        Make sure that all the modifications on Objectives are made before
+        adding the unit to the OptimisationModel, otherwise, it won't be taken into account
+
+     """
+
+    def __init__(self, exp, name='OBJ0', description='', active=True, coef=1,
+                 unit='s.u.', parent=None):
+        self.name = name
+        self.exp = exp
+        self.description = description
+        self.active = active
+        self.coef = coef
+        self.parent = parent
+        self.unit = unit
