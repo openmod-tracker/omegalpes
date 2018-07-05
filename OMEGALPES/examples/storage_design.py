@@ -18,7 +18,7 @@ from OMEGALPES.energy.energy_nodes import EnergyNode
 from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit
 from OMEGALPES.energy.units.production_units import VariableProductionUnit
 from OMEGALPES.energy.units.storage_units import StorageUnit
-from OMEGALPES.general.optimisation.models import OptimisationModel
+from OMEGALPES.general.optimisation.model import OptimisationModel
 from OMEGALPES.general.plots import plot_energetic_flows
 from OMEGALPES.general.time import TimeUnit
 
