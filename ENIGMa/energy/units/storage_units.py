@@ -110,6 +110,30 @@ class StorageUnit(EnergyUnit):
         self.emax.opt = True
         self.min_capacity = Objective(name='min_capacity', exp='{0}_emax'.format(self.name))
 
+class ThermalStorage(StorageUnit):
+    """
+    **Description**
+
+        Class ThermalStorage : class defining a heat storage, inheriting from StorageUnit.
+
+    **Attributes**
+        - name
+        - description
+        - quantities
+
+    """
+
+    def __init__(self, time, name, emin=0, emax=None, owner=None, e0=None, eF=None, eff_c=1, eff_d=1,
+                 pc_min=0, pc_max=None, pd_min=0, pd_max=None, SOC_min=0.1):
+        StorageUnit.__init__(self, time, name=name, emin=emin, emax=emax, owner=owner, e0=e0, eF=eF, eff_c=eff_c,
+                             eff_d=eff_d, energy_type='Heat', pc_min=pc_min, pc_max=pc_max, pd_min=pd_min,
+                             pd_max=pd_max)
+
+        # The state of charge always has to be more than SOC_min
+        self.set_SOC_min = DynamicConstraint(name='set_SOC_min',
+                                             exp_t='{0}_e[t] >= {1} * {0}_emax'.format(self.name, SOC_min),
+                                             t_range='for t in time.I', parent=self)
+
 
 class ThermoclineStorage(StorageUnit):
     """

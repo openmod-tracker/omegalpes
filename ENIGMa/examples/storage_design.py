@@ -7,9 +7,9 @@
         This example describes a simple microgrid with :
             - A load profile known in advance
             - An adjustable production unit, with a maximum power limit
-            - A storage system with power in charge and power in discharge
+            - A storage system with maximum charging and discharging power values
 
-        The objective consists on minimizing the storage capacity.
+        The objective consists in minimizing the storage capacity.
 """
 
 from matplotlib import pyplot as plt
@@ -39,27 +39,29 @@ def main(load_profile, production_pmax, storage_pcharge_max, storage_pdischarge_
 
     global model, time, load, production, storage
 
-    # Create an empty model
+    # Creating an empty model
     model = OptimisationModel(name='example')  # Optimisation model
     time = TimeUnit(TBEG='01/01 00:00', TEND='01/01 23:00', step='hour')  # Study on a day, hour
     # steps
 
-    # Create the load - The load profile is known
+    # Creating the load - The load profile is known
     load = FixedConsumptionUnit(time, 'load', p=load_profile)
 
-    # Create the production unit - The production profile is unknown
+    # Creating the production unit - The production profile is unknown
     production = ProductionUnit(time, 'production', pmax=production_pmax)
 
-    # Create the storage
+    # Creating the storage
     storage = StorageUnit(time, name='storage', pc_max=storage_pcharge_max,
                           pd_max=storage_pdischarge_max)
-    storage.minimize_capacity()  # Minimize the storage capacity
 
-    # Create the energy node and connect units
+    #Objective : minimizing the storage capacity
+    storage.minimize_capacity()
+
+    # Creating the energy node and connecting units
     node = EnergyNode(time, 'energy_node')
-
-    # Add the energy node to the model
     node.connect_units(load, production, storage)  # Connect all units on the same energy node
+
+    # Adding the energy node to the model
     model.addNode(time, node)  # Add node to the model
 
     # Optimisation process
@@ -72,7 +74,7 @@ def print_results():
         *** This function print the optimisation result:
                 - The optimal capacity
 
-            And plot the power curves :
+            Then plot the power curves :
                 - Power consumed by the storage, labelled 'Storage'
                 - Power consumed by the load, labelled 'Load'
                 - Power delivered by the production unit, labelled 'Production'
