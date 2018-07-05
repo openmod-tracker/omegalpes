@@ -1,0 +1,92 @@
+#! usr/bin/env python3
+#  coding=utf-8 #
+
+"""
+
+"""
+
+from pulp import LpBinary
+
+from .energy_units import EnergyUnit
+from ...general.optimisation.elements import DynamicConstraint, ExternalConstraint
+from ...general.optimisation.elements import Objective
+from ...general.optimisation.elements import Quantity
+
+
+class StorageUnit(EnergyUnit):
+    def __init__(self, time, name='StU1', pc_min=0, pc_max=None, pd_min=0, pd_max=None,
+                 capacity=None, e0=None, eF=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
+                 cycling=True, energy_type=None, owner=None):
+
+        EnergyUnit.__init__(self, time, name, flow_direction='in', p=None, p_min=-pd_max,
+                            p_max=pc_max, energy_type=energy_type, owner=owner)
+
+        # --- State of charge of the storage system ---
+        if soc_max is None:
+            soc_max = capacity
+        else:
+            if soc_min is not None:
+                if soc_min > soc_max:
+                    raise ValueError('You cannot have soc_min > soc_max / capacity !')
+
+        self.SOC = Quantity(name='SOC', opt=True, description='energy at t in the storage',
+                            unit='kWh', vlen=time.LEN, lb=soc_min, ub=soc_max, parent=self)
+
+        # --- Charging and discharging powers ---
+        self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=pc_min, ub=pc_max,
+                           parent=self)
+        self.pd = Quantity(name='pd', opt=True, unit='kW', vlen=time.LEN, lb=pd_min, ub=pd_max,
+                           parent=self)
+
+        self.uc = Quantity(name="uc", vtype=LpBinary, vlen=time.LEN, opt=True,
+                           description='binary variable 0:No charging & 1:charging', parent=self)
+
+        # CONSTRAINTS
+        # Relation power/energy
+        self.calc_SOC = DynamicConstraint(name='calc_SOC', t_range=' for t in time.I[:-2]',
+                                          exp_t='{0}_SOC[t+1] - {0}_SOC[t] + ({0}_pd[t]*1/{1} '
+                                                '- {0}_pc[t]*{2}) * time.DT == 0'
+                                          .format(self.name, eff_d, eff_c), parent=self)
+
+        # Power flow equals charging power minus discharging power
+        self.calc_p = DynamicConstraint(exp_t='{0}_p[t] == {0}_pc[t] - {0}_pd[t]'.format(self.name),
+                                        t_range='for t in time.I', name='calc_p')
+
+        # For storage, as the power can be both positive and negative, an other constraint
+        # is needed to make u[t] match with on/off
+        self.on_off_3 = DynamicConstraint(exp_t='{0}_pc[t] + {0}_pd[t] - {0}_u[t] * {eps} >= 0'
+                                          .format(self.name, eps=0.001), t_range='for t in time.I',
+                                          name='on_off_3', parent=self)
+
+        # Limits to avoid charging and discharging at the same time
+        self.def_limCh = DynamicConstraint(exp_t='{0}_pc[t] - {0}_uc[t] * {1} <= 0'
+                                           .format(self.name, pc_max), t_range='for t in time.I',
+                                           name='def_limCh', parent=self)
+
+        self.def_limDch = DynamicConstraint(exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} <= 0'
+                                            .format(self.name, pd_max), t_range='for t in time.I',
+                                            name='def_limDch', parent=self)
+
+        # --- External constraints for initial and final states of charge ---
+        # Set the state of charge for t=0
+        if e0 is not None:
+            self.eCst0 = ExternalConstraint(name='eCst0', exp='{0}_e[0] == {1}'
+                                            .format(self.name, e0), parent=self)
+
+        # Set the state of charge for t=t_end
+        if eF is not None:
+            self.eCstF = ExternalConstraint(name='eCstF', exp='{0}_e[time.I[-1]] == {1}'
+                                            .format(self.name, eF), parent=self)
+
+        # Impose cycling on the time period
+        if cycling:
+            self.cycling = ExternalConstraint(name='cycling', exp='{0}_e[0] == {0}_e[time.I[-1]]'
+                                              .format(self.name), parent=self)
+
+    # OBJECTIVES
+    def minimize_capacity(self):
+        self.capacity = Quantity(name='capacity', opt=True, lb=0, vlen=1, parent=self)
+        self.def_capacity = DynamicConstraint(exp_t='{0}_SOC[t] <= {0}_capacity'
+                                              .format(self.name), t_range='for t in time.I',
+                                              name='def_capacity', parent=self)
+        self.min_capacity = Objective(name='min_capacity', exp='{0}_capacity'.format(self.name))
