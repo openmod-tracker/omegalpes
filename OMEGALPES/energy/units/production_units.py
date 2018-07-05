@@ -1,0 +1,159 @@
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
+"""
+Description to complete
+"""
+
+from pulp import LpBinary
+
+from .energy_units import EnergyUnit
+from ...general.optimisation.elements import DynamicConstraint
+from ...general.optimisation.elements import Quantity
+
+
+class ProductionUnit(EnergyUnit):
+    def __init__(self, time, name, p=None, p_min=0, p_max=None, CO2_out=None, starting_cost=None,
+                 operating_cost=None, min_time_on=None, min_time_off=None, max_ramp_up=None,
+                 max_ramp_down=None, energy_type=None, owner=None):
+
+        EnergyUnit.__init__(self, time, name, flow_direction='out', p=p, p_min=p_min, p_max=p_max,
+                            energy_type=energy_type, owner=owner)
+
+        # Add a variable for start/switch off
+        self.start_up = Quantity(name='start_up', description='The ProductionUnit is starting :1'
+                                                              ' or not :0',
+                                 vtype=LpBinary, vlen=time.LEN, parent=self)
+
+        self.switch_off = Quantity(name='switch_off', description='The ProductionUnit is switching'
+                                                                  ' off :1 or not :0',
+                                   vtype=LpBinary, vlen=time.LEN, parent=self)
+
+        # When u[t] = 0 and u[t+1] = 1, start_up[t+1] = 1
+        self.def_start_up = DynamicConstraint(exp_t='{0}_u[t+1] - {0}_u[t] <= {0}_start_up[t+1]'
+                                              .format(self.name), t_range='for t in time.I[:-2]',
+                                              name='def_start_up')
+
+        # Else start_up[t+1] = 0
+        self.def_no_start_up = DynamicConstraint(exp_t='{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t]'
+                                                       ' + 1)/2'.format(self.name),
+                                                 t_range='for t in time.I[:-2]',
+                                                 name='def_no_start_up')
+
+        # When u[t} = 1 and u[t+1] = 0, switch_off[t+1] = 0
+        self.def_switch_off = DynamicConstraint(exp_t='{0}_switch_off[t+1] == {0}_start_up[t+1] '
+                                                      '+ {0}_u[t] - {0}_u[t+1]'.format(self.name),
+                                                t_range='for t in time.I[:-2]',
+                                                name='def_switch_off')
+
+        if CO2_out is not None:
+            self._calc_CO2_emissions(CO2_out)  # Add CO2 emissions from production
+
+        if max_ramp_up is not None:
+            self.set_max_ramp_up(max_ramp_up)  # Adding a maximal ramp up
+
+        if max_ramp_down is not None:
+            self.set_max_ramp_down(max_ramp_down)  # Adding a maximal ramp down
+
+        if min_time_on is not None:
+            self.set_min_up_time(min_time_on)  # Adding a minimum operating time
+
+        if min_time_off is not None:
+            self.set_min_down_time(min_time_off)  # Adding a minimum non-operating time
+
+        if starting_cost is not None:
+            self.calc_starting_cost(starting_cost)  # Adding a starting cost
+
+        if operating_cost is not None:
+            self.calc_operating_cost(operating_cost)  # Adding an operating cost
+
+    def set_min_up_time(self, min_time_on):
+        # When the unit starts, it should be on during min_time_on
+        self.set_min_up_time = DynamicConstraint(
+            exp_t='{0}_u[t] >= LpSum({0}_start_up[i] for i in range('
+                  'max(t - {1} + 1, 1), t))'.format(self.name, min_time_on),
+            t_range='for t in time.I', name='set_min_up_time')
+
+    def set_min_down_time(self, min_time_off):
+        # When the unit switches off, it should be off during min_time_off
+        self.set_min_down_time = DynamicConstraint(
+            exp_t='1 - {0}_u[t] >= LpSum({0}_start_up[i] for i in range('
+                  'max(t - {1} + 1, 1), t))'.format(self.name, min_time_off),
+            t_range='for t in time.I', name='set_min_down_time')
+
+    def set_max_ramp_up(self, max_ramp_up):
+        # When the unit increases its power, this increase is limited to max_ramp_up
+        self.set_max_ramp_up = DynamicConstraint(
+            exp_t='{0}_p_out[t+1] - {0}_p_out[t] <= {1}'.format(self.name,
+                                                                max_ramp_up),
+            t_range='for t in time.I[:-1]', name='set_max_ramp_up')
+
+    def set_max_ramp_down(self, max_ramp_down):
+        # When the unit decreases its power, this decrease is limited to max_ramp_down
+        self.set_max_ramp_down = DynamicConstraint(
+            exp_t='{0}_p_out[t] - {0}_p_out[t+1] <= {1}'.format(self.name,
+                                                                max_ramp_down),
+            t_range='for t in time.I[:-1]', name='set_max_ramp_down')
+
+    def calc_starting_cost(self, start_cost):
+        self.starting_cost = Quantity(name='starting_cost', description='Dynamic cost for the start'
+                                                                        ' of production unit',
+                                      lb=0, vlen=self.time.LEN, parent=self)
+
+        self.calc_start_cost = DynamicConstraint(
+            exp_t='{0}_starting_cost[t] == {1} * {0}_start_up[t]'.format(self.name, start_cost),
+            t_range='for t in time.I[:-1]', name='calc_start_cost')
+
+
+class FixedProductionUnit(ProductionUnit):
+    """
+    **Description**
+
+        Production unit with a fixed production profile.
+
+    **Attributs**
+
+        * p : instantaneous power production known by advance (kW)
+        * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * owner : stakeholder how owns the production unit
+
+    """
+
+    def __init__(self, time, name='FPU1', p=None, CO2_out=None, starting_cost=None,
+                 operating_cost=None, min_time_on=None, min_time_off=None, max_ramp_up=None,
+                 max_ramp_down=None, energy_type=None, owner=None):
+        ProductionUnit.__init__(self, time=time, name=name, p=p, CO2_out=CO2_out,
+                                starting_cost=starting_cost, operating_cost=operating_cost,
+                                min_time_on=min_time_on, min_time_off=min_time_off,
+                                max_ramp_up=max_ramp_up, max_ramp_down=max_ramp_down,
+                                energy_type=energy_type, owner=owner)
+
+        if p is None:
+            raise ValueError("You have to define the production profile (p) for the "
+                             "FixedProductionUnit !")
+
+
+class VariableProductionUnit(ProductionUnit):
+    """
+    **Description**
+
+        Production unit with a variation of power between pmin et pmax.
+
+    **Attributs**
+
+        * pmax : maximal instantaneous power production (kW)
+        * pmin : minimal instantaneous power production (kW)
+        * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * owner : stakeholder how owns the production unit
+        * Peq : equivalent operating power during a day for a daily step
+
+    """
+
+    def __init__(self, time, name='VPU1', pmin=0, pmax=None, CO2_out=None, starting_cost=None,
+                 operating_cost=None, min_time_on=None, min_time_off=None, max_ramp_up=None,
+                 max_ramp_down=None, energy_type=None, owner=None):
+        ProductionUnit.__init__(self, time=time, name=name, p_min=pmin, p_max=pmax, CO2_out=CO2_out,
+                                starting_cost=starting_cost, operating_cost=operating_cost,
+                                min_time_on=min_time_on, min_time_off=min_time_off,
+                                max_ramp_up=max_ramp_up, max_ramp_down=max_ramp_down,
+                                energy_type=energy_type, owner=owner)
