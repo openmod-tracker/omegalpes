@@ -1,0 +1,70 @@
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
+"""
+Description to complete
+"""
+
+from pulp import LpBinary
+
+from ...energy.io.poles import Epole
+from ...general.optimisation.elements import Quantity, Constraint, DynamicConstraint
+from ...general.optimisation.units import Unit
+
+
+class EnergyUnit(Unit):
+    def __init__(self, time, name, flow_direction='in', p=None, p_min=0, p_max=1e+100,
+                 e_min=0, e_max=1e100, energy_type=None, owner=None):
+
+        Unit.__init__(self, name=name, description='Energy unit')
+
+        self.time = time  # Time unit
+        self.energy_type = energy_type
+        self.owner = owner
+
+        self.p = Quantity(name='p', description='instantaneous power of the energy unit', value=p,
+                          lb=p_min, ub=p_max, vlen=time.LEN, unit='kW', parent=self)
+        self.e = Quantity(name='e', description='total energy during the time period', lb=e_min,
+                          ub=e_max, vlen=1, unit='kWh', parent=self)
+        self.u = Quantity(name='u', description='indicates if the units is operating at t',
+                          vtype=LpBinary, vlen=time.LEN, parent=self)
+
+        # CONSTRAINTS
+        self.on_off = DynamicConstraint(exp_t='{0}_p[t] <= {0}_u[t] * {p_M}'.format(self.name,
+                                                                                    p_M=p_max),
+                                        t_range='for t in time.I', name='on_off', parent=self)
+
+        if p_min != 0:
+            self.on_off_2 = DynamicConstraint(exp_t='{0}_p[t] >= {0}_u[t] * {p_m}'
+                                              .format(self.name, p_m=p_min),
+                                              t_range='for t in time.I', name='on_off_2',
+                                              parent=self)
+        else:
+            self.on_off_2 = DynamicConstraint(exp_t='{0}_p[t] >= {0}_u[t] * {eps}'
+                                              .format(self.name, eps=0.001),
+                                              t_range='for t in time.I', name='on_off_2',
+                                              parent=self)
+
+        self.calc_e = Constraint(exp='{0}_e == time.DT * lpSum({0}_p[t] for t in time.I)'
+                                 .format(self.name), name='calc_e', parent=self)
+
+        # Poles of the energy unit
+        self.poles = {1: Epole(self.p, flow_direction, energy_type)}
+
+    def set_energy_limit_on_time_period(self, e_min=0, e_max=None, start='YYYY-MM-DD HH:MM:SS',
+                                        end='YYYY-MM-DD HH:MM:SS'):
+        if start == 'YYYY-MM-DD HH:MM:SS' or end == 'YYYY-MM-DD HH:MM:SS':
+            period_index = self.time.I
+        else:
+            index_start = self.time.get_index_for_date(start)
+            index_end = self.time.get_index_for_date(end)
+
+            period_index = range(index_start, index_end + 1)
+
+        if e_min != 0:
+            self.set_e_min = Constraint(exp='lpSum(time.DT * {0}_p[t] for t in {1}) >= {2}'
+                                        .format(self.name, period_index, e_min), name='set_e_min')
+
+        if e_max is not None:
+            self.set_e_max = Constraint(exp='lpSum(time.DT *{0}_p[t] for t in {1}) <= {2}'
+                                        .format(self.name, period_index, e_max), name='set_e_max')
