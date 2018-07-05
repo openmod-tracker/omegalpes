@@ -1,0 +1,45 @@
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
+import numpy as np
+import pandas as pd
+
+
+class TimeUnit(object):
+    """
+    **Description**
+
+        Class defining the TimeUnits.
+
+    **Attributes**
+        - DATES : dated list of simulation steps
+        - DT :
+        - LEN : number of simulation steps (length of DATES)
+        - I : index of time ([0 : LEN])
+
+    """
+
+    def __init__(self, start='01/01/2018', periods=24, dt=1):
+        self.DATES = pd.date_range(start=start, periods=periods, freq=str(dt) + 'H')
+        self.DT = dt
+        self.LEN = len(self.DATES)
+        self.I = np.arange(self.LEN)
+
+        self.print_studied_period()
+
+    def get_date_for_index(self, index):
+        if isinstance(index, (int or float)):
+            return self.DATES[index]
+        else:
+            raise TypeError("You should enter an single index in order "
+                            "to get the associated date.")
+
+    def get_index_for_date(self, date='YYYY-MM-DD HH:MM:SS'):
+        date_tstp = pd.Timestamp(date)
+
+        return list(self.DATES).index(date_tstp)
+
+    def print_studied_period(self):
+        start_date = self.get_date_for_index(0)
+        end_date = self.get_date_for_index(-1)
+        print(('You are studying the period from {0} to {1}'.format(start_date, end_date)))
