@@ -8,7 +8,7 @@
 import logging as lg
 
 import numpy as np
-from pulp import LpProblem, LpStatus
+from pulp import LpProblem, LpStatus, LpVariable, lpSum, LpAffineExpression
 
 from ..optimisation.elements import Quantity, Constraint, DynamicConstraint, Objective
 from ..time import TimeUnit
