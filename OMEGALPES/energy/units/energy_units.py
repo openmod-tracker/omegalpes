@@ -36,6 +36,7 @@ class EnergyUnit(Unit):
 
         Unit.__init__(self, name=name, description='Energy unit')
 
+        self._parent = None
         self.time = time  # Time unit
         self.energy_type = energy_type
         self.owner = owner
@@ -48,6 +49,8 @@ class EnergyUnit(Unit):
                           vtype=LpBinary, vlen=time.LEN, parent=self)
 
         # CONSTRAINTS
+        if p_max is None:
+            p_max = 10e+12
         self.on_off = DynamicConstraint(exp_t='{0}_p[t] <= {0}_u[t] * {p_M}'.format(self.name,
                                                                                     p_M=p_max),
                                         t_range='for t in time.I', name='on_off', parent=self)
