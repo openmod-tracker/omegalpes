@@ -25,6 +25,16 @@ Contents
    examples
 
 
+Acknowledgments
+---------------
+Vincent Reinbold - Library For Linear Modeling of Energetic Systems : https://github.com/ReinboldV
+Mathieu Brugeron
+
+This work has been partially supported by the CDP Eco-SESA receiving fund from the French National Research Agency
+in the framework of the "Investissements d’avenir” program (ANR-15-IDEX-02) and the VALOCAL project
+(CNRS Interdisciplinary Mission and INSIS)
+
+
 Indices and tables
 ==================
 
