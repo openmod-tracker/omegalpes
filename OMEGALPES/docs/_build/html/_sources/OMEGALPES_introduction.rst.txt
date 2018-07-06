@@ -1,0 +1,6 @@
+Introduction to OMEGALPES
+=========================
+
+OMEG'ALPES stands for Generation of Optimization Models As Linear Programming for Energy Systems.
+OMEG'ALPES aims to be an energy systems modeling tool for linear optimisation.
+
