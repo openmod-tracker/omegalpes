@@ -108,7 +108,7 @@ def plot_energy_mix(node):
 def plot_quantity(time, q, fig=None, ax=None):
     """
     **Description**
-        function that plots a ENIGMa.general.optim_elements.Quantity
+        function that plots a OMEGALPES.general.optimisation.elements.Quantity
 
     **Attributes**
         - q is the Quantity
