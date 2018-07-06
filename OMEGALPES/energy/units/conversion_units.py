@@ -2,8 +2,17 @@
 #  -*- coding: utf-8 -*-
 
 """
-Description to complete
-"""
+** This module defines the conversion units, with at least a production unit and a consumption unit and using one or
+several energy types**
+
+ The conversion_units module defines various classes of conversion units, from generic to specific ones. It includes :
+ - ConversionUnit : simple conversion unit. It inherits from Unit.
+ - ElectricalToHeatConversionUnit : Electrical to heat Conversion unit with an electricity consumption and a heat
+ production and consumption. It inherits from ConversionUnit
+ - HeatPump : Simple Heat Pump with a theoretical coefficient of performance COP. It inherits from
+ ElectricalToHeatConversionUnit, and its COP is the electrical to heat ratio.
+
+ """
 
 from .consumption_units import ConsumptionUnit
 from .production_units import ProductionUnit
@@ -13,7 +22,14 @@ from ...general.optimisation.units import Unit
 
 class ConversionUnit(Unit):
     """
+    **Description**
+        Simple Conversion unit
 
+    **Attributes**
+
+        * prod_units : list for the production units
+        * cons_units : list for the consumption units
+        * owner : stakeholder how owns the consumption unit
     """
     def __init__(self, time, name, prod_units=[], cons_units=[], owner=None):
         Unit.__init__(self, name=name, description='Conversion unit')
@@ -70,7 +86,21 @@ class ConversionUnit(Unit):
 
 class ElectricalToHeatConversionUnit(ConversionUnit):
     """
+    **Description**
+        Electrical to heat Conversion unit with an electricity consumption and a heat production and consumption
 
+    **Attributes**
+
+        * pmin_in_elec : minimal incoming electrical power
+        * pmax_in_elec : maximal incoming electrical power
+        * p_in_elec : power input for the electrical consumption unit
+        * pmin_in_heat : minimal incoming thermal power
+        * pmax_in_heat : maximal incoming thermal power
+        * p_in_heat : power input for the heat consumption unit
+        * pmin_out : minimal power output (heat)
+        * pmax_out : maximal power output (heat
+        * p_out : power output
+        * elec_to_heat ratio : electricity to heat ratio
     """
     def __init__(self, time, name, pmin_in_elec=0, pmax_in_elec=None, p_in_elec=None, pmin_in_heat=0, pmax_in_heat=None,
                  p_in_heat=None, pmin_out=0, pmax_out=None, p_out=None, elec_to_heat_ratio=1, owner=None):

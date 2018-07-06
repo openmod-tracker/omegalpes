@@ -1,6 +1,20 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
+"""
+** This module defines the energy units of OMEGALPES. The production, consumption and storage unit will inherit from it. **
+
+ The energy_units module defines the basic attributes and methods of an energy unit in OMEGALPES.
+ It includes the following attributes and quantities:
+ - p : instantaneous power of the energy unit (kW)
+ - p_min : minimal power (kW)
+ - p_max : maximal power (kW)
+ - e : etotal energy during the time period (kWh)
+ - e_min : minimal energy of the unit (kWh)
+ - e_max : maximal energy of the unit (kWh)
+ - u : binary describing if the unit is operating or not at t (delivering or consuming P)
+
+"""
 
 from pulp import LpBinary
 

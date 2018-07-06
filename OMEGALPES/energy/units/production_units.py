@@ -2,7 +2,16 @@
 #  -*- coding: utf-8 -*-
 
 """
-Description to complete
+** This module defines the production units**
+
+ The production_units module defines various kinds of production units with associated attributes and methods. It includes :
+ - ProductionUnit : simple production unit inheriting from EnergyUnit and with an outer flow direction. The outside CO2
+ emissions, the starting cost, the operating cost, the minimal operating time, the minimal non-operating time, the
+ maximal increasing ramp and the maximal decreasing ramp can be filled. 3 Objectives are also available : minimize
+ starting cost, operating cost or production.
+ - FixedProductionUnit : Production unit with a fixed production profile.
+ - VariableProductionUnit : Production unit with a variation of power between pmin et pmax.
+
 """
 
 from pulp import LpBinary
@@ -15,7 +24,17 @@ from ...general.optimisation.elements import Objective
 
 class ProductionUnit(EnergyUnit):
     """
+     **Description**
+        Simple Production unit
 
+    **Attributes**
+        * CO2_out: outside CO2 emissions
+        * starting_cost: the starting cost
+        * operating_cost: the operating cost
+        * min_time_on : the minimal operating time
+        * min_time_off : the minimal non-operating time
+        * max_ramp_up : the  maximal increasing ramp
+        * max_ramp_down ; the maximal decreasing ramp
     """
     def __init__(self, time, name, p=None, p_min=0, p_max=None, CO2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None, max_ramp_up=None,
