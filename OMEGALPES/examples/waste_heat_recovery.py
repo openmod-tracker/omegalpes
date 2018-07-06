@@ -46,7 +46,7 @@ def main():
     # Creating the unit dedicated to time management, and importing time-dependent data
     time = TimeUnit(start='16/04/2018', periods=24*7, dt=1)
     indus_cons_file = open("data/indus_cons_week.txt", "r")
-    heat_load = [10] * time.LEN # TODO : Change value
+    heat_load = [10] * time.LEN     # TODO : Change value
 
     # Creating the electro-intensive industry unit
     indus_cons = [c for c in map(float, indus_cons_file)]
@@ -158,7 +158,6 @@ def print_results():
 
         plt.legend(legend)
         plt.show()
-
 
     elif LpStatus[model.status] == 'Infeasible':
         print("Sorry, the problem is infeasible !")
