@@ -44,7 +44,10 @@
 <span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
 <span class="kn">from</span> <span class="nn">pulp</span> <span class="k">import</span> <span class="n">LpProblem</span><span class="p">,</span> <span class="n">LpStatus</span><span class="p">,</span> <span class="n">LpVariable</span><span class="p">,</span> <span class="n">lpSum</span><span class="p">,</span> <span class="n">LpAffineExpression</span>
 
-<span class="kn">from</span> <span class="nn">..optimisation.elements</span> <span class="k">import</span> <span class="n">Quantity</span><span class="p">,</span> <span class="n">Constraint</span><span class="p">,</span> <span class="n">DynamicConstraint</span><span class="p">,</span> <span class="n">Objective</span>
+<span class="kn">from</span> <span class="nn">..optimisation.elements</span> <span class="k">import</span> <span class="n">Quantity</span>
+<span class="kn">from</span> <span class="nn">..optimisation.elements</span> <span class="k">import</span> <span class="n">Constraint</span><span class="p">,</span> <span class="n">DynamicConstraint</span>
+<span class="kn">from</span> <span class="nn">..optimisation.elements</span> <span class="k">import</span> <span class="n">Objective</span>
+<span class="kn">from</span> <span class="nn">..optimisation.units</span> <span class="k">import</span> <span class="n">Unit</span>
 <span class="kn">from</span> <span class="nn">..time</span> <span class="k">import</span> <span class="n">TimeUnit</span>
 
 
@@ -138,15 +141,33 @@
                 <span class="n">exec</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">objExp</span> <span class="o">=</span> <span class="n">newObjExp</span></div>
 
-<div class="viewcode-block" id="OptimisationModel.add_unit"><a class="viewcode-back" href="../../../api/general.html#general.optimisation.model.OptimisationModel.add_unit">[docs]</a>    <span class="k">def</span> <span class="nf">add_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="o">*</span><span class="n">units</span><span class="p">):</span>
+<div class="viewcode-block" id="OptimisationModel.add_parent_unit"><a class="viewcode-back" href="../../../api/general.html#general.optimisation.model.OptimisationModel.add_parent_unit">[docs]</a>    <span class="k">def</span> <span class="nf">add_parent_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="n">unit</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
 
+<span class="sd">        :param time:</span>
+<span class="sd">        :type time:</span>
+<span class="sd">        :param unit:</span>
+<span class="sd">        :type unit:</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">parent</span> <span class="o">=</span> <span class="n">unit</span><span class="o">.</span><span class="n">parent</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">Unit</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">add_var</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">add_cst</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">parent</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">add_obj</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">parent</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">units</span><span class="p">[</span><span class="n">unit</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">parent</span>
+
+        <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+            <span class="k">pass</span></div>
+
+<div class="viewcode-block" id="OptimisationModel.add_unit"><a class="viewcode-back" href="../../../api/general.html#general.optimisation.model.OptimisationModel.add_unit">[docs]</a>    <span class="k">def</span> <span class="nf">add_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="o">*</span><span class="n">units</span><span class="p">):</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">TimeUnit</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="s1">&#39;The first argument should be a TimeUnit instance.&#39;</span><span class="p">)</span>
 
         <span class="k">for</span> <span class="n">unit</span> <span class="ow">in</span> <span class="n">units</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
                 <span class="nb">print</span><span class="p">((</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">### Adding Unit </span><span class="si">{0}</span><span class="s1"> to the model </span><span class="si">{1}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">unit</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">)))</span>
-            <span class="c1"># self.addSubUnit(time, unit)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">add_parent_unit</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">add_var</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">add_cst</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">add_obj</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
@@ -193,6 +214,8 @@
                                 <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">newName</span><span class="p">)</span>
                             <span class="n">unit</span><span class="o">.</span><span class="n">ub</span> <span class="o">=</span> <span class="n">DynamicConstraint</span><span class="p">(</span><span class="n">exp_t</span><span class="o">=</span><span class="n">newName</span> <span class="o">+</span> <span class="s1">&#39;[t] &lt;= &#39;</span> <span class="o">+</span> <span class="n">q</span><span class="o">.</span><span class="n">ub</span> <span class="o">+</span> <span class="s1">&#39;[t]&#39;</span><span class="p">,</span>
                                                         <span class="n">name</span><span class="o">=</span><span class="s1">&#39;ub&#39;</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="n">unit</span><span class="p">)</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">cmd</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span>
 
                     <span class="n">exec</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
 
@@ -208,12 +231,10 @@
                                   <span class="s1">&#39;cat=cat)&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">var_name</span><span class="p">)</span>
                             <span class="n">exec</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
                             <span class="nb">print</span><span class="p">(</span><span class="n">opt</span><span class="p">)</span>
-                            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;there&#39;</span><span class="p">)</span>
                             <span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
                         <span class="k">else</span><span class="p">:</span>
                             <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">{0}</span><span class="s2">[i] = v[i]&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">newName</span><span class="p">)</span>
                             <span class="n">exec</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
-                            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;here&quot;</span><span class="p">)</span>
 
                 <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
                     <span class="n">exec</span><span class="p">(</span><span class="n">newName</span> <span class="o">+</span> <span class="s1">&#39;=</span><span class="si">{}</span><span class="s1">&#39;</span><span class="p">)</span>
