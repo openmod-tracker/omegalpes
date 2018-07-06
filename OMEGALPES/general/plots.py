@@ -35,12 +35,15 @@ def plot_energetic_flows(node):
         print(("\tAdd power from {0}.".format(flow.parent.name)))
         if isinstance(flow.parent, (ProductionUnit, StorageUnit)):
             energy_prod = list(flow.value.values())  # Get the energy production profiles
+            label = flow.parent.name
+
             if isinstance(flow.parent, StorageUnit):
-                energy_prod = list(-1 * p for p in flow.value.values())
+                energy_prod = list(max(-1 * p, 0) for p in flow.value.values())
+                label = flow.parent.name + ' discharge'
             try:
                 plt.bar(node.time.I, energy_prod, bottom=[previous_energy_production[t] for t
                                                           in range(node.time.LEN)],
-                        label=flow.parent.name, color=prod_colors[color_nb])
+                        label=label, color=prod_colors[color_nb])
                 color_nb += 1
 
             except IndexError:
@@ -50,9 +53,11 @@ def plot_energetic_flows(node):
 
             for t in range(node.time.LEN):
                 previous_energy_production[t] += energy_prod[t]
-                # TODO :
+
             if isinstance(flow.parent, StorageUnit):
                 energy_cons = list(min(-1 * p, 0) for p in flow.value.values())
+                plt.bar(node.time.I, energy_cons, label=flow.parent.name + ' charge', color=prod_colors[color_nb])
+                color_nb += 1
 
         else:
             if isinstance(flow.value, list):
