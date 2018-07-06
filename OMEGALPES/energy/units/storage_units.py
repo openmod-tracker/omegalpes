@@ -96,7 +96,7 @@ class StorageUnit(EnergyUnit):
                                              .format(self.name, pc_min), t_range='for t in time.I',
                                              name='def_limCh_m', parent=self)
 
-        self.def_limDch_m = DynamicConstraint(exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} >= 0'
+        self.def_limDch_m = DynamicConstraint(exp_t='{0}_pd[t] + ({0}_uc[t] - {0}_u[t]) * {1} >= 0'
                                               .format(self.name, pd_min), t_range='for t in time.I',
                                               name='def_limDch_m', parent=self)
 
