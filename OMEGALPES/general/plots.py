@@ -35,12 +35,15 @@ def plot_energetic_flows(node):
         print(("\tAdd power from {0}.".format(flow.parent.name)))
         if isinstance(flow.parent, (ProductionUnit, StorageUnit)):
             energy_prod = list(flow.value.values())  # Get the energy production profiles
+            label = flow.parent.name
+
             if isinstance(flow.parent, StorageUnit):
-                energy_prod = list(-1 * p for p in flow.value.values())
+                energy_prod = list(max(-1 * p, 0) for p in flow.value.values())
+                label = flow.parent.name + ' discharge'
             try:
                 plt.bar(node.time.I, energy_prod, bottom=[previous_energy_production[t] for t
                                                           in range(node.time.LEN)],
-                        label=flow.parent.name, color=prod_colors[color_nb])
+                        label=label, color=prod_colors[color_nb])
                 color_nb += 1
 
             except IndexError:
@@ -51,13 +54,19 @@ def plot_energetic_flows(node):
             for t in range(node.time.LEN):
                 previous_energy_production[t] += energy_prod[t]
 
+            if isinstance(flow.parent, StorageUnit):
+                energy_cons = list(min(-1 * p, 0) for p in flow.value.values())
+                plt.bar(node.time.I, energy_cons, label=flow.parent.name + ' charge', color=prod_colors[color_nb])
+                color_nb += 1
+
         else:
             if isinstance(flow.value, list):
                 energy_cons = flow.value
             elif isinstance(flow.value, dict):
                 energy_cons = list(
                     flow.value.values())  # Get the energy consumption/storage profiles
-            cons.plot(energy_cons, marker='.', label=flow.parent.name, color='crimson')
+            cons.plot(energy_cons, marker='.', label=flow.parent.name, linewidth=0.8,
+                      color='crimson', linestyle='--')
 
     # for flow in node._imports:
     #     import_flow = list(flow.value.values())
@@ -108,19 +117,16 @@ def plot_energy_mix(node):
 def plot_quantity(time, q, fig=None, ax=None):
     """
     **Description**
-        function that plots a OMEGALPES.general.optimisation.elements.Quantity
+        Function that plots a OMEGALPES.general.optimisation.elements.Quantity
 
     **Attributes**
         - q is the Quantity
-        - f could be None, a matplotlib.pyplot.Figure or Axes for multiple plots
+        - fig could be None, a matplotlib.pyplot.Figure or Axes for multiple plots
 
     **Returns**
         - arg1 the matplotlib.pyplot.Figure handle object
         - arg2 the matplotlib.pyplot.Axes handle object
         - arg3 the matplotlib.pyplot.Line2D handle object
-
-    **Examples**
-
     """
 
     v = getattr(q, 'value')
@@ -152,8 +158,6 @@ def plot_quantity(time, q, fig=None, ax=None):
         lst = lst[lst[:, 0].argsort()]
         ind = lst[:, 0]
         val = lst[:, 1]
-        # ind = np.fromiter(lst[:, 0], dtype = float)
-        # val = np.fromiter(lst[:, 1], dtype=float)
         ld = ax.plot(ind * time.DT, val, 'x-')
 
     else:

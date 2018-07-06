@@ -28,6 +28,7 @@ class EnergyNode(Unit):
         self._connected_units = []
         self._connected_nodes = []
         self._exports = []
+        self._imports = []
         self._poles_list = []
 
     def connect_units(self, *units):
@@ -109,10 +110,30 @@ class EnergyNode(Unit):
                 setattr(self, 'set_export_max', set_export_max)
 
             self._exports.append(energy_export)
-            # node._import_from_node(self, energy_export)
+            node._import_from_node(self, energy_export)
 
             # Save that the nodes are connected between them
             self._connected_nodes.append(node)
             node._connected_nodes.append(self)
 
             self._poles_list.append(Epole(p=energy_export, direction='in', energy_type=self.energy_type))
+
+    def _import_from_node(self, node, energy_export):
+        # time = node.time
+
+        # Create energy import
+        q_name = 'energy_import_from_{0}'.format(node.name)
+        energy_import = Quantity(name=q_name, opt=True, lb=0, vlen=self.time.LEN, parent=self)
+        setattr(self, q_name, energy_import)
+
+        # Set the energy import equal to the energy export from the source node
+        c_name = 'import_export_{0}_{1}'.format(node.name, self.name)
+        import_export = DynamicConstraint(exp_t='{0}_energy_export_to_{1}[t] == {1}_energy_import_from_{0}[t]'
+                                          .format(node.name, self.name), t_range='for t in time.I', name=c_name)
+        setattr(self, c_name, import_export)
+
+        self._imports.append(energy_import)
+        # self._imports.append(energy_export)
+
+        # self._poles.list.append(Epole(p=energy_import, sens='out', energy_type=node._energy_type))
+        self._poles_list.append(Epole(p=energy_export, direction='out', energy_type=self.energy_type))
