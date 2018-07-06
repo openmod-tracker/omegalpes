@@ -17,18 +17,6 @@ There are four kinds of energy units:
 - StorageUnit
 
 The units inherit from the Unit
+
 ..  :autodoc:: Units
-
-
-General modules
-===============
-
-This folde
-
-
-.. automodule:: general.time
-   :members:
-
-Energy Units
-============
 
