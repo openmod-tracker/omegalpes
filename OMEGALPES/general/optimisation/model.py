@@ -107,7 +107,7 @@ class OptimisationModel(LpProblem):
                 exec(cmd)
                 self.objExp = newObjExp
 
-    def add_sub_unit(self, time, unit):
+    def add_parent_unit(self, time, unit):
         """
 
         :param time:
@@ -115,23 +115,25 @@ class OptimisationModel(LpProblem):
         :param unit:
         :type unit:
         """
-        for key in list(unit.__dict__.keys()):
-            sub = getattr(unit, key)
-            if isinstance(sub, Unit):
-                self.add_var(sub)
-                self.add_cst(time, sub)
-                self.add_obj(time, sub)
-                self.units[sub.name] = sub
+        try:
+            parent = unit.parent
+            if isinstance(parent, Unit):
+                self.add_var(parent)
+                self.add_cst(time, parent)
+                self.add_obj(time, parent)
+                self.units[unit.parent.name] = parent
+
+        except AttributeError:
+            pass
 
     def add_unit(self, time, *units):
-
         if not isinstance(time, TimeUnit):
             raise AttributeError('The first argument should be a TimeUnit instance.')
 
         for unit in units:
             if self.verbose:
                 print(('\n### Adding Unit {0} to the model {1}'.format(unit.name, self.name)))
-            self.add_sub_unit(time, unit)
+            self.add_parent_unit(time, unit)
             self.add_var(unit)
             self.add_cst(time, unit)
             self.add_obj(time, unit)

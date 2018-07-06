@@ -93,7 +93,6 @@ def main():
     heat_production.minimize_production()
 
     # ADD ALL UNITS TO THE OPTIMIZATION MODEL
-    model.add_unit(time, indus, heat_pump)     # TODO : Try to delete (I'm on it @Camille )
     model.add_nodes(heat_node_bef_valve_1, heat_node_aft_valve_1, heat_node_bef_valve_2,
                     heat_node_aft_valve_2)
 
