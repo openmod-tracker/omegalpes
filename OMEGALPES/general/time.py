@@ -8,7 +8,8 @@ import pandas as pd
 class TimeUnit(object):
     """
     **Description**
-        Class defining the time unit.
+
+        Class defining the time units.
 
     **Attributes**
         - DATES : dated list of simulation steps

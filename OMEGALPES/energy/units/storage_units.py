@@ -2,7 +2,13 @@
 #  coding=utf-8 #
 
 """
+** This module defines the storage units**
 
+ The storage_units module defines various kinds of storage units with associated attributes and methods, from simple
+ to specific ones. It includes :
+ - StorageUnit : simple storage unit inheriting from EnergyUnit, with storage specific attributes. It includes the
+ objective "minimize capacity".
+ -
 """
 
 from pulp import LpBinary
@@ -14,6 +20,25 @@ from ...general.optimisation.elements import Quantity
 
 
 class StorageUnit(EnergyUnit):
+    """
+    **Description**
+        Simple Storage unit
+
+    **Attributes**
+        * pc_min : minimal charging power
+        * pc_max : maximal charging power
+        * pd_min : minimal discharging power
+        * pd_max : maximal discharging power
+        * capacity : maximal energy that can be stored
+        * e0 : initial level of enrgy
+        * eF : final level of energy
+        * soc_min : minimal state of charge
+        * soc_max : maximal state of charge
+        * eff_c : charging efficacity
+        * eff_d : discharging efficacity
+        * cycling : binary describing whether the storage is cycling (e0=eF) or not.
+
+    """
     def __init__(self, time, name='StU1', pc_min=0, pc_max=None, pd_min=0, pd_max=None,
                  capacity=None, e0=None, eF=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
                  cycling=True, energy_type=None, owner=None):
