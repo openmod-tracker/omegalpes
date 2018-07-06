@@ -3,7 +3,12 @@
 
 
 """
-    Description to do
+ ** This module defines inputs and outputs of as poles**
+
+ The poles module includes :
+ - FlowPole :  this class defines a pole with a directed flow (in or out)
+ - EPole : this class define an energy pole
+
 """
 
 

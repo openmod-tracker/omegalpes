@@ -2,8 +2,15 @@
 #  -*- coding: utf-8 -*-
 
 """
-Description to complete
-"""
+** This module defines the consumption units**
+
+ The consumption_units module defines various classes of consumption units, from generic to specific ones. It includes :
+  - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit, its power flow direction is always 'in'.
+  - FixedConsumptionUnit :  consumption with a fixed load profile. It inherits from ConsumptionUnit.
+  - VariableConsumptionUnit : consumption unit allowing for a variation of power between pmin et pmax. It inherits from
+  ConsumptionUnit.
+
+  """
 
 from .energy_units import EnergyUnit
 
@@ -13,7 +20,7 @@ class ConsumptionUnit(EnergyUnit):
     **Description**
         Simple Consumption unit
 
-    **Attributs**
+    **Attributes**
 
         * p : instantaneous power demand (kW)
         * pmax : maximal instantaneous power demand (kW)
@@ -34,7 +41,7 @@ class FixedConsumptionUnit(ConsumptionUnit):
 
         Consumption with a fixed load profile.
 
-    **Attributs**
+    **Attributes**
 
         * p : instantaneous power demand known by advance (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
@@ -57,7 +64,7 @@ class VariableConsumptionUnit(ConsumptionUnit):
 
         Consumption unit with a variation of power between pmin et pmax.
 
-    **Attributs**
+    **Attributes**
 
         * pmax : maximal instantaneous power demand (kW)
         * pmin : minimal instantaneous power demand (kW)
