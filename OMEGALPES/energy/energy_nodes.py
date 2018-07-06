@@ -2,9 +2,11 @@
 #  -*- coding: utf-8 -*-
 
 """
-Models for energy transmission between production, consumption, conversion and storage.
-    - For simple network modeling, energy nodes could apply, with simple losses.
-    - For more advanced and detailed modeling, energy networks will be applied.
+** This module defines the energy nodes that will allow energy transmission between the various energy units and
+conversion units **
+The energy_node module includes the EnergyNode class for energy transmission between production, consumption, conversion
+and storage. Defining several energy nodes and exporting/importing energy between them can also allow for a better
+demarcation of the energy system.
 """
 
 from pulp import LpBinary
@@ -17,7 +19,7 @@ from ..general.optimisation.units import Unit
 
 class EnergyNode(Unit):
     """
-    This class represents a energy EnergyNode
+    This class defines an energy node.
     """
 
     def __init__(self, time, name, energy_type=None):
