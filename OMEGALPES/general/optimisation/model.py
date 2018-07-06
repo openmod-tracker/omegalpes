@@ -10,7 +10,10 @@ import logging as lg
 import numpy as np
 from pulp import LpProblem, LpStatus, LpVariable, lpSum, LpAffineExpression
 
-from ..optimisation.elements import Quantity, Constraint, DynamicConstraint, Objective
+from ..optimisation.elements import Quantity
+from ..optimisation.elements import Constraint, DynamicConstraint
+from ..optimisation.elements import Objective
+from ..optimisation.units import Unit
 from ..time import TimeUnit
 
 
@@ -104,6 +107,22 @@ class OptimisationModel(LpProblem):
                 exec(cmd)
                 self.objExp = newObjExp
 
+    def add_sub_unit(self, time, unit):
+        """
+
+        :param time:
+        :type time:
+        :param unit:
+        :type unit:
+        """
+        for key in list(unit.__dict__.keys()):
+            sub = getattr(unit, key)
+            if isinstance(sub, Unit):
+                self.add_var(sub)
+                self.add_cst(time, sub)
+                self.add_obj(time, sub)
+                self.units[sub.name] = sub
+
     def add_unit(self, time, *units):
 
         if not isinstance(time, TimeUnit):
@@ -112,7 +131,7 @@ class OptimisationModel(LpProblem):
         for unit in units:
             if self.verbose:
                 print(('\n### Adding Unit {0} to the model {1}'.format(unit.name, self.name)))
-            # self.addSubUnit(time, unit)
+            self.add_sub_unit(time, unit)
             self.add_var(unit)
             self.add_cst(time, unit)
             self.add_obj(time, unit)
@@ -159,6 +178,8 @@ class OptimisationModel(LpProblem):
                                 .format(newName)
                             unit.ub = DynamicConstraint(exp_t=newName + '[t] <= ' + q.ub + '[t]',
                                                         name='ub', parent=unit)
+                    else:
+                        cmd = ''
 
                     exec(cmd)
 
@@ -174,12 +195,10 @@ class OptimisationModel(LpProblem):
                                   'cat=cat)'.format(var_name)
                             exec(cmd)
                             print(opt)
-                            print('there')
                             print(v)
                         else:
                             cmd = "{0}[i] = v[i]".format(newName)
                             exec(cmd)
-                            print("here")
 
                 elif isinstance(v, np.ndarray):
                     exec(newName + '={}')
