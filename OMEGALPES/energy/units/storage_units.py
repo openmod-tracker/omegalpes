@@ -33,9 +33,9 @@ class StorageUnit(EnergyUnit):
                             unit='kWh', vlen=time.LEN, lb=soc_min, ub=soc_max, parent=self)
 
         # --- Charging and discharging powers ---
-        self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=pc_min, ub=pc_max,
+        self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=0, ub=pc_max,
                            parent=self)
-        self.pd = Quantity(name='pd', opt=True, unit='kW', vlen=time.LEN, lb=pd_min, ub=pd_max,
+        self.pd = Quantity(name='pd', opt=True, unit='kW', vlen=time.LEN, lb=0, ub=pd_max,
                            parent=self)
 
         self.uc = Quantity(name="uc", vtype=LpBinary, vlen=time.LEN, opt=True,
@@ -59,13 +59,21 @@ class StorageUnit(EnergyUnit):
                                           name='on_off_3', parent=self)
 
         # Limits to avoid charging and discharging at the same time
-        self.def_limCh = DynamicConstraint(exp_t='{0}_pc[t] - {0}_uc[t] * {1} <= 0'
-                                           .format(self.name, pc_max), t_range='for t in time.I',
-                                           name='def_limCh', parent=self)
+        self.def_limCh_M = DynamicConstraint(exp_t='{0}_pc[t] - {0}_uc[t] * {1} <= 0'
+                                             .format(self.name, pc_max), t_range='for t in time.I',
+                                             name='def_limCh_M', parent=self)
 
-        self.def_limDch = DynamicConstraint(exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} <= 0'
-                                            .format(self.name, pd_max), t_range='for t in time.I',
-                                            name='def_limDch', parent=self)
+        self.def_limDch_M = DynamicConstraint(exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} <= 0'
+                                              .format(self.name, pd_max), t_range='for t in time.I',
+                                              name='def_limDch_M', parent=self)
+
+        self.def_limCh_m = DynamicConstraint(exp_t='{0}_pc[t] - {0}_uc[t] * {1} >= 0'
+                                             .format(self.name, pc_min), t_range='for t in time.I',
+                                             name='def_limCh_m', parent=self)
+
+        self.def_limDch_m = DynamicConstraint(exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} >= 0'
+                                              .format(self.name, pd_min), t_range='for t in time.I',
+                                              name='def_limDch_m', parent=self)
 
         # --- External constraints for initial and final states of charge ---
         # Set the state of charge for t=0

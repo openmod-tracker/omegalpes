@@ -5,8 +5,8 @@
 Description to complete
 """
 
-from ...energy.units.consumption_units import ConsumptionUnit
-from ...energy.units.production_units import ProductionUnit
+from .consumption_units import ConsumptionUnit
+from .production_units import ProductionUnit
 from ...general.optimisation.elements import Quantity, DynamicConstraint
 from ...general.optimisation.units import Unit
 

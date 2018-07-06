@@ -69,11 +69,6 @@
                             <span class="s2">&quot;to get the associated date.&quot;</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="TimeUnit.get_index_for_date"><a class="viewcode-back" href="../../api/general.html#general.time.TimeUnit.get_index_for_date">[docs]</a>    <span class="k">def</span> <span class="nf">get_index_for_date</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">date</span><span class="o">=</span><span class="s1">&#39;YYYY-MM-DD HH:MM:SS&#39;</span><span class="p">):</span>
-        <span class="sd">&quot;&quot;&quot;</span>
-
-<span class="sd">        :param date: &#39;YYYY-MM-DD HH:MM:SS&#39;</span>
-<span class="sd">        :return:</span>
-<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">date_tstp</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">date</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">DATES</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">date_tstp</span><span class="p">)</span></div>
