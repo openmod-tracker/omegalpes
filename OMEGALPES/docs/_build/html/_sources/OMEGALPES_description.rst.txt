@@ -6,7 +6,7 @@ OMEG'ALPES structure
    :caption: Contents:
 
    api/general
-   api/energy_units
+   api/energy
 
 The models are bases on energy units and other general classes.
 
@@ -17,6 +17,5 @@ There are four kinds of energy units:
 - StorageUnit
 
 The units inherit from the Unit
-
 ..  :autodoc:: Units
 
