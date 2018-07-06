@@ -109,7 +109,6 @@ class EnergyNode(Unit):
                 setattr(self, 'set_export_max', set_export_max)
 
             self._exports.append(energy_export)
-
             # node._import_from_node(self, energy_export)
 
             # Save that the nodes are connected between them
