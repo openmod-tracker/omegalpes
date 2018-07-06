@@ -106,15 +106,15 @@ class ProductionUnit(EnergyUnit):
             t_range='for t in time.I[:-1]', name='calc_start_cost')
 
     def calc_operating_cost(self, op_tariff):
-        self.operating_cost = Quantity(name='operating_cost', description='Dynamic cost for the operation of the '
-                                                                          'production unit', lb=0,
+        self.operating_cost = Quantity(name='operating_cost', description='Dynamic cost for the operation '
+                                                                          'of the production unit', lb=0,
                                        vlen=self.time.LEN, parent=self)
 
         if isinstance(op_tariff, (int, float)):
             self.calc_operating_cost = DynamicConstraint(name='calc_operating_cost',
                                                          exp_t='{0}_operating_cost[t] == {1} * '
-                                                               '{0}_p[t]'.format(self.name,
-                                                                                     op_tariff),
+                                                               '{0}_p[t] * time.DT'.format(self.name,
+                                                                                           op_tariff),
                                                          t_range='for t in time.I', parent=self)
         elif isinstance(op_tariff, list):
             if len(op_tariff) != self.time.LEN:
@@ -122,8 +122,8 @@ class ProductionUnit(EnergyUnit):
             else:
                 self.calc_operating_cost = DynamicConstraint(name='calc_operating_cost',
                                                              exp_t='{0}_operating_cost[t] == {1}[t] * '
-                                                                   '{0}_p[t]'.format(self.name,
-                                                                                         op_tariff),
+                                                                   '{0}_p[t] * time.DT'.format(self.name,
+                                                                                               op_tariff),
                                                              t_range='for t in time.I', parent=self)
 
     # OBJECTIVES #
@@ -135,6 +135,7 @@ class ProductionUnit(EnergyUnit):
         self.min_operating_cost = Objective(name='min_operating_cost',
                                             exp='lpSum({0}_operating_cost[t] for t in time.I)'
                                             .format(self.name), parent=self)
+
     def minimize_production(self):
         self.min_production = Objective(name='min_production', exp='lpSum({0}_p[t] for t in time.I)'
                                         .format(self.name), parent=self)
