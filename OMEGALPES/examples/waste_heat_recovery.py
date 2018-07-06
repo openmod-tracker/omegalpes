@@ -46,7 +46,7 @@ def main():
     # Creating the unit dedicated to time management
     time = TimeUnit(start='16/04/2018', periods=24*7, dt=1)
 
-    #Importing time-dependent data from files
+    # Importing time-dependent data from files
     indus_cons_file = open("data/indus_cons_week.txt", "r")
     heat_load_file = open("data/District_heat_load_consumption.txt", "r")
 
@@ -70,7 +70,7 @@ def main():
     heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec)
 
     # Creating the district heat load
-    heat_load=[c for c in map(float, heat_load_file)]
+    heat_load = [c for c in map(float, heat_load_file)]
 
     district_heat_load = FixedConsumptionUnit(time, 'district_heat_load', p=heat_load, energy_type='Heat')
 
@@ -169,9 +169,9 @@ def print_results():
 
         plot_quantity(time, dissipation.p, fig2, ax2)
         legend2 += ['Dissipated heat']
+        plt.legend(legend2)
         plt.xlabel('time (hours)')
         plt.ylabel('Power (kW)')
-        plt.legend(legend2)
 
         plt.show()
 
