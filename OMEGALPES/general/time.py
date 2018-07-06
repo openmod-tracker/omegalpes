@@ -8,12 +8,11 @@ import pandas as pd
 class TimeUnit(object):
     """
     **Description**
-
-        Class defining the TimeUnits.
+        Class defining the time unit.
 
     **Attributes**
         - DATES : dated list of simulation steps
-        - DT :
+        - DT : delta t  between values in hours (int or float)
         - LEN : number of simulation steps (length of DATES)
         - I : index of time ([0 : LEN])
 

@@ -54,6 +54,7 @@ class ConversionUnit(Unit):
             poles_nb = len(self.poles)
             self.poles[poles_nb + 1] = prod_unit.poles[1]
             self.prod_units.append(prod_unit)
+            prod_unit._parent = self
 
     def _add_consumption_unit(self, cons_unit):
         """
@@ -64,6 +65,7 @@ class ConversionUnit(Unit):
             poles_nb = len(self.poles)
             self.poles[poles_nb + 1] = cons_unit.poles[1]
             self.cons_units.append(cons_unit)
+            cons_unit._parent = self
 
 
 class ElectricalToHeatConversionUnit(ConversionUnit):

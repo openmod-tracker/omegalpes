@@ -24,31 +24,33 @@ class ProductionUnit(EnergyUnit):
         EnergyUnit.__init__(self, time, name, flow_direction='out', p=p, p_min=p_min, p_max=p_max,
                             energy_type=energy_type, owner=owner)
 
-        # Add a variable for start/switch off
-        self.start_up = Quantity(name='start_up', description='The ProductionUnit is starting :1'
-                                                              ' or not :0',
-                                 vtype=LpBinary, vlen=time.LEN, parent=self)
+        if starting_cost is not None or min_time_on is not None or min_time_off is not None:
+            # Add a variable for start/switch off
+            self.start_up = Quantity(name='start_up', description='The ProductionUnit is starting :1'
+                                                                  ' or not :0',
+                                     vtype=LpBinary, vlen=time.LEN, parent=self)
 
-        self.switch_off = Quantity(name='switch_off', description='The ProductionUnit is switching'
-                                                                  ' off :1 or not :0',
-                                   vtype=LpBinary, vlen=time.LEN, parent=self)
+            self.switch_off = Quantity(name='switch_off', description='The ProductionUnit is switching'
+                                                                      ' off :1 or not :0',
+                                       vtype=LpBinary, vlen=time.LEN, parent=self)
 
-        # When u[t] = 0 and u[t+1] = 1, start_up[t+1] = 1
-        self.def_start_up = DynamicConstraint(exp_t='{0}_u[t+1] - {0}_u[t] <= {0}_start_up[t+1]'
-                                              .format(self.name), t_range='for t in time.I[:-2]',
-                                              name='def_start_up')
 
-        # Else start_up[t+1] = 0
-        self.def_no_start_up = DynamicConstraint(exp_t='{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t]'
-                                                       ' + 1)/2'.format(self.name),
-                                                 t_range='for t in time.I[:-2]',
-                                                 name='def_no_start_up')
+            # When u[t] = 0 and u[t+1] = 1, start_up[t+1] = 1
+            self.def_start_up = DynamicConstraint(exp_t='{0}_u[t+1] - {0}_u[t] <= {0}_start_up[t+1]'
+                                                  .format(self.name), t_range='for t in time.I[:-2]',
+                                                  name='def_start_up')
 
-        # When u[t} = 1 and u[t+1] = 0, switch_off[t+1] = 0
-        self.def_switch_off = DynamicConstraint(exp_t='{0}_switch_off[t+1] == {0}_start_up[t+1] '
-                                                      '+ {0}_u[t] - {0}_u[t+1]'.format(self.name),
-                                                t_range='for t in time.I[:-2]',
-                                                name='def_switch_off')
+            # Else start_up[t+1] = 0
+            self.def_no_start_up = DynamicConstraint(exp_t='{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t]'
+                                                           ' + 1)/2'.format(self.name),
+                                                     t_range='for t in time.I[:-2]',
+                                                     name='def_no_start_up')
+
+            # When u[t} = 1 and u[t+1] = 0, switch_off[t+1] = 0
+            self.def_switch_off = DynamicConstraint(exp_t='{0}_switch_off[t+1] == {0}_start_up[t+1] '
+                                                          '+ {0}_u[t] - {0}_u[t+1]'.format(self.name),
+                                                    t_range='for t in time.I[:-2]',
+                                                    name='def_switch_off')
 
         if CO2_out is not None:
             self._calc_CO2_emissions(CO2_out)  # Add CO2 emissions from production

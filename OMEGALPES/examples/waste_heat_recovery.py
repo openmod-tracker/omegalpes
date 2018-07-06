@@ -19,7 +19,7 @@
      The objective consists in maximizing the recovered waste energy
 """
 
-from pulp import LpStatus, GUROBI_CMD
+from pulp import LpStatus
 
 from OMEGALPES.energy.energy_nodes import EnergyNode
 from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
@@ -43,10 +43,12 @@ def main():
     # Creating an empty model
     model = OptimisationModel(name='waste_e_recovery_model')
 
-    # Creating the unit dedicated to time management, and importing time-dependent data
+    # Creating the unit dedicated to time management
     time = TimeUnit(start='16/04/2018', periods=24*7, dt=1)
+
+    # Importing time-dependent data from files
     indus_cons_file = open("data/indus_cons_week.txt", "r")
-    heat_load = [10] * time.LEN     # TODO : Change value
+    heat_load_file = open("data/District_heat_load_consumption.txt", "r")
 
     # Creating the electro-intensive industry unit
     indus_cons = [c for c in map(float, indus_cons_file)]
@@ -68,6 +70,8 @@ def main():
     heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec)
 
     # Creating the district heat load
+    heat_load = [c for c in map(float, heat_load_file)]
+
     district_heat_load = FixedConsumptionUnit(time, 'district_heat_load', p=heat_load, energy_type='Heat')
 
     # Creating the heat production plants
@@ -93,11 +97,13 @@ def main():
     heat_production.minimize_production()
 
     # ADD ALL UNITS TO THE OPTIMIZATION MODEL
+    # model.add_unit(time, indus, heat_pump)
     model.add_nodes(heat_node_bef_valve_1, heat_node_aft_valve_1, heat_node_bef_valve_2,
                     heat_node_aft_valve_2)
 
     # Writing into lp file
     model.writeLP('optim_models\waste_e_recovery.lp')
+    model.solve_and_update()  # Run optimization and update values
 
 
 def print_results():
@@ -110,12 +116,14 @@ def print_results():
                 - The rate of the load covered by the industry
 
             And plots the power curves :
+            On the first figure :
                 - Heat consumed by the district, labelled 'District heat consumption'
-                - Heat recovered from the industry, labelled 'Recovered heat'
                 - Heat delivered by the district heat network production, labelled 'District heat production'
                 - Heat delivered by the heat pump, labelled 'Heat delivered by the heat pump'
                 - Heat consumed or delivered by the thermal storage, labelled 'Thermal storage'
+                On the second figure:
                 - Dissipated heat, labelled 'Dissipated heat'
+                - Heat recovered from the industry, labelled 'Recovered heat'
 
     """
 
@@ -133,29 +141,38 @@ def print_results():
                   district_heat_load.e.value * 100))) #value is a dict, with time as a key, and power levels as
                                                          # values.
         # Show the graph
-        fig = plt.figure(1)
-        ax = plt.axes()
-        legend = []
+        fig1 = plt.figure(1)
+        ax1 = plt.axes()
+        legend1 = []
 
-        plot_quantity(time, district_heat_load.p, fig, ax)
-        legend += ['District heat consumption']
+        plot_quantity(time, district_heat_load.p, fig1, ax1)
+        legend1 += ['District heat consumption']
 
-        plot_quantity(time, heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1, fig, ax)
-        legend += ['Recovered heat']
+        plot_quantity(time, heat_production.p, fig1, ax1)
+        legend1 += ['District heat network production']
 
-        plot_quantity(time, heat_production.p, fig, ax)
-        legend += ['District heat network production']
+        plot_quantity(time, heat_pump.heat_production_unit.p, fig1, ax1)
+        legend1 += ['Heat delivered by the heat pump']
 
-        plot_quantity(time, heat_pump.heat_production_unit.p, fig, ax)
-        legend += ['Heat delivered by the heat pump']
+        plot_quantity(time, thermal_storage.p, fig1, ax1)
+        legend1 += ['Thermal storage']
 
-        plot_quantity(time, thermal_storage.p, fig, ax)
-        legend += ['Thermal storage']
+        plt.legend(legend1)
+        plt.xlabel('time (hours)')
+        plt.ylabel('Power (kW)')
+        fig2 = plt.figure(2)
+        ax2 = plt.axes()
+        legend2 = []
 
-        plot_quantity(time, dissipation.p, fig, ax)
-        legend += ['Dissipated heat']
+        plot_quantity(time, heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1, fig2, ax2)
+        legend2 += ['Recovered heat']
 
-        plt.legend(legend)
+        plot_quantity(time, dissipation.p, fig2, ax2)
+        legend2 += ['Dissipated heat']
+        plt.legend(legend2)
+        plt.xlabel('time (hours)')
+        plt.ylabel('Power (kW)')
+
         plt.show()
 
     elif LpStatus[model.status] == 'Infeasible':
@@ -165,8 +182,5 @@ def print_results():
 if __name__ == "__main__":
     # PARAMETERS #
     main()
-
-    model.solve_and_update(GUROBI_CMD())  # Run optimization and update values
-    # model.solve_multi_objectives_and_update('heat_production_e', 'heat_pump_heat_prod_e')
 
     print_results()
