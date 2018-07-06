@@ -13,7 +13,7 @@ Introduction to OMEG'ALPES
 OMEG'ALPES stands for Generation of Optimization Models As Linear Programming for Energy Systems.
 
 OMEG'ALPES aims to be an energy systems modelling tool for linear optimisation (LP, MILP).
-It is currently based on the LP modeler PuLP
+It is currently based on the LP modeler PuLP.
 
 Contents
 --------
