@@ -121,8 +121,6 @@ class EnergyNode(Unit):
             self._poles_list.append(Epole(p=energy_export, direction='in', energy_type=self.energy_type))
 
     def _import_from_node(self, node, energy_export):
-        # time = node.time
-
         # Create energy import
         q_name = 'energy_import_from_{0}'.format(node.name)
         energy_import = Quantity(name=q_name, opt=True, lb=0, vlen=self.time.LEN, parent=self)
@@ -135,7 +133,5 @@ class EnergyNode(Unit):
         setattr(self, c_name, import_export)
 
         self._imports.append(energy_import)
-        # self._imports.append(energy_export)
 
-        # self._poles.list.append(Epole(p=energy_import, sens='out', energy_type=node._energy_type))
         self._poles_list.append(Epole(p=energy_export, direction='out', energy_type=self.energy_type))
