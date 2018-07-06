@@ -1,9 +1,6 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
-"""
-
-"""
 
 import logging as lg
 
@@ -19,24 +16,30 @@ from ..time import TimeUnit
 
 class OptimisationModel(LpProblem):
     """
+    ** Description **
+        This module includes the optimization model formulated in LP or MILP
+        - based on the package PuLP (LpProblem)
+    **
 
     """
 
     def __init__(self, name='optimisation_model'):
+        """
+
+        :param name: Name of your optimisation model (str)
+        """
         LpProblem.__init__(self, name)
         self.verbose = 1
         self.objExp = ''
         self.units = {}
+        self.noOverlap = False
 
     def add_cst(self, time, unit):
         """
-
-        :param time:
-        :type time:
-        :param unit:
-        :type unit:
-        :return:
-        :rtype:
+        :param time: Time unit to set time parameters
+        :type time: OMEGALPES.general.time.TimeUnit
+        :param unit: General unit with constraint to add to the model
+        :type unit: OMEGALPES.general.optimisation.units.Unit
         """
         for key in list(unit.__dict__.keys()):
             cst = getattr(unit, key)
@@ -51,8 +54,8 @@ class OptimisationModel(LpProblem):
                 if isinstance(cst, DynamicConstraint):
                     loop_exp = cst.t_range + ':\n'
                     loop_exp += '\ttry:\n'
-                    loop_exp += '\t\tself += {0}, '.format(
-                        cst.exp_t) + "'{0}_{1}'.format(newCst, t)\n"
+                    loop_exp += '\t\tself += {0}, '.format(cst.exp_t) \
+                                + "'{0}_{1}'.format(newCst, t)\n"
                     loop_exp += '\texcept TypeError:\n'
                     loop_exp += "\t\t Warning('Possible error')"
                     exec(loop_exp)
@@ -68,14 +71,11 @@ class OptimisationModel(LpProblem):
             if self.verbose:
                 print(('\n### Adding Node {0} to the model {1}'.format(node.name, self.name)))
 
-            for unit in node._connected_units:
-                if unit not in list(self.units.values()):  # If unit not already in the model
-                    self.add_unit(unit.time, unit)  # Adding units to the model
+            self.add_unit_var(*node._connected_units)
+            self.add_unit_cst_and_obj(node.time, *node._connected_units)
 
             node._set_power_balance()
             self.add_unit(node.time, node)
-            # self.addFluxConnection(node.time, '{0}_connection'.format(node.name), False,
-            #                        *node._poles_list)
 
             for c_node in node._connected_nodes:
                 if c_node not in nodes:
@@ -107,24 +107,69 @@ class OptimisationModel(LpProblem):
                 exec(cmd)
                 self.objExp = newObjExp
 
-    def add_parent_unit(self, time, unit):
-        """
-
-        :param time:
-        :type time:
-        :param unit:
-        :type unit:
-        """
+    def add_parent_unit_var(self, unit):
         try:
-            parent = unit.parent
+            parent = unit._parent
+
+            # Add all sub-units for the parent unit
+            for key in list(parent.__dict__.keys()):
+                sub = getattr(parent, key)
+                if isinstance(sub, Unit):
+                    if sub not in self.units.values() and sub != unit:
+                        if self.verbose:
+                            print(('\n### Adding Unit {0} to the model {1}'.format(sub.name, self.name)))
+                        self.add_var(sub)
+                        self.units[sub.name] = sub
+
+            # Then add the parent
             if isinstance(parent, Unit):
-                self.add_var(parent)
-                self.add_cst(time, parent)
-                self.add_obj(time, parent)
-                self.units[unit.parent.name] = parent
+                if parent not in self.units.values():
+                    if self.verbose:
+                        print(('\n### Adding Unit {0} to the model {1}'.format(parent.name, self.name)))
+                    self.add_var(parent)
+                    self.units[parent.name] = parent
 
         except AttributeError:
             pass
+
+    def add_parent_cst_and_obj(self, time, unit):
+        if not isinstance(time, TimeUnit):
+            raise AttributeError('The first argument should be a TimeUnit instance.')
+        try:
+            parent = unit._parent
+
+            # Add all sub-units for the parent unit
+            for key in list(parent.__dict__.keys()):
+                sub = getattr(parent, key)
+                if isinstance(sub, Unit):
+                    self.add_cst(time, sub)
+                    self.add_obj(time, sub)
+
+            # Then add the parent
+            if isinstance(parent, Unit):
+                self.add_cst(time, parent)
+                self.add_obj(time, parent)
+
+        except AttributeError:
+            pass
+
+    def add_unit_var(self, *units):
+        for unit in units:
+            if unit not in self.units.values():
+                if self.verbose:
+                    print(('\n### Adding Unit {0} to the model {1}'.format(unit.name, self.name)))
+                self.add_parent_unit_var(unit)
+                self.add_var(unit)
+                self.units[unit.name] = unit
+
+    def add_unit_cst_and_obj(self, time, *units):
+        if not isinstance(time, TimeUnit):
+            raise AttributeError('The first argument should be a TimeUnit instance.')
+
+        for unit in units:
+            self.add_parent_cst_and_obj(time, unit)
+            self.add_cst(time, unit)
+            self.add_obj(time, unit)
 
     def add_unit(self, time, *units):
         if not isinstance(time, TimeUnit):
@@ -133,11 +178,11 @@ class OptimisationModel(LpProblem):
         for unit in units:
             if self.verbose:
                 print(('\n### Adding Unit {0} to the model {1}'.format(unit.name, self.name)))
-            self.add_parent_unit(time, unit)
-            self.add_var(unit)
-            self.add_cst(time, unit)
-            self.add_obj(time, unit)
-            self.units[unit.name] = unit
+            if unit not in self.units.values():
+                self.add_var(unit)
+                self.add_cst(time, unit)
+                self.add_obj(time, unit)
+                self.units[unit.name] = unit
 
     def add_var(self, unit):
         for key in list(unit.__dict__.keys()):
