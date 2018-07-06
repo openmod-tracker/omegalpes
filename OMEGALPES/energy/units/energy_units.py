@@ -4,7 +4,7 @@
 
 from pulp import LpBinary
 
-from ...energy.io.poles import Epole
+from ..io.poles import Epole
 from ...general.optimisation.elements import Quantity, Constraint, DynamicConstraint
 from ...general.optimisation.units import Unit
 
