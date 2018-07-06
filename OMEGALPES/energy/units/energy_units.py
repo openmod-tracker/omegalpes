@@ -1,9 +1,6 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
-"""
-Description to complete
-"""
 
 from pulp import LpBinary
 
@@ -13,6 +10,13 @@ from ...general.optimisation.units import Unit
 
 
 class EnergyUnit(Unit):
+    """
+        ** Description **
+            Module dedicated to the parent class (EnergyUnit) of :
+                - production units
+                - consumption units
+                - storage units
+    """
     def __init__(self, time, name, flow_direction='in', p=None, p_min=0, p_max=1e+100,
                  e_min=0, e_max=1e100, energy_type=None, owner=None):
 
@@ -53,6 +57,13 @@ class EnergyUnit(Unit):
 
     def set_energy_limit_on_time_period(self, e_min=0, e_max=None, start='YYYY-MM-DD HH:MM:SS',
                                         end='YYYY-MM-DD HH:MM:SS'):
+        """
+
+        :param e_min: Minimal energy set during the time period (int or float)
+        :param e_max: Maximal energy set during the time period (int or float)
+        :param start: Date of start of the time period  YYYY-MM-DD HH:MM:SS (str)
+        :param end: Date of end of the time period   YYYY-MM-DD HH:MM:SS (str)
+        """
         if start == 'YYYY-MM-DD HH:MM:SS' or end == 'YYYY-MM-DD HH:MM:SS':
             period_index = self.time.I
         else:

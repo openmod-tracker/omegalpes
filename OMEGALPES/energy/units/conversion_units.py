@@ -73,12 +73,12 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
     def __init__(self, time, name, pmin_in_elec=0, pmax_in_elec=None, p_in_elec=None, pmin_in_heat=0, pmax_in_heat=None,
                  p_in_heat=None, pmin_out=0, pmax_out=None, p_out=None, elec_to_heat_ratio=1, owner=None):
 
-        self.heat_production_unit = ProductionUnit(time, name + '_heat_prod', p_out, 'Heat',
-                                                   pmin_out, pmax_out, owner=owner)
-        self.heat_consumption_unit = ConsumptionUnit(time, name + '_heat_cons', pmin_in_heat, pmax_in_heat, p_in_heat,
-                                                     'Heat', owner=owner)
-        self.elec_consumption_unit = ConsumptionUnit(time, name + '_elec_cons', pmin_in_elec, pmax_in_elec, p_in_elec,
-                                                     'Electrical', owner=owner)
+        self.heat_production_unit = ProductionUnit(time, name + '_heat_prod', p=p_out, energy_type='Heat',
+                                                   p_min=pmin_out, p_max=pmax_out, owner=owner)
+        self.heat_consumption_unit = ConsumptionUnit(time, name + '_heat_cons', p_min=pmin_in_heat, p_max=pmax_in_heat,
+                                                     p=p_in_heat, energy_type='Heat', owner=owner)
+        self.elec_consumption_unit = ConsumptionUnit(time, name + '_elec_cons', p_min=pmin_in_elec, p_max=pmax_in_elec,
+                                                     p=p_in_elec, energy_type='Electrical', owner=owner)
 
         ConversionUnit.__init__(self, time, name, prod_units=[self.heat_production_unit],
                                 cons_units=[self.heat_consumption_unit, self.elec_consumption_unit], owner=owner)

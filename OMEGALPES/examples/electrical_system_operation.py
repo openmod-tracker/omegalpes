@@ -33,7 +33,6 @@ def main():
 
     # Creating the unit dedicated to time management, and importing time-dependent data
     time = TimeUnit(start='11/06/2018', periods=24, dt=1)
-    #time = TimeUnit(TBEG='11/06', TEND='11/06', step='hour', year=2018)
     building_cons_file = open("data/building_consumption_day.txt", "r")
 
     # Creating the dwelling consumption
@@ -43,9 +42,11 @@ def main():
 
     # Creating the production units
     grid_production_A = VariableProductionUnit(time=time, name='grid_production_A', energy_type='Electrical',
-                                             operating_cost=[1, 1, 1, 1, 4, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+                                               operating_cost=[1, 1, 1, 1, 4, 0, 3, 0, 0, 0, 0, 0, 0, 0,
+                                                               0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
     grid_production_B = VariableProductionUnit(time=time, name='grid_production_B', energy_type='Electrical',
-                                              operating_cost=[2, 2, 1, 2, 2, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+                                               operating_cost=[2, 2, 1, 2, 2, 1, 2, 0, 0, 0, 0, 0, 0, 0,
+                                                               0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 
     # Objective : Minimizing the part of the electrical load covered by the electrical production plants
     grid_production_A.minimize_operating_cost()

@@ -7,8 +7,10 @@ Models for energy transmission between production, consumption, conversion and s
     - For more advanced and detailed modeling, energy networks will be applied.
 """
 
+from pulp import LpBinary
+
 from .units.energy_units import EnergyUnit
-from ..energy.io.poles import FlowPole
+from ..energy.io.poles import FlowPole, Epole
 from ..general.optimisation.elements import Quantity, DynamicConstraint
 from ..general.optimisation.units import Unit
 
@@ -25,6 +27,7 @@ class EnergyNode(Unit):
         self.energy_type = energy_type
         self._connected_units = []
         self._connected_nodes = []
+        self._exports = []
         self._poles_list = []
 
     def connect_units(self, *units):
@@ -79,3 +82,37 @@ class EnergyNode(Unit):
             exp_t = exp_t[1:]
 
         self.power_balance = DynamicConstraint(exp_t=exp_t, name='power_balance')
+
+    def export_to_node(self, node, export_min=1e-12, export_max=1e+12):
+        if node.energy_type == self.energy_type:
+            energy_export = Quantity(name='energy_export_to_{0}'.format(node.name), opt=True, lb=export_min,
+                                     ub=export_max, vlen=self.time.LEN, parent=self)
+            is_exporting = Quantity(name='is_exporting_to_{0}'.format(node.name),
+                                    description='The node is exporting :1 or not :0',
+                                    vtype=LpBinary, vlen=self.time.LEN, parent=self)
+
+            setattr(self, 'energy_export_to_{0}'.format(node.name), energy_export)
+            setattr(self, 'is_exporting_to_{0}'.format(node.name), is_exporting)
+
+            if isinstance(export_min, (int, float)):
+                set_export_min = DynamicConstraint(exp_t='{0}_is_exporting_to_{1}[t] * {2} <= '
+                                                         '{0}_energy_export_to_{1}[t]'
+                                                   .format(self.name, node.name, export_min),
+                                                   name='set_export_min')
+                setattr(self, 'set_export_min', set_export_min)
+
+            if isinstance(export_max, (int, float)):
+                set_export_max = DynamicConstraint(exp_t='{0}_is_exporting_to_{1}[t] * {2} >= '
+                                                         '{0}_energy_export_to_{1}[t]'
+                                                   .format(self.name, node.name, export_max),
+                                                   name='set_export_max')
+                setattr(self, 'set_export_max', set_export_max)
+
+            self._exports.append(energy_export)
+            # node._import_from_node(self, energy_export)
+
+            # Save that the nodes are connected between them
+            self._connected_nodes.append(node)
+            node._connected_nodes.append(self)
+
+            self._poles_list.append(Epole(p=energy_export, direction='in', energy_type=self.energy_type))
