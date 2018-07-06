@@ -8,9 +8,12 @@ Please install the following packages to use OMEG'ALPES:
     :local:
     :backlinks: top
 
+To install on windows you can simply use the c
+
+
 Python 3.6.0
 ------------
-Please install Python 3.6.0
+Please install Python 3.6.0 for the project interpreter
 
 
 Python_dateutils 2.7.3
