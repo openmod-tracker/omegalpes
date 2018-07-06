@@ -14,6 +14,9 @@ from ...general.optimisation.elements import Objective
 
 
 class ProductionUnit(EnergyUnit):
+    """
+
+    """
     def __init__(self, time, name, p=None, p_min=0, p_max=None, CO2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None, owner=None):
