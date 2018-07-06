@@ -16,13 +16,22 @@ from ..energy.units.storage_units import StorageUnit
 
 
 def plot_energetic_flows(node):
+    """
+    ** Description **
+        This function allows to plot the energy flows through an EnergyNode
+        The display is realized :
+            - with histograms for production and storage flow
+            - with dashed curve for consumption flow
+
+    :param node: EnergyNode
+    """
     matplotlib.style.use('seaborn')
 
     if not isinstance(node, EnergyNode):
         raise TypeError('The element {0} should be an EnergyNode.'.format(node))
     energy_fig = plt.figure()
 
-    print(("\nPreparing to plot the energetic flows through the node {0}.").format(node.name))
+    print("\nPreparing to plot the energetic flows through the node {0}.".format(node.name))
 
     cons = energy_fig.add_subplot(111)
     previous_energy_production = [0] * node.time.LEN  # Build the base to the bar graph
