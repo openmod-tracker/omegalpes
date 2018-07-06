@@ -1,0 +1,126 @@
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
+"""
+Description to complete
+"""
+
+from ...energy.units.consumption_units import ConsumptionUnit
+from ...energy.units.production_units import ProductionUnit
+from ...general.optimisation.elements import Quantity, DynamicConstraint
+from ...general.optimisation.units import Unit
+
+
+class ConversionUnit(Unit):
+    """
+
+    """
+    def __init__(self, time, name, prod_units=[], cons_units=[], owner=None):
+        Unit.__init__(self, name=name, description='Conversion unit')
+
+        self.time = time
+        self.owner = owner  # Owner of the conversion unit
+        self.prod_units = []  # Initialize an empty list for the production units
+        self.cons_units = []  # Initialize an empty list for the consumption units
+        self.poles = {}  # Initialize an empty dictionary for the poles
+
+        # A conversion unit is created with at least a production unit and a consumption unit
+        if not prod_units:
+            raise IndexError('You have to fill at least a production unit.')
+        else:
+            for prod_unit in prod_units:
+                # prod_units should only contain ProductionUnit
+                if not isinstance(prod_unit, ProductionUnit):
+                    raise TypeError('The elements in prod_units have to be the type "ProductionUnit".')
+                else:
+                    self._add_production_unit(prod_unit)
+
+        if not cons_units:
+            raise IndexError('You have to fill at least a consumption unit.')
+        else:
+            for cons_unit in cons_units:
+                # cons_units should only contain ConsumptionUnit
+                if not isinstance(cons_unit, ConsumptionUnit):
+                    raise TypeError('The elements in cons_units have to be the type "ConsumptionUnit".')
+                else:
+                    self._add_consumption_unit(cons_unit)
+
+    def _add_production_unit(self, prod_unit):
+        """
+
+        :param prod_unit:
+        """
+        if prod_unit not in self.prod_units:
+            poles_nb = len(self.poles)
+            self.poles[poles_nb + 1] = prod_unit.poles[1]
+            self.prod_units.append(prod_unit)
+
+    def _add_consumption_unit(self, cons_unit):
+        """
+
+        :param cons_unit:
+        """
+        if cons_unit not in self.cons_units:
+            poles_nb = len(self.poles)
+            self.poles[poles_nb + 1] = cons_unit.poles[1]
+            self.cons_units.append(cons_unit)
+
+
+class ElectricalToHeatConversionUnit(ConversionUnit):
+    """
+
+    """
+    def __init__(self, time, name, pmin_in_elec=0, pmax_in_elec=None, p_in_elec=None, pmin_in_heat=0, pmax_in_heat=None,
+                 p_in_heat=None, pmin_out=0, pmax_out=None, p_out=None, elec_to_heat_ratio=1, owner=None):
+
+        self.heat_production_unit = ProductionUnit(time, name + '_heat_prod', p_out, 'Heat',
+                                                   pmin_out, pmax_out, owner=owner)
+        self.heat_consumption_unit = ConsumptionUnit(time, name + '_heat_cons', pmin_in_heat, pmax_in_heat, p_in_heat,
+                                                     'Heat', owner=owner)
+        self.elec_consumption_unit = ConsumptionUnit(time, name + '_elec_cons', pmin_in_elec, pmax_in_elec, p_in_elec,
+                                                     'Electrical', owner=owner)
+
+        ConversionUnit.__init__(self, time, name, prod_units=[self.heat_production_unit],
+                                cons_units=[self.heat_consumption_unit, self.elec_consumption_unit], owner=owner)
+
+        self.conversion = DynamicConstraint(
+            exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(self.heat_production_unit.name,
+                                                      elec_to_heat_ratio,
+                                                      self.elec_consumption_unit.name),
+            t_range='for t in time.I', name='conversion', parent=self)
+
+        if isinstance(elec_to_heat_ratio, int) or isinstance(elec_to_heat_ratio, float):
+            if elec_to_heat_ratio >= 1:
+                self.power_flow = DynamicConstraint(exp_t='{0}_p[t] == {1}_p[t] + {2}_p[t]'
+                                                    .format(self.heat_production_unit.name,
+                                                            self.heat_consumption_unit.name,
+                                                            self.elec_consumption_unit.name), t_range='for t in time.I',
+                                                    name='power_flow', parent=self)
+            else:
+                # TODO
+                pass
+
+        elif len(elec_to_heat_ratio) == self.time_length:
+            # TODO : Check if >= 1
+            self.conversion = DynamicConstraint(
+                exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(self.heat_production_unit.name,
+                                                                    elec_to_heat_ratio,
+                                                                    self.elec_consumption_unit.name),
+                t_range='for t in time.I', name='conversion', parent=self)
+        else:
+            raise IndexError("Electricity to heat ratio should be a mean value or a vector for each time period !")
+
+
+class HeatPump(ElectricalToHeatConversionUnit):
+    """
+    ** Description **
+        Simple Heat Pump with a theoretical coefficient of performance COP
+    """
+    def __init__(self, time, name, pmin_in_elec=0, pmax_in_elec=None, p_in_elec=None, pmin_in_heat=0, pmax_in_heat=None,
+                 p_in_heat=None, pmin_out=0, pmax_out=None, p_out=None, COP=3., owner=None):
+        ElectricalToHeatConversionUnit.__init__(self, time, name, pmin_in_elec, pmax_in_elec, p_in_elec, pmin_in_heat,
+                                                pmax_in_heat, p_in_heat,
+                                                pmin_out, pmax_out, p_out, elec_to_heat_ratio=COP, owner=owner)
+
+        # Energy conversion between consumption and production
+        self.COP = Quantity(name='COP', opt=False, value=COP, parent=self)
