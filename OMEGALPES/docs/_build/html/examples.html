@@ -15,7 +15,6 @@
     <script type="text/javascript" src="_static/doctools.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="prev" title="energy package" href="api/energy_units.html" />
    
   <link rel="stylesheet" href="_static/custom.css" type="text/css" />
   
@@ -46,7 +45,7 @@ This description is followed by three examples to learn the kinds of energy syst
 </div>
 <div class="section" id="steps-to-create-a-model">
 <h2><a class="toc-backref" href="#id5">Steps to create a model</a><a class="headerlink" href="#steps-to-create-a-model" title="Permalink to this headline">¶</a></h2>
-<p>You can create a new file on the folder examples and put you data files on the folder examplesdata</p>
+<p>You can create a new file on the folder examples and put you data files on the folder examples.data</p>
 <div class="section" id="imports">
 <h3>1. Imports<a class="headerlink" href="#imports" title="Permalink to this headline">¶</a></h3>
 <p>You will have mandatory imports like:</p>
@@ -57,8 +56,8 @@ This description is followed by three examples to learn the kinds of energy syst
 <span class="kn">from</span> <span class="nn">..general.time</span> <span class="kn">import</span> <span class="n">TimeUnit</span>
 </pre></div>
 </div>
-<p>The others imports will depend on the model you have modeled
-For instance:</p>
+<p>The others imports will depend on the model you have modeled.</p>
+<p>For instance:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">pulp</span> <span class="kn">import</span> <span class="n">LpStatus</span><span class="p">,</span> <span class="n">GUROBI_CMD</span>
 
 <span class="kn">from</span> <span class="nn">..energy.units.production_units</span> <span class="kn">import</span> <span class="n">VariableProductionUnit</span>
@@ -71,12 +70,12 @@ For instance:</p>
 </div>
 <div class="section" id="empty-model-and-time-operation">
 <h3>2. Empty model and Time operation<a class="headerlink" href="#empty-model-and-time-operation" title="Permalink to this headline">¶</a></h3>
-<p>You need first to create an empty model</p>
+<p>You need first to create an empty model.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">OptimisationModel</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;name_of_your_model&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>You also have to define your time operation for you model.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">time</span> <span class="o">=</span> <span class="n">TimeUnit</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="s1">&#39;date_DD/MM/YYYY&#39;</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="n">length_of_the_operation</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="n">_if_hours</span><span class="p">)</span>
+<p>You also have to define your time operation for your model.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">time</span> <span class="o">=</span> <span class="n">TimeUnit</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="s1">&#39;DD/MM/YYYY&#39;</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="n">length_of_the_operation</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="n">_if_hours</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -85,7 +84,7 @@ For instance:</p>
 <div class="section" id="data-files">
 <h4>3.1 Data files<a class="headerlink" href="#data-files" title="Permalink to this headline">¶</a></h4>
 <p>You have the possibility to extra data from files.
-We recommend you to put your data files in the folder examplesdata.
+We recommend you to put your data files in the folder examples.data.
 To read the data from the files:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data_file</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;data/file_name.txt&quot;</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">)</span>
 </pre></div>
@@ -97,17 +96,18 @@ To read the data from the files:</p>
 </div>
 <div class="section" id="id1">
 <h4>3.2 Energy units<a class="headerlink" href="#id1" title="Permalink to this headline">¶</a></h4>
-<p>You have three types of energy units
-* consumption_units*</p>
+<p>You have three types of energy units</p>
+<ul class="simple">
+<li>consumption_units</li>
+</ul>
+<p><code class="xref py py-class docutils literal notranslate"><span class="pre">ConsumptionUnit</span></code></p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">ConsumptionUnit</td>
+<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">FixedConsumptionUnit</td>
 </tr>
-<tr class="field-even field"><th class="field-name">class:</th><td class="field-body">FixedConsumptionUnit</td>
-</tr>
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">VariableConsumptionUnit</td>
+<tr class="field-even field"><th class="field-name">class:</th><td class="field-body">VariableConsumptionUnit</td>
 </tr>
 </tbody>
 </table>
@@ -173,8 +173,18 @@ the units you have created to the nodes.</p>
 </pre></div>
 </div>
 </div>
+<div class="section" id="objective">
+<h3>5. Objective<a class="headerlink" href="#objective" title="Permalink to this headline">¶</a></h3>
+<p>You need to add at least one objective. You already have some objective methods linked to energy unit.
+example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">production_unit</span><span class="o">.</span><span class="n">minimize_operating_cost</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>You can also create your own objective, linked to an energy unit or on a node,
+using the <a class="reference internal" href="api/general.html#general.optimisation.elements.Objective" title="general.optimisation.elements.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a> defined in the folder generaloptimisationelements</p>
+</div>
 <div class="section" id="model-and-resolution">
-<h3>5. Model and resolution<a class="headerlink" href="#model-and-resolution" title="Permalink to this headline">¶</a></h3>
+<h3>6. Model and resolution<a class="headerlink" href="#model-and-resolution" title="Permalink to this headline">¶</a></h3>
 <p>Do not forget to add the energy nodes to the model
 .. code-block:: python</p>
 <blockquote>
@@ -183,27 +193,37 @@ the units you have created to the nodes.</p>
 <p class="first admonition-title">Note</p>
 <p class="last">you may need to add the energy units if a flow is created with a unit but not connected to a node</p>
 </div>
-<p>TO finish, write the problem as LP formulation and solve the problem using a solver
+<p>To finish, write the problem as LP formulation and solve the problem using a solver
 .. code-block:: python</p>
 <blockquote>
 <div>model.writeLP(‘optim_modelselec_prod_simple_example.lp’)
 model.solve_and_update(solver_name)</div></blockquote>
 </div>
 <div class="section" id="graphical-results">
-<h3>6. Graphical Results<a class="headerlink" href="#graphical-results" title="Permalink to this headline">¶</a></h3>
-<p>If you want graphical results, you can use the following classes
-:class: plot_energetic_flows
-:class: plot_quantity
-:class: plot_energy_mix
-or matplotlib</p>
-<p>Please have a look to the examples’ code</p>
+<h3>7. Graphical Results<a class="headerlink" href="#graphical-results" title="Permalink to this headline">¶</a></h3>
+<p>If you want graphical results, you can use the following classes</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">plot_energetic_flows</td>
+</tr>
+<tr class="field-even field"><th class="field-name">class:</th><td class="field-body">plot_quantity</td>
+</tr>
+<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">plot_energy_mix</td>
+</tr>
+</tbody>
+</table>
+<p>or matplotlib</p>
+<p><em>Please have a look to the examples’ code</em></p>
 </div>
 </div>
 <div class="section" id="example-1-electrical-system-operation">
 <h2><a class="toc-backref" href="#id6">Example 1. Electrical system operation</a><a class="headerlink" href="#example-1-electrical-system-operation" title="Permalink to this headline">¶</a></h2>
-<p>This first module is an example of decision support for electrical system operations.The electrical system operator
-needs to decide whether to provide electricity from the grid_production A or B depending on their operating costs.
-The two grid productions are providing energy to a dwelling with a fixed electricity consumption profile.</p>
+<p>This first module is an example of decision support for electrical system operations.
+The electrical system operator needs to decide whether to provide electricity from the grid_production A or B
+depending on their operating costs. The two grid productions are providing energy to a dwelling with a fixed
+electricity consumption profile.</p>
 <div class="figure align-center" id="id2">
 <img alt="_images/example_electrical_system_operation_presentation.jpg" src="_images/example_electrical_system_operation_presentation.jpg" />
 <p class="caption"><span class="caption-text"><em>Figure 1: Principle diagram of the electrical system operation example</em></span></p>
@@ -211,10 +231,10 @@ The two grid productions are providing energy to a dwelling with a fixed electri
 </div>
 <div class="section" id="example-2-storage-design">
 <h2><a class="toc-backref" href="#id7">Example 2. Storage design</a><a class="headerlink" href="#example-2-storage-design" title="Permalink to this headline">¶</a></h2>
-<p>The storage_design module is an example of storage capacity optimization. A production unit and a storage system power
-a load with a fixed consumption profile. The production unit has a maximum power value and the storage system has
-maximum charging and discharging power values. The objective is to minimize the capacity of the storage system while
-meeting the load during the whole time horizon.</p>
+<p>The storage_design module is an example of storage capacity optimization. A production unit and a storage system power a
+load with a fixed consumption profile. The production unit has a maximum power value and the storage system has maximum
+charging and discharging power values. The objective is to minimize the capacity of the storage system while meeting
+the load during the whole time horizon.</p>
 <div class="figure align-center" id="id3">
 <img alt="_images/example_storage_design_presentation.jpg" src="_images/example_storage_design_presentation.jpg" />
 <p class="caption"><span class="caption-text"><em>Figure 2: principle diagram of the storage design example</em></span></p>
@@ -255,8 +275,9 @@ heat.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#energy-nodes">4. Energy nodes</a></li>
-<li><a class="reference internal" href="#model-and-resolution">5. Model and resolution</a></li>
-<li><a class="reference internal" href="#graphical-results">6. Graphical Results</a></li>
+<li><a class="reference internal" href="#objective">5. Objective</a></li>
+<li><a class="reference internal" href="#model-and-resolution">6. Model and resolution</a></li>
+<li><a class="reference internal" href="#graphical-results">7. Graphical Results</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#example-1-electrical-system-operation">Example 1. Electrical system operation</a></li>
@@ -269,7 +290,6 @@ heat.</p>
 <h3>Related Topics</h3>
 <ul>
   <li><a href="index.html">Documentation overview</a><ul>
-      <li>Previous: <a href="api/energy_units.html" title="previous chapter">energy package</a></li>
   </ul></li>
 </ul>
 </div>
