@@ -66,10 +66,14 @@ adding the unit to the Model (OptimisationModel.addUnit()).</p>
 <em class="property">class </em><code class="descclassname">general.optimisation.elements.</code><code class="descname">DynamicConstraint</code><span class="sig-paren">(</span><em>exp_t</em>, <em>t_range='for t in time.I'</em>, <em>name='DCST0'</em>, <em>description='dynamic constraint'</em>, <em>active=True</em>, <em>parent=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#DynamicConstraint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.DynamicConstraint" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#general.optimisation.elements.Constraint" title="general.optimisation.elements.Constraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">general.optimisation.elements.Constraint</span></code></a></p>
 <dl class="docutils">
+<dt>** Description **</dt>
+<dd><dl class="first last docutils">
 <dt>Defining a constraint depending on the time.</dt>
 <dd><ul class="first last simple">
 <li>Mandatory for PuLP</li>
 </ul>
+</dd>
+</dl>
 </dd>
 </dl>
 </dd></dl>
@@ -79,11 +83,15 @@ adding the unit to the Model (OptimisationModel.addUnit()).</p>
 <em class="property">class </em><code class="descclassname">general.optimisation.elements.</code><code class="descname">ExternalConstraint</code><span class="sig-paren">(</span><em>exp</em>, <em>name='ExCST0'</em>, <em>description=''</em>, <em>active=True</em>, <em>parent=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#ExternalConstraint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.ExternalConstraint" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#general.optimisation.elements.Constraint" title="general.optimisation.elements.Constraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">general.optimisation.elements.Constraint</span></code></a></p>
 <dl class="docutils">
+<dt>** Description **</dt>
+<dd><dl class="first last docutils">
 <dt>Defining a special type of constraint <span class="classifier-delimiter">:</span> <span class="classifier">the external constraint</span></dt>
 <dd><ul class="first last simple">
 <li>This constraint does not translate a physical constraint</li>
 <li>This constraint defines an external constraint, which could be relaxed</li>
 </ul>
+</dd>
+</dl>
 </dd>
 </dl>
 <dl class="method">
@@ -105,6 +113,14 @@ adding the unit to the Model (OptimisationModel.addUnit()).</p>
 <dt id="general.optimisation.elements.ExternalDynamicConstraint">
 <em class="property">class </em><code class="descclassname">general.optimisation.elements.</code><code class="descname">ExternalDynamicConstraint</code><span class="sig-paren">(</span><em>exp_t</em>, <em>t_range</em>, <em>name='EDCST0'</em>, <em>active=True</em>, <em>description='Non-physical and dynamic constraint'</em>, <em>parent=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#ExternalDynamicConstraint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.ExternalDynamicConstraint" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#general.optimisation.elements.DynamicConstraint" title="general.optimisation.elements.DynamicConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">general.optimisation.elements.DynamicConstraint</span></code></a>, <a class="reference internal" href="#general.optimisation.elements.ExternalConstraint" title="general.optimisation.elements.ExternalConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">general.optimisation.elements.ExternalConstraint</span></code></a></p>
+<dl class="docutils">
+<dt>** Description **</dt>
+<dd><dl class="first last docutils">
+<dt>Defining a constraint both external and dynamic</dt>
+<dd>see: DynamicConstraint, ExternalConstraint</dd>
+</dl>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="class">
@@ -200,6 +216,12 @@ must be a string, whose characters will be mapped to None in the result.</p>
 <dt id="general.optimisation.model.OptimisationModel">
 <em class="property">class </em><code class="descclassname">general.optimisation.model.</code><code class="descname">OptimisationModel</code><span class="sig-paren">(</span><em>name='optimisation_model'</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pulp.pulp.LpProblem</span></code></p>
+<dl class="docutils">
+<dt>** Description **</dt>
+<dd>This module includes the optimization model formulated in LP or MILP
+- based on the package PuLP (LpProblem)</dd>
+</dl>
+<p><a href="#id1"><span class="problematic" id="id2">**</span></a></p>
 <dl class="method">
 <dt id="general.optimisation.model.OptimisationModel.add_cst">
 <code class="descname">add_cst</code><span class="sig-paren">(</span><em>time</em>, <em>unit</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_cst"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_cst" title="Permalink to this definition">¶</a></dt>
@@ -207,16 +229,10 @@ must be a string, whose characters will be mapped to None in the result.</p>
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
-<li><strong>time</strong> – </li>
-<li><strong>unit</strong> – </li>
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>time</strong> (<em>OMEGALPES.general.time.TimeUnit</em>) – Time unit to set time parameters</li>
+<li><strong>unit</strong> (<em>OMEGALPES.general.optimisation.units.Unit</em>) – General unit with constraint to add to the model</li>
 </ul>
-</td>
-</tr>
-<tr class="field-even field"><th class="field-name">Returns:</th><td class="field-body"><p class="first"></p>
-</td>
-</tr>
-<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"></p>
 </td>
 </tr>
 </tbody>
@@ -246,25 +262,28 @@ must be a string, whose characters will be mapped to None in the result.</p>
 </dd></dl>
 
 <dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_parent_unit">
-<code class="descname">add_parent_unit</code><span class="sig-paren">(</span><em>time</em>, <em>unit</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_parent_unit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_parent_unit" title="Permalink to this definition">¶</a></dt>
-<dd><table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>time</strong> – </li>
-<li><strong>unit</strong> – </li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
+<dt id="general.optimisation.model.OptimisationModel.add_parent_cst_and_obj">
+<code class="descname">add_parent_cst_and_obj</code><span class="sig-paren">(</span><em>time</em>, <em>unit</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_parent_cst_and_obj"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_parent_cst_and_obj" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="general.optimisation.model.OptimisationModel.add_parent_unit_var">
+<code class="descname">add_parent_unit_var</code><span class="sig-paren">(</span><em>unit</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_parent_unit_var"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_parent_unit_var" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="method">
 <dt id="general.optimisation.model.OptimisationModel.add_unit">
 <code class="descname">add_unit</code><span class="sig-paren">(</span><em>time</em>, <em>*units</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_unit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_unit" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="general.optimisation.model.OptimisationModel.add_unit_cst_and_obj">
+<code class="descname">add_unit_cst_and_obj</code><span class="sig-paren">(</span><em>time</em>, <em>*units</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_unit_cst_and_obj"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_unit_cst_and_obj" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="general.optimisation.model.OptimisationModel.add_unit_var">
+<code class="descname">add_unit_var</code><span class="sig-paren">(</span><em>*units</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_unit_var"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_unit_var" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -348,12 +367,12 @@ should consider creating a new class NewModel(Unit).</p>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p><strong>Description</strong></p>
 <blockquote>
-<div>Class defining the TimeUnits.</div></blockquote>
+<div>Class defining the time units.</div></blockquote>
 <dl class="docutils">
 <dt><strong>Attributes</strong></dt>
 <dd><ul class="first last simple">
 <li>DATES : dated list of simulation steps</li>
-<li>DT :</li>
+<li>DT : delta t  between values in hours (int or float)</li>
 <li>LEN : number of simulation steps (length of DATES)</li>
 <li>I : index of time ([0 : LEN])</li>
 </ul>

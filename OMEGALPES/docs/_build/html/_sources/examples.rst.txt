@@ -168,7 +168,7 @@ If you want graphical results, you can use the following classes
 or matplotlib
 
 
-**Please have a look to the examples' code**
+**Please have a look to the examples code**
 
 
 Example 1. Electrical system operation
