@@ -28,12 +28,14 @@ Contents
 Acknowledgments
 ---------------
 Vincent Reinbold - Library For Linear Modeling of Energetic Systems : https://github.com/ReinboldV
+
 Mathieu Brugeron
 
-This work has been partially supported by the CDP Eco-SESA receiving fund from the French National Research Agency
+This work has been partially supported by the `CDP Eco-SESA`_ receiving fund from the French National Research Agency
 in the framework of the "Investissements d’avenir” program (ANR-15-IDEX-02) and the VALOCAL project
 (CNRS Interdisciplinary Mission and INSIS)
 
+.. _CDP Eco-SESA: https://ecosesa.univ-grenoble-alpes.fr/
 
 Indices and tables
 ==================
