@@ -1,9 +1,6 @@
 general package
 ===============
 
-Submodules
-----------
-
 general.optimisation.elements module
 ------------------------------------
 
