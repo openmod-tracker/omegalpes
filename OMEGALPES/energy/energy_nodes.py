@@ -65,6 +65,24 @@ class EnergyNode(Unit):
 
         return flows
 
+    def is_import_flow(self, flow):
+        is_import = False
+
+        for import_flow in self._imports:
+            if import_flow == flow:
+                is_import = True
+
+        return is_import
+
+    def is_export_flow(self, flow):
+        is_export = False
+
+        for export_flow in self._exports:
+            if export_flow == flow:
+                is_export = True
+
+        return is_export
+
     def _set_power_balance(self):
         exp_t = ''
 
@@ -132,6 +150,5 @@ class EnergyNode(Unit):
                                           .format(node.name, self.name), t_range='for t in time.I', name=c_name)
         setattr(self, c_name, import_export)
 
-        self._imports.append(energy_import)
-
+        self._imports.append(energy_export)
         self._poles_list.append(Epole(p=energy_export, direction='out', energy_type=self.energy_type))

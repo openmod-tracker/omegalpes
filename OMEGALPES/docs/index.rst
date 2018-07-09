@@ -21,7 +21,16 @@ Contents
    :maxdepth: 2
 
    installation_requirements
+
+.. toctree::
+   :maxdepth: 1
+
    OMEGALPES_description
+
+
+.. toctree::
+   :maxdepth: 2
+
    examples
 
 
