@@ -1,9 +1,6 @@
 energy package
 ==============
 
-Submodules
-----------
-
 energy.units.energy_units module
 --------------------------------
 
@@ -24,6 +21,14 @@ energy.units.production_units module
 ------------------------------------
 
 .. automodule:: energy.units.production_units
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+energy.units.conversion_units module
+------------------------------------
+
+.. automodule:: energy.units.conversion_units
     :members:
     :undoc-members:
     :show-inheritance:
