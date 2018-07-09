@@ -28,7 +28,7 @@ from OMEGALPES.energy.units.production_units import ProductionUnit
 from OMEGALPES.energy.units.storage_units import StorageUnit
 from OMEGALPES.general.optimisation.model import OptimisationModel
 from OMEGALPES.general.time import TimeUnit
-from OMEGALPES.general.plots import plot_quantity, plt
+from OMEGALPES.general.plots import plot_quantity, plt, plot_node_energetic_flows
 
 
 def main():
@@ -142,20 +142,20 @@ def print_results():
                                                          # values.
         # Show the graph
         fig1 = plt.figure(1)
+        cons = fig1.add_subplot(111)
         ax1 = plt.axes()
         legend1 = []
 
-        plot_quantity(time, district_heat_load.p, fig1, ax1)
-        legend1 += ['District heat consumption']
+        plt.bar(time.I, heat_production.p.value.values(), label='District heat network production', color='tomato')
 
-        plot_quantity(time, heat_production.p, fig1, ax1)
-        legend1 += ['District heat network production']
+        plt.bar(time.I, heat_pump.heat_production_unit.p.value.values(), bottom=list(heat_production.p.value.values()),
+                label='Heat delivered by the heat pump', color='chocolate')
 
-        plot_quantity(time, heat_pump.heat_production_unit.p, fig1, ax1)
-        legend1 += ['Heat delivered by the heat pump']
+        cons.plot(district_heat_load.p.value, marker='.', label='District heat consumption', linewidth=0.8,
+                      color='crimson', linestyle='--')
 
-        plot_quantity(time, thermal_storage.p, fig1, ax1)
-        legend1 += ['Thermal storage']
+        cons.plot(thermal_storage.p.value.values(), marker='*', label='Thermal storage', linewidth=0.8,
+                      color='maroon', linestyle=':')
 
         plt.legend(legend1)
         plt.xlabel('time (hours)')
@@ -174,6 +174,8 @@ def print_results():
         plt.ylabel('Power (kW)')
 
         plt.show()
+
+        plot_node_energetic_flows(heat_node_aft_valve_2)
 
     elif LpStatus[model.status] == 'Infeasible':
         print("Sorry, the problem is infeasible !")
