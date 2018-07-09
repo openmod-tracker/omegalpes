@@ -15,7 +15,7 @@ from ..energy.units.production_units import ProductionUnit
 from ..energy.units.storage_units import StorageUnit
 
 
-def plot_energetic_flows(node):
+def plot_node_energetic_flows(node):
     """
     ** Description **
         This function allows to plot the energy flows through an EnergyNode
@@ -42,7 +42,7 @@ def plot_energetic_flows(node):
     flows = node.get_flows()
     for flow in flows:
         print(("\tAdd power from {0}.".format(flow.parent.name)))
-        if isinstance(flow.parent, (ProductionUnit, StorageUnit)):
+        if isinstance(flow.parent, (ProductionUnit, StorageUnit)) or node.is_import_flow(flow):
             energy_prod = list(flow.value.values())  # Get the energy production profiles
             label = flow.parent.name
 
@@ -67,7 +67,6 @@ def plot_energetic_flows(node):
                 energy_cons = list(min(-1 * p, 0) for p in flow.value.values())
                 plt.bar(node.time.I, energy_cons, label=flow.parent.name + ' charge', color=prod_colors[color_nb])
                 color_nb += 1
-
         else:
             if isinstance(flow.value, list):
                 energy_cons = flow.value
@@ -77,14 +76,6 @@ def plot_energetic_flows(node):
             cons.plot(energy_cons, marker='.', label=flow.parent.name, linewidth=0.8,
                       color='crimson', linestyle='--')
 
-    # for flow in node._imports:
-    #     import_flow = list(flow.value.values())
-    #     plt.bar(node.time.I, import_flow, bottom=[previous_energy_production[t] for t in range(node.time.LEN)],
-    #             label=flow.name)
-    #
-    #     for t in range(node.time.LEN):
-    #         previous_energy_production[t] += import_flow[t]
-    #
     # for flow in node._exports:
     #     export = list(flow.value.values())
     #     cons.plot(export, marker='x', label='export')
