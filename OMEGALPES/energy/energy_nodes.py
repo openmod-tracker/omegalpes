@@ -48,6 +48,9 @@ class EnergyNode(Unit):
                 if unit.energy_type is None:
                     unit.energy_type = self.energy_type
                     self._poles_list.append(unit.poles[1])
+                elif self.energy_type is None:
+                    self.energy_type = unit.energy_type
+                    self._poles_list.append(unit.poles[1])
                 else:
                     if unit.energy_type != self.energy_type:
                         raise TypeError('You cannot connect an {0} EnergyUnit to a {1} EnergyNode.'
