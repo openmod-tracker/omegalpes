@@ -106,7 +106,7 @@ class EnergyNode(Unit):
 
     def export_to_node(self, node, export_min=1e-12, export_max=1e+12):
         if node.energy_type == self.energy_type:
-            energy_export = Quantity(name='energy_export_to_{0}'.format(node.name), opt=True, lb=export_min,
+            energy_export = Quantity(name='energy_export_to_{0}'.format(node.name), opt=True, lb=0,
                                      ub=export_max, vlen=self.time.LEN, parent=self)
             is_exporting = Quantity(name='is_exporting_to_{0}'.format(node.name),
                                     description='The node is exporting :1 or not :0',
