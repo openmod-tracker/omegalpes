@@ -149,7 +149,7 @@ def print_results():
         plt.bar(time.I, heat_production.p.value.values(), label='District heat network production', color='tomato')
 
         plt.bar(time.I, heat_pump.heat_production_unit.p.value.values(), bottom=list(heat_production.p.value.values()),
-                label='Heat delivered by the heat pump', color='chocolate')
+                label='Heat delivered by the heat pump', color='green')
 
         cons.plot(district_heat_load.p.value, marker='.', label='District heat consumption', linewidth=0.8,
                       color='crimson', linestyle='--')
@@ -182,7 +182,6 @@ def print_results():
 
 
 if __name__ == "__main__":
-    # PARAMETERS #
     main()
 
     print_results()
