@@ -43,13 +43,17 @@ class EnergyUnit(Unit):
 
         if p_max is None:
             p_ub = None
-        else:
+        elif isinstance(p_max, (int, float)):
             p_ub = max(0, p_max)
+        elif isinstance(p_max, list):
+            p_ub = max(0, max(p_max))
 
         if p_min is None:
             p_lb = None
-        else:
+        elif isinstance(p_min, (int, float)):
             p_lb = min(0, p_min)
+        elif isinstance(p_min, list):
+            p_lb = min(0, min(p_min))
 
         self.p = Quantity(name='p', description='instantaneous power of the energy unit', value=p,
                           lb=p_lb, ub=p_ub, vlen=time.LEN, unit='kW', parent=self)
