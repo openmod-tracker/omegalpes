@@ -57,6 +57,8 @@ class StorageUnit(EnergyUnit):
         self.SOC = Quantity(name='SOC', opt=True, description='energy at t in the storage',
                             unit='kWh', vlen=time.LEN, lb=soc_min, ub=soc_max, parent=self)
 
+        self.capacity = Quantity(name='capacity', value=capacity, lb=0, vlen=1, parent=self)
+
         # --- Charging and discharging powers ---
         self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=0, ub=pc_max,
                            parent=self)
@@ -103,22 +105,21 @@ class StorageUnit(EnergyUnit):
         # --- External constraints for initial and final states of charge ---
         # Set the state of charge for t=0
         if e0 is not None:
-            self.eCst0 = ExternalConstraint(name='eCst0', exp='{0}_e[0] == {1}'
+            self.eCst0 = ExternalConstraint(name='eCst0', exp='{0}_SOC[0] == {1}'
                                             .format(self.name, e0), parent=self)
 
         # Set the state of charge for t=t_end
         if eF is not None:
-            self.eCstF = ExternalConstraint(name='eCstF', exp='{0}_e[time.I[-1]] == {1}'
+            self.eCstF = ExternalConstraint(name='eCstF', exp='{0}_SOC[time.I[-1]] == {1}'
                                             .format(self.name, eF), parent=self)
 
         # Impose cycling on the time period
         if cycling:
-            self.cycling = ExternalConstraint(name='cycling', exp='{0}_e[0] == {0}_e[time.I[-1]]'
+            self.cycling = ExternalConstraint(name='cycling', exp='{0}_SOC[0] == {0}_SOC[time.I[-1]]'
                                               .format(self.name), parent=self)
 
     # OBJECTIVES
     def minimize_capacity(self):
-        self.capacity = Quantity(name='capacity', opt=True, lb=0, vlen=1, parent=self)
         self.def_capacity = DynamicConstraint(exp_t='{0}_SOC[t] <= {0}_capacity'
                                               .format(self.name), t_range='for t in time.I',
                                               name='def_capacity', parent=self)
