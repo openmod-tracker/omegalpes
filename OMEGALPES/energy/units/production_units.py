@@ -159,31 +159,47 @@ class ProductionUnit(EnergyUnit):
                                                              t_range='for t in time.I', parent=self)
 
     # OBJECTIVES #
-    def minimize_starting_cost(self):
-        self.min_start_cost = Objective(name='min_start_cost', exp='lpSum({0}_starting_cost[t] for t in time.I)'
-                                        .format(self.name), parent=self)
+    def minimize_starting_cost(self, coef=1):
+        """
 
-    def minimize_operating_cost(self):
+        :param coef: Weight coefficient for the objective
+        """
+        self.min_start_cost = Objective(name='min_start_cost', exp='lpSum({0}_starting_cost[t] for t in time.I)'
+                                        .format(self.name), coef=coef, parent=self)
+
+    def minimize_operating_cost(self, coef=1):
+        """
+
+        :param coef: Weight coefficient for the objective
+        """
         self.min_operating_cost = Objective(name='min_operating_cost',
                                             exp='lpSum({0}_operating_cost[t] for t in time.I)'
-                                            .format(self.name), parent=self)
+                                            .format(self.name), coef=coef, parent=self)
 
-    def minimize_costs(self):
+    def minimize_costs(self, coef=1):
+        """
+
+        :param coeff: Weight coefficient for the objective
+        """
         try:
             self.starting_cost
-            self.minimize_starting_cost()
+            self.minimize_starting_cost(coef)
         except NameError or AttributeError:     # TODO : Check if it is NameError or AttributeError
             pass
 
         try:
             self.operating_cost
-            self.minimize_operating_cost()
+            self.minimize_operating_cost(coef)
         except NameError or AttributeError:     # TODO : Check if it is NameError or AttributeError
             pass
 
-    def minimize_production(self):
+    def minimize_production(self, coef=1):
+        """
+
+        :param coef: Weight coefficient for the objective
+        """
         self.min_production = Objective(name='min_production', exp='lpSum({0}_p[t] for t in time.I)'
-                                        .format(self.name), parent=self)
+                                        .format(self.name), coef=coef, parent=self)
 
 
 class FixedProductionUnit(ProductionUnit):
