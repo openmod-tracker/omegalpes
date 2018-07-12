@@ -2,7 +2,7 @@
 #  -*- coding: utf-8 -*-
 
 import numpy as np
-from pulp import *
+from pulp import LpContinuous
 
 """
     This module includes the optimization elements (decision variables,
@@ -82,7 +82,7 @@ class Quantity(object):
                 if len(value) == vlen:
                     self.value = value
                 else:
-                    raise ValueError('value\'s size should be vlen')
+                    raise ValueError('value\'s size ({0}) should be vlen ({1})'.format(len(value), vlen))
 
             elif isinstance(value, np.ndarray):
                 if opt:
