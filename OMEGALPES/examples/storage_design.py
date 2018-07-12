@@ -20,6 +20,7 @@ from OMEGALPES.energy.units.production_units import VariableProductionUnit
 from OMEGALPES.energy.units.storage_units import StorageUnit
 from OMEGALPES.general.optimisation.model import OptimisationModel
 from OMEGALPES.general.plots import plot_node_energetic_flows
+from OMEGALPES.general.utils import save_energy_flows
 from OMEGALPES.general.time import TimeUnit
 
 
@@ -97,4 +98,6 @@ if __name__ == '__main__':
     main(load_profile=LOAD_PROFILE, production_pmax=PRODUCTION_P_MAX,
          storage_pcharge_max=STORAGE_PC_MAX, storage_pdischarge_max=STORAGE_PD_MAX)
 
+    save_energy_flows('results\storage_design', node)
     print_results()
+
