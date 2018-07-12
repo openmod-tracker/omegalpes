@@ -31,8 +31,14 @@ class OptimisationModel(LpProblem):
         LpProblem.__init__(self, name)
         self.verbose = 1
         self.objExp = ''
+        self._units_to_add = []
         self.units = {}
         self.noOverlap = False
+
+        self.cst_list = []
+        self.lp_aff_exp_list = []
+        self.obj_exp_list = []
+        self.obj_constant = 0
 
     def add_cst(self, time, unit):
         """
@@ -45,43 +51,70 @@ class OptimisationModel(LpProblem):
             cst = getattr(unit, key)
             if isinstance(cst, Constraint) and cst.active:
                 newCst = unit.name + '_' + cst.name
-                exp = getattr(cst, 'exp')
 
-                # Print the constraint expression
-                if self.verbose:
-                    print(('Adding constraint : {0} , exp = {1}'.format(newCst, exp)))
+                if newCst not in self.cst_list:
+                    exp = getattr(cst, 'exp')
 
-                if isinstance(cst, DynamicConstraint):
-                    loop_exp = cst.t_range + ':\n'
-                    loop_exp += '\ttry:\n'
-                    loop_exp += '\t\tself += {0}, '.format(cst.exp_t) \
-                                + "'{0}_{1}'.format(newCst, t)\n"
-                    loop_exp += '\texcept TypeError:\n'
-                    loop_exp += "\t\t Warning('Possible error')"
-                    exec(loop_exp)
+                    # Print the constraint expression
+                    if self.verbose:
+                        print(('Adding constraint : {0} , exp = {1}'.format(newCst, exp)))
 
-                else:
-                    try:
-                        self += eval(exp), newCst  # Add the constraint to the optimization model
-                    except TypeError:
-                        Warning('Possible error')
+                    if isinstance(cst, DynamicConstraint):
+                        loop_exp = "".join([cst.t_range, ':\n'
+                                                         '\ttry:\n'
+                                                         '\t\tself += {0}, '.format(cst.exp_t),
+                                            '"{0}_{1}".format(newCst, t)\n'
+                                            '\texcept TypeError:\n'
+                                            '\t\tWarning("Possible error")'])
+
+                        # loop_exp = cst.t_range + ':\n'
+                        # loop_exp.Append('\ttry:\n')
+                        # loop_exp.Append('\t\tself.Append({0}, '.format(cst.exp_t))
+                        # loop_exp.Append("'{0}_{1}'.format(newCst, t)\n")
+                        # loop_exp.Append('\texcept TypeError:\n')
+                        # loop_exp.Append("\t\t Warning('Possible error')")
+                        exec(loop_exp)
+
+                    else:
+                        try:
+                            self += eval(exp), newCst  # Add the constraint to the optimization model
+                        except TypeError:
+                            Warning('Possible error')
+
+                    self.cst_list.append(newCst)
 
     def add_nodes(self, *nodes):
+        units_list = []
+
         for node in nodes:
             if self.verbose:
                 print(('\n### Adding Node {0} to the model {1}'.format(node.name, self.name)))
 
-            self.add_unit_var(*node._connected_units)
-            self.add_unit_cst_and_obj(node.time, *node._connected_units)
-
-            node._set_power_balance()
-            self.add_unit(node.time, node)
+            units_list += self.get_all_units(node) + [node]
+            for unit in units_list:
+                if unit not in self.units.values():
+                    if self.verbose:
+                        print(('\n### Adding Unit {0} to the model {1}'.format(unit.name, self.name)))
+                    self.add_var(unit)
+                    self.units[unit.name] = unit
 
             for c_node in node._connected_nodes:
                 if c_node not in nodes:
                     lg.warning((
                         "Warning : {0} is connected to the node {1}, but is not in the list of nodes added "
                         "to the optimisation model.".format(c_node.name, node.name)))
+
+            node._set_power_balance()
+
+        self.add_unit_cst_and_obj(nodes[0].time, *units_list)
+
+        # Adding total objective to the optimisation model
+        objective_affine_expression = LpAffineExpression(e=self.obj_exp_list, constant=self.obj_constant,
+                                                         name='total_objective')
+        for lp_aff_exp in self.lp_aff_exp_list:
+            objective_affine_expression.addInPlace(lp_aff_exp)
+
+        self.objective = objective_affine_expression
 
     def add_obj(self, time, unit):
         """
@@ -94,6 +127,43 @@ class OptimisationModel(LpProblem):
         for key in list(unit.__dict__.keys()):
             obj = getattr(unit, key)
             if isinstance(obj, Objective) and obj.active:
+                obj_exp = getattr(obj, 'exp')
+                sum_split = obj_exp.split('+')  # Split the objective by sums
+
+                for e in sum_split:
+                    multi_split = e.split('*')  # Split the objective by products
+                    if len(multi_split) == 1:
+                        if isinstance(eval(multi_split[0]), (int, float)):
+                            self.obj_constant += eval(multi_split[0])
+                        elif isinstance(eval(multi_split[0]), LpAffineExpression):
+                            self.lp_aff_exp_list.append(eval(multi_split[0]))
+                        else:
+                            coeff = 1
+                            var = eval(multi_split[0])
+                    elif len(multi_split) == 2:
+                        if isinstance(eval(multi_split[0]), (int, float)):
+                            if isinstance(eval(multi_split[1]), LpAffineExpression):
+                                self.lp_aff_exp_list.append(eval(multi_split[1]))
+                            else:
+                                coeff = eval(multi_split[0])
+                                var = eval(multi_split[1])
+                        elif isinstance(eval(multi_split[1]), (int, float)):
+                            if isinstance(eval(multi_split[0]), LpAffineExpression):
+                                self.lp_aff_exp_list.append(eval(multi_split[0]))
+                            else:
+                                coeff = eval(multi_split[1])
+                                var = eval(multi_split[0])
+                        else:
+                            pass
+                    else:
+                        raise AttributeError('In your objective, exp should not have multiple products '
+                                             'a * b * c, but only a * b and is actually {0}'.format(obj.exp))
+
+                    try:
+                        self.obj_exp_list.append((var, coeff))
+                    except UnboundLocalError:
+                        pass
+
                 oldObjExp = self.objExp
                 if oldObjExp == '':
                     newObjExp = str(obj.coef) + '*(' + obj.exp + ')'
@@ -103,86 +173,15 @@ class OptimisationModel(LpProblem):
                 if self.verbose:
                     print(('Adding objective : {0}'.format(str(obj.coef) + '*(' + obj.exp + ')')))
 
-                cmd = 'self.setObjective(LpAffineExpression(e=' + newObjExp + ', name="obj_name"))'
-                exec(cmd)
                 self.objExp = newObjExp
-
-    def add_parent_unit_var(self, unit):
-        try:
-            parent = unit._parent
-
-            # Add all sub-units for the parent unit
-            for key in list(parent.__dict__.keys()):
-                sub = getattr(parent, key)
-                if isinstance(sub, Unit):
-                    if sub not in self.units.values() and sub != unit:
-                        if self.verbose:
-                            print(('\n### Adding Unit {0} to the model {1}'.format(sub.name, self.name)))
-                        self.add_var(sub)
-                        self.units[sub.name] = sub
-
-            # Then add the parent
-            if isinstance(parent, Unit):
-                if parent not in self.units.values():
-                    if self.verbose:
-                        print(('\n### Adding Unit {0} to the model {1}'.format(parent.name, self.name)))
-                    self.add_var(parent)
-                    self.units[parent.name] = parent
-
-        except AttributeError:
-            pass
-
-    def add_parent_cst_and_obj(self, time, unit):
-        if not isinstance(time, TimeUnit):
-            raise AttributeError('The first argument should be a TimeUnit instance.')
-        try:
-            parent = unit._parent
-
-            # Add all sub-units for the parent unit
-            for key in list(parent.__dict__.keys()):
-                sub = getattr(parent, key)
-                if isinstance(sub, Unit):
-                    self.add_cst(time, sub)
-                    self.add_obj(time, sub)
-
-            # Then add the parent
-            if isinstance(parent, Unit):
-                self.add_cst(time, parent)
-                self.add_obj(time, parent)
-
-        except AttributeError:
-            pass
-
-    def add_unit_var(self, *units):
-        for unit in units:
-            if unit not in self.units.values():
-                if self.verbose:
-                    print(('\n### Adding Unit {0} to the model {1}'.format(unit.name, self.name)))
-                self.add_parent_unit_var(unit)
-                self.add_var(unit)
-                self.units[unit.name] = unit
 
     def add_unit_cst_and_obj(self, time, *units):
         if not isinstance(time, TimeUnit):
             raise AttributeError('The first argument should be a TimeUnit instance.')
 
         for unit in units:
-            self.add_parent_cst_and_obj(time, unit)
             self.add_cst(time, unit)
             self.add_obj(time, unit)
-
-    def add_unit(self, time, *units):
-        if not isinstance(time, TimeUnit):
-            raise AttributeError('The first argument should be a TimeUnit instance.')
-
-        for unit in units:
-            if self.verbose:
-                print(('\n### Adding Unit {0} to the model {1}'.format(unit.name, self.name)))
-            if unit not in self.units.values():
-                self.add_var(unit)
-                self.add_cst(time, unit)
-                self.add_obj(time, unit)
-                self.units[unit.name] = unit
 
     def add_var(self, unit):
         for key in list(unit.__dict__.keys()):
@@ -207,12 +206,12 @@ class OptimisationModel(LpProblem):
                             cmd = newName + '= LpVariable.dicts(name="{0}", indexs=v.keys(), ' \
                                             'lowBound=q.lb, upBound=max(q.ub), cat=cat)' \
                                 .format(newName)
-                            unit.ub = DynamicConstraint(exp_t=newName + '[t] <= ' + q.ub + '[t]',
-                                                        name='ub', parent=unit)
+                            unit.set_ub = DynamicConstraint(exp_t=newName + '[t] <= ' + q.ub + '[t]',
+                                                            name='set_ub', parent=unit)
 
                     elif isinstance(q.lb, list):
-                        unit.lb = DynamicConstraint(exp_t=newName + '[t] >= ' + q.lb + '[t]',
-                                                    name='lb', parent=unit)
+                        unit.set_lb = DynamicConstraint(exp_t=newName + '[t] >= ' + q.lb + '[t]',
+                                                        name='set_lb', parent=unit)
 
                         if isinstance(q.ub, int) or isinstance(q.ub, float) or q.ub is None:
                             cmd = newName + '= LpVariable.dicts(name="{0}", indexs=v.keys(), ' \
@@ -223,8 +222,8 @@ class OptimisationModel(LpProblem):
                             cmd = newName + '= LpVariable.dicts(name="{0}", indexs=v.keys(), ' \
                                             'lowBound=min(q.lb), upBound=max(q.ub), cat=cat)' \
                                 .format(newName)
-                            unit.ub = DynamicConstraint(exp_t=newName + '[t] <= ' + q.ub + '[t]',
-                                                        name='ub', parent=unit)
+                            unit.set_ub = DynamicConstraint(exp_t=newName + '[t] <= ' + q.ub + '[t]',
+                                                            name='set_ub', parent=unit)
                     else:
                         cmd = ''
 
@@ -327,6 +326,26 @@ class OptimisationModel(LpProblem):
                         getattr(unit, key).name, unit.name))
 
                 globals()[newName] = eval(newName)
+
+    def get_all_units(self, node):
+        units_list = node._connected_units
+        for u in units_list:
+            try:
+                parent = getattr(u, 'parent')
+                if isinstance(parent, Unit) and parent not in units_list:
+                    units_list.append(parent)
+            except AttributeError:
+                pass
+
+            try:
+                for key in list(u.__dict__.keys()):
+                    child = getattr(u, key)
+                    if isinstance(child, Unit) and child not in units_list:
+                        units_list.append(child)
+            except AttributeError:
+                pass
+
+        return units_list
 
     def update_units(self):
         """
