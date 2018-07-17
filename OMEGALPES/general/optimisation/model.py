@@ -66,13 +66,6 @@ class OptimisationModel(LpProblem):
                                             '"{0}_{1}".format(newCst, t)\n'
                                             '\texcept TypeError:\n'
                                             '\t\tWarning("Possible error")'])
-
-                        # loop_exp = cst.t_range + ':\n'
-                        # loop_exp.Append('\ttry:\n')
-                        # loop_exp.Append('\t\tself.Append({0}, '.format(cst.exp_t))
-                        # loop_exp.Append("'{0}_{1}'.format(newCst, t)\n")
-                        # loop_exp.Append('\texcept TypeError:\n')
-                        # loop_exp.Append("\t\t Warning('Possible error')")
                         exec(loop_exp)
 
                     else:
