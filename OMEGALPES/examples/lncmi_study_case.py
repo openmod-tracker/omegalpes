@@ -6,20 +6,21 @@
 """
 
 from pulp import LpStatus, GUROBI_CMD
-
 from OMEGALPES.energy.energy_nodes import EnergyNode
 from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
 from OMEGALPES.energy.units.conversion_units import ElectricalToHeatConversionUnit, HeatPump
 from OMEGALPES.energy.units.production_units import ProductionUnit
-from OMEGALPES.energy.units.storage_units import ThermoclineStorage
+from OMEGALPES.energy.units.storage_units import ThermoclineStorage, StorageUnit
 from OMEGALPES.general.optimisation.model import OptimisationModel
+from OMEGALPES.general.optimisation.elements import ExternalDynamicConstraint
 from OMEGALPES.general.time import TimeUnit
 from OMEGALPES.general.plots import plot_quantity, plt, plot_power_flows
 from OMEGALPES.general.utils import save_energy_flows
 
-#TODO : créer un paramètre time_step, avec boucles if pour choix des données horaires ou min
+
+# TODO : créer un paramètre time_step, avec boucles if pour choix des données horaires ou min
 def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pump_config=2, ill_on=True,
-         lncmi_pmax=36000, annual_e_lncmi=35430000, cciag_pmax=10000000, p_min_for_export=2000):
+         lncmi_pmax=36000, annual_e_lncmi=35430000, cciag_pmax=10000000, p_min_for_export=2000, lncmi_power=24):
     """
     :param time_horizon: Duration of the study: 'week' or 'year'
     :type time_horizon: str
@@ -44,31 +45,26 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
     """
 
     global time, lncmi, district_heat_load, heat_pump, heat_production, heat_node_aft_valve_1, \
-        heat_node_aft_valve_2, heat_node_bef_valve_1, heat_node_bef_valve_2, thermocline_storage_1, model, dissipation
+        heat_node_aft_hp, heat_node_bef_valve_1, thermocline_storage, model, dissipation
 
-    # OPTIMIZATION MODEL
+    # --- OPTIMIZATION MODEL CREATION ---
     # Creating an empty model
     model = OptimisationModel(name='lncmi_model')
 
     # Creating the unit dedicated to time management
     periods = 24 / dt * nb_days
     time = TimeUnit(periods=periods, dt=dt)
-    e_lncmi = annual_e_lncmi * periods / (8760*dt)
 
-    if nb_days == 7:
-        drac_temp_file = open("data/drac_temp_week.txt", "r")
-    else:
-        drac_temp_file = open("data/drac_temp.txt", "r")
-    # lncmi_cons_file = open("data/lncmi_cons_v5_36MW_week.txt", "r")
-    lncmi_cons_file = open("data/lncmi_consumption_v6_10_min.txt")
-
-    disctrict_consumption_file = open('data/district_heat_consumption_2017.txt', 'r')
-    heat_load = [c for c in map(float, disctrict_consumption_file)]
-
-    # LNCMI CREATION
-    # Creating the LNCMI unit
+    # --- LNCMI CREATION ---
     if lncmi_cons_config == 'fixed':
-        lncmi_cons = [c for c in map(float, lncmi_cons_file)]
+        # lncmi_cons_file = open("data/lncmi_cons_v5_36MW_week.txt", "r")
+        lncmi_cons_file = open("data/lncmi_consumption_v6_10_min.txt")
+        if lncmi_power == 24:
+            lncmi_cons = [c for c in map(float, lncmi_cons_file)]
+        elif lncmi_power == 36:
+            lncmi_cons = [1.5 * c for c in map(float, lncmi_cons_file)]
+        else:
+            raise ValueError("The LNCMI power should be 24 or 36.")
 
         new_p_lncmi = []
         if dt < 1:
@@ -76,25 +72,27 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
                 new_p_lncmi += [p] * int(1 / (6 * dt))
         else:
             for k in range(time.LEN):
-                new_p_lncmi.append(sum(lncmi_cons[k:k+6])/6)
+                new_p_lncmi.append(sum(lncmi_cons[k:k + 6]) / 6)
 
         lncmi_cons = new_p_lncmi
+        lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_heat=1,
+                                               elec_to_heat_ratio=0.85, p_in_elec=lncmi_cons)
 
     elif lncmi_cons_config == 'free':
-        lncmi_cons = None
+        lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_elec=lncmi_pmax, pmax_in_heat=1,
+                                               elec_to_heat_ratio=0.85)
+
+        e_lncmi = annual_e_lncmi * periods / (8760 * dt)
+        lncmi.elec_consumption_unit.set_energy_limits_on_time_period(e_min=e_lncmi, e_max=e_lncmi)
 
     else:
         raise ValueError("The lncmi consumption configuration should be free or fixed and is set to {0}"
                          .format(lncmi_cons_config))
 
-    lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_elec=lncmi_pmax, pmax_in_heat=1,
-                                           elec_to_heat_ratio=0.85, p_in_elec=lncmi_cons)
-
-    if lncmi_cons_config == 'free':
-            lncmi.elec_consumption_unit.set_energy_limits_on_time_period(e_min=e_lncmi, e_max=e_lncmi)
-
-    # Creating unit for heat dissipation from the LNCMI
+    # --- HEAT DISSIPATION CREATION ---
     # Importing Drac temperatures (hourly temperatures from 16/04/18 to 22/04/18)
+    drac_temp_file = open("data/drac_temp.txt", "r")
+
     isere_max_temp = 29
     RHO = 998.30  # Water density at 20 °C [kg·m-3]
     cp = 4185.5  # Water specific heat at 15°C [J·kg-1·K-1]
@@ -103,117 +101,108 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
     # (about 4 months a year)
     MAX_FLOW_ILL_OFF = 0.5  # Maximum water flow [m3.s-1] when the ILL is not in operation.
     max_flow = MAX_FLOW_ILL_ON if ill_on else MAX_FLOW_ILL_OFF
-    # TEST
-    max_flow *= 1.1 # in order to make the model feasible
-    # magnet_temp = 35      # Temperature of water out of lncmi magnets [°C]
+    # max_flow *= 1.1  # in order to make the model feasible
 
     max_dissip_power = [RHO * cp * max_flow * (isere_max_temp - float(temp)) for temp in
                         drac_temp_file]
 
     new_max_dissip_power = []
     for p in max_dissip_power:
-        new_max_dissip_power += [p] * int(1/dt)
+        new_max_dissip_power += [p] * int(1 / dt)
     max_dissip_power = new_max_dissip_power
 
-    dissipation = VariableConsumptionUnit(time, 'dissipation', pmax=max_dissip_power,
-                                          energy_type='Heat')
+    dissipation = VariableConsumptionUnit(time, 'dissipation', pmax=max_dissip_power, energy_type='Heat')
 
-    # STORAGE SYSTEMS CREATION
+    # --- STORAGE CREATION ---
     # Storage configurations
     if storage_config == 1:
-        pc_max_1 = 3300
-        pd_max_1 = pc_max_1
-        emax_1 = 10000
-
-        pc_max_2 = 2000
-        pd_max_2 = pc_max_2
-        emax_2 = 15000
+        pc_max = 3300
+        pd_max = pc_max
+        capacity = 10000
 
     elif storage_config == 2:
-        pc_max_1 = 5000
-        pd_max_1 = pc_max_1
-        emax_1 = 20000
-
-        pc_max_2 = 2000
-        pd_max_2 = pc_max_2
-        emax_2 = 15000
+        pc_max = 6700
+        pd_max = pc_max
+        capacity = 20000
 
     elif storage_config == 3:
-        pc_max_1 = 10000
-        pd_max_1 = pc_max_1
-        emax_1 = 30000
+        pc_max = 10000
+        pd_max = pc_max
+        capacity = 30000
 
     elif storage_config == 4:
-        pc_max_1 = 13300
-        pd_max_1 = pc_max_1
-        emax_1 = 40000
+        pc_max = 13300
+        pd_max = pc_max
+        capacity = 40000
 
     else:
         raise ValueError("The storage configuration should be 1, 2, 3 or 4 and is set to {0}".format(storage_config))
 
     # Creating the Thermocline storage
-    thermocline_storage_1 = ThermoclineStorage(time, 'thermocline_storage_1', pc_max=pc_max_1, pd_max=pd_max_1,
-                                               pc_min=0.2*pc_max_1, pd_min=0.2*pd_max_1, capacity=emax_1) #, e0=0.2*emax_1)
+    thermocline_storage = ThermoclineStorage(time, 'thermocline_storage', pc_max=pc_max, pd_max=pd_max,
+                                             #pc_min=0.2 * pc_max, pd_min=0.2 * pd_max,
+                                             capacity=capacity, cycling=False)
 
-    # HEAT PUMP CREATION
-    # Creating the heat pump
-    if heat_pump_config == 1:
-        # Carrier CCIAG
+    # --- HEAT PUMP CREATION ---
+    if heat_pump_config == 1:       # Carrier CCIAG
         COP_HP = 3.25
         pmax_elec = 1140
-    elif heat_pump_config == 2:
-        # Carrier LST
+    elif heat_pump_config == 2:     # Carrier LST
         COP_HP = 3
         pmax_elec = 1260
-    elif heat_pump_config == 3:
-        # Johnson LST
+    elif heat_pump_config == 3:     # Johnson LST
         COP_HP = 3.43
         pmax_elec = 1021
     else:
         raise ValueError("The heat pump configuration should be 1, 2 or 3 and is set to {0}".format(
             heat_pump_config))
-    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec)
 
-    # DISTRICT HEAT LOAD CREATION
-    # Creating the district heat load
+    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec)     # Creating the heat pump
+
+    # --- DISTRICT HEAT LOAD CREATION ---
+    disctrict_consumption_file = open('data/district_heat_consumption_2017.txt', 'r')
+    heat_load = [c for c in map(float, disctrict_consumption_file)]
+
     new_p = []
     for p in heat_load:
         new_p += [p] * round(1 / dt)
     heat_load = new_p
-    district_heat_load = FixedConsumptionUnit(time, 'district_heat_load', p=heat_load, energy_type='Heat')
+    district_heat_load = FixedConsumptionUnit(time, 'district_heat_load', p=heat_load,
+                                              energy_type='Heat')  # Creating the district heat load
 
-    # CCIAG PRODUCTION CREATION
-    # Creating the heat production plants
+    # --- CCIAG PRODUCTION CREATION ---
     heat_production = ProductionUnit(time, name='heat_production', energy_type='Heat',
-                                     p_max=cciag_pmax)
+                                     p_max=cciag_pmax)  # Creating the heat production plants
 
-    # HEAT NODES CREATION
+    # --- HEAT NODES CREATION ---
     # Creating the heat node for the energy flows
     heat_node_bef_valve_1 = EnergyNode(time, 'heat_node_bef_valve_1', energy_type='Heat')
     heat_node_aft_valve_1 = EnergyNode(time, 'heat_node_aft_valve_1', energy_type='Heat')
-    heat_node_bef_valve_2 = EnergyNode(time, 'heat_node_bef_valve_2', energy_type='Heat')
-    heat_node_aft_valve_2 = EnergyNode(time, 'heat_node_aft_valve_2', energy_type='Heat')
+    heat_node_aft_hp = EnergyNode(time, 'heat_node_aft_hp', energy_type='Heat')
 
     # Connecting units to the nodes
     heat_node_bef_valve_1.connect_units(lncmi.heat_production_unit, dissipation)
-    heat_node_bef_valve_1.export_to_node(heat_node_aft_valve_1,
-                                         export_min=p_min_for_export)  # Export after the valve 1
-    heat_node_aft_valve_1.connect_units(thermocline_storage_1, heat_pump.heat_consumption_unit)
+    heat_node_bef_valve_1.export_to_node(heat_node_aft_valve_1)  # Export after the valve 1
+    cst_exp = '{0}_heat_prod_p[t] >= {1} * heat_node_bef_valve_1_is_exporting_to_heat_node_aft_valve_1[t]'\
+        .format(lncmi.name, p_min_for_export)
+    heat_node_bef_valve_1.export_min = ExternalDynamicConstraint(cst_exp, t_range='for t in time.I',
+                                                                 parent=heat_node_bef_valve_1)
+    heat_node_aft_valve_1.connect_units(heat_pump.heat_consumption_unit, thermocline_storage)
+    heat_node_aft_hp.connect_units(heat_pump.heat_production_unit, heat_production, district_heat_load)
 
-    heat_node_bef_valve_2.connect_units(heat_pump.heat_production_unit)
-    heat_node_bef_valve_2.export_to_node(heat_node_aft_valve_2)  # Export after the valve 2
-    heat_node_aft_valve_2.connect_units(heat_production, district_heat_load)
-
-    # OBJECTIVE CREATION
+    # --- OBJECTIVE CREATION ---
     # Objective : Minimizing the part of the heat load covered by the heat production plants
     heat_production.minimize_production()
 
-    # ADD ALL UNITS TO THE OPTIMIZATION MODEL
-    model.add_nodes(heat_node_bef_valve_1, heat_node_aft_valve_1, heat_node_bef_valve_2,
-                    heat_node_aft_valve_2)
+    # --- ADDING ALL UNITS TO THE OPTIMIZATION MODEL ---
+    model.add_nodes(heat_node_bef_valve_1, heat_node_aft_valve_1, heat_node_aft_hp)
 
     # Writing into lp file
     model.writeLP('optim_models\lncmi_study_case.lp')
+
+    # --- SOLVING AND UPDATING ---
+    model.solve_and_update(GUROBI_CMD())  # Run optimization and update values
+    # model.solve_multi_objectives_and_update('heat_production_e_out', 'heat_pump_heat_prod_e_out')
 
 
 def print_results():
@@ -242,14 +231,13 @@ def print_results():
         print('CCIAG production = ', heat_production.e)
         print('LNMCI heat exported = ',
               sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()))
-        print('Storage consumption = ', thermocline_storage_1.e)
         print('Heat_pump consumption = ', heat_pump.heat_consumption_unit.e)
         print('Heat pump electricity consumption = ', heat_pump.elec_consumption_unit.e)
         print("{0} % of the load coming from the LNCMI".format(
             round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
-                  district_heat_load.e.value * 100))) #value is a dict, with time as a key, and power levels as
-                                                         # values.
-        #DEBUG
+                  district_heat_load.e.value * 100)))  # value is a dict, with time as a key, and power levels as
+        # values.
+        # DEBUG
         print('Dissipation upper bound = ', dissipation.p.ub)
         print('ub est : ', type(dissipation.p.ub))
         # print('pmax est : ', type(dissipation.p_max))
@@ -272,7 +260,7 @@ def print_results():
         plot_quantity(time, heat_pump.heat_production_unit.p, fig, ax)
         legend += ['Heat delivered by the heat pump']
 
-        plot_quantity(time, thermocline_storage_1.p, fig, ax)
+        plot_quantity(time, thermocline_storage.p, fig, ax)
         legend += ['Thermocline 1']
 
         plot_quantity(time, heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1, fig, ax)
@@ -281,8 +269,8 @@ def print_results():
         plot_quantity(time, dissipation.p, fig, ax)
         legend += ['Heat dissipated in the Isère river']
 
-        #plot_quantity(time, dissipation.pmax_in_var, fig, ax)
-        #legend += ['Maximum heat dissipated in the Isère river']
+        # plot_quantity(time, dissipation.pmax_in_var, fig, ax)
+        # legend += ['Maximum heat dissipated in the Isère river']
 
         # ax.plot(time.I, dissipation.pmax_in, 'x-')
         # legend += ['Maximum heat dissipated in the Isère river']
@@ -292,7 +280,7 @@ def print_results():
         plt.legend(legend)
         # plt.show()
 
-        #Other plots
+        # Other plots
         # TODO : revoir la double échelle pour que l'échelle; la légende et la couleur de la deuxième courbe soient cohérentes
         # fig2 = plt.figure(2)
         # ax1 = plt.axes()
@@ -315,26 +303,27 @@ def print_results():
 if __name__ == "__main__":
     # PARAMETERS #
     dt = 1  # Delta t (=1 for one hour)
-    nb_days = 365   # Number of days for the study
+    nb_days = 365  # Number of days for the study
     lncmi_cons_config = 'fixed'  # Choose between 'free' and 'fixed'
-    storage_config = 1  # p (MW), e (MWh) : 1 :p=3.3 / e=10; 2 : p=5 / e=20 ; 3 :  p=10 / e= 30 ; 4 : p=13.3 / e=40
-    heat_pump_config = 2  # 1 : Carrier CCIAG, 2 : Carrier LST, 3 : Johnson LST
+    storage_config = 3  # p (MW), e (MWh) : 1 :p=3.3 / e=10; 2 : p=6.7 / e=20 ; 3 :  p=10 / e= 30 ; 4 : p=13.3 / e=40
+    heat_pump_config = 3  # 1 : Carrier CCIAG, 2 : Carrier LST, 3 : Johnson LST
     ill_on = False  # ILL in operation or not
-    lncmi_pmax = 38000
-    e_set_lncmi = 35430000  # Electrical power consumed by the LNCMI during a year [kW]
-    pmin_export = 2000
+    lncmi_pmax = 36000
+    e_set_lncmi = 35430000  # Electrical power consumed by the LNCMI during a year [kWh]
+
+    pmin_export = 10000     # Minimal power needed from LNCMI to be recycled [kW]
     cciag_pmax = 100000
 
-    main(nb_days, dt, lncmi_cons_config, storage_config, heat_pump_config, ill_on, lncmi_pmax, cciag_pmax=cciag_pmax,
-         annual_e_lncmi=e_set_lncmi, p_min_for_export=pmin_export)
+    for storage_config in range(1, 4):
+        for heat_pump_config in range(1, 4):
+            lncmi_power = [24, 36]
+            for p in lncmi_power:
+                main(nb_days, dt, lncmi_cons_config, storage_config, heat_pump_config, ill_on, lncmi_pmax, cciag_pmax=cciag_pmax,
+                     annual_e_lncmi=e_set_lncmi, p_min_for_export=pmin_export, lncmi_power=p)
 
-    model.solve_and_update(GUROBI_CMD())  # Run optimization and update values
-    # model.solve_multi_objectives_and_update('heat_production_e_out', 'heat_pump_heat_prod_e_out')
+                file_name = 'results\lncmi_flows_storage_conf_{0}_hp_conf_{1}_lncmi_conf_{2}_{3}_MW' \
+                    .format(storage_config, heat_pump_config, lncmi_cons_config, p)
 
-    file_name = 'results\lncmi_flows_storage_conf_{0}_hp_conf_{1}_lncmi_conf_{2}'\
-        .format(storage_config, heat_pump_config, lncmi_cons_config)
+                save_energy_flows(file_name, heat_node_bef_valve_1, heat_node_aft_valve_1, heat_node_aft_hp)
 
-    save_energy_flows(file_name, heat_node_aft_valve_1, heat_node_aft_valve_2,
-                      heat_node_bef_valve_1, heat_node_bef_valve_2,)
-
-    print_results()
+    #print_results()
