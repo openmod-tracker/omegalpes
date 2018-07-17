@@ -114,7 +114,7 @@ def plot_energy_mix(node):
     plt.show()
 
 
-def plot_quantity(time, q, fig=None, ax=None):
+def plot_quantity(time, q, fig=None, ax=None, color=None):
     """
     **Description**
         Function that plots a OMEGALPES.general.optimisation.elements.Quantity
@@ -144,11 +144,11 @@ def plot_quantity(time, q, fig=None, ax=None):
 
     if isinstance(v, list) or isinstance(v, np.ndarray):
         try:
-            ld = ax.plot(time.I, v, 'x-')
+            ld = ax.plot(time.I, v, 'x-', color=color)
             fig.canvas.draw()
 
         except ValueError:
-            ld = ax.plot(np.arange(0, len(v) * time.DT, time.DT), v, 'x-')
+            ld = ax.plot(np.arange(0, len(v) * time.DT, time.DT), v, 'x-', color=color)
 
     elif isinstance(v, dict):
         ind = list(v.keys())
@@ -158,7 +158,7 @@ def plot_quantity(time, q, fig=None, ax=None):
         lst = lst[lst[:, 0].argsort()]
         ind = lst[:, 0]
         val = lst[:, 1]
-        ld = ax.plot(ind * time.DT, val, 'x-')
+        ld = ax.plot(ind * time.DT, val, 'x-', color=color)
 
     else:
         raise TypeError(
