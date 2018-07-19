@@ -18,13 +18,11 @@ You will have mandatory imports like:
 
 .. code-block:: python
 
-    from ..energy.energy_nodes import EnergyNode
+    from OMEGALPES.energy.energy_nodes import EnergyNode
 
-    from ..general.optimisation.model import OptimisationModel
+    from OMEGALPES.general.optimisation.model import OptimisationModel
 
-    from ..general.time import TimeUnit
-
-
+    from OMEGALPES.general.time import TimeUnit
 
 The others imports will depend on the model you have modeled.
 
@@ -34,11 +32,11 @@ For instance:
 
     from pulp import LpStatus, GUROBI_CMD
 
-    from ..energy.units.production_units import VariableProductionUnit
+    from OMEGALPES.energy.units.production_units import VariableProductionUnit
 
-    from ..energy.units.consumption_units import FixedConsumptionUnit
+    from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit
 
-    from ..general.utils import plot_quantity, plt
+    from OMEGALPES.general.utils import plot_quantity, plt
 
 2. Empty model and Time operation
 +++++++++++++++++++++++++++++++++
@@ -78,36 +76,35 @@ You have three types of energy units
 
 * consumption_units
 
-:class:`~energy.units.consumption_units.ConsumptionUnit`
+    * :class:`~energy.units.consumption_units.ConsumptionUnit`
 
-:class: FixedConsumptionUnit
+    * :class:`~energy.units.consumption_units.FixedConsumptionUnit`
 
-:class: VariableConsumptionUnit
+    * :class:`~energy.units.consumption_units.VariableConsumptionUnit`
 
 * production_units
 
-:class: ProductionUnit
+    * :class:`~energy.units.production_units.ProductionUnit`
 
-:class: FixedProductionUnit
+    * :class:`~energy.units.production_units.FixedProductionUnit`
 
-:class: VariableProductionUnit
+    * :class:`~energy.units.production_units.VariableProductionUnit`
 
 * conversion_unit
 
-:class: ConvertionUnits
+    * :class:`~energy.units.conversion_units.ConversionUnits`
 
-:class: ElectricalToHeatConvertionUnits
+    * :class:`~energy.units.conversion_units.ElectricalToHeatConversionUnits`
 
-:class: HeatPump
+    * :class:`~energy.units.conversion_units.HeatPump`
 
 * storage_unit
 
-:class: StorageUnit
+    * :class:`~energy.units.storage_units.StorageUnit`
 
-These energy units inhereted from
-:class: EnergyUnit itself inhereted from
-:class: Unit
-These units can produce v
+These energy units inherited from :class:`~energy.units.energy_units.EnergyUnit` itself inherited from
+:class:`~general.optimisation.units.Unit`
+
 Please find a fixed load consumption unit and a variable production unit examples
 
 .. code-block:: python
@@ -138,10 +135,12 @@ example:
 You can also create your own objective, linked to an energy unit or on a node,
 using the :class:`~general.optimisation.elements.Objective` defined in the folder general\optimisation\elements
 
+If there are more than one objective they are summed.
 
 6. Model and resolution
 +++++++++++++++++++++++
 Do not forget to add the energy nodes to the model
+
 .. code-block:: python
 
    model.addNode(time, node)
@@ -150,6 +149,7 @@ Do not forget to add the energy nodes to the model
    you may need to add the energy units if a flow is created with a unit but not connected to a node
 
 To finish, write the problem as LP formulation and solve the problem using a solver
+
 .. code-block:: python
 
    model.writeLP('optim_models\elec_prod_simple_example.lp')
@@ -159,16 +159,16 @@ To finish, write the problem as LP formulation and solve the problem using a sol
 ++++++++++++++++++++
 If you want graphical results, you can use the following classes
 
-:class: plot_energetic_flows
+* :class:`~general.plots.Plot_energetic_flows`
 
-:class: plot_quantity
+* :class:`~general.plots.Plot_quantity`
 
-:class: plot_energy_mix
+* :class:`~general.plots.Plot_energy_mix`
 
 or matplotlib
 
 
-*Please have a look to the examples' code*
+**Please have a look to the examples code**
 
 
 Example 1. Electrical system operation

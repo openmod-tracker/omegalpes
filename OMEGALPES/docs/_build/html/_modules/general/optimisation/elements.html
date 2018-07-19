@@ -210,12 +210,22 @@
 
 <div class="viewcode-block" id="DynamicConstraint"><a class="viewcode-back" href="../../../api/general.html#general.optimisation.elements.DynamicConstraint">[docs]</a><span class="k">class</span> <span class="nc">DynamicConstraint</span><span class="p">(</span><span class="n">Constraint</span><span class="p">):</span>
     <span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Defining a constraint depending on the time.</span>
-<span class="sd">        - Mandatory for PuLP</span>
+<span class="sd">    ** Description **</span>
+<span class="sd">        Defining a constraint depending on the time.</span>
+<span class="sd">            - Mandatory for PuLP</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exp_t</span><span class="p">,</span> <span class="n">t_range</span><span class="o">=</span><span class="s1">&#39;for t in time.I&#39;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">&#39;DCST0&#39;</span><span class="p">,</span>
                  <span class="n">description</span><span class="o">=</span><span class="s1">&#39;dynamic constraint&#39;</span><span class="p">,</span> <span class="n">active</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+
+<span class="sd">        :param exp_t: constraint expression time-dependant (str)</span>
+<span class="sd">        :param t_range: time range defining when the constraint is set (str)</span>
+<span class="sd">        :param name: name of the constraint (str)</span>
+<span class="sd">        :param description: description of the constraint (str)</span>
+<span class="sd">        :param active: is the constraint activated or deactivated (bool)</span>
+<span class="sd">        :param parent: unit containing the constraint</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="n">t_range</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39; &#39;</span><span class="p">:</span>
             <span class="n">t_range</span> <span class="o">=</span> <span class="n">t_range</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
         <span class="n">exp</span> <span class="o">=</span> <span class="n">exp_t</span> <span class="o">+</span> <span class="s1">&#39; &#39;</span> <span class="o">+</span> <span class="n">t_range</span>
@@ -228,9 +238,10 @@
 
 <div class="viewcode-block" id="ExternalConstraint"><a class="viewcode-back" href="../../../api/general.html#general.optimisation.elements.ExternalConstraint">[docs]</a><span class="k">class</span> <span class="nc">ExternalConstraint</span><span class="p">(</span><span class="n">Constraint</span><span class="p">):</span>
     <span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Defining a special type of constraint : the external constraint</span>
-<span class="sd">        - This constraint does not translate a physical constraint</span>
-<span class="sd">        - This constraint defines an external constraint, which could be relaxed</span>
+<span class="sd">    ** Description **</span>
+<span class="sd">        Defining a special type of constraint : the external constraint</span>
+<span class="sd">            - This constraint does not translate a physical constraint</span>
+<span class="sd">            - This constraint defines an external constraint, which could be relaxed</span>
 
 <span class="sd">    &quot;&quot;&quot;</span>
 
@@ -248,7 +259,9 @@
 
 <div class="viewcode-block" id="ExternalDynamicConstraint"><a class="viewcode-back" href="../../../api/general.html#general.optimisation.elements.ExternalDynamicConstraint">[docs]</a><span class="k">class</span> <span class="nc">ExternalDynamicConstraint</span><span class="p">(</span><span class="n">DynamicConstraint</span><span class="p">,</span> <span class="n">ExternalConstraint</span><span class="p">):</span>
     <span class="sd">&quot;&quot;&quot;</span>
-
+<span class="sd">    ** Description **</span>
+<span class="sd">        Defining a constraint both external and dynamic</span>
+<span class="sd">            see: DynamicConstraint, ExternalConstraint</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exp_t</span><span class="p">,</span> <span class="n">t_range</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">&#39;EDCST0&#39;</span><span class="p">,</span> <span class="n">active</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>

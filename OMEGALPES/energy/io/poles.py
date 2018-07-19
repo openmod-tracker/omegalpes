@@ -20,10 +20,10 @@ class FlowPole(dict):
     def __init__(self, flow='flow', direction='in'):
         """
 
-        :param flow:
-        :type flow:
-        :param direction:
-        :type direction:
+        :param flow: name of the flow
+        :type flow: str
+        :param direction: direction of the flow : 'in' or 'out'
+        :type direction: str
         """
         self.flow = flow
         self.direction = direction

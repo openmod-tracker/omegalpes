@@ -19,7 +19,8 @@ from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit
 from OMEGALPES.energy.units.production_units import VariableProductionUnit
 from OMEGALPES.energy.units.storage_units import StorageUnit
 from OMEGALPES.general.optimisation.model import OptimisationModel
-from OMEGALPES.general.plots import plot_energetic_flows
+from OMEGALPES.general.plots import plot_node_energetic_flows
+from OMEGALPES.general.utils import save_energy_flows
 from OMEGALPES.general.time import TimeUnit
 
 
@@ -81,7 +82,7 @@ def print_results():
         print(("The optimal storage capacity is {0} kWh".format(storage.capacity)))
 
         # Show the graph
-        plot_energetic_flows(node)
+        plot_node_energetic_flows(node)
 
     elif LpStatus[model.status] == 'Infeasible':
         print("Sorry, the optimisation problem is infeasible !")
@@ -97,4 +98,6 @@ if __name__ == '__main__':
     main(load_profile=LOAD_PROFILE, production_pmax=PRODUCTION_P_MAX,
          storage_pcharge_max=STORAGE_PC_MAX, storage_pdischarge_max=STORAGE_PD_MAX)
 
+    save_energy_flows('results\storage_design', node)
     print_results()
+

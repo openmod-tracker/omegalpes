@@ -15,7 +15,7 @@
     <script type="text/javascript" src="_static/doctools.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="general package" href="api/general.html" />
+    <link rel="next" title="energy package" href="api/energy.html" />
     <link rel="prev" title="Installation Requirements" href="installation_requirements.html" />
    
   <link rel="stylesheet" href="_static/custom.css" type="text/css" />
@@ -35,23 +35,23 @@
             
   <div class="section" id="omeg-alpes-structure">
 <h1>OMEG’ALPES structure<a class="headerlink" href="#omeg-alpes-structure" title="Permalink to this headline">¶</a></h1>
-<div class="toctree-wrapper compound">
-<p class="caption"><span class="caption-text">Contents:</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="api/general.html">general package</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#submodules">Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.optimisation.elements">general.optimisation.elements module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.optimisation.model">general.optimisation.model module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.optimisation.units">general.optimisation.units module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#general-plots-module">general.plots module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.time">general.time module</a></li>
+<p>The models are bases on <strong>energy objects</strong> and other <strong>general classes</strong>.</p>
+<p>There are four kinds of energy units:</p>
+<ul class="simple">
+<li>ConsumptionUnit</li>
+<li>ProductionUnit</li>
+<li>ConversionUnit</li>
+<li>StorageUnit</li>
 </ul>
-</li>
+<p>The units inherit from the <code class="xref py py-class docutils literal notranslate"><span class="pre">EnergyUnit</span></code> object which itself inherit from the
+<a class="reference internal" href="api/general.html#general.optimisation.units.Unit" title="general.optimisation.units.Unit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Unit</span></code></a> object.</p>
+<div class="toctree-wrapper compound">
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="api/energy.html">energy package</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/energy.html#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-energy-units-module">energy.units.energy_units module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-consumption-units-module">energy.units.consumption_units module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-production-units-module">energy.units.production_units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-conversion-units-module">energy.units.conversion_units module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-storage-units-module">energy.units.storage_units module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-energy-nodes-module">energy.energy_nodes module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/energy.html#module-energy.io.poles">energy.io.poles module</a></li>
@@ -59,14 +59,19 @@
 </li>
 </ul>
 </div>
-<p>The models are bases on energy units and other general classes.</p>
-<p>There are four kinds of energy units:
-- ConsumptionUnit
-- ProductionUnit
-- ConversionUnit
-- StorageUnit</p>
-<p>The units inherit from the Unit
-..  :autodoc:: Units</p>
+<p>The <strong>general classes</strong> helps to build the units, the model and to plot the results</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/general.html">general package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.optimisation.elements">general.optimisation.elements module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.optimisation.model">general.optimisation.model module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.optimisation.units">general.optimisation.units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#general-plots-module">general.plots module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.time">general.time module</a></li>
+</ul>
+</li>
+</ul>
+</div>
 </div>
 
 
@@ -80,7 +85,7 @@
 <ul>
   <li><a href="index.html">Documentation overview</a><ul>
       <li>Previous: <a href="installation_requirements.html" title="previous chapter">Installation Requirements</a></li>
-      <li>Next: <a href="api/general.html" title="next chapter">general package</a></li>
+      <li>Next: <a href="api/energy.html" title="next chapter">energy package</a></li>
   </ul></li>
 </ul>
 </div>

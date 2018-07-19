@@ -15,6 +15,7 @@
     <script type="text/javascript" src="_static/doctools.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="general package" href="api/general.html" />
    
   <link rel="stylesheet" href="_static/custom.css" type="text/css" />
   
@@ -49,22 +50,22 @@ This description is followed by three examples to learn the kinds of energy syst
 <div class="section" id="imports">
 <h3>1. Imports<a class="headerlink" href="#imports" title="Permalink to this headline">¶</a></h3>
 <p>You will have mandatory imports like:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">..energy.energy_nodes</span> <span class="kn">import</span> <span class="n">EnergyNode</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">OMEGALPES.energy.energy_nodes</span> <span class="kn">import</span> <span class="n">EnergyNode</span>
 
-<span class="kn">from</span> <span class="nn">..general.optimisation.model</span> <span class="kn">import</span> <span class="n">OptimisationModel</span>
+<span class="kn">from</span> <span class="nn">OMEGALPES.general.optimisation.model</span> <span class="kn">import</span> <span class="n">OptimisationModel</span>
 
-<span class="kn">from</span> <span class="nn">..general.time</span> <span class="kn">import</span> <span class="n">TimeUnit</span>
+<span class="kn">from</span> <span class="nn">OMEGALPES.general.time</span> <span class="kn">import</span> <span class="n">TimeUnit</span>
 </pre></div>
 </div>
 <p>The others imports will depend on the model you have modeled.</p>
 <p>For instance:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">pulp</span> <span class="kn">import</span> <span class="n">LpStatus</span><span class="p">,</span> <span class="n">GUROBI_CMD</span>
 
-<span class="kn">from</span> <span class="nn">..energy.units.production_units</span> <span class="kn">import</span> <span class="n">VariableProductionUnit</span>
+<span class="kn">from</span> <span class="nn">OMEGALPES.energy.units.production_units</span> <span class="kn">import</span> <span class="n">VariableProductionUnit</span>
 
-<span class="kn">from</span> <span class="nn">..energy.units.consumption_units</span> <span class="kn">import</span> <span class="n">FixedConsumptionUnit</span>
+<span class="kn">from</span> <span class="nn">OMEGALPES.energy.units.consumption_units</span> <span class="kn">import</span> <span class="n">FixedConsumptionUnit</span>
 
-<span class="kn">from</span> <span class="nn">..general.utils</span> <span class="kn">import</span> <span class="n">plot_quantity</span><span class="p">,</span> <span class="n">plt</span>
+<span class="kn">from</span> <span class="nn">OMEGALPES.general.utils</span> <span class="kn">import</span> <span class="n">plot_quantity</span><span class="p">,</span> <span class="n">plt</span>
 </pre></div>
 </div>
 </div>
@@ -97,66 +98,45 @@ To read the data from the files:</p>
 <div class="section" id="id1">
 <h4>3.2 Energy units<a class="headerlink" href="#id1" title="Permalink to this headline">¶</a></h4>
 <p>You have three types of energy units</p>
-<ul class="simple">
-<li>consumption_units</li>
+<ul>
+<li><p class="first">consumption_units</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">ConsumptionUnit</span></code></li>
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">FixedConsumptionUnit</span></code></li>
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">VariableConsumptionUnit</span></code></li>
 </ul>
-<p><code class="xref py py-class docutils literal notranslate"><span class="pre">ConsumptionUnit</span></code></p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">FixedConsumptionUnit</td>
-</tr>
-<tr class="field-even field"><th class="field-name">class:</th><td class="field-body">VariableConsumptionUnit</td>
-</tr>
-</tbody>
-</table>
-<ul class="simple">
-<li>production_units</li>
+</div></blockquote>
+</li>
+<li><p class="first">production_units</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">ProductionUnit</span></code></li>
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">FixedProductionUnit</span></code></li>
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">VariableProductionUnit</span></code></li>
 </ul>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">ProductionUnit</td>
-</tr>
-<tr class="field-even field"><th class="field-name">class:</th><td class="field-body">FixedProductionUnit</td>
-</tr>
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">VariableProductionUnit</td>
-</tr>
-</tbody>
-</table>
-<ul class="simple">
-<li>conversion_unit</li>
+</div></blockquote>
+</li>
+<li><p class="first">conversion_unit</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">ConversionUnits</span></code></li>
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">ElectricalToHeatConversionUnits</span></code></li>
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">HeatPump</span></code></li>
 </ul>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">ConvertionUnits</td>
-</tr>
-<tr class="field-even field"><th class="field-name">class:</th><td class="field-body">ElectricalToHeatConvertionUnits</td>
-</tr>
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">HeatPump</td>
-</tr>
-</tbody>
-</table>
-<ul class="simple">
-<li>storage_unit</li>
+</div></blockquote>
+</li>
+<li><p class="first">storage_unit</p>
+<blockquote>
+<div><ul class="simple">
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">StorageUnit</span></code></li>
 </ul>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">StorageUnit</td>
-</tr>
-</tbody>
-</table>
-<p>These energy units inhereted from
-:class: EnergyUnit itself inhereted from
-:class: Unit
-These units can produce v
-Please find a fixed load consumption unit and a variable production unit examples</p>
+</div></blockquote>
+</li>
+</ul>
+<p>These energy units inherited from <code class="xref py py-class docutils literal notranslate"><span class="pre">EnergyUnit</span></code> itself inherited from
+<a class="reference internal" href="api/general.html#general.optimisation.units.Unit" title="general.optimisation.units.Unit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Unit</span></code></a></p>
+<p>Please find a fixed load consumption unit and a variable production unit examples</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">consumption_unit</span> <span class="o">=</span> <span class="n">FixedConsumptionUnit</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> <span class="s1">&#39;comsumption_unit_name&#39;</span><span class="p">,</span> <span class="n">energy_type</span><span class="o">=</span><span class="s1">&#39;Electrical&#39;</span><span class="p">,</span>
                                              <span class="n">p</span><span class="o">=</span><span class="n">energy_data</span><span class="p">)</span>
 <span class="n">production_unit</span> <span class="o">=</span> <span class="n">VariableProductionUnit</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">&#39;production_unit_name&#39;</span><span class="p">,</span> <span class="n">energy_type</span><span class="o">=</span><span class="s1">&#39;Electrical&#39;</span><span class="p">)</span>
@@ -182,40 +162,34 @@ example:</p>
 </div>
 <p>You can also create your own objective, linked to an energy unit or on a node,
 using the <a class="reference internal" href="api/general.html#general.optimisation.elements.Objective" title="general.optimisation.elements.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a> defined in the folder generaloptimisationelements</p>
+<p>If there are more than one objective they are summed.</p>
 </div>
 <div class="section" id="model-and-resolution">
 <h3>6. Model and resolution<a class="headerlink" href="#model-and-resolution" title="Permalink to this headline">¶</a></h3>
-<p>Do not forget to add the energy nodes to the model
-.. code-block:: python</p>
-<blockquote>
-<div>model.addNode(time, node)</div></blockquote>
+<p>Do not forget to add the energy nodes to the model</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">addNode</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">node</span><span class="p">)</span>
+</pre></div>
+</div>
 <div class="admonition note">
 <p class="first admonition-title">Note</p>
 <p class="last">you may need to add the energy units if a flow is created with a unit but not connected to a node</p>
 </div>
-<p>To finish, write the problem as LP formulation and solve the problem using a solver
-.. code-block:: python</p>
-<blockquote>
-<div>model.writeLP(‘optim_modelselec_prod_simple_example.lp’)
-model.solve_and_update(solver_name)</div></blockquote>
+<p>To finish, write the problem as LP formulation and solve the problem using a solver</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">writeLP</span><span class="p">(</span><span class="s1">&#39;optim_models\elec_prod_simple_example.lp&#39;</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">solve_and_update</span><span class="p">(</span><span class="n">solver_name</span><span class="p">)</span>
+</pre></div>
+</div>
 </div>
 <div class="section" id="graphical-results">
 <h3>7. Graphical Results<a class="headerlink" href="#graphical-results" title="Permalink to this headline">¶</a></h3>
 <p>If you want graphical results, you can use the following classes</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">plot_energetic_flows</td>
-</tr>
-<tr class="field-even field"><th class="field-name">class:</th><td class="field-body">plot_quantity</td>
-</tr>
-<tr class="field-odd field"><th class="field-name">class:</th><td class="field-body">plot_energy_mix</td>
-</tr>
-</tbody>
-</table>
+<ul class="simple">
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">Plot_energetic_flows</span></code></li>
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">Plot_quantity</span></code></li>
+<li><code class="xref py py-class docutils literal notranslate"><span class="pre">Plot_energy_mix</span></code></li>
+</ul>
 <p>or matplotlib</p>
-<p><em>Please have a look to the examples’ code</em></p>
+<p><strong>Please have a look to the examples code</strong></p>
 </div>
 </div>
 <div class="section" id="example-1-electrical-system-operation">
@@ -290,6 +264,7 @@ heat.</p>
 <h3>Related Topics</h3>
 <ul>
   <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="api/general.html" title="previous chapter">general package</a></li>
   </ul></li>
 </ul>
 </div>

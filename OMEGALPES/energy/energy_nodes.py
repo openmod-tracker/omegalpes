@@ -48,6 +48,9 @@ class EnergyNode(Unit):
                 if unit.energy_type is None:
                     unit.energy_type = self.energy_type
                     self._poles_list.append(unit.poles[1])
+                elif self.energy_type is None:
+                    self.energy_type = unit.energy_type
+                    self._poles_list.append(unit.poles[1])
                 else:
                     if unit.energy_type != self.energy_type:
                         raise TypeError('You cannot connect an {0} EnergyUnit to a {1} EnergyNode.'
@@ -64,6 +67,24 @@ class EnergyNode(Unit):
             flows.append(pole['p'])
 
         return flows
+
+    def is_import_flow(self, flow):
+        is_import = False
+
+        for import_flow in self._imports:
+            if import_flow == flow:
+                is_import = True
+
+        return is_import
+
+    def is_export_flow(self, flow):
+        is_export = False
+
+        for export_flow in self._exports:
+            if export_flow == flow:
+                is_export = True
+
+        return is_export
 
     def _set_power_balance(self):
         exp_t = ''
@@ -88,7 +109,7 @@ class EnergyNode(Unit):
 
     def export_to_node(self, node, export_min=1e-12, export_max=1e+12):
         if node.energy_type == self.energy_type:
-            energy_export = Quantity(name='energy_export_to_{0}'.format(node.name), opt=True, lb=export_min,
+            energy_export = Quantity(name='energy_export_to_{0}'.format(node.name), opt=True, lb=0,
                                      ub=export_max, vlen=self.time.LEN, parent=self)
             is_exporting = Quantity(name='is_exporting_to_{0}'.format(node.name),
                                     description='The node is exporting :1 or not :0',
@@ -121,8 +142,6 @@ class EnergyNode(Unit):
             self._poles_list.append(Epole(p=energy_export, direction='in', energy_type=self.energy_type))
 
     def _import_from_node(self, node, energy_export):
-        # time = node.time
-
         # Create energy import
         q_name = 'energy_import_from_{0}'.format(node.name)
         energy_import = Quantity(name=q_name, opt=True, lb=0, vlen=self.time.LEN, parent=self)
@@ -134,8 +153,5 @@ class EnergyNode(Unit):
                                           .format(node.name, self.name), t_range='for t in time.I', name=c_name)
         setattr(self, c_name, import_export)
 
-        self._imports.append(energy_import)
-        # self._imports.append(energy_export)
-
-        # self._poles.list.append(Epole(p=energy_import, sens='out', energy_type=node._energy_type))
+        self._imports.append(energy_export)
         self._poles_list.append(Epole(p=energy_export, direction='out', energy_type=self.energy_type))

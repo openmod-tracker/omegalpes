@@ -48,14 +48,16 @@ class StorageUnit(EnergyUnit):
 
         # --- State of charge of the storage system ---
         if soc_max is None:
-            soc_max = capacity
+            soc_max = 1
         else:
             if soc_min is not None:
                 if soc_min > soc_max:
                     raise ValueError('You cannot have soc_min > soc_max / capacity !')
 
         self.SOC = Quantity(name='SOC', opt=True, description='energy at t in the storage',
-                            unit='kWh', vlen=time.LEN, lb=soc_min, ub=soc_max, parent=self)
+                            unit='kWh', vlen=time.LEN, lb=soc_min*capacity, ub=soc_max*capacity, parent=self)
+
+        self.capacity = Quantity(name='capacity', value=capacity, lb=0, vlen=1, parent=self)
 
         # --- Charging and discharging powers ---
         self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=0, ub=pc_max,
@@ -96,30 +98,84 @@ class StorageUnit(EnergyUnit):
                                              .format(self.name, pc_min), t_range='for t in time.I',
                                              name='def_limCh_m', parent=self)
 
-        self.def_limDch_m = DynamicConstraint(exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} >= 0'
+        self.def_limDch_m = DynamicConstraint(exp_t='{0}_pd[t] + ({0}_uc[t] - {0}_u[t]) * {1} >= 0'
                                               .format(self.name, pd_min), t_range='for t in time.I',
                                               name='def_limDch_m', parent=self)
 
         # --- External constraints for initial and final states of charge ---
         # Set the state of charge for t=0
         if e0 is not None:
-            self.eCst0 = ExternalConstraint(name='eCst0', exp='{0}_e[0] == {1}'
+            self.eCst0 = ExternalConstraint(name='eCst0', exp='{0}_SOC[0] == {1}'
                                             .format(self.name, e0), parent=self)
 
         # Set the state of charge for t=t_end
         if eF is not None:
-            self.eCstF = ExternalConstraint(name='eCstF', exp='{0}_e[time.I[-1]] == {1}'
+            self.eCstF = ExternalConstraint(name='eCstF', exp='{0}_SOC[time.I[-1]] == {1}'
                                             .format(self.name, eF), parent=self)
 
         # Impose cycling on the time period
         if cycling:
-            self.cycling = ExternalConstraint(name='cycling', exp='{0}_e[0] == {0}_e[time.I[-1]]'
+            self.cycling = ExternalConstraint(name='cycling', exp='{0}_SOC[0] == {0}_SOC[time.I[-1]]'
                                               .format(self.name), parent=self)
 
     # OBJECTIVES
-    def minimize_capacity(self):
-        self.capacity = Quantity(name='capacity', opt=True, lb=0, vlen=1, parent=self)
+    def minimize_capacity(self, coef=1):
+
+        """
+
+        :param coef: Weight coefficient for the objective
+        """
         self.def_capacity = DynamicConstraint(exp_t='{0}_SOC[t] <= {0}_capacity'
                                               .format(self.name), t_range='for t in time.I',
                                               name='def_capacity', parent=self)
-        self.min_capacity = Objective(name='min_capacity', exp='{0}_capacity'.format(self.name))
+        self.min_capacity = Objective(name='min_capacity', exp='{0}_capacity'.format(self.name), coef=coef,
+                                      parent=self)
+
+
+class ThermoclineStorage(StorageUnit):
+    """
+    **Description**
+
+        Class ThermoclineStorage : class defining a thermocline heat storage, inheriting from StorageUnit.
+
+    **Attributes**
+        - name
+        - description
+        - quantities
+            * high_SOC : maximum State Of Charge
+            * Tcyc : Cycling time period (hours)
+    """
+
+    def __init__(self, time, name='Thermocline1', pc_min=0, pc_max=None, pd_min=0, pd_max=None,
+                 capacity=None, e0=None, eF=None, soc_min=0.2, soc_max=None, eff_c=1, eff_d=1,
+                 Tcycl=120, cycling=True, owner=None):
+        StorageUnit.__init__(self, time, name=name, pc_min=pc_min, pc_max=pc_max, pd_min=pd_min, pd_max=pd_max,
+                             capacity=capacity, e0=e0, eF=eF, soc_min=soc_min, soc_max=soc_max, eff_c=eff_c,
+                             eff_d=eff_d, cycling=cycling, energy_type='Heat', owner=owner)
+
+        # DECISION VARIABLES AND PARAMETERS
+        # Creation of quantities needed for the Thermocline model
+        self.is_SOC_max = Quantity(name='is_SOC_max', opt=True, vlen=time.LEN, vtype=LpBinary,
+                                   description='indicates if the storage is fully charged 0:No 1:Yes',
+                                   parent=self)
+
+        # CONSTRAINTS
+        # Thermocline constraints for charge and discharge
+        # Set when we are at the maximal state of charge (SOC_max) or not
+        epsilon = 0.1
+
+        self.def_is_SOC_max_inf = DynamicConstraint(name='def_is_SOC_max_inf',
+                                                    exp_t='{0}_capacity * {0}_is_SOC_max[t] >= ({0}_SOC[t] - {0}_capacity'
+                                                          ' + {1})'.format(self.name, epsilon),
+                                                    t_range='for t in time.I', parent=self)
+
+        self.def_is_SOC_max_sup = DynamicConstraint(name='def_is_SOC_max_sup',
+                                                    exp_t='{0}_capacity * {0}_is_SOC_max[t] <= {0}_SOC[t]'.
+                                                    format(self.name), t_range='for t in time.I', parent=self)
+
+        # The SOC has to be at least one time at SOC_max during 5 days
+        self.force_SOC_max = DynamicConstraint(name='force_SOC_max',
+                                               exp_t='lpSum({0}_is_SOC_max[k] for k in range(t-{1}+1, t)) >= 1'
+                                               .format(self.name, round(Tcycl / time.DT)),
+                                               t_range='for t in time.I[{0}:]'.format(round(Tcycl / time.DT)),
+                                               parent=self)

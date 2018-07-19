@@ -37,7 +37,12 @@
 
 
 <span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Description to do</span>
+<span class="sd"> ** This module defines inputs and outputs of as poles**</span>
+
+<span class="sd"> The poles module includes :</span>
+<span class="sd"> - FlowPole :  this class defines a pole with a directed flow (in or out)</span>
+<span class="sd"> - EPole : this class define an energy pole</span>
+
 <span class="sd">&quot;&quot;&quot;</span>
 
 
@@ -49,10 +54,10 @@
     <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flow</span><span class="o">=</span><span class="s1">&#39;flow&#39;</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s1">&#39;in&#39;</span><span class="p">):</span>
         <span class="sd">&quot;&quot;&quot;</span>
 
-<span class="sd">        :param flow:</span>
-<span class="sd">        :type flow:</span>
-<span class="sd">        :param direction:</span>
-<span class="sd">        :type direction:</span>
+<span class="sd">        :param flow: name of the flow</span>
+<span class="sd">        :type flow: str</span>
+<span class="sd">        :param direction: direction of the flow : &#39;in&#39; or &#39;out&#39;</span>
+<span class="sd">        :type direction: str</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">flow</span> <span class="o">=</span> <span class="n">flow</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">=</span> <span class="n">direction</span></div>
