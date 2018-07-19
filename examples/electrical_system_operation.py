@@ -13,12 +13,12 @@
 """
 
 from pulp import LpStatus
-from OMEGALPES.energy.energy_nodes import EnergyNode
-from OMEGALPES.energy.units.production_units import VariableProductionUnit
-from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit
-from OMEGALPES.general.optimisation.model import OptimisationModel
-from OMEGALPES.general.time import TimeUnit
-from OMEGALPES.general.plots import plot_quantity, plt
+from omegalpes.energy.energy_nodes import EnergyNode
+from omegalpes.energy.units.production_units import VariableProductionUnit
+from omegalpes.energy.units.consumption_units import FixedConsumptionUnit
+from omegalpes.general.optimisation.model import OptimisationModel
+from omegalpes.general.time import TimeUnit
+from omegalpes.general.plots import plot_quantity, plt
 
 
 def main():

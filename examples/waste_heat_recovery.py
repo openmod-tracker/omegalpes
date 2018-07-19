@@ -21,14 +21,14 @@
 
 from pulp import LpStatus
 
-from OMEGALPES.energy.energy_nodes import EnergyNode
-from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
-from OMEGALPES.energy.units.conversion_units import ElectricalToHeatConversionUnit, HeatPump
-from OMEGALPES.energy.units.production_units import ProductionUnit
-from OMEGALPES.energy.units.storage_units import StorageUnit
-from OMEGALPES.general.optimisation.model import OptimisationModel
-from OMEGALPES.general.time import TimeUnit
-from OMEGALPES.general.plots import plot_quantity, plt, plot_node_energetic_flows
+from omegalpes.energy.energy_nodes import EnergyNode
+from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
+from omegalpes.energy.units.conversion_units import ElectricalToHeatConversionUnit, HeatPump
+from omegalpes.energy.units.production_units import ProductionUnit
+from omegalpes.energy.units.storage_units import StorageUnit
+from omegalpes.general.optimisation.model import OptimisationModel
+from omegalpes.general.time import TimeUnit
+from omegalpes.general.plots import plot_quantity, plt, plot_node_energetic_flows
 
 
 def main(elec2heat_ratio=0.9,pc_max=5000, pd_max=5000,e_max=20000,cop_hp=3,pmax_elec_hp=1000,storage_max_min_ratio=0.2):
