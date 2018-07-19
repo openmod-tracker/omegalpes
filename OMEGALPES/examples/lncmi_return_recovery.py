@@ -234,10 +234,11 @@ def print_results():
 
 if __name__ == "__main__":
     # PARAMETERS #
+    parametric = False
     dt = 1  # Delta t (=1 for one hour)
     nb_days = 365  # Number of days for the study
     lncmi_cons_config = 'fixed'  # Choose between 'free' and 'fixed'
-    storage_config = 3  # p (MW), e (MWh) : 1 :p=3.3 / e=10; 2 : p=6.7 / e=20 ; 3 :  p=10 / e= 30 ; 4 : p=13.3 / e=40
+    storage_config = 1  # p (MW), e (MWh) : 1 :p=3.3 / e=10; 2 : p=6.7 / e=20 ; 3 :  p=10 / e= 30 ; 4 : p=13.3 / e=40
     heat_pump_config = 3  # 1 : Carrier CCIAG, 2 : Carrier LST, 3 : Johnson LST
     ill_on = False  # ILL in operation or not
     lncmi_pmax = 38000
@@ -246,15 +247,19 @@ if __name__ == "__main__":
     lncmi_power = 36
     nb_hp = 1
 
-    for storage_config in range(1, 5):
-        for heat_pump_config in range(2, 4):
-            for nb_hp in range(1,5):
-                main(nb_days, dt, lncmi_cons_config, storage_config, heat_pump_config, ill_on, lncmi_pmax,
+    if parametric :
+        for storage_config in range(1, 5):
+            for heat_pump_config in range(2, 4):
+                for nb_hp in range(1,5):
+                    main(nb_days, dt, lncmi_cons_config, storage_config, heat_pump_config, ill_on, lncmi_pmax,
+                         annual_e_lncmi=e_set_lncmi, p_min_for_export=pmin_export, lncmi_power=lncmi_power,nb_hp=nb_hp)
+
+                    file_name = 'results\lncmi_return_storage_conf_{0}_{1}_hp_conf_{2}_lncmi_conf_{3}_{4}_MW' \
+                        .format(storage_config, nb_hp, heat_pump_config, lncmi_cons_config, lncmi_power)
+
+                    save_energy_flows(file_name, heat_node_bef_valve, heat_node_aft_valve, heat_node_aft_hp)
+    else :
+        main(nb_days, dt, lncmi_cons_config, storage_config, heat_pump_config, ill_on, lncmi_pmax,
                      annual_e_lncmi=e_set_lncmi, p_min_for_export=pmin_export, lncmi_power=lncmi_power,nb_hp=nb_hp)
 
-                file_name = 'results\lncmi_return_storage_conf_{0}_{1}_hp_conf_{2}_lncmi_conf_{3}_{4}_MW' \
-                    .format(storage_config, nb_hp, heat_pump_config, lncmi_cons_config, lncmi_power)
-
-                save_energy_flows(file_name, heat_node_bef_valve, heat_node_aft_valve, heat_node_aft_hp)
-
-    #print_results()
+        print_results()
