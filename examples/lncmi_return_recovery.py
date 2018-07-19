@@ -15,6 +15,7 @@ from omegalpes.general.optimisation.elements import ExternalDynamicConstraint
 from omegalpes.general.time import TimeUnit
 from omegalpes.general.plots import plot_quantity, plt, plot_node_energetic_flows
 from omegalpes.general.utils import save_energy_flows
+import csv
 
 
 def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pump_config=2, ill_on=True,
@@ -235,7 +236,7 @@ def print_results():
 
 if __name__ == "__main__":
     # PARAMETERS #
-    parametric = False #parametric study or not
+    parametric = True #parametric study or not
     dt = 1  # Delta t (=1 for one hour)
     nb_days = 365  # Number of days for the study
     lncmi_cons_config = 'fixed'  # Choose between 'free' and 'fixed'
@@ -257,8 +258,16 @@ if __name__ == "__main__":
 
                     file_name = 'results\lncmi_return_storage_conf_{0}_{1}_hp_conf_{2}_lncmi_conf_{3}_{4}_MW' \
                         .format(storage_config, nb_hp, heat_pump_config, lncmi_cons_config, lncmi_power)
-
                     save_energy_flows(file_name, heat_node_bef_valve, heat_node_aft_valve, heat_node_aft_hp)
+
+                    file_name_bis = 'results\lncmi_return_storage_conf_{0}_{1}_hp_conf_{2}_lncmi_conf_{3}_{4}_MW_percentage' \
+                        .format(storage_config, nb_hp, heat_pump_config, lncmi_cons_config, lncmi_power)
+                    file_name_bis += '.txt'
+                    text = open(file_name_bis, 'w')
+                    text.write("{0} % of the LNCMI heat that is recovered".format(
+            round(sum(heat_node_bef_valve.energy_export_to_heat_node_aft_valve.value.values()) /
+                  lncmi.heat_production_unit.e.value * 100)))
+
     else :
         main(nb_days, dt, lncmi_cons_config, storage_config, heat_pump_config, ill_on, lncmi_pmax,
                      annual_e_lncmi=e_set_lncmi, p_min_for_export=pmin_export, lncmi_power=lncmi_power,nb_hp=nb_hp)
