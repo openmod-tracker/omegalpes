@@ -13,6 +13,7 @@
   """
 
 from .energy_units import EnergyUnit
+from ...general.optimisation.elements import Objective
 
 
 class ConsumptionUnit(EnergyUnit):
@@ -34,6 +35,13 @@ class ConsumptionUnit(EnergyUnit):
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=p, p_min=p_min,
                             p_max=p_max, energy_type=energy_type, owner=owner)
 
+#OBJECTIVES#
+    def minimize_consumption(self, coef=1):
+        """
+        :param coef: Weight coefficient for the objective
+        """
+        self.min_consumption = Objective(name='min_consumption', exp='lpSum({0}_p[t] for t in time.I)'
+                                        .format(self.name), coef=coef, parent=self)
 
 class FixedConsumptionUnit(ConsumptionUnit):
     """
