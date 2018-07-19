@@ -250,7 +250,7 @@ if __name__ == "__main__":
     lncmi_power = 36
 
     if parametric :
-        for storage_config in range(1, 5):
+        for storage_config in range(3, 5):
             for heat_pump_config in range(2, 4):
                 for nb_hp in range(1,5):
                     main(nb_days, dt, lncmi_cons_config, storage_config, heat_pump_config, ill_on, lncmi_pmax,
