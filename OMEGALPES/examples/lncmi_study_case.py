@@ -238,16 +238,16 @@ def print_results():
         print('Heat pump electricity consumption = ', heat_pump.elec_consumption_unit.e)
         print("{0} % of the load coming from the LNCMI".format(
             round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
-                  district_heat_load.e.value * 100)))  # value is a dict, with time as a key, and power levels as
-        # values.
+                  district_heat_load.e.value * 100)))  # value is a dict, with time as a key, and power levels as values.
+
+        print("{0} % of the LNCMI heat that is recovered".format(
+            round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
+                  lncmi.heat_production_unit.e * 100)))
         # DEBUG
         print('Dissipation upper bound = ', dissipation.p.ub)
         print('ub est : ', type(dissipation.p.ub))
         # print('pmax est : ', type(dissipation.p_max))
-        # TODO : make it work (wrong p_in format)
-        # print("{0} % of the LNCMI heat that is valorised".format(
-        #     round(sum(heat_node_bef_valve_1.energy_export_to_heat_node_aft_valve_1.value.values()) /
-        #           dissipation.p_in.value * 100)))
+
 
         # Show the graph
         fig = plt.figure(1)
