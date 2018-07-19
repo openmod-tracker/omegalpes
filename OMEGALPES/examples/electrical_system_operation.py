@@ -12,10 +12,7 @@
      The objective consists in minimizing the electricity grid_productions operating costs
 """
 
-import os
-import sys
-
-from pulp import LpStatus, GUROBI_CMD
+from pulp import LpStatus
 from OMEGALPES.energy.energy_nodes import EnergyNode
 from OMEGALPES.energy.units.production_units import VariableProductionUnit
 from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit
@@ -61,7 +58,7 @@ def main():
 
     # Optimisation process
     model.writeLP('optim_models\elec_prod_simple_example.lp')
-    model.solve_and_update(GUROBI_CMD())  # Run optimization and update values
+    model.solve_and_update()  # Run optimization and update values
 
 
 def print_results():

@@ -23,7 +23,7 @@ class OptimisationModel(LpProblem):
     def __init__(self, name='optim_model'):
         """
 
-        :param name:
+        :param name: Name of your optimisation problem
         :type name:
         :return:
         :rtype:

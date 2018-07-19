@@ -2,7 +2,7 @@
 #  -*- coding: utf-8 -*-
 
 import numpy as np
-from pulp import *
+from pulp import LpContinuous
 
 """
     This module includes the optimization elements (decision variables,
@@ -82,7 +82,7 @@ class Quantity(object):
                 if len(value) == vlen:
                     self.value = value
                 else:
-                    raise ValueError('value\'s size should be vlen')
+                    raise ValueError('value\'s size ({0}) should be vlen ({1})'.format(len(value), vlen))
 
             elif isinstance(value, np.ndarray):
                 if opt:
@@ -176,12 +176,22 @@ class Constraint(object):
 
 class DynamicConstraint(Constraint):
     """
-    Defining a constraint depending on the time.
-        - Mandatory for PuLP
+    ** Description **
+        Defining a constraint depending on the time.
+            - Mandatory for PuLP
     """
 
     def __init__(self, exp_t, t_range='for t in time.I', name='DCST0',
                  description='dynamic constraint', active=True, parent=None):
+        """
+
+        :param exp_t: constraint expression time-dependant (str)
+        :param t_range: time range defining when the constraint is set (str)
+        :param name: name of the constraint (str)
+        :param description: description of the constraint (str)
+        :param active: is the constraint activated or deactivated (bool)
+        :param parent: unit containing the constraint
+        """
         if t_range[0] == ' ':
             t_range = t_range[1:]
         exp = exp_t + ' ' + t_range
@@ -194,9 +204,10 @@ class DynamicConstraint(Constraint):
 
 class ExternalConstraint(Constraint):
     """
-    Defining a special type of constraint : the external constraint
-        - This constraint does not translate a physical constraint
-        - This constraint defines an external constraint, which could be relaxed
+    ** Description **
+        Defining a special type of constraint : the external constraint
+            - This constraint does not translate a physical constraint
+            - This constraint defines an external constraint, which could be relaxed
 
     """
 
@@ -214,7 +225,9 @@ class ExternalConstraint(Constraint):
 
 class ExternalDynamicConstraint(DynamicConstraint, ExternalConstraint):
     """
-
+    ** Description **
+        Defining a constraint both external and dynamic
+            see: DynamicConstraint, ExternalConstraint
     """
 
     def __init__(self, exp_t, t_range, name='EDCST0', active=True,
