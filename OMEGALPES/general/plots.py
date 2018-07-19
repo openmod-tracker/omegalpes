@@ -15,14 +15,23 @@ from ..energy.units.production_units import ProductionUnit
 from ..energy.units.storage_units import StorageUnit
 
 
-def plot_energetic_flows(node):
+def plot_node_energetic_flows(node):
+    """
+    ** Description **
+        This function allows to plot the energy flows through an EnergyNode
+        The display is realized :
+            - with histograms for production and storage flow
+            - with dashed curve for consumption flow
+
+    :param node: EnergyNode
+    """
     matplotlib.style.use('seaborn')
 
     if not isinstance(node, EnergyNode):
         raise TypeError('The element {0} should be an EnergyNode.'.format(node))
     energy_fig = plt.figure()
 
-    print(("\nPreparing to plot the energetic flows through the node {0}.").format(node.name))
+    print("\nPreparing to plot the energetic flows through the node {0}.".format(node.name))
 
     cons = energy_fig.add_subplot(111)
     previous_energy_production = [0] * node.time.LEN  # Build the base to the bar graph
@@ -33,7 +42,7 @@ def plot_energetic_flows(node):
     flows = node.get_flows()
     for flow in flows:
         print(("\tAdd power from {0}.".format(flow.parent.name)))
-        if isinstance(flow.parent, (ProductionUnit, StorageUnit)):
+        if isinstance(flow.parent, (ProductionUnit, StorageUnit)) or node.is_import_flow(flow):
             energy_prod = list(flow.value.values())  # Get the energy production profiles
             label = flow.parent.name
 
@@ -58,7 +67,6 @@ def plot_energetic_flows(node):
                 energy_cons = list(min(-1 * p, 0) for p in flow.value.values())
                 plt.bar(node.time.I, energy_cons, label=flow.parent.name + ' charge', color=prod_colors[color_nb])
                 color_nb += 1
-
         else:
             if isinstance(flow.value, list):
                 energy_cons = flow.value
@@ -66,16 +74,9 @@ def plot_energetic_flows(node):
                 energy_cons = list(
                     flow.value.values())  # Get the energy consumption/storage profiles
             cons.plot(energy_cons, marker='.', label=flow.parent.name, linewidth=0.8,
-                      color='crimson', linestyle='--')
+                      color=prod_colors[color_nb], linestyle='--')
+            color_nb += 1
 
-    # for flow in node._imports:
-    #     import_flow = list(flow.value.values())
-    #     plt.bar(node.time.I, import_flow, bottom=[previous_energy_production[t] for t in range(node.time.LEN)],
-    #             label=flow.name)
-    #
-    #     for t in range(node.time.LEN):
-    #         previous_energy_production[t] += import_flow[t]
-    #
     # for flow in node._exports:
     #     export = list(flow.value.values())
     #     cons.plot(export, marker='x', label='export')
@@ -89,8 +90,6 @@ def plot_energetic_flows(node):
         plt.ylabel("Daily total energy (kWh)")
 
     plt.legend()
-    plt.show()
-
 
 def plot_energy_mix(node):
     if not isinstance(node, EnergyNode):
@@ -111,10 +110,8 @@ def plot_energy_mix(node):
     ax.pie(data, labels=legend, autopct='%1.1f%%')
 
     plt.title('Energy mix of the node {0}'.format(node.name))
-    plt.show()
 
-
-def plot_quantity(time, q, fig=None, ax=None):
+def plot_quantity(time, q, fig=None, ax=None, color=None):
     """
     **Description**
         Function that plots a OMEGALPES.general.optimisation.elements.Quantity
@@ -144,11 +141,11 @@ def plot_quantity(time, q, fig=None, ax=None):
 
     if isinstance(v, list) or isinstance(v, np.ndarray):
         try:
-            ld = ax.plot(time.I, v, 'x-')
+            ld = ax.plot(time.I, v, 'x-', color=color)
             fig.canvas.draw()
 
         except ValueError:
-            ld = ax.plot(np.arange(0, len(v) * time.DT, time.DT), v, 'x-')
+            ld = ax.plot(np.arange(0, len(v) * time.DT, time.DT), v, 'x-', color=color)
 
     elif isinstance(v, dict):
         ind = list(v.keys())
@@ -158,7 +155,7 @@ def plot_quantity(time, q, fig=None, ax=None):
         lst = lst[lst[:, 0].argsort()]
         ind = lst[:, 0]
         val = lst[:, 1]
-        ld = ax.plot(ind * time.DT, val, 'x-')
+        ld = ax.plot(ind * time.DT, val, 'x-', color=color)
 
     else:
         raise TypeError(
