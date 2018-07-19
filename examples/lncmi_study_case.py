@@ -6,16 +6,16 @@
 """
 
 from pulp import LpStatus, GUROBI_CMD
-from OMEGALPES.energy.energy_nodes import EnergyNode
-from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
-from OMEGALPES.energy.units.conversion_units import ElectricalToHeatConversionUnit, HeatPump
-from OMEGALPES.energy.units.production_units import ProductionUnit
-from OMEGALPES.energy.units.storage_units import ThermoclineStorage, StorageUnit
-from OMEGALPES.general.optimisation.model import OptimisationModel
-from OMEGALPES.general.optimisation.elements import ExternalDynamicConstraint
-from OMEGALPES.general.time import TimeUnit
-from OMEGALPES.general.plots import plot_quantity, plt, plot_power_flows
-from OMEGALPES.general.utils import save_energy_flows
+from omegalpes.energy.energy_nodes import EnergyNode
+from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
+from omegalpes.energy.units.conversion_units import ElectricalToHeatConversionUnit, HeatPump
+from omegalpes.energy.units.production_units import ProductionUnit
+from omegalpes.energy.units.storage_units import ThermoclineStorage, StorageUnit
+from omegalpes.general.optimisation.model import OptimisationModel
+from omegalpes.general.optimisation.elements import ExternalDynamicConstraint
+from omegalpes.general.time import TimeUnit
+from omegalpes.general.plots import plot_quantity, plt, plot_power_flows
+from omegalpes.general.utils import save_energy_flows
 
 
 # TODO : créer un paramètre time_step, avec boucles if pour choix des données horaires ou min
@@ -314,7 +314,7 @@ if __name__ == "__main__":
     lncmi_pmax = 36000
     e_set_lncmi = 35430000  # Electrical power consumed by the LNCMI during a year [kWh]
 
-    pmin_export = 10000     # Minimal power needed from LNCMI to be recycled [kW]
+    pmin_export = 8500     # Minimal power needed from LNCMI to be recycled [kW]
     cciag_pmax = 100000
 
     for storage_config in range(1, 4):

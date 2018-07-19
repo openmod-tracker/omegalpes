@@ -14,14 +14,14 @@
 
 from pulp import LpStatus
 
-from OMEGALPES.energy.energy_nodes import EnergyNode
-from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit
-from OMEGALPES.energy.units.production_units import VariableProductionUnit
-from OMEGALPES.energy.units.storage_units import StorageUnit
-from OMEGALPES.general.optimisation.model import OptimisationModel
-from OMEGALPES.general.plots import plot_node_energetic_flows
-from OMEGALPES.general.utils import save_energy_flows
-from OMEGALPES.general.time import TimeUnit
+from omegalpes.energy.energy_nodes import EnergyNode
+from omegalpes.energy.units.consumption_units import FixedConsumptionUnit
+from omegalpes.energy.units.production_units import VariableProductionUnit
+from omegalpes.energy.units.storage_units import StorageUnit
+from omegalpes.general.optimisation.model import OptimisationModel
+from omegalpes.general.plots import plot_node_energetic_flows
+from omegalpes.general.utils import save_energy_flows
+from omegalpes.general.time import TimeUnit
 
 
 def main(load_profile, production_pmax, storage_pcharge_max, storage_pdischarge_max):

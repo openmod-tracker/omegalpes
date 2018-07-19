@@ -6,15 +6,15 @@
 """
 
 from pulp import LpStatus, GUROBI_CMD
-from OMEGALPES.energy.energy_nodes import EnergyNode
-from OMEGALPES.energy.units.consumption_units import VariableConsumptionUnit
-from OMEGALPES.energy.units.conversion_units import ElectricalToHeatConversionUnit, HeatPump
-from OMEGALPES.energy.units.storage_units import ThermoclineStorage, StorageUnit
-from OMEGALPES.general.optimisation.model import OptimisationModel
-from OMEGALPES.general.optimisation.elements import ExternalDynamicConstraint
-from OMEGALPES.general.time import TimeUnit
-from OMEGALPES.general.plots import plot_quantity, plt, plot_node_energetic_flows
-from OMEGALPES.general.utils import save_energy_flows
+from omegalpes.energy.energy_nodes import EnergyNode
+from omegalpes.energy.units.consumption_units import VariableConsumptionUnit
+from omegalpes.energy.units.conversion_units import ElectricalToHeatConversionUnit, HeatPump
+from omegalpes.energy.units.storage_units import ThermoclineStorage, StorageUnit
+from omegalpes.general.optimisation.model import OptimisationModel
+from omegalpes.general.optimisation.elements import ExternalDynamicConstraint
+from omegalpes.general.time import TimeUnit
+from omegalpes.general.plots import plot_quantity, plt, plot_node_energetic_flows
+from omegalpes.general.utils import save_energy_flows
 
 
 def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pump_config=2, ill_on=True,
@@ -74,7 +74,7 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
 
         lncmi_cons = new_p_lncmi
         lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_heat=1,
-                                               elec_to_heat_ratio=1, p_in_elec=lncmi_cons)
+                                               elec_to_heat_ratio=0.85, p_in_elec=lncmi_cons)
 
     elif lncmi_cons_config == 'free':
         lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_elec=lncmi_pmax, pmax_in_heat=1,
@@ -99,7 +99,6 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
     # (about 4 months a year)
     MAX_FLOW_ILL_OFF = 0.5  # Maximum water flow [m3.s-1] when the ILL is not in operation.
     max_flow = MAX_FLOW_ILL_ON if ill_on else MAX_FLOW_ILL_OFF
-
     max_dissip_power = [RHO * cp * max_flow * (isere_max_temp - float(temp)) for temp in
                         drac_temp_file]
 
@@ -246,7 +245,7 @@ if __name__ == "__main__":
     ill_on = False  # ILL in operation or not
     lncmi_pmax = 38000
     e_set_lncmi = 35430000  # Electrical power consumed by the LNCMI during a year [kWh]
-    pmin_export = 10000     # Minimal power needed from LNCMI to be recycled [kW]
+    pmin_export = 8500     # Minimal power needed from LNCMI to be recovered [kW]
     lncmi_power = 36
 
     if parametric :
