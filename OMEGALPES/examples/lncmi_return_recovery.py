@@ -74,7 +74,7 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
 
         lncmi_cons = new_p_lncmi
         lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_heat=1,
-                                               elec_to_heat_ratio=1, p_in_elec=lncmi_cons)
+                                               elec_to_heat_ratio=0.85, p_in_elec=lncmi_cons)
 
     elif lncmi_cons_config == 'free':
         lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_elec=lncmi_pmax, pmax_in_heat=1,
@@ -220,7 +220,7 @@ def print_results():
               sum(heat_node_bef_valve.energy_export_to_heat_node_aft_valve.value.values()))
         print('Heat pump electricity consumption = ', heat_pump.elec_consumption_unit.e)
         print("{0} % of the LNCMI heat that is recovered".format(
-            round(sum(heat_node_bef_valve.energy_export_to_heat_node_aft_valve_1.value.values()) /
+            round(sum(heat_node_bef_valve.energy_export_to_heat_node_aft_valve.value.values()) /
                   lncmi.heat_production_unit.e * 100))) # value is a dict, with time as a key, and power levels as values.
 
         # Show the graph
