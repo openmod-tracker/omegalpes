@@ -74,7 +74,7 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
 
         lncmi_cons = new_p_lncmi
         lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_heat=1,
-                                               elec_to_heat_ratio=0.85, p_in_elec=lncmi_cons)
+                                               elec_to_heat_ratio=1, p_in_elec=lncmi_cons)
 
     elif lncmi_cons_config == 'free':
         lncmi = ElectricalToHeatConversionUnit(time, 'lncmi', pmax_in_elec=lncmi_pmax, pmax_in_heat=1,
@@ -157,7 +157,7 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
         raise ValueError("The heat pump configuration should be 1, 2 or 3 and is set to {0}".format(
             heat_pump_config))
 
-    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec, pmin_in_elec=pmin_elec)
+    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=nb_hp*pmax_elec, pmin_in_elec=nb_hp*pmin_elec)
 
     # --- DISTRICT HEAT LOAD CREATION ---
     heating_network_return = VariableConsumptionUnit(time, 'heating_network_return', energy_type='Heat')  # Creating the district heat load
