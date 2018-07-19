@@ -157,7 +157,7 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
         raise ValueError("The heat pump configuration should be 1, 2 or 3 and is set to {0}".format(
             heat_pump_config))
 
-    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec, pmin_in_elec=pmin_elec)  
+    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec, pmin_in_elec=pmin_elec)
 
     # --- DISTRICT HEAT LOAD CREATION ---
     heating_network_return = VariableConsumptionUnit(time, 'heating_network_return', energy_type='Heat')  # Creating the district heat load
@@ -219,9 +219,9 @@ def print_results():
         print('LNMCI heat exported = ',
               sum(heat_node_bef_valve.energy_export_to_heat_node_aft_valve.value.values()))
         print('Heat pump electricity consumption = ', heat_pump.elec_consumption_unit.e)
-        print("{0} % of the LNCMI heat that is valorised".format(
-            round(sum(heat_node_bef_valve.energy_export_to_heat_node_aft_valve.value.values())/dissipation.e.value* 100))) # value is a dict, with time as a key, and power levels as
-        # values.
+        print("{0} % of the LNCMI heat that is recovered".format(
+            round(sum(heat_node_bef_valve.energy_export_to_heat_node_aft_valve_1.value.values()) /
+                  lncmi.heat_production_unit.e * 100))) # value is a dict, with time as a key, and power levels as values.
 
         # Show the graph
         plot_node_energetic_flows(heat_node_bef_valve)
@@ -236,18 +236,18 @@ def print_results():
 
 if __name__ == "__main__":
     # PARAMETERS #
-    parametric = False
+    parametric = False #parametric study or not
     dt = 1  # Delta t (=1 for one hour)
     nb_days = 365  # Number of days for the study
     lncmi_cons_config = 'fixed'  # Choose between 'free' and 'fixed'
-    storage_config = 1  # p (MW), e (MWh) : 1 :p=3.3 / e=10; 2 : p=6.7 / e=20 ; 3 :  p=10 / e= 30 ; 4 : p=13.3 / e=40
-    heat_pump_config = 3  # 1 : Carrier CCIAG, 2 : Carrier LST, 3 : Johnson LST
+    storage_config = 4  # p (MW), e (MWh) : 1 :p=3.3 / e=10; 2 : p=6.7 / e=20 ; 3 :  p=10 / e= 30 ; 4 : p=13.3 / e=40
+    heat_pump_config = 2  # 1 : Carrier CCIAG, 2 : Carrier LST, 3 : Johnson LST
+    nb_hp = 4 # Number of heat_pumps
     ill_on = False  # ILL in operation or not
     lncmi_pmax = 38000
     e_set_lncmi = 35430000  # Electrical power consumed by the LNCMI during a year [kWh]
     pmin_export = 10000     # Minimal power needed from LNCMI to be recycled [kW]
     lncmi_power = 36
-    nb_hp = 1
 
     if parametric :
         for storage_config in range(1, 5):
