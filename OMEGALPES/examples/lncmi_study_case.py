@@ -147,17 +147,20 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
     if heat_pump_config == 1:       # Carrier CCIAG
         COP_HP = 3.25
         pmax_elec = 1140
+        pmin_elec=0.17*pmax_elec
     elif heat_pump_config == 2:     # Carrier LST
         COP_HP = 3
         pmax_elec = 1260
+        pmin_elec=0.17*pmax_elec
     elif heat_pump_config == 3:     # Johnson LST
         COP_HP = 3.43
         pmax_elec = 1021
+        pmin_elec = 0.2*pmax_elec
     else:
         raise ValueError("The heat pump configuration should be 1, 2 or 3 and is set to {0}".format(
             heat_pump_config))
 
-    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec)     # Creating the heat pump
+    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec, pmin_in_elec=pmin_elec)     # Creating the heat pump
 
     # --- DISTRICT HEAT LOAD CREATION ---
     disctrict_consumption_file = open('data/district_heat_consumption_2017.txt', 'r')

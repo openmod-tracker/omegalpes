@@ -7,9 +7,8 @@
 
 from pulp import LpStatus, GUROBI_CMD
 from OMEGALPES.energy.energy_nodes import EnergyNode
-from OMEGALPES.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
+from OMEGALPES.energy.units.consumption_units import VariableConsumptionUnit
 from OMEGALPES.energy.units.conversion_units import ElectricalToHeatConversionUnit, HeatPump
-from OMEGALPES.energy.units.production_units import ProductionUnit
 from OMEGALPES.energy.units.storage_units import ThermoclineStorage, StorageUnit
 from OMEGALPES.general.optimisation.model import OptimisationModel
 from OMEGALPES.general.optimisation.elements import ExternalDynamicConstraint
@@ -141,21 +140,24 @@ def main(nb_days=365, dt=1, lncmi_cons_config='free', storage_config=3, heat_pum
                                              #pc_min=0.2 * pc_max, pd_min=0.2 * pd_max,
                                              capacity=capacity, cycling=False)
 
-    # --- HEAT PUMP CREATION ---
+        # --- HEAT PUMP CREATION ---
     if heat_pump_config == 1:       # Carrier CCIAG
         COP_HP = 3.25
-        pmax_elec = nb_hp*1140
+        pmax_elec = 1140
+        pmin_elec=0.17*pmax_elec
     elif heat_pump_config == 2:     # Carrier LST
         COP_HP = 3
-        pmax_elec = nb_hp*1260
+        pmax_elec = 1260
+        pmin_elec=0.17*pmax_elec
     elif heat_pump_config == 3:     # Johnson LST
         COP_HP = 3.43
-        pmax_elec = nb_hp*1021
+        pmax_elec = 1021
+        pmin_elec = 0.2*pmax_elec
     else:
         raise ValueError("The heat pump configuration should be 1, 2 or 3 and is set to {0}".format(
             heat_pump_config))
 
-    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec)     # Creating the heat pump
+    heat_pump = HeatPump(time, 'heat_pump', COP=COP_HP, pmax_in_elec=pmax_elec, pmin_in_elec=pmin_elec)  
 
     # --- DISTRICT HEAT LOAD CREATION ---
     heating_network_return = VariableConsumptionUnit(time, 'heating_network_return', energy_type='Heat')  # Creating the district heat load
