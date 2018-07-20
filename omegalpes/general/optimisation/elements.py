@@ -21,7 +21,8 @@ class Quantity(object):
 
     **Attributes**
         - name (str) : the name of the quantity
-        - description (str) :  a description of the physical or mathematical meaning of the quantity
+        - description (str) :  a description of the physical or mathematical
+        meaning of the quantity
         - vtype (PuLP) : the type, depending on PuLP :
             * LpBinary (binary variable)
             * LpInteger (integer variable)
@@ -52,7 +53,8 @@ class Quantity(object):
                 vlen = 1
 
         if parent is None:
-            print(('Warning : Parent argument of {0} is None'.format(self.name)))
+            print(
+                ('Warning : Parent argument of {0} is None'.format(self.name)))
 
         self.vlen = vlen
         self.description = description
@@ -74,7 +76,8 @@ class Quantity(object):
                 self.value = value
                 if vlen >= 2:
                     raise ValueError(
-                        'value\'s size should be vlen, but it is actually a float')
+                        'value\'s size should be vlen, but it is actually a '
+                        'float')
 
             elif isinstance(value, list):
                 if value:
@@ -82,7 +85,9 @@ class Quantity(object):
                 if len(value) == vlen:
                     self.value = value
                 else:
-                    raise ValueError('value\'s size ({0}) should be vlen ({1})'.format(len(value), vlen))
+                    raise ValueError(
+                        'value\'s size ({0}) should be vlen ({1})'.format(
+                            len(value), vlen))
 
             elif isinstance(value, np.ndarray):
                 if opt:
@@ -109,8 +114,10 @@ class Quantity(object):
 
             elif value is None:
                 if not opt:
-                    print('Warning If the Quantity.opt == False, Quantity.value could not be '
-                          'None. Value is required !')
+                    print(
+                        'Warning If the Quantity.opt == False, Quantity.value '
+                        'could not be '
+                        'None. Value is required !')
 
                 if vlen >= 2:
                     self.opt = {i: opt for i in range(vlen)}
@@ -124,7 +131,8 @@ class Quantity(object):
             else:
                 raise TypeError('Unknown type for argument \'value\'')
 
-        elif isinstance(opt, list) or isinstance(opt, dict) or isinstance(opt, np.ndarray):
+        elif isinstance(opt, list) or isinstance(opt, dict) \
+                or isinstance(opt, np.ndarray):
             raise Exception('Not implemented yet...')
 
         else:
@@ -137,11 +145,15 @@ class Quantity(object):
 
     def __repr__(self):
         if isinstance(self.opt, bool):
-            return '<OMEGALPES.general.optimisation.elements.Quantity : (name:\'{0}\', ' \
-                   'opt:{1}, vlen:{1})> \n'.format(self.name, self.opt, self.vlen)
+            return '<OMEGALPES.general.optimisation.elements.Quantity : (' \
+                   'name:\'{0}\', ' \
+                   'opt:{1}, vlen:{1})> \n'.format(self.name, self.opt,
+                                                   self.vlen)
         else:
-            return '<OMEGALPES.general.optimisation.elements.Quantity : (name:\'{0}\', ' \
-                   'opt[0]:{1}, vlen:{1})> \n'.format(self.name, self.opt[0], self.vlen)
+            return '<OMEGALPES.general.optimisation.elements.Quantity : (' \
+                   'name:\'{0}\', ' \
+                   'opt[0]:{1}, vlen:{1})> \n'.format(self.name, self.opt[0],
+                                                      self.vlen)
 
     def __float__(self):
         return float(self.value)
@@ -207,11 +219,13 @@ class ExternalConstraint(Constraint):
     ** Description **
         Defining a special type of constraint : the external constraint
             - This constraint does not translate a physical constraint
-            - This constraint defines an external constraint, which could be relaxed
+            - This constraint defines an external constraint, which could be
+            relaxed
 
     """
 
-    def __init__(self, exp, name='ExCST0', description='', active=True, parent=None):
+    def __init__(self, exp, name='ExCST0', description='', active=True,
+                 parent=None):
         Constraint.__init__(self, exp, name, description, active, parent)
 
     def deactivate_constraint(self):
@@ -223,7 +237,7 @@ class ExternalConstraint(Constraint):
         self.active = False
 
 
-class ExternalDynamicConstraint(DynamicConstraint, ExternalConstraint):
+class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
     """
     ** Description **
         Defining a constraint both external and dynamic
@@ -231,11 +245,15 @@ class ExternalDynamicConstraint(DynamicConstraint, ExternalConstraint):
     """
 
     def __init__(self, exp_t, t_range, name='EDCST0', active=True,
-                 description='Non-physical and dynamic constraint', parent=None):
-        ExternalConstraint.__init__(self, exp='', name=name, description=description,
+                 description='Non-physical and dynamic constraint',
+                 parent=None):
+        ExternalConstraint.__init__(self, exp='', name=name,
+                                    description=description,
                                     active=active, parent=None)
-        DynamicConstraint.__init__(self, exp_t=exp_t, t_range=t_range, name=name,
-                                   description=description, active=active, parent=parent)
+        DynamicConstraint.__init__(self, exp_t=exp_t, t_range=t_range,
+                                   name=name,
+                                   description=description, active=active,
+                                   parent=parent)
 
 
 class Objective(object):
@@ -254,7 +272,8 @@ class Objective(object):
 
      .. note::
         Make sure that all the modifications on Objectives are made before
-        adding the unit to the OptimisationModel, otherwise, it won't be taken into account
+        adding the unit to the OptimisationModel, otherwise, it won't be taken
+        into account
 
      """
 
