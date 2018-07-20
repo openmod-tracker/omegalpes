@@ -19,7 +19,8 @@ def save_energy_flows(file_name=None, *nodes):
 
     time = getattr(nodes[0], 'time')
 
-    energy_flows = [['date'] + [date.to_pydatetime() for date in time.DATES] + ['hour']]
+    energy_flows = [
+        ['date'] + [date.to_pydatetime() for date in time.DATES] + ['hour']]
     for node in nodes:
         for energy_flow in node.get_flows():
             v = getattr(energy_flow, 'value')
@@ -36,5 +37,3 @@ def save_energy_flows(file_name=None, *nodes):
     with open(file_name, 'w', newline='') as f:
         writer = csv.writer(f, delimiter='\t')
         writer.writerows(zip(*energy_flows))
-
-
