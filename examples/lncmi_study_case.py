@@ -329,4 +329,6 @@ if __name__ == "__main__":
 
                 save_energy_flows(file_name, heat_node_bef_valve_1, heat_node_aft_valve_1, heat_node_aft_hp)
 
+    # TEST
+
     #print_results()
