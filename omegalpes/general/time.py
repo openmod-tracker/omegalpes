@@ -20,7 +20,8 @@ class TimeUnit(object):
     """
 
     def __init__(self, start='01/01/2018', periods=24, dt=1):
-        self.DATES = pd.date_range(start=start, periods=periods, freq=str(dt) + 'H')
+        self.DATES = pd.date_range(start=start, periods=periods,
+                                   freq=str(dt) + 'H')
         self.DT = dt
         self.LEN = len(self.DATES)
         self.I = np.arange(self.LEN)
@@ -42,4 +43,5 @@ class TimeUnit(object):
     def print_studied_period(self):
         start_date = self.get_date_for_index(0)
         end_date = self.get_date_for_index(-1)
-        print(('You are studying the period from {0} to {1}'.format(start_date, end_date)))
+        print(('You are studying the period from {0} to {1}'.format(start_date,
+                                                                    end_date)))
