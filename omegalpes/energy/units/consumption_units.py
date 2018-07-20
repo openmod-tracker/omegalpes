@@ -4,11 +4,16 @@
 """
 ** This module defines the consumption units**
 
- The consumption_units module defines various classes of consumption units, from generic to specific ones. It includes :
-  - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit, its power flow direction is always 'in'.
-  - FixedConsumptionUnit :  consumption with a fixed load profile. It inherits from ConsumptionUnit.
-  - VariableConsumptionUnit : consumption unit allowing for a variation of power between pmin et pmax. It inherits from
-  ConsumptionUnit.
+ The consumption_units module defines various classes of consumption units,
+ from generic to specific ones.
+
+ It includes :
+    - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit,
+      its power flow direction is always 'in'.
+    - FixedConsumptionUnit :  consumption with a fixed load profile. It
+      inherits from ConsumptionUnit.
+    - VariableConsumptionUnit : consumption unit allowing for a variation of
+      power between pmin et pmax. It inherits from ConsumptionUnit.
 
   """
 
@@ -32,16 +37,20 @@ class ConsumptionUnit(EnergyUnit):
 
     def __init__(self, time, name='CU1', p_min=0, p_max=None, p=None,
                  energy_type=None, owner=None):
-        EnergyUnit.__init__(self, time, name, flow_direction='in', p=p, p_min=p_min,
+        EnergyUnit.__init__(self, time, name, flow_direction='in', p=p,
+                            p_min=p_min,
                             p_max=p_max, energy_type=energy_type, owner=owner)
 
-#OBJECTIVES#
+    # OBJECTIVES#
     def minimize_consumption(self, coef=1):
         """
         :param coef: Weight coefficient for the objective
         """
-        self.min_consumption = Objective(name='min_consumption', exp='lpSum({0}_p[t] for t in time.I)'
-                                        .format(self.name), coef=coef, parent=self)
+        self.min_consumption = Objective(name='min_consumption',
+                                         exp='lpSum({0}_p[t] for t in time.I)'
+                                         .format(self.name), coef=coef,
+                                         parent=self)
+
 
 class FixedConsumptionUnit(ConsumptionUnit):
     """
@@ -83,5 +92,6 @@ class VariableConsumptionUnit(ConsumptionUnit):
 
     def __init__(self, time, name='VCU1', pmin=0, pmax=None,
                  energy_type=None, owner=None):
-        ConsumptionUnit.__init__(self, time=time, name=name, p_min=pmin, p_max=pmax,
+        ConsumptionUnit.__init__(self, time=time, name=name, p_min=pmin,
+                                 p_max=pmax,
                                  energy_type=energy_type, owner=owner)
