@@ -107,6 +107,7 @@ def plot_node_energetic_flows(node):
     return plt
 
 
+
 def plot_energy_mix(node):
     if not isinstance(node, EnergyNode):
         raise TypeError('The element {0} should be an EnergyNode.'.format(node))
