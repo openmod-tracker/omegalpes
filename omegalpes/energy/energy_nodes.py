@@ -2,15 +2,15 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This module defines the energy nodes that will allow energy transmission between the various energy units and
-conversion units **
-The energy_node module includes the EnergyNode class for energy transmission between production, consumption, conversion
-and storage. Defining several energy nodes and exporting/importing energy between them can also allow for a better
-demarcation of the energy system.
+** This module defines the energy nodes that will allow energy transmission
+between the various energy units and conversion units **
+The energy_node module includes the EnergyNode class for energy transmission
+between production, consumption, conversion and storage. Defining several
+energy nodes and exporting/importing energy between them can also allow for a
+better demarcation of the energy system.
 """
 
 from pulp import LpBinary
-
 from .units.energy_units import EnergyUnit
 from ..energy.io.poles import FlowPole, Epole
 from ..general.optimisation.elements import Quantity, DynamicConstraint
@@ -53,13 +53,16 @@ class EnergyNode(Unit):
                     self._poles_list.append(unit.poles[1])
                 else:
                     if unit.energy_type != self.energy_type:
-                        raise TypeError('You cannot connect an {0} EnergyUnit to a {1} EnergyNode.'
-                                        .format(unit.energy_type, self.energy_type))
+                        raise TypeError(
+                            'You cannot connect an {0} EnergyUnit to a {1} '
+                            'EnergyNode.'
+                            .format(unit.energy_type, self.energy_type))
                     else:
                         self._poles_list.append(unit.poles[1])
             else:
-                raise TypeError("The unit {0} to connect to an EnergyNode should be an "
-                                "EnergyUnit and is {1}".format(unit.name, type(unit)))
+                raise TypeError(
+                    "The unit {0} to connect to an EnergyNode should be an "
+                    "EnergyUnit and is {1}".format(unit.name, type(unit)))
 
     def get_flows(self):
         flows = []
@@ -105,31 +108,37 @@ class EnergyNode(Unit):
         if exp_t[0] == '+':
             exp_t = exp_t[1:]
 
-        self.power_balance = DynamicConstraint(exp_t=exp_t, name='power_balance')
+        self.power_balance = DynamicConstraint(exp_t=exp_t,
+                                               name='power_balance')
 
     def export_to_node(self, node, export_min=1e-12, export_max=1e+12):
         if node.energy_type == self.energy_type:
-            energy_export = Quantity(name='energy_export_to_{0}'.format(node.name), opt=True, lb=0,
-                                     ub=export_max, vlen=self.time.LEN, parent=self)
-            is_exporting = Quantity(name='is_exporting_to_{0}'.format(node.name),
-                                    description='The node is exporting :1 or not :0',
-                                    vtype=LpBinary, vlen=self.time.LEN, parent=self)
+            energy_export = Quantity(
+                name='energy_export_to_{0}'.format(node.name), opt=True, lb=0,
+                ub=export_max, vlen=self.time.LEN, parent=self)
+            is_exporting = Quantity(
+                name='is_exporting_to_{0}'.format(node.name),
+                description='The node is exporting :1 or not :0',
+                vtype=LpBinary, vlen=self.time.LEN, parent=self)
 
-            setattr(self, 'energy_export_to_{0}'.format(node.name), energy_export)
+            setattr(self, 'energy_export_to_{0}'.format(node.name),
+                    energy_export)
             setattr(self, 'is_exporting_to_{0}'.format(node.name), is_exporting)
 
             if isinstance(export_min, (int, float)):
-                set_export_min = DynamicConstraint(exp_t='{0}_is_exporting_to_{1}[t] * {2} <= '
-                                                         '{0}_energy_export_to_{1}[t]'
-                                                   .format(self.name, node.name, export_min),
-                                                   name='set_export_min')
+                set_export_min = DynamicConstraint(
+                    exp_t='{0}_is_exporting_to_{1}[t] * {2} <= '
+                          '{0}_energy_export_to_{1}[t]'
+                    .format(self.name, node.name, export_min),
+                    name='set_export_min')
                 setattr(self, 'set_export_min', set_export_min)
 
             if isinstance(export_max, (int, float)):
-                set_export_max = DynamicConstraint(exp_t='{0}_is_exporting_to_{1}[t] * {2} >= '
-                                                         '{0}_energy_export_to_{1}[t]'
-                                                   .format(self.name, node.name, export_max),
-                                                   name='set_export_max')
+                set_export_max = DynamicConstraint(
+                    exp_t='{0}_is_exporting_to_{1}[t] * {2} >= '
+                          '{0}_energy_export_to_{1}[t]'
+                    .format(self.name, node.name, export_max),
+                    name='set_export_max')
                 setattr(self, 'set_export_max', set_export_max)
 
             self._exports.append(energy_export)
@@ -139,19 +148,24 @@ class EnergyNode(Unit):
             self._connected_nodes.append(node)
             node._connected_nodes.append(self)
 
-            self._poles_list.append(Epole(p=energy_export, direction='in', energy_type=self.energy_type))
+            self._poles_list.append(Epole(p=energy_export, direction='in',
+                                          energy_type=self.energy_type))
 
     def _import_from_node(self, node, energy_export):
         # Create energy import
         q_name = 'energy_import_from_{0}'.format(node.name)
-        energy_import = Quantity(name=q_name, opt=True, lb=0, vlen=self.time.LEN, parent=self)
+        energy_import = Quantity(name=q_name, opt=True, lb=0,
+                                 vlen=self.time.LEN, parent=self)
         setattr(self, q_name, energy_import)
 
         # Set the energy import equal to the energy export from the source node
         c_name = 'import_export_{0}_{1}'.format(node.name, self.name)
-        import_export = DynamicConstraint(exp_t='{0}_energy_export_to_{1}[t] == {1}_energy_import_from_{0}[t]'
-                                          .format(node.name, self.name), t_range='for t in time.I', name=c_name)
+        import_export = DynamicConstraint(
+            exp_t='{0}_energy_export_to_{1}[t] == {1}_energy_import_from_{0}[t]'
+            .format(node.name, self.name), t_range='for t in time.I',
+            name=c_name)
         setattr(self, c_name, import_export)
 
         self._imports.append(energy_export)
-        self._poles_list.append(Epole(p=energy_export, direction='out', energy_type=self.energy_type))
+        self._poles_list.append(Epole(p=energy_export, direction='out',
+                                      energy_type=self.energy_type))
