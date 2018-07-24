@@ -30,25 +30,25 @@ class StorageUnit(EnergyUnit):
         * pd_min : minimal discharging power
         * pd_max : maximal discharging power
         * capacity : maximal energy that can be stored
-        * e0 : initial level of enrgy
-        * eF : final level of energy
+        * soc_0 : initial level of enrgy
+        * soc_f : final level of energy
         * soc_min : minimal state of charge
         * soc_max : maximal state of charge
         * eff_c : charging efficacity
         * eff_d : discharging efficacity
-        * cycling : binary describing whether the storage is cycling (e0=eF)
+        * cycling : binary describing whether the storage is cycling (
+        soc_0=soc_f)
         or not.
 
     """
 
-    def __init__(self, time, name='StU1', pc_min=0, pc_max=None, pd_min=0,
-                 pd_max=None,
-                 capacity=None, e0=None, eF=None, soc_min=0, soc_max=None,
-                 eff_c=1, eff_d=1,
+    def __init__(self, time, name='StU1', pc_min=1e-5, pc_max=1e+5,
+                 pd_min=1e-5, pd_max=1e+5, capacity=None, soc_0=None,
+                 soc_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
                  cycling=True, energy_type=None, owner=None):
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
-                            p_min=-pd_max,
+                            p_min=-pd_max, e_min=-1e+5,
                             p_max=pc_max, energy_type=energy_type, owner=owner)
 
         # --- State of charge of the storage system ---
@@ -128,16 +128,17 @@ class StorageUnit(EnergyUnit):
 
         # --- External constraints for initial and final states of charge ---
         # Set the state of charge for t=0
-        if e0 is not None:
+        if soc_0 is not None:
             self.eCst0 = ExternalConstraint(name='eCst0',
                                             exp='{0}_SOC[0] == {1}'
-                                            .format(self.name, e0), parent=self)
+                                            .format(self.name, soc_0), parent=self)
 
         # Set the state of charge for t=t_end
-        if eF is not None:
+        if soc_f is not None:
             self.eCstF = ExternalConstraint(name='eCstF',
                                             exp='{0}_SOC[time.I[-1]] == {1}'
-                                            .format(self.name, eF), parent=self)
+                                            .format(self.name, soc_f),
+                                            parent=self)
 
         # Impose cycling on the time period
         if cycling:
@@ -178,14 +179,15 @@ class ThermoclineStorage(StorageUnit):
             * Tcyc : Cycling time period (hours)
     """
 
-    def __init__(self, time, name='Thermocline1', pc_min=0, pc_max=None,
-                 pd_min=0, pd_max=None,
-                 capacity=None, e0=None, eF=None, soc_min=0.2, soc_max=None,
-                 eff_c=1, eff_d=1,
-                 Tcycl=120, cycling=True, owner=None):
+    def __init__(self, time, name='Thermocline1', pc_min=1e-5, pc_max=1e+5,
+                 pd_min=1e-5, pd_max=1e+5,
+                 capacity=None, soc_0=None, soc_f=None, soc_min=0.2,
+                 soc_max=None,
+                 eff_c=1, eff_d=1, Tcycl=120, cycling=True, owner=None):
         StorageUnit.__init__(self, time, name=name, pc_min=pc_min,
                              pc_max=pc_max, pd_min=pd_min, pd_max=pd_max,
-                             capacity=capacity, e0=e0, eF=eF, soc_min=soc_min,
+                             capacity=capacity, soc_0=soc_0, soc_f=soc_f,
+                             soc_min=soc_min,
                              soc_max=soc_max, eff_c=eff_c,
                              eff_d=eff_d, cycling=cycling, energy_type='Heat',
                              owner=owner)
