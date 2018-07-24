@@ -42,15 +42,13 @@ class ProductionUnit(EnergyUnit):
         * max_ramp_down ; the maximal decreasing ramp
     """
 
-    def __init__(self, time, name, p=None, p_min=0, p_max=None, CO2_out=None,
-                 starting_cost=None,
-                 operating_cost=None, min_time_on=None, min_time_off=None,
-                 max_ramp_up=None,
-                 max_ramp_down=None, availability_hours=None, energy_type=None,
-                 owner=None):
+    def __init__(self, time, name, p=None, p_min=1e-5, p_max=1e+5, CO2_out=None,
+                 starting_cost=None, operating_cost=None, min_time_on=None,
+                 min_time_off=None, max_ramp_up=None, max_ramp_down=None,
+                 availability_hours=None, energy_type=None, owner=None):
 
         EnergyUnit.__init__(self, time, name, flow_direction='out', p=p,
-                            p_min=p_min, p_max=p_max,
+                            p_min=p_min, p_max=p_max, e_min=0,
                             energy_type=energy_type, owner=owner)
 
         if starting_cost is not None or min_time_on is not None or \
@@ -295,7 +293,7 @@ class VariableProductionUnit(ProductionUnit):
 
     """
 
-    def __init__(self, time, name='VPU1', pmin=0, pmax=None, CO2_out=None,
+    def __init__(self, time, name='VPU1', pmin=1e-5, pmax=1e+5, CO2_out=None,
                  starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None,

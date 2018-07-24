@@ -35,10 +35,10 @@ class ConsumptionUnit(EnergyUnit):
         * owner : stakeholder how owns the consumption unit
     """
 
-    def __init__(self, time, name='CU1', p_min=0, p_max=None, p=None,
+    def __init__(self, time, name='CU1', p_min=1e-5, p_max=1e+5, p=None,
                  energy_type=None, owner=None):
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=p,
-                            p_min=p_min,
+                            p_min=p_min, e_min=0,
                             p_max=p_max, energy_type=energy_type, owner=owner)
 
     # OBJECTIVES#
@@ -90,7 +90,7 @@ class VariableConsumptionUnit(ConsumptionUnit):
 
     """
 
-    def __init__(self, time, name='VCU1', pmin=0, pmax=None,
+    def __init__(self, time, name='VCU1', pmin=1e-5, pmax=1e+5,
                  energy_type=None, owner=None):
         ConsumptionUnit.__init__(self, time=time, name=name, p_min=pmin,
                                  p_max=pmax,
