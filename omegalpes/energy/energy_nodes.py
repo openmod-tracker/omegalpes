@@ -111,7 +111,7 @@ class EnergyNode(Unit):
         self.power_balance = DynamicConstraint(exp_t=exp_t,
                                                name='power_balance')
 
-    def export_to_node(self, node, export_min=1e-12, export_max=1e+12):
+    def export_to_node(self, node, export_min=1e-5, export_max=1e+5):
         if node.energy_type == self.energy_type:
             energy_export = Quantity(
                 name='energy_export_to_{0}'.format(node.name), opt=True, lb=0,
