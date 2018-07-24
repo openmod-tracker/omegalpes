@@ -100,10 +100,10 @@ class StorageUnit(EnergyUnit):
         # For storage, as the power can be both positive and negative,
         # an other constraint
         # is needed to make u[t] match with on/off
-        self.on_off_3 = DynamicConstraint(
+        self.on_off_stock = DynamicConstraint(
             exp_t='{0}_pc[t] + {0}_pd[t] - {0}_u[t] * {eps} >= 0'
             .format(self.name, eps=0.001), t_range='for t in time.I',
-            name='on_off_3', parent=self)
+            name='on_off_stock', parent=self)
 
         # Limits to avoid charging and discharging at the same time
         self.def_limCh_M = DynamicConstraint(
