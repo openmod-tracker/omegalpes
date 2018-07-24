@@ -116,9 +116,9 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
         * elec_to_heat ratio : electricity to heat ratio
     """
 
-    def __init__(self, time, name, pmin_in_elec=0, pmax_in_elec=None,
-                 p_in_elec=None, pmin_in_heat=0, pmax_in_heat=None,
-                 p_in_heat=None, pmin_out=0, pmax_out=None, p_out=None,
+    def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
+                 p_in_elec=None, pmin_in_heat=1e-5, pmax_in_heat=1e+5,
+                 p_in_heat=None, pmin_out=1e-5, pmax_out=1e+5, p_out=None,
                  elec_to_heat_ratio=1, owner=None):
 
         self.heat_production_unit = ProductionUnit(time, name + '_heat_prod',
@@ -185,10 +185,10 @@ class HeatPump(ElectricalToHeatConversionUnit):
         Simple Heat Pump with a theoretical coefficient of performance COP
     """
 
-    def __init__(self, time, name, pmin_in_elec=0, pmax_in_elec=None,
-                 p_in_elec=None, pmin_in_heat=0, pmax_in_heat=None,
-                 p_in_heat=None, pmin_out=0, pmax_out=None, p_out=None, COP=3.,
-                 owner=None):
+    def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
+                 p_in_elec=None, pmin_in_heat=1e-5, pmax_in_heat=1e+5,
+                 p_in_heat=None, pmin_out=1e-5, pmax_out=1e+5, p_out=None,
+                 COP=3., owner=None):
         ElectricalToHeatConversionUnit.__init__(self, time, name, pmin_in_elec,
                                                 pmax_in_elec, p_in_elec,
                                                 pmin_in_heat,

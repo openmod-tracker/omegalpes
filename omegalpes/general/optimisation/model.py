@@ -225,12 +225,12 @@ class OptimisationModel(LpProblem):
                                             'q.ub), cat=cat)' \
                                 .format(newName)
                             unit.set_ub = DynamicConstraint(
-                                exp_t=newName + '[t] <= ' + q.ub + '[t]',
+                                exp_t=newName + '[t] <= ' + str(q.ub) + '[t]',
                                 name='set_ub', parent=unit)
 
                     elif isinstance(q.lb, list):
                         unit.set_lb = DynamicConstraint(
-                            exp_t=newName + '[t] >= ' + q.lb + '[t]',
+                            exp_t=newName + '[t] >= ' + str(q.lb) + '[t]',
                             name='set_lb', parent=unit)
 
                         if isinstance(q.ub, int) or isinstance(q.ub,
@@ -249,7 +249,7 @@ class OptimisationModel(LpProblem):
                                             'q.ub), cat=cat)' \
                                 .format(newName)
                             unit.set_ub = DynamicConstraint(
-                                exp_t=newName + '[t] <= ' + q.ub + '[t]',
+                                exp_t=newName + '[t] <= ' + str(q.ub) + '[t]',
                                 name='set_ub', parent=unit)
                     else:
                         cmd = ''

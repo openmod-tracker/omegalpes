@@ -35,9 +35,9 @@ class EnergyUnit(Unit):
                 - storage units
     """
 
-    def __init__(self, time, name, flow_direction='in', p=None, p_min=0,
-                 p_max=1e+12,
-                 e_min=0, e_max=1e100, energy_type=None, owner=None):
+    def __init__(self, time, name, flow_direction='in', p=None, p_min=-1e+5,
+                 p_max=1e+5, e_min=-1e10, e_max=1e10, energy_type=None,
+                 owner=None):
 
         Unit.__init__(self, name=name, description='Energy unit')
 
@@ -46,53 +46,52 @@ class EnergyUnit(Unit):
         self.energy_type = energy_type
         self.owner = owner
 
-        if p_max is None:
-            p_ub = None
-        elif isinstance(p_max, (int, float)):
-            p_ub = max(0, p_max)
+        if isinstance(p_max, (int, float)):
+            p_ub = max(0, p_max)    # Could be 0 when turn off
         elif isinstance(p_max, list):
-            p_ub = max(0, max(p_max))
+            p_ub = [max(0, p) for p in p_max]   # Could be 0 when turn off
 
-        if p_min is None:
-            p_lb = None
-        elif isinstance(p_min, (int, float)):
-            p_lb = min(0, p_min)
+        if isinstance(p_min, (int, float)):
+            p_lb = min(0, p_min)    # Could be 0 when turn off
         elif isinstance(p_min, list):
-            p_lb = min(0, min(p_min))
+            p_lb = [min(0, p) for p in p_min]   # Could be 0 when turn off
 
         self.p = Quantity(name='p',
                           description='instantaneous power of the energy unit',
-                          value=p,
-                          lb=p_lb, ub=p_ub, vlen=time.LEN, unit='kW',
+                          value=p, lb=p_lb, ub=p_ub, vlen=time.LEN, unit='kW',
                           parent=self)
+
         self.e = Quantity(name='e',
                           description='total energy during the time period',
-                          lb=e_min,
-                          ub=e_max, vlen=1, unit='kWh', parent=self)
+                          lb=e_min, ub=e_max, vlen=1, unit='kWh', parent=self)
+
         self.u = Quantity(name='u',
-                          description='indicates if the units is operating at '
-                                      't',
+                          description='indicates if the unit is operating at t',
                           vtype=LpBinary, vlen=time.LEN, parent=self)
 
         # CONSTRAINTS
-        if p_max is None:
-            p_max = 10e+12
-        self.on_off = DynamicConstraint(
-            exp_t='{0}_p[t] <= {0}_u[t] * {p_M}'.format(self.name,
-                                                        p_M=p_max),
-            t_range='for t in time.I', name='on_off', parent=self)
+        if isinstance(p_max, (int, float)):
+            self.on_off_max = DynamicConstraint(
+                exp_t='{0}_p[t] <= {0}_u[t] * {p_M}'.format(self.name,
+                                                            p_M=p_ub),
+                t_range='for t in time.I', name='on_off_max', parent=self)
+        elif isinstance(p_max, list):
+            self.on_off_max = DynamicConstraint(
+                exp_t='{0}_p[t] <= {0}_u[t] * {p_M}[t]'.format(self.name,
+                                                               p_M=p_ub),
+                t_range='for t in time.I', name='on_off_max', parent=self)
 
-        if p_min != 0:
-            self.on_off_2 = DynamicConstraint(
+        if isinstance(p_min, (int, float)):
+            self.on_off_min = DynamicConstraint(
                 exp_t='{0}_p[t] >= {0}_u[t] * {p_m}'
-                .format(self.name, p_m=p_min),
-                t_range='for t in time.I', name='on_off_2',
+                .format(self.name, p_m=p_lb),
+                t_range='for t in time.I', name='on_off_min',
                 parent=self)
-        else:
-            self.on_off_2 = DynamicConstraint(
-                exp_t='{0}_p[t] >= {0}_u[t] * {eps}'
-                .format(self.name, eps=0.001),
-                t_range='for t in time.I', name='on_off_2',
+        elif isinstance(p_min, list):
+            self.on_off_min = DynamicConstraint(
+                exp_t='{0}_p[t] >= {0}_u[t] * {p_m}[t]'
+                .format(self.name, p_m=p_lb),
+                t_range='for t in time.I', name='on_off_min',
                 parent=self)
 
         self.calc_e = Constraint(
