@@ -59,14 +59,40 @@ class StorageUnit(EnergyUnit):
                 if soc_min > soc_max:
                     raise ValueError(
                         'You cannot have soc_min > soc_max / capacity !')
-
-        self.SOC = Quantity(name='SOC', opt=True,
-                            description='energy at t in the storage',
-                            unit='kWh', vlen=time.LEN, lb=soc_min * capacity,
-                            ub=soc_max * capacity, parent=self)
+                else:
+                    soc_min = 0
 
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
                                  lb=0, vlen=1, parent=self)
+
+        self.SOC = Quantity(name='SOC', opt=True,
+                            description='energy at t in the storage',
+                            unit='kWh', vlen=time.LEN,
+                            lb=0, ub=capacity, parent=self)
+
+        if isinstance(soc_min, (int, float)):
+            self.set_soc_min = DynamicConstraint(
+                exp_t='{0}_SOC[t] >= {1} * {0}_capacity'.format(self.name,
+                                                                soc_min),
+                name='set_soc_min', parent=self)
+
+        elif isinstance(soc_min, list):
+            self.set_soc_min = DynamicConstraint(
+                exp_t='{0}_SOC[t] >= {1}[t] * {0}_capacity'.format(self.name,
+                                                                   soc_min),
+                name='set_soc_min', parent=self)
+
+        if isinstance(soc_max, (int, float)):
+            self.set_soc_max = DynamicConstraint(
+                exp_t='{0}_SOC[t] <= {1} * {0}_capacity'.format(self.name,
+                                                                soc_max),
+                name='set_soc_max', parent=self)
+
+        elif isinstance(soc_min, list):
+            self.set_soc_max = DynamicConstraint(
+                exp_t='{0}_SOC[t] <= {1}[t] * {0}_capacity'.format(self.name,
+                                                                   soc_max),
+                name='set_soc_max', parent=self)
 
         # --- Charging and discharging powers ---
         self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=0,
@@ -158,6 +184,7 @@ class StorageUnit(EnergyUnit):
                                               .format(self.name),
                                               t_range='for t in time.I',
                                               name='def_capacity', parent=self)
+
         self.min_capacity = Objective(name='min_capacity',
                                       exp='{0}_capacity'.format(self.name),
                                       coef=coef,
