@@ -25,26 +25,26 @@ class StorageUnit(EnergyUnit):
         Simple Storage unit
 
     **Attributes**
-        * pc_min : minimal charging power
-        * pc_max : maximal charging power
-        * pd_min : minimal discharging power
-        * pd_max : maximal discharging power
-        * capacity : maximal energy that can be stored
-        * soc_0 : initial level of enrgy
-        * soc_f : final level of energy
-        * soc_min : minimal state of charge
-        * soc_max : maximal state of charge
-        * eff_c : charging efficacity
-        * eff_d : discharging efficacity
+        * pc_min : minimal charging power [kW]
+        * pc_max : maximal charging power [kW]
+        * pd_min : minimal discharging power [kW]
+        * pd_max : maximal discharging power [kW]
+        * capacity : maximal energy that can be stored [kWh]
+        * e_0 : initial level of energy [kWh]
+        * e_f : final level of energy [kWh]
+        * soc_min : minimal state of charge [pu]
+        * soc_max : maximal state of charge [pu]
+        * eff_c : charging efficiency
+        * eff_d : discharging efficiency
         * cycling : binary describing whether the storage is cycling (
-        soc_0=soc_f)
+        e_0=e_f)
         or not.
 
     """
 
     def __init__(self, time, name='StU1', pc_min=1e-5, pc_max=1e+5,
-                 pd_min=1e-5, pd_max=1e+5, capacity=None, soc_0=None,
-                 soc_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
+                 pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
+                 e_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
                  cycling=True, energy_type=None, owner=None):
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
@@ -59,14 +59,40 @@ class StorageUnit(EnergyUnit):
                 if soc_min > soc_max:
                     raise ValueError(
                         'You cannot have soc_min > soc_max / capacity !')
+                else:
+                    soc_min = 0
+
+        self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
+                                 lb=0, vlen=1, parent=self)
 
         self.SOC = Quantity(name='SOC', opt=True,
                             description='energy at t in the storage',
-                            unit='kWh', vlen=time.LEN, lb=soc_min * capacity,
-                            ub=soc_max * capacity, parent=self)
+                            unit='kWh', vlen=time.LEN,
+                            lb=0, ub=capacity, parent=self)
 
-        self.capacity = Quantity(name='capacity', value=capacity, lb=0, vlen=1,
-                                 parent=self)
+        if isinstance(soc_min, (int, float)):
+            self.set_soc_min = DynamicConstraint(
+                exp_t='{0}_SOC[t] >= {1} * {0}_capacity'.format(self.name,
+                                                                soc_min),
+                name='set_soc_min', parent=self)
+
+        elif isinstance(soc_min, list):
+            self.set_soc_min = DynamicConstraint(
+                exp_t='{0}_SOC[t] >= {1}[t] * {0}_capacity'.format(self.name,
+                                                                   soc_min),
+                name='set_soc_min', parent=self)
+
+        if isinstance(soc_max, (int, float)):
+            self.set_soc_max = DynamicConstraint(
+                exp_t='{0}_SOC[t] <= {1} * {0}_capacity'.format(self.name,
+                                                                soc_max),
+                name='set_soc_max', parent=self)
+
+        elif isinstance(soc_min, list):
+            self.set_soc_max = DynamicConstraint(
+                exp_t='{0}_SOC[t] <= {1}[t] * {0}_capacity'.format(self.name,
+                                                                   soc_max),
+                name='set_soc_max', parent=self)
 
         # --- Charging and discharging powers ---
         self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=0,
@@ -128,16 +154,16 @@ class StorageUnit(EnergyUnit):
 
         # --- External constraints for initial and final states of charge ---
         # Set the state of charge for t=0
-        if soc_0 is not None:
+        if e_0 is not None:
             self.eCst0 = ExternalConstraint(name='eCst0',
                                             exp='{0}_SOC[0] == {1}'
-                                            .format(self.name, soc_0), parent=self)
+                                            .format(self.name, e_0), parent=self)
 
         # Set the state of charge for t=t_end
-        if soc_f is not None:
+        if e_f is not None:
             self.eCstF = ExternalConstraint(name='eCstF',
                                             exp='{0}_SOC[time.I[-1]] == {1}'
-                                            .format(self.name, soc_f),
+                                            .format(self.name, e_f),
                                             parent=self)
 
         # Impose cycling on the time period
@@ -158,6 +184,7 @@ class StorageUnit(EnergyUnit):
                                               .format(self.name),
                                               t_range='for t in time.I',
                                               name='def_capacity', parent=self)
+
         self.min_capacity = Objective(name='min_capacity',
                                       exp='{0}_capacity'.format(self.name),
                                       coef=coef,
@@ -181,12 +208,12 @@ class ThermoclineStorage(StorageUnit):
 
     def __init__(self, time, name='Thermocline1', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5,
-                 capacity=None, soc_0=None, soc_f=None, soc_min=0.2,
+                 capacity=None, e_0=None, e_f=None, soc_min=0.2,
                  soc_max=None,
                  eff_c=1, eff_d=1, Tcycl=120, cycling=True, owner=None):
         StorageUnit.__init__(self, time, name=name, pc_min=pc_min,
                              pc_max=pc_max, pd_min=pd_min, pd_max=pd_max,
-                             capacity=capacity, soc_0=soc_0, soc_f=soc_f,
+                             capacity=capacity, e_0=e_0, e_f=e_f,
                              soc_min=soc_min,
                              soc_max=soc_max, eff_c=eff_c,
                              eff_d=eff_d, cycling=cycling, energy_type='Heat',
