@@ -241,6 +241,15 @@ class ProductionUnit(EnergyUnit):
                                         .format(self.name), coef=coef,
                                         parent=self)
 
+    def minimize_time_of_use(self, coef=1):
+        """
+
+        :param coef: Weight coefficient for the objective
+        """
+        self.min_time_of_use = Objective(name='min_time_of_use',
+                                         exp='lpSum({0}_u[t] for t in time.I)'
+                                         .format(self.name), coef=coef,
+                                         parent=self)
 
 class FixedProductionUnit(ProductionUnit):
     """

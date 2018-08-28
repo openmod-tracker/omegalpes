@@ -73,24 +73,24 @@ class EnergyUnit(Unit):
         if isinstance(p_max, (int, float)):
             self.on_off_max = DynamicConstraint(
                 exp_t='{0}_p[t] <= {0}_u[t] * {p_M}'.format(self.name,
-                                                            p_M=p_ub),
+                                                            p_M=p_max),
                 t_range='for t in time.I', name='on_off_max', parent=self)
         elif isinstance(p_max, list):
             self.on_off_max = DynamicConstraint(
                 exp_t='{0}_p[t] <= {0}_u[t] * {p_M}[t]'.format(self.name,
-                                                               p_M=p_ub),
+                                                               p_M=p_max),
                 t_range='for t in time.I', name='on_off_max', parent=self)
 
         if isinstance(p_min, (int, float)):
             self.on_off_min = DynamicConstraint(
                 exp_t='{0}_p[t] >= {0}_u[t] * {p_m}'
-                .format(self.name, p_m=p_lb),
+                .format(self.name, p_m=p_min),
                 t_range='for t in time.I', name='on_off_min',
                 parent=self)
         elif isinstance(p_min, list):
             self.on_off_min = DynamicConstraint(
                 exp_t='{0}_p[t] >= {0}_u[t] * {p_m}[t]'
-                .format(self.name, p_m=p_lb),
+                .format(self.name, p_m=p_min),
                 t_range='for t in time.I', name='on_off_min',
                 parent=self)
 
