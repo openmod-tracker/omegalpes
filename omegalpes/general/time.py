@@ -40,6 +40,16 @@ class TimeUnit(object):
 
         return list(self.DATES).index(date_tstp)
 
+    def get_index_for_date_range(self, starting_date='YYYY-MM-DD HH:MM:SS',
+                                 periods=24):
+        index_list = []
+
+        for date in pd.date_range(start=starting_date, periods=periods,
+                                  freq=str(self.DT) + 'H'):
+            index_list.append(self.get_index_for_date(date))
+
+        return index_list
+
     def print_studied_period(self):
         start_date = self.get_date_for_index(0)
         end_date = self.get_date_for_index(-1)

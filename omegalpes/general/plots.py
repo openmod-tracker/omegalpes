@@ -103,6 +103,7 @@ def plot_node_energetic_flows(node):
         plt.ylabel("Daily total energy (kWh)")
 
     plt.legend()
+    return plt
 
 
 def plot_energy_mix(node):
