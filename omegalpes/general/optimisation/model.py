@@ -1,6 +1,14 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
+"""
+    This module includes the optimization model formulated in LP or MILP :
+        * Inheriting from LpProblem (from PuLp package)
+        * Used to build the lp file :
+            ~ Adding all optimization variables with bounds
+            ~ Adding all optimization constraints
+            ~ Adding all objectives
+"""
 
 import logging as lg
 import numpy as np
