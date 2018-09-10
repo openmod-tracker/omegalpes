@@ -94,7 +94,7 @@ def print_results():
 
 
 if __name__ == '__main__':
-    # SIMULATION PARAMETERS #
+    # OPTIMIZATION PARAMETERS #
 
     # Load dynamic profile - one value per hour during a day
     LOAD_PROFILE = [4, 5, 6, 2, 3, 4, 7, 8, 13, 24, 18, 16, 17, 12, 20, 15, 17,
