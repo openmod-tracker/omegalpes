@@ -87,6 +87,16 @@ class ProductionUnit(EnergyUnit):
                 t_range='for t in time.I[:-1]',
                 name='def_switch_off')
 
+            # Def initial start_up
+            self.def_init_start_up = Constraint(
+                exp='{0}_start_up[0] == {0}_u[0]'.format(self.name),
+                name='def_init_start_up', parent=self)
+
+            # Set initial switch_off to 0
+            self.def_init_switch_off = Constraint(
+                exp='{0}_switch_off[0] == 0'.format(self.name),
+                name='def_init_switch_off', parent=self)
+
         if CO2_out is not None:
             self._calc_CO2_emissions(
                 CO2_out)  # Add CO2 emissions from production
