@@ -110,7 +110,7 @@ class StorageUnit(EnergyUnit):
         # CONSTRAINTS
         # Relation power/energy
         self.calc_SOC = DynamicConstraint(name='calc_SOC',
-                                          t_range=' for t in time.I[:-2]',
+                                          t_range=' for t in time.I[:-1]',
                                           exp_t='{0}_SOC[t+1] - {0}_SOC[t] + '
                                                 '({0}_pd[t]*1/{1} '
                                                 '- {0}_pc[t]*{2}) * time.DT '
