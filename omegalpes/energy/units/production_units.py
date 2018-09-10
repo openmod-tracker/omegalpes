@@ -70,21 +70,21 @@ class ProductionUnit(EnergyUnit):
             # When u[t] = 0 and u[t+1] = 1, start_up[t+1] = 1
             self.def_start_up = DynamicConstraint(
                 exp_t='{0}_u[t+1] - {0}_u[t] <= {0}_start_up[t+1]'
-                .format(self.name), t_range='for t in time.I[:-2]',
+                    .format(self.name), t_range='for t in time.I[:-1]',
                 name='def_start_up')
 
             # Else start_up[t+1] = 0
             self.def_no_start_up = DynamicConstraint(
                 exp_t='{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t]'
                       ' + 1)/2'.format(self.name),
-                t_range='for t in time.I[:-2]',
+                t_range='for t in time.I[:-1]',
                 name='def_no_start_up')
 
             # When u[t} = 1 and u[t+1] = 0, switch_off[t+1] = 0
             self.def_switch_off = DynamicConstraint(
                 exp_t='{0}_switch_off[t+1] == {0}_start_up[t+1] '
                       '+ {0}_u[t] - {0}_u[t+1]'.format(self.name),
-                t_range='for t in time.I[:-2]',
+                t_range='for t in time.I[:-1]',
                 name='def_switch_off')
 
         if CO2_out is not None:
@@ -117,37 +117,36 @@ class ProductionUnit(EnergyUnit):
         # The units is available during a number of hours during the time period
         self.set_availability = Constraint(
             exp='lpSum({dt} * {name}_u[t] for t in time.I) <= {av_h}'
-            .format(dt=self.time.DT, name=self.name, av_h=av_hours),
+                .format(dt=self.time.DT, name=self.name, av_h=av_hours),
             name='set_availability', parent=self)
 
     def set_min_up_time(self, min_time_on):
         # When the unit starts, it should be on during min_time_on
         self.set_min_up_time = DynamicConstraint(
             exp_t='{0}_u[t] >= lpSum({0}_start_up[i] for i in range('
-                  'max(t - {1} + 1, 1), t))'.format(self.name, min_time_on),
+                  'max(t - {1} + 1, 0), t))'.format(self.name, min_time_on),
             t_range='for t in time.I', name='set_min_up_time')
 
     def set_min_down_time(self, min_time_off):
         # When the unit switches off, it should be off during min_time_off
         self.set_min_down_time = DynamicConstraint(
             exp_t='1 - {0}_u[t] >= lpSum({0}_switch_off[i] for i in range('
-                  'max(t - {1} + 1, 1), t))'.format(self.name, min_time_off),
+                  'max(t - {1} + 1, 0), t))'.format(self.name, min_time_off),
             t_range='for t in time.I', name='set_min_down_time')
 
     def set_max_ramp_up(self, max_ramp_up):
         # When the unit increases its power, this increase is limited to
         # max_ramp_up
         self.set_max_ramp_up = DynamicConstraint(
-            exp_t='{0}_p_out[t+1] - {0}_p_out[t] <= {1}'.format(self.name,
-                                                                max_ramp_up),
+            exp_t='{0}_p[t+1] - {0}_p[t] <= {1}'.format(self.name, max_ramp_up),
             t_range='for t in time.I[:-1]', name='set_max_ramp_up')
 
     def set_max_ramp_down(self, max_ramp_down):
         # When the unit decreases its power, this decrease is limited to
         # max_ramp_down
         self.set_max_ramp_down = DynamicConstraint(
-            exp_t='{0}_p_out[t] - {0}_p_out[t+1] <= {1}'.format(self.name,
-                                                                max_ramp_down),
+            exp_t='{0}_p[t] - {0}_p[t+1] <= {1}'.format(self.name,
+                                                        max_ramp_down),
             t_range='for t in time.I[:-1]', name='set_max_ramp_down')
 
     def calc_starting_cost(self, start_cost):
@@ -251,6 +250,7 @@ class ProductionUnit(EnergyUnit):
                                          .format(self.name), coef=coef,
                                          parent=self)
 
+
 class FixedProductionUnit(ProductionUnit):
     """
     **Description**
@@ -298,7 +298,6 @@ class VariableProductionUnit(ProductionUnit):
         * pmin : minimal instantaneous power production (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
         * owner : stakeholder how owns the production unit
-        * Peq : equivalent operating power during a day for a daily step
 
     """
 
