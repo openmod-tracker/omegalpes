@@ -83,7 +83,14 @@ class ConsumptionUnit(EnergyUnit):
                                          exp='lpSum({0}_p[t] for t in time.I)'
                                          .format(self.name), coef=coef,
                                          parent=self)
-
+    def maximize_consumption(self, coef=1):
+        """
+        :param coef: Weight coefficient for the objective
+        """
+        self.max_consumption = Objective(name='max_consumption',
+                                         exp='-lpSum({0}_p[t] for t in time.I)'
+                                         .format(self.name), coef=coef,
+                                         parent=self)
 
 class FixedConsumptionUnit(ConsumptionUnit):
     """
