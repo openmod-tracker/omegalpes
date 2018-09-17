@@ -11,7 +11,7 @@
 import csv
 
 
-def save_energy_flows(file_name=None, *nodes):
+def save_energy_flows(file_name=None, *nodes, sep='\t'):
     if file_name is None:
         file_name = 'energy_flows_results.csv'
     else:
@@ -35,5 +35,5 @@ def save_energy_flows(file_name=None, *nodes):
                 pass
 
     with open(file_name, 'w', newline='') as f:
-        writer = csv.writer(f, delimiter='\t')
+        writer = csv.writer(f, delimiter=sep)
         writer.writerows(zip(*energy_flows))
