@@ -72,26 +72,26 @@ class StorageUnit(EnergyUnit):
 
         if isinstance(soc_min, (int, float)):
             self.set_soc_min = DynamicConstraint(
-                exp_t='{0}_SOC[t] >= {1} * {0}_capacity'.format(self.name,
-                                                                soc_min),
+                exp_t='{0}_e[t] >= {1} * {0}_capacity'.format(self.name,
+                                                              soc_min),
                 name='set_soc_min', parent=self)
 
         elif isinstance(soc_min, list):
             self.set_soc_min = DynamicConstraint(
-                exp_t='{0}_SOC[t] >= {1}[t] * {0}_capacity'.format(self.name,
-                                                                   soc_min),
+                exp_t='{0}_e[t] >= {1}[t] * {0}_capacity'.format(self.name,
+                                                                 soc_min),
                 name='set_soc_min', parent=self)
 
         if isinstance(soc_max, (int, float)):
             self.set_soc_max = DynamicConstraint(
-                exp_t='{0}_SOC[t] <= {1} * {0}_capacity'.format(self.name,
-                                                                soc_max),
+                exp_t='{0}_e[t] <= {1} * {0}_capacity'.format(self.name,
+                                                              soc_max),
                 name='set_soc_max', parent=self)
 
         elif isinstance(soc_min, list):
             self.set_soc_max = DynamicConstraint(
-                exp_t='{0}_SOC[t] <= {1}[t] * {0}_capacity'.format(self.name,
-                                                                   soc_max),
+                exp_t='{0}_e[t] <= {1}[t] * {0}_capacity'.format(self.name,
+                                                                 soc_max),
                 name='set_soc_max', parent=self)
 
         # --- Charging and discharging powers ---
@@ -109,14 +109,14 @@ class StorageUnit(EnergyUnit):
 
         # CONSTRAINTS
         # Relation power/energy
-        self.calc_SOC = DynamicConstraint(name='calc_SOC',
-                                          t_range=' for t in time.I[:-1]',
-                                          exp_t='{0}_SOC[t+1] - {0}_SOC[t] + '
-                                                '({0}_pd[t]*1/{1} '
-                                                '- {0}_pc[t]*{2}) * time.DT '
-                                                '== 0'
-                                          .format(self.name, eff_d, eff_c),
-                                          parent=self)
+        self.calc_e = DynamicConstraint(name='calc_e',
+                                        t_range=' for t in time.I[:-1]',
+                                        exp_t='{0}_e[t+1] - {0}_e[t] + '
+                                              '({0}_pd[t]*1/{1} '
+                                              '- {0}_pc[t]*{2}) * time.DT '
+                                              '== 0'
+                                        .format(self.name, eff_d, eff_c),
+                                        parent=self)
 
         # Power flow equals charging power minus discharging power
         self.calc_p = DynamicConstraint(
@@ -124,52 +124,52 @@ class StorageUnit(EnergyUnit):
             t_range='for t in time.I', name='calc_p')
 
         # For storage, as the power can be both positive and negative,
-        # an other constraint
-        # is needed to make u[t] match with on/off
+        # an other constraint is needed to make u[t] match with on/off
         self.on_off_stock = DynamicConstraint(
             exp_t='{0}_pc[t] + {0}_pd[t] - {0}_u[t] * {eps} >= 0'
-            .format(self.name, eps=0.001), t_range='for t in time.I',
+                .format(self.name, eps=0.001), t_range='for t in time.I',
             name='on_off_stock', parent=self)
 
         # Limits to avoid charging and discharging at the same time
         self.def_limCh_M = DynamicConstraint(
             exp_t='{0}_pc[t] - {0}_uc[t] * {1} <= 0'
-            .format(self.name, pc_max), t_range='for t in time.I',
+                .format(self.name, pc_max), t_range='for t in time.I',
             name='def_limCh_M', parent=self)
 
         self.def_limDch_M = DynamicConstraint(
             exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} <= 0'
-            .format(self.name, pd_max), t_range='for t in time.I',
+                .format(self.name, pd_max), t_range='for t in time.I',
             name='def_limDch_M', parent=self)
 
         self.def_limCh_m = DynamicConstraint(
             exp_t='{0}_pc[t] - {0}_uc[t] * {1} >= 0'
-            .format(self.name, pc_min), t_range='for t in time.I',
+                .format(self.name, pc_min), t_range='for t in time.I',
             name='def_limCh_m', parent=self)
 
         self.def_limDch_m = DynamicConstraint(
             exp_t='{0}_pd[t] + ({0}_uc[t] - {0}_u[t]) * {1} >= 0'
-            .format(self.name, pd_min), t_range='for t in time.I',
+                .format(self.name, pd_min), t_range='for t in time.I',
             name='def_limDch_m', parent=self)
 
         # --- External constraints for initial and final states of charge ---
         # Set the state of charge for t=0
         if e_0 is not None:
             self.eCst0 = ExternalConstraint(name='eCst0',
-                                            exp='{0}_SOC[0] == {1}'
-                                            .format(self.name, e_0), parent=self)
+                                            exp='{0}_e[0] == {1}'
+                                            .format(self.name, e_0),
+                                            parent=self)
 
         # Set the state of charge for t=t_end
         if e_f is not None:
             self.eCstF = ExternalConstraint(name='eCstF',
-                                            exp='{0}_SOC[time.I[-1]] == {1}'
+                                            exp='{0}_e[time.I[-1]] == {1}'
                                             .format(self.name, e_f),
                                             parent=self)
 
         # Impose cycling on the time period
         if cycling:
             self.cycling = ExternalConstraint(name='cycling',
-                                              exp='{0}_SOC[0] == {0}_SOC['
+                                              exp='{0}_e[0] == {0}_e['
                                                   'time.I[-1]]'
                                               .format(self.name), parent=self)
 
@@ -180,7 +180,7 @@ class StorageUnit(EnergyUnit):
 
         :param coef: Weight coefficient for the objective
         """
-        self.def_capacity = DynamicConstraint(exp_t='{0}_SOC[t] <= {0}_capacity'
+        self.def_capacity = DynamicConstraint(exp_t='{0}_e[t] <= {0}_capacity'
                                               .format(self.name),
                                               t_range='for t in time.I',
                                               name='def_capacity', parent=self)
@@ -235,7 +235,7 @@ class ThermoclineStorage(StorageUnit):
         self.def_is_SOC_max_inf = DynamicConstraint(name='def_is_SOC_max_inf',
                                                     exp_t='{0}_capacity * {'
                                                           '0}_is_SOC_max[t] '
-                                                          '>= ({0}_SOC[t] - {'
+                                                          '>= ({0}_e[t] - {'
                                                           '0}_capacity'
                                                           ' + {1})'.format(
                                                         self.name, epsilon),
@@ -245,7 +245,7 @@ class ThermoclineStorage(StorageUnit):
         self.def_is_SOC_max_sup = DynamicConstraint(name='def_is_SOC_max_sup',
                                                     exp_t='{0}_capacity * {'
                                                           '0}_is_SOC_max[t] '
-                                                          '<= {0}_SOC[t]'.
+                                                          '<= {0}_e[t]'.
                                                     format(self.name),
                                                     t_range='for t in time.I',
                                                     parent=self)
