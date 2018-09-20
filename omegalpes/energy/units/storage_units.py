@@ -14,7 +14,7 @@
 from pulp import LpBinary
 from .energy_units import EnergyUnit
 from ...general.optimisation.elements import DynamicConstraint, \
-    ExternalConstraint
+    ExternalConstraint, ExtDynConstraint
 from ...general.optimisation.elements import Objective
 from ...general.optimisation.elements import Quantity
 
@@ -36,16 +36,16 @@ class StorageUnit(EnergyUnit):
         * soc_max : maximal state of charge [pu]
         * eff_c : charging efficiency
         * eff_d : discharging efficiency
-        * cycling : binary describing whether the storage is cycling (
-        e_0=e_f)
-        or not.
+        * cycling : binary describing whether the storage is cycling during
+        the entire time period (e_0=e_f) or not.
+        * cycles : number of hours between cycling (e[t] = e[t+cycles/dt]
 
     """
 
     def __init__(self, time, name='StU1', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
-                 cycling=True, energy_type=None, owner=None):
+                 cycling=True, cycles=None, energy_type=None, owner=None):
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
                             p_min=-pd_max, e_min=-1e+5,
@@ -65,10 +65,10 @@ class StorageUnit(EnergyUnit):
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
                                  lb=0, vlen=1, parent=self)
 
-        self.SOC = Quantity(name='SOC', opt=True,
-                            description='energy at t in the storage',
-                            unit='kWh', vlen=time.LEN,
-                            lb=0, ub=capacity, parent=self)
+        self.e = Quantity(name='e', opt=True,
+                          description='energy at t in the storage',
+                          unit='kWh', vlen=time.LEN,
+                          lb=0, ub=capacity, parent=self)
 
         if isinstance(soc_min, (int, float)):
             self.set_soc_min = DynamicConstraint(
@@ -172,6 +172,17 @@ class StorageUnit(EnergyUnit):
                                               exp='{0}_e[0] == {0}_e['
                                                   'time.I[-1]]'
                                               .format(self.name), parent=self)
+
+        # TODO : Change names 'cycling' and 'cycles' to be clearer ! Ex : if
+        # you want to cycle every 24h but you are studying a 84h time-period,
+        #  you want to cycle but cycling must be set to False
+
+        if cycles is not None:
+            delta_t = cycles / time.DT
+            self.set_cycles = ExtDynConstraint(
+                name='set_cycles',
+                exp_t='{0}_e[t] == {0}_e[t+{1}]'.format(self.name, delta_t),
+                t_range='for t in time.I[:-{}'.format(delta_t), parent=self)
 
     # OBJECTIVES
     def minimize_capacity(self, coef=1):
