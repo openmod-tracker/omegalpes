@@ -19,8 +19,8 @@ class TimeUnit(object):
 
     """
 
-    def __init__(self, start='01/01/2018', periods=24, dt=1):
-        self.DATES = pd.date_range(start=start, periods=periods,
+    def __init__(self, start='01/01/2018', end=None, periods=None, dt=1):
+        self.DATES = pd.date_range(start=start, end=end, periods=periods,
                                    freq=str(dt) + 'H')
         self.DT = dt
         self.LEN = len(self.DATES)
@@ -39,6 +39,16 @@ class TimeUnit(object):
         date_tstp = pd.Timestamp(date)
 
         return list(self.DATES).index(date_tstp)
+
+    def get_index_for_date_range(self, starting_date='YYYY-MM-DD HH:MM:SS',
+                                 end=None, periods=None):
+        index_list = []
+
+        for date in pd.date_range(start=starting_date, end=end, periods=periods,
+                                  freq=str(self.DT) + 'H'):
+            index_list.append(self.get_index_for_date(date))
+
+        return index_list
 
     def print_studied_period(self):
         start_date = self.get_date_for_index(0)
