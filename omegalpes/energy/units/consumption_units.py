@@ -51,7 +51,6 @@ class ConsumptionUnit(EnergyUnit):
                                          description='Dynamic cost for the '
                                                      'consumption of the '
                                                      'ConsumptionUnit',
-                                         lb=0,
                                          vlen=self.time.LEN, parent=self)
 
         if isinstance(op_tariff, (int, float)):
@@ -65,7 +64,7 @@ class ConsumptionUnit(EnergyUnit):
             if len(op_tariff) != self.time.LEN:
                 raise IndexError(
                     "Your consumption cost should be the size of the time "
-                    "period.")
+                    "period : {}.".format(self.time.LEN))
             else:
                 self.calc_consumption_cost = DynamicConstraint(
                     name='calc_consumption_cost',
@@ -83,6 +82,7 @@ class ConsumptionUnit(EnergyUnit):
                                          exp='lpSum({0}_p[t] for t in time.I)'
                                          .format(self.name), coef=coef,
                                          parent=self)
+
     def maximize_consumption(self, coef=1):
         """
         :param coef: Weight coefficient for the objective
@@ -91,6 +91,17 @@ class ConsumptionUnit(EnergyUnit):
                                          exp='-lpSum({0}_p[t] for t in time.I)'
                                          .format(self.name), coef=coef,
                                          parent=self)
+
+    def minimize_consumption_cost(self, coef=1):
+        """
+
+        :param coef: Weight coefficient for the objective
+        """
+        self.min_consumption_cost = Objective(
+            name='min_consumption_cost',
+            exp='lpSum({0}_consumption_cost[t] for t in time.I)'
+                .format(self.name), coef=coef, parent=self)
+
 
 class FixedConsumptionUnit(ConsumptionUnit):
     """
