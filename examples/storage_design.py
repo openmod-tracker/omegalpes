@@ -100,8 +100,21 @@ def print_results():
         plt.title('State of charge of the storage system')
         plt.show()
 
+
     elif LpStatus[model.status] == 'Infeasible':
-        print("Sorry, the optimisation problem is infeasible !")
+        print("Sorry, the optimisation problem has no feasible solution !")
+
+    elif LpStatus[model.status] == 'Unbounded':
+        print("The cost function of the optimisation problem is unbounded !")
+
+    elif LpStatus[model.status] == 'Undefined':
+        print("Sorry, a feasible solution has not been found (but may exist). "
+              "PuLP does not manage to interpret the solver's output, "
+              "the infeasibility of the MILP problem may have been "
+              "detected during presolve")
+
+    else:
+        print("Sorry, the optimisation problem has not been solved.")
 
 
 if __name__ == '__main__':
