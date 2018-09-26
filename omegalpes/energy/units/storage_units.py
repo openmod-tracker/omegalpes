@@ -139,28 +139,28 @@ class StorageUnit(EnergyUnit):
         # an other constraint is needed to make u[t] match with on/off
         self.on_off_stock = DynamicConstraint(
             exp_t='{0}_pc[t] + {0}_pd[t] - {0}_u[t] * {eps} >= 0'
-            .format(self.name, eps=0.001), t_range='for t in time.I',
+                .format(self.name, eps=0.001), t_range='for t in time.I',
             name='on_off_stock', parent=self)
 
         # Limits to avoid charging and discharging at the same time
         self.def_limCh_M = DynamicConstraint(
             exp_t='{0}_pc[t] - {0}_uc[t] * {1} <= 0'
-            .format(self.name, pc_max), t_range='for t in time.I',
+                .format(self.name, pc_max), t_range='for t in time.I',
             name='def_limCh_M', parent=self)
 
         self.def_limDch_M = DynamicConstraint(
             exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} <= 0'
-            .format(self.name, pd_max), t_range='for t in time.I',
+                .format(self.name, pd_max), t_range='for t in time.I',
             name='def_limDch_M', parent=self)
 
         self.def_limCh_m = DynamicConstraint(
             exp_t='{0}_pc[t] - {0}_uc[t] * {1} >= 0'
-            .format(self.name, pc_min), t_range='for t in time.I',
+                .format(self.name, pc_min), t_range='for t in time.I',
             name='def_limCh_m', parent=self)
 
         self.def_limDch_m = DynamicConstraint(
             exp_t='{0}_pd[t] + ({0}_uc[t] - {0}_u[t]) * {1} >= 0'
-            .format(self.name, pd_min), t_range='for t in time.I',
+                .format(self.name, pd_min), t_range='for t in time.I',
             name='def_limDch_m', parent=self)
 
         # --- External constraints for initial and final states of charge ---

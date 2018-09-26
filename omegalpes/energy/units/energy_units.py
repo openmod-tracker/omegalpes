@@ -11,7 +11,7 @@ consumption and storage unit will inherit from it. **
  - p : instantaneous power of the energy unit (kW)
  - p_min : minimal power (kW)
  - p_max : maximal power (kW)
- - e : etotal energy during the time period (kWh)
+ - e_tot : total energy during the time period (kWh)
  - e_min : minimal energy of the unit (kWh)
  - e_max : maximal energy of the unit (kWh)
  - u : binary describing if the unit is operating or not at t (delivering or
@@ -61,9 +61,10 @@ class EnergyUnit(Unit):
                           value=p, lb=p_lb, ub=p_ub, vlen=time.LEN, unit='kW',
                           parent=self)
 
-        self.e = Quantity(name='e',
-                          description='total energy during the time period',
-                          lb=e_min, ub=e_max, vlen=1, unit='kWh', parent=self)
+        self.e_tot = Quantity(name='e_tot',
+                              description='total energy during the time period',
+                              lb=e_min, ub=e_max, vlen=1, unit='kWh',
+                              parent=self)
 
         self.u = Quantity(name='u',
                           description='indicates if the unit is operating at t',
@@ -94,9 +95,9 @@ class EnergyUnit(Unit):
                 t_range='for t in time.I', name='on_off_min',
                 parent=self)
 
-        self.calc_e = Constraint(
-            exp='{0}_e == time.DT * lpSum({0}_p[t] for t in time.I)'
-            .format(self.name), name='calc_e', parent=self)
+        self.calc_e_tot = Constraint(
+            exp='{0}_e_tot == time.DT * lpSum({0}_p[t] for t in time.I)'
+            .format(self.name), name='calc_e_tot', parent=self)
 
         # Poles of the energy unit
         self.poles = {1: Epole(self.p, flow_direction, energy_type)}

@@ -9,6 +9,7 @@
 """
 
 import csv
+import pandas as pd
 
 
 def save_energy_flows(file_name=None, *nodes, sep='\t'):
@@ -37,3 +38,24 @@ def save_energy_flows(file_name=None, *nodes, sep='\t'):
     with open(file_name, 'w', newline='') as f:
         writer = csv.writer(f, delimiter=sep)
         writer.writerows(zip(*energy_flows))
+
+
+def select_csv_file_between_dates(file_path=None, start='DD/MM/YYYY HH:MM',
+                                  end='DD/MM/YYYY HH:MM', sep=';'):
+    # Read CSV file from path and store into dataframe df
+    df = pd.read_csv(file_path, sep=sep)
+
+    # Ensure that the 'date' column is at the format datetime
+    df['date'] = pd.to_datetime(df['date'])
+
+    # Set the date as index
+    df = df.set_index(['date'])
+
+    # Convert start and end into the format datetime
+    start = pd.to_datetime(start)
+    end = pd.to_datetime(end)
+
+    # Select from start to end
+    selected_df = df.loc[start:end]
+
+    return selected_df
