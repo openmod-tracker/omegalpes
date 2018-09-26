@@ -55,7 +55,7 @@ def main(load_profile, production_pmax, storage_pcharge_max,
     # Create the storage
     storage = StorageUnit(time, name='storage', pc_max=storage_pcharge_max,
                           pd_max=storage_pdischarge_max, e_0=0,
-                          soc_min=0.1, soc_max=0.9, self_disch=0.02)
+                          soc_min=0.1, soc_max=0.9, self_disch=0.01)
     storage.minimize_capacity()  # Minimize the storage capacity
 
     # Create the energy node and connect units
@@ -82,7 +82,7 @@ def print_results():
                 - Power consumed by the load, labelled 'Load'
                 - Power delivered by the production unit, labelled 'Production'
             Figure 2 :
-                - State of charge of the storage system
+                - The state of charge of the storage unit
     """
 
     if LpStatus[model.status] == 'Optimal':
@@ -94,9 +94,9 @@ def print_results():
         # Power curves
         plot_node_energetic_flows(node)
         # SOC curve
-        plot_quantity(time, storage.SOC)
+        plot_quantity(time, storage.e)
         plt.xlabel('Time (h)')
-        plt.ylabel('SOC (kWh)')
+        plt.ylabel('Energy (kWh)')
         plt.title('State of charge of the storage system')
         plt.show()
 
