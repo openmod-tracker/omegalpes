@@ -36,6 +36,8 @@ class StorageUnit(EnergyUnit):
         * soc_max : maximal state of charge [pu]
         * eff_c : charging efficiency
         * eff_d : discharging efficiency
+        * self_disch : part of the SOC (between 0 and 1) that is
+        self-discharging
         * cycling : binary describing whether the storage is cycling (
         e_0=e_f)
         or not.
@@ -45,7 +47,7 @@ class StorageUnit(EnergyUnit):
     def __init__(self, time, name='StU1', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
-                 cycling=True, energy_type=None, owner=None):
+                 self_disch=0, cycling=True, energy_type=None, owner=None):
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
                             p_min=-pd_max, e_min=-1e+5,
@@ -109,14 +111,22 @@ class StorageUnit(EnergyUnit):
 
         # CONSTRAINTS
         # Relation power/energy
-        self.calc_SOC = DynamicConstraint(name='calc_SOC',
-                                          t_range=' for t in time.I[:-1]',
-                                          exp_t='{0}_SOC[t+1] - {0}_SOC[t] + '
-                                                '({0}_pd[t]*1/{1} '
-                                                '- {0}_pc[t]*{2}) * time.DT '
-                                                '== 0'
-                                          .format(self.name, eff_d, eff_c),
-                                          parent=self)
+        if 0 <= self_disch <= 1:
+            self.calc_SOC = DynamicConstraint(name='calc_SOC',
+                                              t_range=' for t in time.I[:-2]',
+                                              exp_t='{0}_SOC[t+1] - {0}_SOC[t]*'
+                                                    '(1-{1}) +({0}_pd[t]*1/{2} '
+                                                    '- {0}_pc[t]*{3}) * '
+                                                    'time.DT '
+                                                    '== 0'
+                                              .format(self.name, self_disch,
+                                                      eff_d, eff_c),
+                                              parent=self)
+        else:
+            raise ValueError('self_disch is the part of the SOC that is '
+                             'automatically discharging, it should have a '
+                             'value between 0 and 1 and is set to {0}'
+                             .format(self_disch))
 
         # Power flow equals charging power minus discharging power
         self.calc_p = DynamicConstraint(
@@ -203,21 +213,20 @@ class ThermoclineStorage(StorageUnit):
         - description
         - quantities
             * high_SOC : maximum State Of Charge
-            * Tcyc : Cycling time period (hours)
+            * Tcycl : Cycling time period (hours)
     """
 
-    def __init__(self, time, name='Thermocline1', pc_min=1e-5, pc_max=1e+5,
+    def __init__(self, time, name='Thermocline', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5,
-                 capacity=None, e_0=None, e_f=None, soc_min=0.2,
-                 soc_max=None,
-                 eff_c=1, eff_d=1, Tcycl=120, cycling=True, owner=None):
+                 capacity=None, e_0=None, e_f=None, soc_min=None,
+                 soc_max=None, eff_c=1, eff_d=1, self_disch=0, Tcycl=120,
+                 cycling=True, owner=None):
         StorageUnit.__init__(self, time, name=name, pc_min=pc_min,
                              pc_max=pc_max, pd_min=pd_min, pd_max=pd_max,
                              capacity=capacity, e_0=e_0, e_f=e_f,
-                             soc_min=soc_min,
-                             soc_max=soc_max, eff_c=eff_c,
-                             eff_d=eff_d, cycling=cycling, energy_type='Heat',
-                             owner=owner)
+                             soc_min=soc_min, soc_max=soc_max, eff_c=eff_c,
+                             eff_d=eff_d, self_disch=self_disch,
+                             cycling=cycling, energy_type='Heat', owner=owner)
 
         # DECISION VARIABLES AND PARAMETERS
         # Creation of quantities needed for the Thermocline model
