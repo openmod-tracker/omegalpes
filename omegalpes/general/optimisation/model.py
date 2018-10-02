@@ -120,6 +120,7 @@ class OptimisationModel(LpProblem):
         # Adding total objective to the optimisation model
         objective_affine_expression = LpAffineExpression(name='total_objective',
             e=self.obj_exp_list, constant=self.obj_constant)
+
         for lp_aff_exp in self.lp_aff_exp_list:
             objective_affine_expression.addInPlace(lp_aff_exp)
 
@@ -173,10 +174,8 @@ class OptimisationModel(LpProblem):
                     else:
                         raise AttributeError(
                             'In your objective, exp should not have multiple '
-                            'products '
-                            'a * b * c, but only a * b and is actually {'
-                            '0}'.format(
-                                obj.exp))
+                            'products a * b * c, but only a * b and is '
+                            'actually {0}'.format(obj.exp))
 
                     try:
                         self.obj_exp_list.append((var, coeff))
