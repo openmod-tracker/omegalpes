@@ -40,7 +40,8 @@ def plot_node_energetic_flows(node):
     # the bar graph
 
     # For all production units connected to the node
-    prod_colors = ['tomato', 'orange', 'gold', 'coral', 'chocolate', 'maroon', 'salmon', 'saddlebrown','crimson',
+    prod_colors = ['tomato', 'orange', 'gold', 'coral', 'chocolate', 'maroon',
+                   'salmon', 'saddlebrown', 'crimson',
                    'mediumvioletred']
     color_nb = 0
     flows = node.get_flows()
