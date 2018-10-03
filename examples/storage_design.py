@@ -18,7 +18,8 @@ from omegalpes.energy.units.consumption_units import FixedConsumptionUnit
 from omegalpes.energy.units.production_units import VariableProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
-from omegalpes.general.plots import plot_node_energetic_flows
+from omegalpes.general.plots import plt, plot_quantity, \
+    plot_node_energetic_flows
 from omegalpes.general.utils import save_energy_flows
 from omegalpes.general.time import TimeUnit
 
@@ -53,7 +54,8 @@ def main(load_profile, production_pmax, storage_pcharge_max,
 
     # Create the storage
     storage = StorageUnit(time, name='storage', pc_max=storage_pcharge_max,
-                          pd_max=storage_pdischarge_max)
+                          pd_max=storage_pdischarge_max, e_0=0,
+                          soc_min=0.1, soc_max=0.9, self_disch=0.01)
     storage.minimize_capacity()  # Minimize the storage capacity
 
     # Create the energy node and connect units
@@ -75,9 +77,12 @@ def print_results():
                 - The optimal capacity
 
             And plot the power curves :
+            Figure 1 :
                 - Power consumed by the storage, labelled 'Storage'
                 - Power consumed by the load, labelled 'Load'
                 - Power delivered by the production unit, labelled 'Production'
+            Figure 2 :
+                - The state of charge of the storage unit
     """
 
     if LpStatus[model.status] == 'Optimal':
@@ -86,11 +91,30 @@ def print_results():
             storage.capacity)))
 
         # Show the graph
-        plt = plot_node_energetic_flows(node)
+        # Power curves
+        plot_node_energetic_flows(node)
+        # SOC curve
+        plot_quantity(time, storage.e)
+        plt.xlabel('Time (h)')
+        plt.ylabel('Energy (kWh)')
+        plt.title('State of charge of the storage system')
         plt.show()
 
+
     elif LpStatus[model.status] == 'Infeasible':
-        print("Sorry, the optimisation problem is infeasible !")
+        print("Sorry, the optimisation problem has no feasible solution !")
+
+    elif LpStatus[model.status] == 'Unbounded':
+        print("The cost function of the optimisation problem is unbounded !")
+
+    elif LpStatus[model.status] == 'Undefined':
+        print("Sorry, a feasible solution has not been found (but may exist). "
+              "PuLP does not manage to interpret the solver's output, "
+              "the infeasibility of the MILP problem may have been "
+              "detected during presolve")
+
+    else:
+        print("Sorry, the optimisation problem has not been solved.")
 
 
 if __name__ == '__main__':
