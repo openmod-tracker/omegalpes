@@ -13,24 +13,26 @@
 """
 
 from pulp import LpStatus
-
 from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit
 from omegalpes.energy.units.production_units import VariableProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
-from omegalpes.general.plots import plot_node_energetic_flows
+from omegalpes.general.plots import plt, plot_quantity, \
+    plot_node_energetic_flows
 from omegalpes.general.utils import save_energy_flows
 from omegalpes.general.time import TimeUnit
 
 
-def main(load_profile, production_pmax, storage_pcharge_max, storage_pdischarge_max):
+def main(load_profile, production_pmax, storage_pcharge_max,
+         storage_pdischarge_max):
     """
     :param production_pmax: Maximal power delivered by the production unit [kW]
     :type production_pmax: float or int
     :param storage_pcharge_max: Maximal charging power for the storage [kW]
     :type storage_pcharge_max: float or int
-    :param storage_pdischarge_max: Maximal discharging power for the storage [kW]
+    :param storage_pdischarge_max: Maximal discharging power for the storage
+    [kW]
     :type storage_pdischarge_max: float or int
     :param load_profile: hourly load profile during a day
     :type load_profile: list of 24 float or int
@@ -41,24 +43,27 @@ def main(load_profile, production_pmax, storage_pcharge_max, storage_pdischarge_
 
     # Create an empty model
     model = OptimisationModel(name='example')  # Optimisation model
-    time = TimeUnit(start='01/01/2018', periods=24, dt=1)  # Study on a day, delta_t = 1h
+    time = TimeUnit(periods=24, dt=1)  # Study on a day (24h), delta_t = 1h
 
     # Create the load - The load profile is known
     load = FixedConsumptionUnit(time, 'load', p=load_profile)
 
     # Create the production unit - The production profile is unknown
-    production = VariableProductionUnit(time, 'production', pmax=production_pmax)
+    production = VariableProductionUnit(time, 'production',
+                                        pmax=production_pmax)
 
     # Create the storage
     storage = StorageUnit(time, name='storage', pc_max=storage_pcharge_max,
-                          pd_max=storage_pdischarge_max)
+                          pd_max=storage_pdischarge_max, e_0=0,
+                          soc_min=0.1, soc_max=0.9, self_disch=0.01)
     storage.minimize_capacity()  # Minimize the storage capacity
 
     # Create the energy node and connect units
     node = EnergyNode(time, 'energy_node')
 
     # Add the energy node to the model
-    node.connect_units(load, production, storage)  # Connect all units on the same energy node
+    node.connect_units(load, production,
+                       storage)  # Connect all units on the same energy node
     model.add_nodes(node)  # Add node to the model
 
     # Optimisation process
@@ -72,32 +77,66 @@ def print_results():
                 - The optimal capacity
 
             And plot the power curves :
+            Figure 1 :
                 - Power consumed by the storage, labelled 'Storage'
                 - Power consumed by the load, labelled 'Load'
                 - Power delivered by the production unit, labelled 'Production'
+            Figure 2 :
+                - The state of charge of the storage unit
     """
 
     if LpStatus[model.status] == 'Optimal':
         print("\n - - - - - OPTIMISATION RESULTS - - - - - ")
-        print(("The optimal storage capacity is {0} kWh".format(storage.capacity)))
+        print(("The optimal storage capacity is {0} kWh".format(
+            storage.capacity)))
 
         # Show the graph
+        # Power curves
         plot_node_energetic_flows(node)
+        # SOC curve
+        plot_quantity(time, storage.e)
+        plt.xlabel('Time (h)')
+        plt.ylabel('Energy (kWh)')
+        plt.title('State of charge of the storage system')
+        plt.show()
+
 
     elif LpStatus[model.status] == 'Infeasible':
-        print("Sorry, the optimisation problem is infeasible !")
+        print("Sorry, the optimisation problem has no feasible solution !")
+
+    elif LpStatus[model.status] == 'Unbounded':
+        print("The cost function of the optimisation problem is unbounded !")
+
+    elif LpStatus[model.status] == 'Undefined':
+        print("Sorry, a feasible solution has not been found (but may exist). "
+              "PuLP does not manage to interpret the solver's output, "
+              "the infeasibility of the MILP problem may have been "
+              "detected during presolve")
+
+    else:
+        print("Sorry, the optimisation problem has not been solved.")
 
 
 if __name__ == '__main__':
-    # SIMULATION PARAMETERS #
-    LOAD_PROFILE = [4, 5, 6, 2, 3, 4, 7, 8, 13, 24, 18, 16, 17, 12, 20, 15, 17, 21, 25,
-                    23, 18, 16, 13, 4]  # Load
-    PRODUCTION_P_MAX = 15  # Production
-    (STORAGE_PC_MAX, STORAGE_PD_MAX) = 20, 20  # Storage
+    # OPTIMIZATION PARAMETERS #
 
+    # Load dynamic profile - one value per hour during a day
+    LOAD_PROFILE = [4, 5, 6, 2, 3, 4, 7, 8, 13, 24, 18, 16, 17, 12, 20, 15, 17,
+                    21, 25, 23, 18, 16, 13, 4]
+
+    # Maximal power that can be delivered by the production unit
+    PRODUCTION_P_MAX = 15
+
+    # Storage maximal charging and discharging powers
+    (STORAGE_PC_MAX, STORAGE_PD_MAX) = 20, 20
+
+    # Run main
     main(load_profile=LOAD_PROFILE, production_pmax=PRODUCTION_P_MAX,
-         storage_pcharge_max=STORAGE_PC_MAX, storage_pdischarge_max=STORAGE_PD_MAX)
+         storage_pcharge_max=STORAGE_PC_MAX,
+         storage_pdischarge_max=STORAGE_PD_MAX)
 
+    # Save energy flows into a CSV file
     save_energy_flows('results\storage_design', node)
-    print_results()
 
+    # Show results
+    print_results()

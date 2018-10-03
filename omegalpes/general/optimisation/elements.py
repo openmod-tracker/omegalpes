@@ -9,7 +9,7 @@ from pulp import LpContinuous
     constraints and objectives) formulated in LP or MILP :
 
         - Quantity : related to the decision variable or parameter
-        - Constraint : related to the constraint
+        - Constraint : related to the optimization problem constraints
         - Objective : related to the objective function
 """
 
@@ -17,23 +17,30 @@ from pulp import LpContinuous
 class Quantity(object):
     """"
     **Description**
-        Class that defines what is a physical quantity.
+        Class that defines what is a quantity.
 
     **Attributes**
         - name (str) : the name of the quantity
-        - description (str) :  a description of the physical or mathematical
-        meaning of the quantity
-        - vtype (PuLP) : the type, depending on PuLP :
-            * LpBinary (binary variable)
-            * LpInteger (integer variable)
-            * LpContinuous (continuous variable)
+
+        - description (str) :  a description of the meaning of the quantity
+
+        - vtype (PuLP) : the variable type, depending on PuLP :
+                * LpBinary (binary variable)
+                * LpInteger (integer variable)
+                * LpContinuous (continuous variable)
+
         - vlen (int) : size of the variable
+
         - unit (str) : unit of the quantity
+
         - opt (binary) :
-            - True: this is an optimization variable
-            - False: this is a constant
+                * True: this is an optimization variable
+                * False: this is a constant
+
         - value (float, list, numpy.array, dict) : value (unused if opt=True)
+
         - ub, lb : upper and lower bounds
+
         - parent (Unit) : the quantity belongs to this unit
 
     .. note::
@@ -49,7 +56,7 @@ class Quantity(object):
         if vlen is None:
             try:
                 vlen = len(value)
-            except:
+            except TypeError:
                 vlen = 1
 
         if parent is None:
@@ -167,7 +174,9 @@ class Constraint(object):
     **Attributes**
         - name: name of the constraint
         - description: a description of the constraint
-        - active: False = non-active constraint, True = active constraint
+        - active:
+            * False = non-active constraint
+            * True = active constraint
         - exp: (str) : expression of the constraint
         - parent: (unit) : this constraint belongs to this unit
 
@@ -190,7 +199,7 @@ class DynamicConstraint(Constraint):
     """
     ** Description **
         Defining a constraint depending on the time.
-            - Mandatory for PuLP
+            - NB : Mandatory for PuLP
     """
 
     def __init__(self, exp_t, t_range='for t in time.I', name='DCST0',
