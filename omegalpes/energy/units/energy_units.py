@@ -20,6 +20,7 @@ consumption and storage unit will inherit from it. **
 """
 
 from pulp import LpBinary
+
 from ..io.poles import Epole
 from ...general.optimisation.elements import Quantity, Constraint, \
     DynamicConstraint
@@ -47,14 +48,14 @@ class EnergyUnit(Unit):
         self.owner = owner
 
         if isinstance(p_max, (int, float)):
-            p_ub = max(0, p_max)    # Could be 0 when turn off
+            p_ub = max(0, p_max)  # Could be 0 when turn off
         elif isinstance(p_max, list):
-            p_ub = [max(0, p) for p in p_max]   # Could be 0 when turn off
+            p_ub = [max(0, p) for p in p_max]  # Could be 0 when turn off
 
         if isinstance(p_min, (int, float)):
-            p_lb = min(0, p_min)    # Could be 0 when turn off
+            p_lb = min(0, p_min)  # Could be 0 when turn off
         elif isinstance(p_min, list):
-            p_lb = [min(0, p) for p in p_min]   # Could be 0 when turn off
+            p_lb = [min(0, p) for p in p_min]  # Could be 0 when turn off
 
         self.p = Quantity(name='p',
                           description='instantaneous power of the energy unit',
@@ -85,19 +86,19 @@ class EnergyUnit(Unit):
         if isinstance(p_min, (int, float)):
             self.on_off_min = DynamicConstraint(
                 exp_t='{0}_p[t] >= {0}_u[t] * {p_m}'
-                .format(self.name, p_m=p_min),
+                    .format(self.name, p_m=p_min),
                 t_range='for t in time.I', name='on_off_min',
                 parent=self)
         elif isinstance(p_min, list):
             self.on_off_min = DynamicConstraint(
                 exp_t='{0}_p[t] >= {0}_u[t] * {p_m}[t]'
-                .format(self.name, p_m=p_min),
+                    .format(self.name, p_m=p_min),
                 t_range='for t in time.I', name='on_off_min',
                 parent=self)
 
         self.calc_e_tot = Constraint(
             exp='{0}_e_tot == time.DT * lpSum({0}_p[t] for t in time.I)'
-            .format(self.name), name='calc_e_tot', parent=self)
+                .format(self.name), name='calc_e_tot', parent=self)
 
         # Poles of the energy unit
         self.poles = {1: Epole(self.p, flow_direction, energy_type)}
@@ -125,9 +126,9 @@ class EnergyUnit(Unit):
         if e_min != 0:
             self.set_e_min = Constraint(
                 exp='time.DT * lpSum({0}_p[t] for t in {1}) >= {2}'
-                .format(self.name, period_index, e_min), name='set_e_min')
+                    .format(self.name, period_index, e_min), name='set_e_min')
 
         if e_max is not None:
             self.set_e_max = Constraint(
                 exp='time.DT * lpSum({0}_p[t] for t in {1}) <= {2}'
-                .format(self.name, period_index, e_max), name='set_e_max')
+                    .format(self.name, period_index, e_max), name='set_e_max')
