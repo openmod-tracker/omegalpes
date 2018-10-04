@@ -224,7 +224,7 @@ class ProductionUnit(EnergyUnit):
     def minimize_costs(self, coef=1):
         """
 
-        :param coeff: Weight coefficient for the objective
+        :param coef: Weight coefficient for the objective
         """
         try:
             self.starting_cost
@@ -376,8 +376,6 @@ class ShiftableProductionUnit(VariableProductionUnit):
             exec(cmd)
 
 
-
-
 class TriangleProduction2(ShiftableProductionUnit):
     """
     **Description**
@@ -410,7 +408,7 @@ class TriangleProduction2(ShiftableProductionUnit):
                              'TriangleProductionUnit should be at least '
                              '3 times longer than the time step.')
 
-        if duration % (1/t_peak) != 1e-10:
+        if duration % (1 / t_peak) != 1e-10:
             # FIXME : Allow a pic not on a time step
             raise ValueError('For now, you cannot have a peak not on a time '
                              'step.')
@@ -427,11 +425,11 @@ class TriangleProduction2(ShiftableProductionUnit):
             power_values.append(a_ramp_down * (0.5 + i - duration))
 
         ShiftableProductionUnit.__init__(self, time=time, name=name,
-                                     power_values=power_values,
-                                     mandatory=mandatory, CO2_out=CO2_out,
-                                     starting_cost=starting_cost,
-                                     operating_cost=operating_cost,
-                                     energy_type=energy_type, owner=owner)
+                                         power_values=power_values,
+                                         mandatory=mandatory, CO2_out=CO2_out,
+                                         starting_cost=starting_cost,
+                                         operating_cost=operating_cost,
+                                         energy_type=energy_type, owner=owner)
 
 
 class SawtoothProduction2(ShiftableProductionUnit):
@@ -456,8 +454,8 @@ class SawtoothProduction2(ShiftableProductionUnit):
     """
 
     def __init__(self, time, name, p_peak, t_peak, duration, n_peaks,
-             mandatory=True, CO2_out=None, starting_cost=None,
-             operating_cost=None, energy_type=None, owner=None):
+                 mandatory=True, CO2_out=None, starting_cost=None,
+                 operating_cost=None, energy_type=None, owner=None):
 
         e_max = n_peaks * p_peak * duration / 2
         duration /= time.DT
@@ -467,7 +465,7 @@ class SawtoothProduction2(ShiftableProductionUnit):
                              'TriangleProductionUnit should be at least '
                              '3 times longer than the time step.')
 
-        if duration % (1/t_peak) >= 1e-10:
+        if duration % (1 / t_peak) >= 1e-10:
             # FIXME : Allow a pic not on a time step
             raise ValueError('For now, you cannot have a peak not on a time '
                              'step.')
@@ -486,8 +484,8 @@ class SawtoothProduction2(ShiftableProductionUnit):
         power_values *= n_peaks
 
         ShiftableProductionUnit.__init__(self, time=time, name=name,
-                                     power_values=power_values,
-                                     mandatory=mandatory, CO2_out=CO2_out,
-                                     starting_cost=starting_cost,
-                                     operating_cost=operating_cost,
-                                     energy_type=energy_type, owner=owner)
+                                         power_values=power_values,
+                                         mandatory=mandatory, CO2_out=CO2_out,
+                                         starting_cost=starting_cost,
+                                         operating_cost=operating_cost,
+                                         energy_type=energy_type, owner=owner)
