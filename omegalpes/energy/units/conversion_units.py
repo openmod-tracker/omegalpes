@@ -36,14 +36,14 @@ class ConversionUnit(Unit):
         * owner : stakeholder how owns the consumption unit
     """
 
-    def __init__(self, time, name, prod_units=[], cons_units=[], owner=None):
+    def __init__(self, time, name, prod_units=None, cons_units=None, owner=None):
         Unit.__init__(self, name=name, description='Conversion unit')
 
         self.time = time
         self.owner = owner  # Owner of the conversion unit
-        self.prod_units = []  # Initialize an empty list for the production
+        self.prod_units = prod_units or []  # Initialize an empty list for the production
         # units
-        self.cons_units = []  # Initialize an empty list for the consumption
+        self.cons_units = cons_units or []  # Initialize an empty list for the consumption
         # units
         self.poles = {}  # Initialize an empty dictionary for the poles
 
