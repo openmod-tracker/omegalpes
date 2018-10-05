@@ -88,11 +88,11 @@ def print_results():
     """
     if LpStatus[model.status] == 'Optimal':
         print("\n - - - - - OPTIMIZATION RESULTS - - - - - ")
-        print('Dwelling consumption = {0} kWh.'.format(dwelling_consumption.e))
+        print('Dwelling consumption = {0} kWh.'.format(dwelling_consumption.e_tot))
         print('grid_production A production = {0} kWh'.format(
-            grid_production_A.e))
+            grid_production_A.e_tot))
         print('grid_production B production = {0} kWh'.format(
-            grid_production_B.e))
+            grid_production_B.e_tot))
 
         # Plot the figures
         fig1 = plt.figure(1)
