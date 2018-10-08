@@ -476,7 +476,7 @@ class OptimisationModel(LpProblem):
         :type solver:
         """
         print("\n - - - - - RUN OPTIMIZATION - - - - - ")
-        self.solve(solver=solver)
+        self.solve(solver=solver, use_mps=False)
 
         if LpStatus[self.status] == 'Optimal':
             print("\n - - - - - UPDATE RESULTS - - - - - ")
