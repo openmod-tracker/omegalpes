@@ -36,14 +36,14 @@ class ConversionUnit(Unit):
         * owner : stakeholder how owns the consumption unit
     """
 
-    def __init__(self, time, name, prod_units=None, cons_units=None, owner=None):
+    def __init__(self, time, name, prod_units=[], cons_units=[], owner=None):
         Unit.__init__(self, name=name, description='Conversion unit')
 
         self.time = time
         self.owner = owner  # Owner of the conversion unit
-        self.prod_units = prod_units or []  # Initialize an empty list for the production
+        self.prod_units = []  # Initialize an empty list for the production
         # units
-        self.cons_units = cons_units or []  # Initialize an empty list for the consumption
+        self.cons_units = []  # Initialize an empty list for the consumption
         # units
         self.poles = {}  # Initialize an empty dictionary for the poles
 
@@ -147,17 +147,18 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
 
         if isinstance(elec_to_heat_ratio, (int, float)):
             self.conversion = DynamicConstraint(
-            exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
-                self.heat_production_unit.name,
-                elec_to_heat_ratio,
-                self.elec_consumption_unit.name),
-            t_range='for t in time.I', name='conversion', parent=self)
+                exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
+                    self.heat_production_unit.name,
+                    elec_to_heat_ratio,
+                    self.elec_consumption_unit.name),
+                t_range='for t in time.I', name='conversion', parent=self)
+
             if elec_to_heat_ratio >= 1:
                 self.power_flow = DynamicConstraint(
                     exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
-                        .format(self.heat_production_unit.name, losses,
-                                self.heat_consumption_unit.name,
-                                self.elec_consumption_unit.name),
+                    .format(self.heat_production_unit.name, losses,
+                            self.heat_consumption_unit.name,
+                            self.elec_consumption_unit.name),
                     t_range='for t in time.I',
                     name='power_flow', parent=self)
             else:
@@ -165,6 +166,7 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
                 pass
 
         elif len(elec_to_heat_ratio) == self.time_length:
+            # TODO : Check if >= 1
             self.conversion = DynamicConstraint(
                 exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                     self.heat_production_unit.name,
@@ -172,13 +174,12 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
                     self.elec_consumption_unit.name),
                 t_range='for t in time.I', name='conversion', parent=self)
             self.power_flow = DynamicConstraint(
-                    exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
-                        .format(self.heat_production_unit.name, losses,
-                                self.heat_consumption_unit.name,
-                                self.elec_consumption_unit.name),
-                    t_range='for t in time.I',
-                    name='power_flow', parent=self)
-            # TODO : Check if >= 1
+                exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
+                .format(self.heat_production_unit.name, losses,
+                        self.heat_consumption_unit.name,
+                        self.elec_consumption_unit.name),
+                t_range='for t in time.I',
+                name='power_flow', parent=self)
         else:
             raise IndexError(
                 "Electricity to heat ratio should be a mean value or a vector "
