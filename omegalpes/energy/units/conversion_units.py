@@ -36,12 +36,14 @@ class ConversionUnit(Unit):
         * owner : stakeholder how owns the consumption unit
     """
 
-    def __init__(self, time, name, prod_units=[], cons_units=[], owner=None):
+    def __init__(self, time, name, prod_units=None, cons_units=None,
+                 owner=None):
         Unit.__init__(self, name=name, description='Conversion unit')
 
         self.time = time
         self.owner = owner  # Owner of the conversion unit
-        self.prod_units = []  # Initialize an empty list for the production
+        self.prod_units = []  # Initialize an empty list for the
+        # production
         # units
         self.cons_units = []  # Initialize an empty list for the consumption
         # units
@@ -51,6 +53,8 @@ class ConversionUnit(Unit):
         # consumption unit
         if not prod_units:
             raise IndexError('You have to fill at least a production unit.')
+        elif not isinstance(prod_units, list):
+            raise TypeError('prod_units should be a list.')
         else:
             for prod_unit in prod_units:
                 # prod_units should only contain ProductionUnit
@@ -63,6 +67,8 @@ class ConversionUnit(Unit):
 
         if not cons_units:
             raise IndexError('You have to fill at least a consumption unit.')
+        elif not isinstance(cons_units, list):
+            raise TypeError('cons_units should be a list.')
         else:
             for cons_unit in cons_units:
                 # cons_units should only contain ConsumptionUnit
