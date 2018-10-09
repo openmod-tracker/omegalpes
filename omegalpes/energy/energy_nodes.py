@@ -108,8 +108,8 @@ class EnergyNode(Unit):
         if exp_t[0] == '+':
             exp_t = exp_t[1:]
 
-        self.power_balance = DynamicConstraint(exp_t=exp_t,
-                                               name='power_balance')
+        setattr(self, 'power_balance', DynamicConstraint(exp_t=exp_t,
+                                                         name='power_balance'))
 
     def export_to_node(self, node, export_min=1e-5, export_max=1e+5):
         if node.energy_type == self.energy_type:
