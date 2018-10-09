@@ -93,9 +93,4 @@ class Unit:
             .format(self.name)
 
     def _setattr(self, attr_name, attr_val):
-
-        self.__setattr__(attr_name, attr_val)
-
-    def __setattr__(self, attr_name, attr_val):
-
         self.__setattr__(attr_name, attr_val)
