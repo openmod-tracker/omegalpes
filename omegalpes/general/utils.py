@@ -12,7 +12,7 @@ import csv
 import pandas as pd
 
 
-def save_energy_flows(file_name=None, *nodes, sep='\t'):
+def save_energy_flows(*nodes, file_name=None, sep='\t'):
     if file_name is None:
         file_name = 'energy_flows_results.csv'
     else:
