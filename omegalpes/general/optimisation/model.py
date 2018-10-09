@@ -13,7 +13,7 @@
 import logging as lg
 
 import numpy as np
-from pulp import LpProblem, LpStatus, LpAffineExpression
+from pulp import LpProblem, LpStatus, LpAffineExpression, LpVariable, lpSum
 
 from ..optimisation.elements import Constraint, DynamicConstraint
 from ..optimisation.elements import Objective
