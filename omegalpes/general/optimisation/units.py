@@ -4,7 +4,7 @@
 from .elements import Quantity, Constraint, Objective
 
 
-class Unit(object):
+class Unit:
     """
     **Description**
             Unit class is used as an "abstract class", i.e. it defines some
@@ -24,18 +24,17 @@ class Unit(object):
 
         .. note::
             The Unit class shouldn't be instantiated in a python script,
-            except if
-            you want to create your own model from the beginning. In this
-            case, one
-            should consider creating a new class NewModel(Unit).
+            except if  you want to create your own model from the beginning.
+            In this case, one should consider creating a new class
+            NewModel(Unit).
     """
 
     def __init__(self, name='U0', description="General unit"):
         self.name = name
         self.description = description
-        self._quantitiesList = []
-        self._constraintsList = []
-        self._objectivesList = []
+        self._quantities_list = []
+        self._constraints_list = []
+        self._objectives_list = []
 
         print(("Creating the {0}.".format(name)))
 
@@ -46,62 +45,57 @@ class Unit(object):
         cstr = {}
         obj = {}
         exp = '<OMEGALPES.general.units.Unit: \nname: {0} \ndescription: {' \
-              '1}\n'.format(
-            self.name, self.description)
-        for key in list(self.__dict__.keys()):
-            kk = getattr(self, key)
-            if isinstance(kk, Quantity):
-                if isinstance(kk.opt, bool):
-                    if kk.opt:
-                        var[key] = kk
+              '1}\n' \
+            .format(self.name, self.description)
+        for u_key in list(self.__dict__.keys()):
+            key: (Quantity, Constraint, Objective) = getattr(self, u_key)
+            if isinstance(key, Quantity):
+                if isinstance(key.opt, bool):
+                    if key.opt:
+                        var[u_key] = key
                     else:
-                        cst[key] = kk
-                elif isinstance(kk.opt, dict):
-                    if numpy.array(list(kk.opt.values())).all():
-                        var[key] = kk
+                        cst[u_key] = key
+                elif isinstance(key.opt, dict):
+                    if numpy.array(list(key.opt.values())).all():
+                        var[u_key] = key
                     else:
-                        cst[key] = kk
-                elif isinstance(kk.opt, numpy.ndarray):
-                    if kk.opt.all():
-                        var[key] = kk
+                        cst[u_key] = key
+                elif isinstance(key.opt, numpy.ndarray):
+                    if key.opt.all():
+                        var[u_key] = key
                     else:
-                        cst[key] = kk
-            elif isinstance(kk, Constraint):
-                cstr[key] = kk
-            elif isinstance(kk, Objective):
-                obj[key] = kk
+                        cst[u_key] = key
+            elif isinstance(key, Constraint):
+                cstr[u_key] = key
+            elif isinstance(key, Objective):
+                obj[u_key] = key
         exp += '\nOptimization variables:\n'
-        for key in list(var.keys()):
-            exp += 'name: ' + getattr(self, key).name + '\n'
+        for u_key in list(var.keys()):
+            exp += 'name: ' + getattr(self, u_key).name + '\n'
         exp += '\nConstants:\n'
-        for key in list(cst.keys()):
-            exp += 'name: ' + \
-                   getattr(self, key).name + ',  value: ' + \
-                   str(getattr(self, key).value) + '\n'
+        for u_key in list(cst.keys()):
+            exp += 'name: ' + getattr(self, u_key).name + ',  value: ' + \
+                   str(getattr(self, u_key).value) + '\n'
         exp += '\nConstraints:\n'
-        for key in list(cstr.keys()):
-            exp += '[' + str(
-                getattr(self, key).active) + ']' + ' name: ' + getattr(
-                self, key).name + ' exp: ' + str(getattr(self, key).exp) + '\n'
+        for u_key in list(cstr.keys()):
+            exp += '[' + str(getattr(self, u_key).active) + ']' + ' name: ' + \
+                   getattr(self, u_key).name + ' exp: ' + \
+                   str(getattr(self, u_key).exp) + '\n'
         exp += '\nObjective:\n'
-        for key in list(obj.keys()):
-            exp += '[' + str(
-                getattr(self, key).active) + ']' + 'name: ' + getattr(
-                self, key).name + ' exp: ' + str(getattr(self, key).exp) + '\n'
+        for u_key in list(obj.keys()):
+            exp += '[' + str(getattr(self, u_key).active) + ']' + 'name: ' \
+                   + getattr(self, u_key).name + ' exp: ' + \
+                   str(getattr(self, u_key).exp) + '\n'
         return exp
 
     def __repr__(self):
-        return "<OMEGALPES.general.optimisation.units.Unit: name:\'{" \
-               "0}\'>".format(
-            self.name)
+        return "<OMEGALPES.general.optimisation.units.Unit: name:\'{0}\'>" \
+            .format(self.name)
 
-    def _setattr(self, nomAttr, valAttr):
+    def _setattr(self, attr_name, attr_val):
 
-        object.__setattr__(self, nomAttr, valAttr)
+        self.__setattr__(attr_name, attr_val)
 
-    def __setattr__(self, nomAttr, valAttr):
+    def __setattr__(self, attr_name, attr_val):
 
-        object.__setattr__(self, nomAttr, valAttr)
-
-    def get_name(self):
-        return self.name
+        self.__setattr__(attr_name, attr_val)
