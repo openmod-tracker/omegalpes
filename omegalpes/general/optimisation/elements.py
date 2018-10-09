@@ -14,7 +14,7 @@ from pulp import LpContinuous
 """
 
 
-class Quantity(object):
+class Quantity:
     """"
     **Description**
         Class that defines what is a quantity.
@@ -49,7 +49,7 @@ class Quantity(object):
     """
 
     def __init__(self, name="var0", opt=True, unit="s.u", vlen=None,
-                 value=None, ps={}, description="", vtype=LpContinuous,
+                 value=None, ps=None, description="", vtype=LpContinuous,
                  lb=None, ub=None, parent=None):
 
         self.name = name
@@ -70,13 +70,14 @@ class Quantity(object):
         self.ub = ub
         self.vtype = vtype
         self.value = {}
+        ps = ps or {}
 
         if not isinstance(vlen, int):
             raise TypeError('vlen should be of type int !')
 
         if isinstance(opt, bool):
 
-            if isinstance(value, float) or isinstance(value, int):
+            if isinstance(value, (int, float)):
                 self.opt = opt
                 if value:
                     self.opt = False
@@ -88,7 +89,9 @@ class Quantity(object):
 
             elif isinstance(value, list):
                 if value:
-                    self.opt = [False for i in range(vlen)]
+                    self.opt = []
+                    for i in range(vlen):
+                        self.opt.append(False)
                 if len(value) == vlen:
                     self.value = value
                 else:
@@ -107,7 +110,7 @@ class Quantity(object):
                     raise ValueError('value\'s size should be vlen')
 
             elif isinstance(value, dict):
-                self.opt = dict([(i, opt) for i in list(value.keys())])
+                self.opt = {i: opt for i in value.keys()}
                 self.value = value
                 passed_i = np.array(list(value.keys()))
 
@@ -138,8 +141,7 @@ class Quantity(object):
             else:
                 raise TypeError('Unknown type for argument \'value\'')
 
-        elif isinstance(opt, list) or isinstance(opt, dict) \
-                or isinstance(opt, np.ndarray):
+        elif isinstance(opt, (list, dict, np.ndarray)):
             raise Exception('Not implemented yet...')
 
         else:
@@ -152,21 +154,22 @@ class Quantity(object):
 
     def __repr__(self):
         if isinstance(self.opt, bool):
-            return '<OMEGALPES.general.optimisation.elements.Quantity : (' \
-                   'name:\'{0}\', ' \
-                   'opt:{1}, vlen:{1})> \n'.format(self.name, self.opt,
-                                                   self.vlen)
+            exp = '<OMEGALPES.general.optimisation.elements.Quantity : (' \
+                  'name:\'{0}\', opt:{1}, vlen:{1})> \n'.format(self.name,
+                                                                self.opt,
+                                                                self.vlen)
         else:
-            return '<OMEGALPES.general.optimisation.elements.Quantity : (' \
-                   'name:\'{0}\', ' \
-                   'opt[0]:{1}, vlen:{1})> \n'.format(self.name, self.opt[0],
-                                                      self.vlen)
+            exp = '<OMEGALPES.general.optimisation.elements.Quantity : (' \
+                  'name:\'{0}\', opt[0]:{1}, vlen:{1})> \n'.format(self.name,
+                                                                   self.opt[0],
+                                                                   self.vlen)
+        return exp
 
     def __float__(self):
         return float(self.value)
 
 
-class Constraint(object):
+class Constraint:
     """
     **Description**
         Class that defines a constraint object
@@ -265,7 +268,7 @@ class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
                                    parent=parent)
 
 
-class Objective(object):
+class Objective:
     """
      **Description**
         Class that defines an optimisation objective
