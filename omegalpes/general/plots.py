@@ -35,9 +35,8 @@ def plot_node_energetic_flows(node):
             node.name))
 
     cons = energy_fig.add_subplot(111)
-    previous_energy_production = [
-                                     0] * node.time.LEN  # Build the base to
-    # the bar graph
+    previous_energy_production = [0] * node.time.LEN  # Build the base to the
+    # bar graph
 
     # For all production units connected to the node
     prod_colors = ['tomato', 'orange', 'gold', 'coral', 'chocolate', 'maroon',
@@ -47,9 +46,8 @@ def plot_node_energetic_flows(node):
     flows = node.get_flows()
     for flow in flows:
         print(("\tAdd power from {0}.".format(flow.parent.name)))
-        if isinstance(flow.parent,
-                      (ProductionUnit, StorageUnit)) or node.is_import_flow(
-                flow):
+        if isinstance(flow.parent, (ProductionUnit, StorageUnit)) \
+                or node.is_import_flow(flow):
             energy_prod = list(
                 flow.value.values())  # Get the energy production profiles
             label = flow.parent.name
@@ -115,7 +113,7 @@ def plot_energy_mix(node):
     data = []
     legend = []
 
-    fig, ax = plt.subplots()
+    _, ax = plt.subplots()
     plt.axis('equal')  # Should be a circle
 
     flows = node.get_flows()
@@ -159,7 +157,7 @@ def plot_quantity(time, q, fig=None, ax=None, color=None):
             raise ValueError(
                 'ax should be either NoneType or matplotlib.pyplot.Axes')
 
-    if isinstance(v, list) or isinstance(v, np.ndarray):
+    if isinstance(v, (list, np.ndarray)):
         try:
             ld = ax.plot(time.I, v, 'x-', color=color)
             fig.canvas.draw()
