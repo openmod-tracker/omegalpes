@@ -136,7 +136,7 @@ if __name__ == '__main__':
          storage_pdischarge_max=STORAGE_PD_MAX)
 
     # Save energy flows into a CSV file
-    save_energy_flows('results\storage_design', node)
+    save_energy_flows(node, file_name='results\storage_design')
 
     # Show results
     print_results()
