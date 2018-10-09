@@ -21,6 +21,8 @@ from ..optimisation.elements import Quantity
 from ..optimisation.units import Unit
 from ..time import TimeUnit
 
+from ...energy.energy_nodes import EnergyNode
+
 
 class OptimisationModel(LpProblem):
     """
@@ -58,73 +60,68 @@ class OptimisationModel(LpProblem):
         for key in list(unit.__dict__.keys()):
             cst = getattr(unit, key)
             if isinstance(cst, Constraint) and cst.active:
-                newCst = unit.name + '_' + cst.name
+                new_cst = unit.name + '_' + cst.name
 
-                if newCst not in self.cst_list:
+                if new_cst not in self.cst_list:
                     exp = getattr(cst, 'exp')
 
                     # Print the constraint expression
                     if self.verbose:
-                        print(('Adding constraint : {0} , exp = {1}'.format(
-                            newCst, exp)))
+                        print('Adding constraint : {0} , exp = {1}'
+                              .format(new_cst, exp))
 
                     if isinstance(cst, DynamicConstraint):
                         loop_exp = "".join([cst.t_range, ':\n'
                                                          '\ttry:\n'
                                                          '\t\tself += {0}, '
                                                          ''.format(cst.exp_t),
-                                            '"{0}_{1}".format(newCst, t)\n'
+                                            '"{0}_{1}".format(new_cst, t)\n'
                                             '\texcept TypeError:\n'
                                             '\t\tWarning("Possible error")'])
                         exec(loop_exp)
 
                     else:
                         try:
-                            self += eval(exp), newCst  # Add the constraint to
+                            self += eval(exp), new_cst  # Add the constraint to
                             # the optimization model
                         except TypeError:
                             Warning('Possible error')
 
-                    self.cst_list.append(newCst)
+                    self.cst_list.append(new_cst)
 
     def add_nodes(self, *nodes):
         units_list = []
 
         for node in nodes:
+            # Printing that the node is added to the optimization model
             if self.verbose:
-                print((
-                    '\n### Adding Node {0} to the model {1}'.format(node.name,
-                                                                    self.name)))
+                print_elem_add(elem=node, model=self)
 
+            # Getting all units connected to the node
             units_list += get_all_units(node) + [node]
+
+            #
             for unit in units_list:
                 if unit not in self.units.values():
+                    # Printing that the unit is added to the optimization model
                     if self.verbose:
-                        print(('\n### Adding Unit {0} to the model {1}'.format(
-                            unit.name, self.name)))
+                        print_elem_add(elem=unit, model=self)
+
                     self.add_var(unit)
                     self.units[unit.name] = unit
 
+            # Checking if connected nodes are in the nodes' list
             for c_node in node._connected_nodes:
-                if c_node not in nodes:
-                    lg.warning((
-                        "Warning : %s is connected to the node %s, but is "
-                        "not in the list of nodes added "
-                        "to the optimisation model.", c_node.name, node.name))
+                check_nodes(c_node, node, nodes)
 
             node._set_power_balance()
 
         self.add_unit_cst_and_obj(nodes[0].time, *units_list)
 
         # Adding total objective to the optimisation model
-        objective_affine_expression = LpAffineExpression(
-            name='total_objective', e=self.obj_exp_list,
-            constant=self.obj_constant)
-
-        for lp_aff_exp in self.lp_aff_exp_list:
-            objective_affine_expression.addInPlace(lp_aff_exp)
-
-        self.objective = objective_affine_expression
+        self.objective = create_objective(obj_exp_list=self.obj_exp_list,
+                                          obj_constant=self.obj_constant,
+                                          lp_aff_exp_list=self.lp_aff_exp_list)
 
     def add_obj(self, time, unit):
         """
@@ -212,25 +209,25 @@ class OptimisationModel(LpProblem):
                 new_name = unit.name + '_' + q.name
                 v = getattr(q, 'value')
                 opt = getattr(q, 'opt')
-                cat = getattr(q, 'vtype')
 
                 if isinstance(v, dict):
                     if self.verbose:
                         print('Adding variable : {0}'.format(new_name))
+
                     exec(new_name + '={}')
 
                     if isinstance(q.lb, (int, float)) or q.lb is None:
                         if isinstance(q.ub, (int, float)) or q.ub is None:
                             cmd = new_name + '= LpVariable.dicts(name="{0}", ' \
                                              'indexs=v.keys(), ' \
-                                            'lowBound=q.lb, upBound=q.ub, ' \
-                                             'cat=cat)'.format(new_name)
+                                             'lowBound=q.lb, upBound=q.ub, ' \
+                                             'cat=q.vtype)'.format(new_name)
 
                         elif isinstance(q.ub, list):
                             cmd = new_name + '= LpVariable.dicts(name="{0}", ' \
                                              'indexs=v.keys(), ' \
-                                            'lowBound=q.lb, upBound=max(' \
-                                            'q.ub), cat=cat)' \
+                                             'lowBound=q.lb, upBound=max(' \
+                                             'q.ub), cat=q.vtype)' \
                                 .format(new_name)
                             unit.set_ub = DynamicConstraint(
                                 exp_t=new_name + '[t] <= ' + str(q.ub) + '[t]',
@@ -246,15 +243,15 @@ class OptimisationModel(LpProblem):
                                 is None:
                             cmd = new_name + '= LpVariable.dicts(name="{0}", ' \
                                              'indexs=v.keys(), ' \
-                                            'lowBound=min(q.lb), ' \
-                                            'upBound=q.ub, cat=cat)' \
-                                .format(new_name)
+                                             'lowBound=min(q.lb), ' \
+                                             'upBound=q.ub, ' \
+                                             'cat=q.vtype)'.format(new_name)
 
                         elif isinstance(q.ub, list):
                             cmd = new_name + '= LpVariable.dicts(name="{0}", ' \
                                              'indexs=v.keys(), ' \
-                                            'lowBound=min(q.lb), upBound=max(' \
-                                            'q.ub), cat=cat)' \
+                                             'lowBound=min(q.lb), ' \
+                                             'upBound=max(q.ub), cat=q.vtype)' \
                                 .format(new_name)
                             unit.set_ub = DynamicConstraint(
                                 exp_t=new_name + '[t] <= ' + str(q.ub) + '[t]',
@@ -274,7 +271,7 @@ class OptimisationModel(LpProblem):
                             var_name = new_name + '_{0}'.format(i)
                             cmd = '{0} = LpVariable(name="{0}", ' \
                                   'lowBound=q.lb, upBound=q.ub, ' \
-                                  'cat=cat)'.format(var_name)
+                                  'cat=q.vtype)'.format(var_name)
                             exec(cmd)
                             print(opt)
                             print(v)
@@ -293,14 +290,14 @@ class OptimisationModel(LpProblem):
                                 var_name = new_name + '_{0}'.format(i)
                                 cmd = '{0} = LpVariable(name="{0}", ' \
                                       'lowBound=q.lb, upBound=q.ub, ' \
-                                      'cat=cat)'.format(var_name)
+                                      'cat=q.vtype)'.format(var_name)
                                 exec(cmd)
                             else:
                                 if self.verbose:
                                     print(
-                                        ('Adding constant : {0} == {1}'.format(
+                                        'Adding constant : {0} == {1}'.format(
                                             new_name + '[' + str(i) + ']',
-                                            str(v[i]))))
+                                            str(v[i])))
                                 cmd = new_name + '[i] = v[i]'
                                 exec(cmd)
 
@@ -316,7 +313,7 @@ class OptimisationModel(LpProblem):
                                                                             j)
                                     cmd = '{0} = LpVariable(name="{0}", ' \
                                           'lowBound=q.lb, upBound=q.ub, ' \
-                                          'cat=cat)' \
+                                          'cat=q.vtype)' \
                                         .format(var_name)
                                     exec(cmd)
                                 else:
@@ -343,20 +340,19 @@ class OptimisationModel(LpProblem):
                                             .format(i, j, k)
                                         cmd = '{0} = LpVariable(name= "{0}", ' \
                                               'lowBound=q.lb, upBound=q.ub, ' \
-                                              'cat=cat)'.format(var_name)
+                                              'cat=q.vtype)'.format(var_name)
                                         exec(cmd)
 
                                     else:
                                         if self.verbose:
-                                            print((
-                                                'Adding constant : {0} == {'
-                                                '1}'.format(
-                                                    new_name + '[' + str(i) +
-                                                    ',' + str(j) + ',' +
-                                                    str(k) + ']',
-                                                    str(v[i, j, k]))))
-                                        cmd = new_name + \
-                                              '[i, j, k] = v[i, j, k]'
+                                            print('Adding constant : {0} == {1}'
+                                                  .format(new_name +
+                                                          '[' + str(i) + ','
+                                                          + str(j) + ',' +
+                                                          str(k) + ']',
+                                                          str(v[i, j, k])))
+                                        cmd = new_name + '[i, j, k] = ' \
+                                                         'v[i, j, k]'
                                         exec(cmd)
 
                 elif isinstance(v, float) or isinstance(v, int):
@@ -365,21 +361,21 @@ class OptimisationModel(LpProblem):
                             print(('Adding variable : {0}'.format(new_name)))
                         var_name = new_name
                         cmd = var_name + '= LpVariable(name="' + var_name + \
-                              '", lowBound=q.lb, upBound=q.ub, cat=cat)'
+                              '", lowBound=q.lb, upBound=q.ub, ' \
+                              'cat=q.vtype)'
                         exec(cmd)
                     else:
                         if self.verbose:
                             print((
-                                'Adding constant : {0} == {1}'
-                                    .format(new_name, str(v))))
+                                'Adding constant : {0} == {1}'.format(new_name,
+                                                                      str(v))))
                         cmd = new_name + '= v'
                         exec(cmd)
 
                 else:
                     raise TypeError(
                         'Value type of the quantity {0} of unit {1} is '
-                        'unknown'.format(
-                            getattr(unit, key).name, unit.name))
+                        'unknown'.format(getattr(unit, key).name, unit.name))
 
                 globals()[new_name] = eval(new_name)
 
@@ -410,20 +406,17 @@ class OptimisationModel(LpProblem):
                             for i, _ in enumerate(opt):
                                 if q.opt[i]:
                                     exec('q.value[i] = self.variablesDict()["' +
-                                         self.units[
-                                             u].name + '_' + q.name + '_' + str(
-                                        i) + '"].varValue')
+                                         self.units[u].name + '_' + q.name +
+                                         '_' + str(i) + '"].varValue')
                         elif v.ndim == 2:
                             for i, _ in enumerate(v):
                                 for j, _ in enumerate(v[i]):
                                     if q.opt[i, j]:
                                         q.value[i, j] = eval(
                                             'self.variablesDict()["' +
-                                            self.units[
-                                                u].name + '_' + q.name + '_'
-                                            + str(
-                                                i) + '_' + str(
-                                                j) + '"].varValue')
+                                            self.units[u].name + '_' + q.name
+                                            + '_' + str(i) + '_' + str(j) +
+                                            '"].varValue')
                         elif v.ndim == 3:
                             for i, _ in enumerate(v):
                                 for j, _ in enumerate(v[i]):
@@ -463,6 +456,25 @@ class OptimisationModel(LpProblem):
                        LpStatus[self.status])
 
 
+def check_nodes(c_node, node, nodes):
+    if c_node not in nodes:
+        lg.warning((
+            "Warning : %s is connected to the node %s, but "
+            "is not in the list of nodes added to the "
+            "optimisation model.", c_node.name, node.name))
+
+
+def create_objective(obj_exp_list, obj_constant, lp_aff_exp_list):
+    objective_affine_expression = LpAffineExpression(name='total_objective',
+                                                     e=obj_exp_list,
+                                                     constant=obj_constant)
+
+    for lp_aff_exp in lp_aff_exp_list:
+        objective_affine_expression.addInPlace(lp_aff_exp)
+
+    return objective_affine_expression
+
+
 def get_all_units(node):
     units_list = node._connected_units
     for u in units_list:
@@ -482,3 +494,14 @@ def get_all_units(node):
             pass
 
     return units_list
+
+
+def print_elem_add(elem, model):
+    if isinstance(elem, EnergyNode):
+        print('\n### Adding Node {0} to the model {1}'.format(elem.name,
+                                                              model.name))
+    elif isinstance(elem, Unit):
+        print('\n### Adding Unit {0} to the model {1}'.format(elem.name,
+                                                              model.name))
+    else:
+        lg.warning("The element %s cannot be printed.", elem)
