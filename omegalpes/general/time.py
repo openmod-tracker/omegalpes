@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 
-class TimeUnit(object):
+class TimeUnit:
     """
     **Description**
 
@@ -29,11 +29,11 @@ class TimeUnit(object):
         self.print_studied_period()
 
     def get_date_for_index(self, index):
-        if isinstance(index, (int or float)):
-            return self.DATES[index]
-        else:
+        if not isinstance(index, (int, float)):
             raise TypeError("You should enter an single index in order "
                             "to get the associated date.")
+
+        return self.DATES[index]
 
     def get_index_for_date(self, date='YYYY-MM-DD HH:MM:SS'):
         date_tstp = pd.Timestamp(date)

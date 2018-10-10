@@ -12,7 +12,7 @@ import csv
 import pandas as pd
 
 
-def save_energy_flows(file_name=None, *nodes, sep='\t'):
+def save_energy_flows(*nodes, file_name=None, sep='\t'):
     if file_name is None:
         file_name = 'energy_flows_results.csv'
     else:
@@ -43,19 +43,21 @@ def save_energy_flows(file_name=None, *nodes, sep='\t'):
 def select_csv_file_between_dates(file_path=None, start='DD/MM/YYYY HH:MM',
                                   end='DD/MM/YYYY HH:MM', sep=';'):
     # Read CSV file from path and store into dataframe df
-    df = pd.read_csv(file_path, sep=sep)
+    df = pd.read_csv(file_path, sep=sep, usecols=[0, 1], header=0,
+                     names=['date', 'value'])
 
     # Ensure that the 'date' column is at the format datetime
-    df['date'] = pd.to_datetime(df['date'])
+    df['date'] = pd.to_datetime(df['date'], dayfirst=True)
 
     # Set the date as index
     df = df.set_index(['date'])
+    df.sort_index()
 
     # Convert start and end into the format datetime
     start = pd.to_datetime(start)
     end = pd.to_datetime(end)
 
     # Select from start to end
-    selected_df = df.loc[start:end]
+    selected_df = df.loc[start: end]
 
-    return selected_df
+    return selected_df['value']
