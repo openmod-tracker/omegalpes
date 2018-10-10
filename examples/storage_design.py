@@ -39,8 +39,6 @@ def main(load_profile, production_pmax, storage_pcharge_max,
 
     """
 
-    global model, time, load, production, storage, node
-
     # Create an empty model
     model = OptimisationModel(name='example')  # Optimisation model
     time = TimeUnit(periods=24, dt=1)  # Study on a day (24h), delta_t = 1h
@@ -67,8 +65,10 @@ def main(load_profile, production_pmax, storage_pcharge_max,
     model.add_nodes(node)  # Add node to the model
 
     # Optimisation process
-    model.writeLP('optim_models\simple_storage_design.lp')
+    model.writeLP(r'optim_models\simple_storage_design.lp')
     model.solve_and_update()
+
+    return model, time, load, production, storage, node
 
 
 def print_results():
@@ -85,33 +85,32 @@ def print_results():
                 - The state of charge of the storage unit
     """
 
-    if LpStatus[model.status] == 'Optimal':
+    if LpStatus[MODEL.status] == 'Optimal':
         print("\n - - - - - OPTIMISATION RESULTS - - - - - ")
-        print(("The optimal storage capacity is {0} kWh".format(
-            storage.capacity)))
+        print("The optimal storage capacity is {0} kWh".format(
+            STORAGE.capacity))
 
         # Show the graph
         # Power curves
-        plot_node_energetic_flows(node)
+        plot_node_energetic_flows(NODE)
         # SOC curve
-        plot_quantity(time, storage.e)
+        plot_quantity(TIME, STORAGE.e)
         plt.xlabel('Time (h)')
         plt.ylabel('Energy (kWh)')
         plt.title('State of charge of the storage system')
         plt.show()
 
-
-    elif LpStatus[model.status] == 'Infeasible':
+    elif LpStatus[MODEL.status] == 'Infeasible':
         print("Sorry, the optimisation problem has no feasible solution !")
 
-    elif LpStatus[model.status] == 'Unbounded':
+    elif LpStatus[MODEL.status] == 'Unbounded':
         print("The cost function of the optimisation problem is unbounded !")
 
-    elif LpStatus[model.status] == 'Undefined':
+    elif LpStatus[MODEL.status] == 'Undefined':
         print("Sorry, a feasible solution has not been found (but may exist). "
               "PuLP does not manage to interpret the solver's output, "
               "the infeasibility of the MILP problem may have been "
-              "detected during presolve")
+              "detected during presolve.")
 
     else:
         print("Sorry, the optimisation problem has not been solved.")
@@ -131,12 +130,13 @@ if __name__ == '__main__':
     (STORAGE_PC_MAX, STORAGE_PD_MAX) = 20, 20
 
     # Run main
-    main(load_profile=LOAD_PROFILE, production_pmax=PRODUCTION_P_MAX,
-         storage_pcharge_max=STORAGE_PC_MAX,
-         storage_pdischarge_max=STORAGE_PD_MAX)
+    MODEL, TIME, LOAD, PRODUCTION, STORAGE, NODE = main(
+        load_profile=LOAD_PROFILE, production_pmax=PRODUCTION_P_MAX,
+        storage_pcharge_max=STORAGE_PC_MAX,
+        storage_pdischarge_max=STORAGE_PD_MAX)
 
     # Save energy flows into a CSV file
-    save_energy_flows('results\storage_design', node)
+    save_energy_flows(NODE, file_name=r'results\storage_design')
 
     # Show results
     print_results()
