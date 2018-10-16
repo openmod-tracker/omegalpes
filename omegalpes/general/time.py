@@ -30,7 +30,11 @@ class TimeUnit(object):
 
     def get_date_for_index(self, index):
         if isinstance(index, (int or float)):
-            return self.DATES[index]
+            if index <= self.LEN:
+                return self.DATES[index]
+            else:
+                raise ValueError("The index value should be lower than the "
+                                 "number of periods")
         else:
             raise TypeError("You should enter a single index in order "
                             "to get the associated date.")
