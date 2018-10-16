@@ -32,7 +32,7 @@ class TimeUnit(object):
         if isinstance(index, (int or float)):
             return self.DATES[index]
         else:
-            raise TypeError("You should enter an single index in order "
+            raise TypeError("You should enter a single index in order "
                             "to get the associated date.")
 
     def get_index_for_date(self, date='YYYY-MM-DD HH:MM:SS'):
