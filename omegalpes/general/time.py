@@ -29,15 +29,15 @@ class TimeUnit(object):
         self.print_studied_period()
 
     def get_date_for_index(self, index):
-        if isinstance(index, (int or float)):
-            if index <= self.LEN:
+        if isinstance(index, int):
+            if index < self.LEN:
                 return self.DATES[index]
             else:
                 raise ValueError("The index value should be lower than the "
                                  "number of periods")
         else:
-            raise TypeError("You should enter a single index in order "
-                            "to get the associated date.")
+            raise TypeError("You should enter an integer value for the index "
+                            "in order to get the associated date.")
 
     def get_index_for_date(self, date='YYYY-MM-DD HH:MM:SS'):
         date_tstp = pd.Timestamp(date)
