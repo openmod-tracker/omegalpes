@@ -249,13 +249,10 @@ class TestAddQuantities(unittest.TestCase):
 
 class TestAddUnitAttributes(unittest.TestCase):
 
-    def setUp(self):
-        self.model = OptimisationModel()
-        self.unit = Unit()
-
     def test_add_all_children(self):
         """ Check if all Unit objects contained as attributes in a Unit are
         added to the units_list of the model """
+        model = OptimisationModel()
 
         unit_1 = Unit('U1')
         unit_2 = Unit('U2')
@@ -263,13 +260,14 @@ class TestAddUnitAttributes(unittest.TestCase):
         setattr(unit_1, 'U2', unit_2)
         setattr(unit_1, 'U3', unit_3)
 
-        self.model._add_unit_attributes(unit_1)
+        model._add_unit_attributes(unit_1)
 
-        self.assertListEqual([unit_2, unit_3], self.model.units_list)
+        self.assertListEqual([unit_2, unit_3], model.units_list)
 
     def test_add_all_quantities(self):
         """ Check if all Quantity objects contained as attributes in a Unit
         are added to the quantities_list of the model """
+        model = OptimisationModel()
 
         unit = Unit()
         quantity_1 = Quantity('Q1')
@@ -277,71 +275,79 @@ class TestAddUnitAttributes(unittest.TestCase):
         setattr(unit, 'Q1', quantity_1)
         setattr(unit, 'Q2', quantity_2)
 
-        self.model._add_unit_attributes(unit)
+        model._add_unit_attributes(unit)
 
-        self.assertListEqual([quantity_1, quantity_2],
-                             self.model.quantities_list)
+        self.assertListEqual([quantity_1, quantity_2], model.quantities_list)
 
     def test_add_all_constraints(self):
         """ Check if all Constraint objects contained as attributes in a Unit
         are added to the cosntraints_list of the model """
+        model = OptimisationModel()
 
+        unit = Unit()
         constraint_1 = Constraint(exp='exp1')
         constraint_2 = Constraint(exp='exp2')
-        setattr(self.unit, 'C1', constraint_1)
-        setattr(self.unit, 'C2', constraint_2)
+        setattr(unit, 'C1', constraint_1)
+        setattr(unit, 'C2', constraint_2)
 
-        self.model._add_unit_attributes(self.unit)
+        model._add_unit_attributes(unit)
 
         self.assertListEqual([constraint_1, constraint_2],
-                             self.model.constraints_list)
+                             model.constraints_list)
 
     def test_add_all_objectives(self):
         """ Check if all Objective objects contained as attributes in a Unit
         are added to the objective_list of the model """
+        model = OptimisationModel()
 
+        unit = Unit()
         objective_1 = Objective('O1')
         objective_2 = Objective('O2')
-        setattr(self.unit, 'O1', objective_1)
-        setattr(self.unit, 'O2', objective_2)
+        setattr(unit, 'O1', objective_1)
+        setattr(unit, 'O2', objective_2)
 
-        self.model._add_unit_attributes(self.unit)
+        model._add_unit_attributes(unit)
 
-        self.assertListEqual([objective_1, objective_2],
-                             self.model.objectives_list)
+        self.assertListEqual([objective_1, objective_2], model.objectives_list)
 
     def test_quantity_parent(self):
         """ Check if the parent of the Quantity object contained as attribute
         in a Unit is this Unit """
+        model = OptimisationModel()
 
+        unit = Unit()
         quantity = Quantity('Q')
-        setattr(self.unit, 'Q', quantity)
+        setattr(unit, 'Q', quantity)
 
-        self.model._add_unit_attributes(self.unit)
+        model._add_unit_attributes(unit)
 
-        self.assertEqual(self.unit, quantity.parent)
+        self.assertEqual(unit, quantity.parent)
 
     def test_constraint_parent(self):
         """ Check if the parent of the Constraint object contained as
         attribute in a Unit is this Unit """
+        model = OptimisationModel()
 
+        unit = Unit()
         constraint = Constraint(exp='exp')
-        setattr(self.unit, 'Cst', constraint)
+        setattr(unit, 'Cst', constraint)
 
-        self.model._add_unit_attributes(self.unit)
+        model._add_unit_attributes(unit)
 
-        self.assertEqual(self.unit, constraint.parent)
+        self.assertEqual(unit, constraint.parent)
 
     def test_objective_parent(self):
         """ Check if the parent of the Objective object contained as attribute
         in a Unit is this Unit """
+        model = OptimisationModel()
 
+        unit = Unit()
         objective = Objective(exp='exp')
-        setattr(self.unit, 'Obj', objective)
+        setattr(unit, 'Obj', objective)
 
-        self.model._add_unit_attributes(self.unit)
+        model._add_unit_attributes(unit)
 
-        self.assertEqual(self.unit, objective.parent)
+        self.assertEqual(unit, objective.parent)
 
 
 class TestGetAllUnits(unittest.TestCase):
