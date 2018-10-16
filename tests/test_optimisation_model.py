@@ -457,38 +457,34 @@ class TestCheckIfUnitCouldHaveParent(unittest.TestCase):
 
 
 class TestAddConstraints(unittest.TestCase):
-    def setUp(self):
-        self.model = OptimisationModel()
-        self.periods = random.randint(1, 6000)
-        self.time = TimeUnit(periods=self.periods)
-
-        self.unit = Unit(name='unit')
-
     def test_add_constraint(self):
         """ Check if the Constraint is added to the dictionary of
         constraints by looking at the key. """
+        model = OptimisationModel()
+        periods = random.randint(1, 6000)
+        time = TimeUnit(periods=periods)
+        unit = Unit(name='unit')
 
         constraint = random.choice([Constraint(name='cst_name',
                                                exp='x <= 4',
-                                               parent=self.unit),
+                                               parent=unit),
                                     DynamicConstraint(name='cst_name',
                                                       exp_t='x <= 4',
-                                                      parent=self.unit)])
+                                                      parent=unit)])
 
-        self.model._add_quantity(q_name='x', q_val=0, q_type=LpContinuous,
-                                 q_lb=None, q_ub=None, q_opt=True,
-                                 parent=self.unit)
+        model._add_quantity(q_name='x', q_val=0, q_type=LpContinuous,
+                            q_lb=None, q_ub=None, q_opt=True, parent=Unit)
 
-        self.model.constraints_list = [constraint]
-        self.model._add_constraints(self.time)
+        model.constraints_list = [constraint]
+        model._add_constraints(time)
 
         if isinstance(constraint, DynamicConstraint):
-            for t in range(self.periods):
+            for t in range(periods):
                 self.assertIn('unit_cst_name_' + str(t),
-                              self.model.constraints.keys())
+                              model.constraints.keys())
 
         else:
-            self.assertIn('unit_cst_name', self.model.constraints.keys())
+            self.assertIn('unit_cst_name', model.constraints.keys())
 
 
 class TestAddObjectives(unittest.TestCase):
