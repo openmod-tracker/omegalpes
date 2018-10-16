@@ -235,18 +235,16 @@ class TestAddQuantity(unittest.TestCase):
 
 class TestAddQuantities(unittest.TestCase):
 
-    def setUp(self):
-        self.model = OptimisationModel()
-
     def test_no_parent_for_quantity(self):
         """ Check that ValueError is raised when there is a try to add a
         quantity with parent=None to the quantities_list through
         model._add_quantities() """
 
-        self.model.quantities_list = [Quantity(parent=None)]
+        model = OptimisationModel()
+        model.quantities_list = [Quantity(parent=None)]
 
         with self.assertRaises(ValueError):
-            self.model._add_quantities()
+            model._add_quantities()
 
 
 class TestAddUnitAttributes(unittest.TestCase):
