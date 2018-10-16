@@ -56,16 +56,13 @@ class TestAddUnitParent(unittest.TestCase):
 
 class TestAddQuantity(unittest.TestCase):
 
-    def setUp(self):
-        self.model = OptimisationModel()
-        self.parent = Unit(name='unit_parent')
-        self.q_name = 'ex_name'
-        self.q_type = random.choice([LpContinuous, LpInteger, LpBinary])
-
     def test_ub_list(self):
         """ Check that an dynamic constraint 'set_ub' is added to the parent """
+        model = OptimisationModel()
 
+        q_name = ''
         q_val = random.choice([0, [0, 0], {0: 0}])
+        q_type = random.choice([LpContinuous, LpInteger, LpBinary])
         q_lb = None
         q_ub = [1, 2]
         if isinstance(q_val, int):
@@ -74,17 +71,20 @@ class TestAddQuantity(unittest.TestCase):
             q_opt = [False, False]
         else:
             q_opt = {0: False}
+        parent = Unit(name='unit_parent')
 
-        self.model._add_quantity(q_name=self.q_name, q_val=q_val,
-                                 q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
-                                 q_opt=q_opt, parent=self.parent)
+        model._add_quantity(q_name=q_name, q_val=q_val, q_type=q_type,
+                            q_lb=q_lb, q_ub=q_ub, q_opt=q_opt, parent=parent)
 
-        self.assertIsInstance(self.parent.set_ub, DynamicConstraint)
+        self.assertIsInstance(parent.set_ub, DynamicConstraint)
 
     def test_lb_list(self):
         """ Check that an dynamic constraint 'set_lb' is added to the parent """
+        model = OptimisationModel()
 
+        q_name = ''
         q_val = random.choice([0, [0, 0], {0: 0}])
+        q_type = random.choice([LpContinuous, LpInteger, LpBinary])
         q_lb = [1, 2]
         q_ub = None
         if isinstance(q_val, int):
@@ -93,28 +93,31 @@ class TestAddQuantity(unittest.TestCase):
             q_opt = [False, False]
         else:
             q_opt = {0: False}
+        parent = Unit(name='unit_parent')
 
-        self.model._add_quantity(q_name=self.q_name, q_val=q_val,
-                                 q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
-                                 q_opt=q_opt, parent=self.parent)
+        model._add_quantity(q_name=q_name, q_val=q_val, q_type=q_type,
+                            q_lb=q_lb, q_ub=q_ub, q_opt=q_opt, parent=parent)
 
-        self.assertIsInstance(self.parent.set_lb, DynamicConstraint)
+        self.assertIsInstance(parent.set_lb, DynamicConstraint)
 
     def test_dict_qval(self):
         """ Check that the quantity is created as LpVariable"""
+        model = OptimisationModel()
 
+        q_name = 'ex_name'
         q_val = {'first': None, 'second': None, 'third': None}
+        q_type = random.choice([LpContinuous, LpInteger, LpBinary])
         q_lb = None
         q_ub = None
         q_opt = None
+        parent = Unit(name='unit_parent')
 
-        self.model._add_quantity(q_name=self.q_name, q_val=q_val,
-                                 q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
-                                 q_opt=q_opt, parent=self.parent)
+        model._add_quantity(q_name=q_name, q_val=q_val, q_type=q_type,
+                            q_lb=q_lb, q_ub=q_ub, q_opt=q_opt, parent=parent)
 
         # Import the model module in order to get the global variables
         import omegalpes.general.optimisation.model as mod
-        q_var = eval('mod.' + self.q_name)
+        q_var = eval('mod.' + q_name)
 
         for key in q_val.keys():
             self.assertIsInstance(q_var[key], LpVariable)
@@ -122,96 +125,112 @@ class TestAddQuantity(unittest.TestCase):
     def test_list_qval_with_opt(self):
         """ Check that the quantity is created and is a LpVariable when
         opt=True """
+        model = OptimisationModel()
 
+        q_name = 'ex_name'
         q_val = [1, 2, 3]
+        q_type = random.choice([LpContinuous, LpInteger, LpBinary])
         q_lb = None
         q_ub = None
         q_opt = [True] * 3
+        parent = Unit(name='unit_parent')
 
-        self.model._add_quantity(q_name=self.q_name, q_val=q_val,
-                                 q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
-                                 q_opt=q_opt, parent=self.parent)
+        model._add_quantity(q_name=q_name, q_val=q_val, q_type=q_type,
+                            q_lb=q_lb, q_ub=q_ub, q_opt=q_opt, parent=parent)
 
         # Import the model module in order to get the global variables
         import omegalpes.general.optimisation.model as mod
 
         for ind, _ in enumerate(q_val):
-            q_var = eval('mod.' + self.q_name + '_{}'.format(ind))
+            q_var = eval('mod.' + q_name + '_{}'.format(ind))
             self.assertIsInstance(q_var, LpVariable)
 
     def test_list_qval_without_opt(self):
         """ Check that the quantity is created and is equals the value of the
         list when opt=False """
+        model = OptimisationModel()
 
+        q_name = 'ex_name'
         q_val = [1, 2, 3]
+        q_type = random.choice([LpContinuous, LpInteger, LpBinary])
         q_lb = None
         q_ub = None
         q_opt = [False] * 3
+        parent = Unit(name='unit_parent')
 
-        self.model._add_quantity(q_name=self.q_name, q_val=q_val,
-                                 q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
-                                 q_opt=q_opt, parent=self.parent)
+        model._add_quantity(q_name=q_name, q_val=q_val, q_type=q_type,
+                            q_lb=q_lb, q_ub=q_ub, q_opt=q_opt, parent=parent)
 
         # Import the model module in order to get the global variables
         import omegalpes.general.optimisation.model as mod
 
-        q_var = eval('mod.' + self.q_name)
+        q_var = eval('mod.' + q_name)
         self.assertListEqual(q_var, q_val)
 
     def test_int_float_qval_with_opt(self):
         """ Check that the quantity is created as LpVariable when opt=True"""
+        model = OptimisationModel()
 
+        q_name = 'ex_name'
         q_int = random.randint(1, 50000)
         q_float = float(q_int)
         q_val = random.choice([q_int, q_float])
+        q_type = random.choice([LpContinuous, LpInteger, LpBinary])
         q_lb = None
         q_ub = None
         q_opt = True
+        parent = Unit(name='unit_parent')
 
-        self.model._add_quantity(q_name=self.q_name, q_val=q_val,
-                                 q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
-                                 q_opt=q_opt, parent=self.parent)
+        model._add_quantity(q_name=q_name, q_val=q_val, q_type=q_type,
+                            q_lb=q_lb, q_ub=q_ub, q_opt=q_opt, parent=parent)
 
         # Import the model module in order to get the global variables
         import omegalpes.general.optimisation.model as mod
-        q_var = eval('mod.' + self.q_name)
+        q_var = eval('mod.' + q_name)
 
         self.assertIsInstance(q_var, LpVariable)
 
     def test_int_float_qval_without_opt(self):
         """ Check that the quantity is created and equals the q_val when
         opt=False """
+        model = OptimisationModel()
 
+        q_name = 'ex_name'
         q_int = random.randint(1, 50000)
         q_float = float(q_int)
         q_val = random.choice([q_int, q_float])
+        q_type = random.choice([LpContinuous, LpInteger, LpBinary])
         q_lb = None
         q_ub = None
         q_opt = False
+        parent = Unit(name='unit_parent')
 
-        self.model._add_quantity(q_name=self.q_name, q_val=q_val,
-                                 q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
-                                 q_opt=q_opt, parent=self.parent)
+        model._add_quantity(q_name=q_name, q_val=q_val, q_type=q_type,
+                            q_lb=q_lb, q_ub=q_ub, q_opt=q_opt, parent=parent)
 
         # Import the model module in order to get the global variables
         import omegalpes.general.optimisation.model as mod
-        q_var = eval('mod.' + self.q_name)
+        q_var = eval('mod.' + q_name)
 
         self.assertEqual(q_val, q_var)
 
     def test_wrong_type_qval(self):
         """ Check if TypeError is raised when q_val is not an int, a float,
         a list or a dictionary """
+        model = OptimisationModel()
 
+        q_name = ''
         q_val = object()
+        q_type = random.choice([LpContinuous, LpInteger, LpBinary])
         q_lb = None
         q_ub = None
         q_opt = None
+        parent = Unit(name='unit_parent')
 
         with self.assertRaises(TypeError):
-            self.model._add_quantity(q_name=self.q_name, q_val=q_val,
-                                     q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
-                                     q_opt=q_opt, parent=self.parent)
+            model._add_quantity(q_name=q_name, q_val=q_val, q_type=q_type,
+                                q_lb=q_lb, q_ub=q_ub, q_opt=q_opt,
+                                parent=parent)
 
 
 class TestAddQuantities(unittest.TestCase):
