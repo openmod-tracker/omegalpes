@@ -16,39 +16,42 @@ from omegalpes.general.time import TimeUnit
 
 
 class TestAddUnitParent(unittest.TestCase):
-
-    def setUp(self):
-        self.model = OptimisationModel()
-        self.unit_1 = Unit('U1')
-        self.unit_2 = Unit('U2')
-
     def test_parent_unit_added(self):
         """
         Check if the parent of the unit is added to the units_list when the
         parent of the unit is a Unit.
         """
+        model = OptimisationModel()
 
-        setattr(self.unit_1, 'parent', self.unit_2)
-        self.model._add_unit_parent(self.unit_1)
+        unit_1 = Unit('U1')
+        unit_2 = Unit('U2')
+        setattr(unit_1, 'parent', unit_2)
 
-        self.assertIn(self.unit_2, self.model.units_list)
+        model._add_unit_parent(unit_1)
+
+        self.assertIn(unit_2, model.units_list)
 
     def test_if_no_parent(self):
         """ Check if the list is still empty when the unit gets no parent """
+        model = OptimisationModel()
 
-        self.model._add_unit_parent(self.unit_1)
+        unit_1 = Unit('U1')
+        model._add_unit_parent(unit_1)
 
-        self.assertListEqual(self.model.units_list, [])
+        self.assertListEqual(model.units_list, [])
 
     def test_parent_not_added_if_not_unit(self):
         """ Check if the parent is not added to the units_list when the
         parent is not a Unit. """
+        model = OptimisationModel()
 
+        unit_1 = Unit('U1')
         parent = object()
-        setattr(self.unit_1, 'parent', parent)
-        self.model._add_unit_parent(self.unit_1)
+        setattr(unit_1, 'parent', parent)
 
-        self.assertNotIn(parent, self.model.units_list)
+        model._add_unit_parent(unit_1)
+
+        self.assertNotIn(parent, model.units_list)
 
 
 class TestAddQuantity(unittest.TestCase):
