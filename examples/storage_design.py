@@ -11,6 +11,7 @@
 
         The objective consists on minimizing the storage capacity.
 """
+import os
 
 from pulp import LpStatus
 from omegalpes.energy.energy_nodes import EnergyNode
@@ -24,7 +25,7 @@ from omegalpes.general.utils import save_energy_flows
 from omegalpes.general.time import TimeUnit
 
 
-def main(load_profile, production_pmax, storage_pcharge_max,
+def main(workPath, load_profile, production_pmax, storage_pcharge_max,
          storage_pdischarge_max):
     """
     :param production_pmax: Maximal power delivered by the production unit [kW]
@@ -65,7 +66,7 @@ def main(load_profile, production_pmax, storage_pcharge_max,
     model.add_nodes(node)  # Add node to the model
 
     # Optimisation process
-    model.writeLP(r'optim_models\simple_storage_design.lp')
+    model.writeLP(workPath + r'\optim_models\simple_storage_design.lp')
     model.solve_and_update()
 
     return model, time, load, production, storage, node
@@ -118,6 +119,7 @@ def print_results():
 
 if __name__ == '__main__':
     # OPTIMIZATION PARAMETERS #
+    workPath = os.getcwd()
 
     # Load dynamic profile - one value per hour during a day
     LOAD_PROFILE = [4, 5, 6, 2, 3, 4, 7, 8, 13, 24, 18, 16, 17, 12, 20, 15, 17,
@@ -130,13 +132,14 @@ if __name__ == '__main__':
     (STORAGE_PC_MAX, STORAGE_PD_MAX) = 20, 20
 
     # Run main
-    MODEL, TIME, LOAD, PRODUCTION, STORAGE, NODE = main(
-        load_profile=LOAD_PROFILE, production_pmax=PRODUCTION_P_MAX,
-        storage_pcharge_max=STORAGE_PC_MAX,
-        storage_pdischarge_max=STORAGE_PD_MAX)
+    MODEL, TIME, LOAD, PRODUCTION, STORAGE, NODE = \
+        main(workPath=workPath, load_profile=LOAD_PROFILE,
+             production_pmax=PRODUCTION_P_MAX,
+             storage_pcharge_max=STORAGE_PC_MAX,
+             storage_pdischarge_max=STORAGE_PD_MAX)
 
     # Save energy flows into a CSV file
-    save_energy_flows(NODE, file_name=r'results\storage_design')
+    save_energy_flows(NODE, file_name=workPath + r'\results\storage_design')
 
     # Show results
     print_results()
