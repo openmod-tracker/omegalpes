@@ -62,8 +62,8 @@ class StorageUnit(EnergyUnit):
                 if soc_min > soc_max:
                     raise ValueError(
                         'You cannot have soc_min > soc_max / capacity !')
-                else:
-                    soc_min = 0
+            else:
+                soc_min = 0
 
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
                                  lb=0, vlen=1, parent=self)
