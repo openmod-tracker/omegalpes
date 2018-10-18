@@ -322,5 +322,5 @@ def check_if_unit_could_have_parent(unit):
                 warnings.warn('The unit {} seems to have as parent {} which '
                               'was not declared as parent.'.format(unit.name,
                                                                    parent_name))
-        except TypeError:
+        except (TypeError, KeyError):
             pass
