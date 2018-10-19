@@ -49,9 +49,9 @@ class OptimisationModel(LpProblem):
             if not isinstance(node, EnergyNode):
                 raise TypeError('You have to add nodes from type "EnergyNode".')
             self.units_list.append(node)
-            node._set_power_balance()
+            node.set_power_balance()
 
-            for unit in node._connected_units:
+            for unit in node.get_connected_units:
                 if unit not in self.units_list:
                     self.units_list.append(unit)
             self._get_all_units()
@@ -65,9 +65,9 @@ class OptimisationModel(LpProblem):
             Gets all units linked to the units directly
             connected to the units in self.units_list
         """
-        for u in self.units_list:
-            self._add_unit_parent(u)
-            self._add_unit_attributes(u)
+        for unit in self.units_list:
+            self._add_unit_parent(unit)
+            self._add_unit_attributes(unit)
 
     def _add_unit_parent(self, unit: Unit) -> None:
         """
