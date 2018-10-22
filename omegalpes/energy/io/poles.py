@@ -25,6 +25,8 @@ class FlowPole(dict):
         :param direction: direction of the flow : 'in' or 'out'
         :type direction: str
         """
+        dict.__init__(self)
+
         self.flow = flow
         self.direction = direction
 
