@@ -20,6 +20,10 @@ class TimeUnit:
     """
 
     def __init__(self, start='01/01/2018', end=None, periods=None, dt=1):
+        start = pd.to_datetime(start, dayfirst=True)
+        if end is not None:
+            end = pd.to_datetime(end, dayfirst=True)
+
         self.DATES = pd.date_range(start=start, end=end, periods=periods,
                                    freq=str(dt) + 'H')
         self.DT = dt
