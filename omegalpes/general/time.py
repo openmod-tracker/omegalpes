@@ -32,6 +32,18 @@ class TimeUnit:
 
         self.print_studied_period()
 
+    @property
+    def get_days(self):
+        all_days = []  # Initialize the list of days
+
+        for date in self.DATES:
+            day = date.date()  # Get dates without the hour
+
+            if day not in all_days:
+                all_days.append(day)  # Gather all days in a list
+
+        return all_days
+
     def get_date_for_index(self, index):
         if not isinstance(index, (int, float)):
             raise TypeError("You should enter an single index in order "
