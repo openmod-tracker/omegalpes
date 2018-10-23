@@ -42,8 +42,7 @@ class ConsumptionUnit(EnergyUnit):
                             p_min=p_min, e_min=0, p_max=p_max,
                             energy_type=energy_type, owner=owner)
 
-        self.consumption_cost = None
-        self.calc_consumption_cost = None
+        # No objective when initialized
         self.min_consumption = None
         self.max_consumption = None
         self.min_consumption_cost = None
