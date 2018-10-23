@@ -42,8 +42,7 @@ class ConsumptionUnit(EnergyUnit):
                             p_min=p_min, e_min=0, p_max=p_max,
                             energy_type=energy_type, owner=owner)
 
-        self.consumption_cost = None
-        self.calc_consumption_cost = None
+        # No objective when initialized
         self.min_consumption = None
         self.max_consumption = None
         self.min_consumption_cost = None
@@ -81,6 +80,9 @@ class ConsumptionUnit(EnergyUnit):
                               '{0}_p[t] * time.DT'.format(self.name,
                                                           cons_cost),
                         t_range='for t in time.I', parent=self)
+            else:
+                raise TypeError('Your consumption cost should be an int, '
+                                'a float or a list.')
 
         return calc_consumption_cost
 
@@ -109,7 +111,8 @@ class ConsumptionUnit(EnergyUnit):
         :param coef: Weight coefficient for the objective
         """
         self.min_consumption_cost = Objective(
-            exp=f'lpSum({self.name}_consumption_cost[t] for t in time.I)',
+            exp='lpSum({}_consumption_cost[t] for t in '
+                'time.I)'.format(self.name),
             name='min_consumption_cost', coef=coef, parent=self)
 
 
