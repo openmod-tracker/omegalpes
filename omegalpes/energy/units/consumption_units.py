@@ -109,7 +109,8 @@ class ConsumptionUnit(EnergyUnit):
         :param coef: Weight coefficient for the objective
         """
         self.min_consumption_cost = Objective(
-            exp=f'lpSum({self.name}_consumption_cost[t] for t in time.I)',
+            exp='lpSum({}_consumption_cost[t] for t in '
+                'time.I)'.format(self.name),
             name='min_consumption_cost', coef=coef, parent=self)
 
 
