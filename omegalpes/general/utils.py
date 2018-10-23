@@ -23,7 +23,7 @@ def save_energy_flows(*nodes, file_name=None, sep='\t'):
     energy_flows = [
         ['date'] + [date.to_pydatetime() for date in time.DATES] + ['hour']]
     for node in nodes:
-        for energy_flow in node.get_flows():
+        for energy_flow in node.get_flows:
             v = getattr(energy_flow, 'value')
             parent = getattr(energy_flow, 'parent')
             name = getattr(parent, 'name')

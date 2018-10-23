@@ -43,7 +43,7 @@ def plot_node_energetic_flows(node):
                    'salmon', 'saddlebrown', 'crimson',
                    'mediumvioletred']
     color_nb = 0
-    flows = node.get_flows()
+    flows = node.get_flows
     for flow in flows:
         print(("\tAdd power from {0}.".format(flow.parent.name)))
         if isinstance(flow.parent, (ProductionUnit, StorageUnit)) \
