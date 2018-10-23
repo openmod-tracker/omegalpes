@@ -80,6 +80,9 @@ class ConsumptionUnit(EnergyUnit):
                               '{0}_p[t] * time.DT'.format(self.name,
                                                           cons_cost),
                         t_range='for t in time.I', parent=self)
+            else:
+                raise TypeError('Your consumption cost should be an int, '
+                                'a float or a list.')
 
         return calc_consumption_cost
 
