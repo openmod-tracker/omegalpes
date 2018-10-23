@@ -2,6 +2,7 @@
 #  -*- coding: utf-8 -*-
 
 import numpy as np
+import datetime
 from pulp import LpContinuous
 
 """
@@ -264,6 +265,66 @@ class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
                                     active=active, parent=None)
         DynamicConstraint.__init__(self, exp_t=exp_t, t_range=t_range,
                                    name=name,
+                                   description=description, active=active,
+                                   parent=parent)
+
+
+class HourlyDynamicConstraint(DynamicConstraint):
+    """
+    ** Description **
+        Class that defines an dynamic contraint for a time range
+
+        Ex : Constraint applying between 7am and 10pm
+
+        ex_cst = HourlyDynamicConstraint(exp_t, time, init_h=7, final_h=22,
+                                         name='ex_cst')
+
+    **Attributes**
+        - name (str) : name of the constraint
+        - exp_t (str) : expression of the constraint
+        - init_h (int) : hour of beginning of the constraint [0-23]
+        - final_h (int) : hour of end of the constraint [1-24]
+        - description (str) : description of the constraint
+        - active (bool) : defines if the constraint is active or not
+        - parent (Unit) : parent of the constraint
+    """
+
+    def __init__(self, exp_t, time, init_h: int = 0, final_h: int = 24,
+                 name='HDCST0', description='hourly dynamic constraint',
+                 active=True, parent=None):
+
+        if init_h > final_h:
+            raise ValueError('final_h {0} should be greater than init_h '
+                             '{1}'.format(final_h, init_h))
+        if final_h > 24:
+            raise ValueError('final_h {} should be lower than '
+                             '24'.format(final_h))
+
+        index_list = []  # Initialize the list of index
+
+        # For all days in the time periods, select the hour range
+        for day in time.get_days:
+            starting_date = datetime.datetime(year=day.year, month=day.month,
+                                              day=day.day, hour=init_h)
+
+            if final_h == 24:
+                end = day + datetime.timedelta(days=1)
+
+            else:
+                end = datetime.datetime(year=day.year, month=day.month,
+                                        day=day.day, hour=final_h)
+
+            try:
+                index_date = time.get_index_for_date_range(
+                    starting_date=starting_date, end=end)
+                index_list += index_date
+
+            except ValueError:
+                pass  # Exception when no values for the last day for instance
+
+        t_range = 'for t in {}'.format(index_list)
+
+        DynamicConstraint.__init__(self, exp_t, t_range=t_range, name=name,
                                    description=description, active=active,
                                    parent=parent)
 
