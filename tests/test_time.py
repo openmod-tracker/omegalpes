@@ -1,6 +1,10 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
+"""
+Unittests for the module time.py, defining the time units class of the models
+"""
+
 import pytest
 import unittest
 from omegalpes.general.time import TimeUnit
