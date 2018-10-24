@@ -132,22 +132,23 @@ def print_results():
     # Print results
     if LpStatus[model.status] == 'Optimal':
         print("\n - - - - - OPTIMIZATION RESULTS - - - - - ")
-        print('District consumption = {0} kWh.'.format(district_heat_load.e))
+        print('District consumption = {0} kWh.'.format(
+            district_heat_load.e_tot))
         print('Industry consumption = {0} kWh.'.format(
-            indus.elec_consumption_unit.e))
+            indus.elec_consumption_unit.e_tot))
         print('District heat network production = {0} kWh.'.format(
-            heat_production.e))
+            heat_production.e_tot))
         print('Industry heat exported = {0} kWh.'.format(
             sum(
                 heat_node_bef_valve.energy_export_to_heat_node_aft_valve
                     .value.values())))
         print('Heat pump electricity consumption = {0} kWh.'.format(
-            heat_pump.elec_consumption_unit.e))
+            heat_pump.elec_consumption_unit.e_tot))
         print("{0} % of the load coming from the industry".format(
             round(sum(
                 heat_node_bef_valve.energy_export_to_heat_node_aft_valve
                     .value.values()) /
-                  district_heat_load.e.value * 100)))  # value is a dict,
+                  district_heat_load.e_tot.value * 100)))  # value is a dict,
         # with time as a key, and power levels as values.
 
         # SHOW THE GRAPH
