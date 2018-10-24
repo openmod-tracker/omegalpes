@@ -20,7 +20,7 @@ setup(
         "Seaborn == 0.8.1",
         "Numpy == 1.14.2",
         "Pandas == 0.22.0",
-        "Python_dateutils == 2.7.3"
+        "Python_dateutil == 2.7.3"
     ],
     include_package_data=True,
 
