@@ -21,7 +21,8 @@ class TimeUnit:
 
     def __init__(self, start='01/01/2018', end=None, periods=None, dt=1):
         start = convert_european_format(start)
-        end = convert_european_format(end)
+        if end is not None:
+            end = convert_european_format(end)
 
         self.DATES = pd.date_range(start=start, end=end, periods=periods,
                                    freq=str(dt) + 'H')
