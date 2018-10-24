@@ -43,8 +43,7 @@ class ConversionUnit(Unit):
         self.time = time
         self.owner = owner  # Owner of the conversion unit
         self.prod_units = []  # Initialize an empty list for the
-        # production
-        # units
+        # production units
         self.cons_units = []  # Initialize an empty list for the consumption
         # units
         self.poles = {}  # Initialize an empty dictionary for the poles
@@ -88,7 +87,7 @@ class ConversionUnit(Unit):
             poles_nb = len(self.poles)
             self.poles[poles_nb + 1] = prod_unit.poles[1]
             self.prod_units.append(prod_unit)
-            prod_unit._parent = self
+            prod_unit.parent = self
 
     def _add_consumption_unit(self, cons_unit):
         """
@@ -99,7 +98,7 @@ class ConversionUnit(Unit):
             poles_nb = len(self.poles)
             self.poles[poles_nb + 1] = cons_unit.poles[1]
             self.cons_units.append(cons_unit)
-            cons_unit._parent = self
+            cons_unit.parent = self
 
 
 class ElectricalToHeatConversionUnit(ConversionUnit):
@@ -171,7 +170,7 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
                 # TODO
                 pass
 
-        elif len(elec_to_heat_ratio) == self.time_length:
+        elif len(elec_to_heat_ratio) == self.time.LEN:
             # TODO : Check if >= 1
             self.conversion = DynamicConstraint(
                 exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
