@@ -21,8 +21,7 @@ class TimeUnit:
 
     def __init__(self, start='01/01/2018', end=None, periods=None, dt=1):
         start = convert_european_format(start)
-        if end is not None:
-            end = convert_european_format(end)
+        end = convert_european_format(end)
 
         self.DATES = pd.date_range(start=start, end=end, periods=periods,
                                    freq=str(dt) + 'H')
@@ -92,10 +91,15 @@ def convert_european_format(date):
     :param date: date in european format
     :return: date in format datetime
     """
-    # If date format begins with 'XX/XX' consider european date format
-    if date[2] == '/':
-        new_date = pd.to_datetime(date, dayfirst=True)
-    else:
+
+    try:
+        # If date format begins with 'XX/XX' consider european date format
+        if date[2] == '/':
+            new_date = pd.to_datetime(date, dayfirst=True)
+        else:
+            new_date = date
+
+    except TypeError:
         new_date = date
 
     return new_date
