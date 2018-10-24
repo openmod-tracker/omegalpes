@@ -20,9 +20,8 @@ class TimeUnit:
     """
 
     def __init__(self, start='01/01/2018', end=None, periods=None, dt=1):
-        start = pd.to_datetime(start, dayfirst=True)
-        if end is not None:
-            end = pd.to_datetime(end, dayfirst=True)
+        start = convert_european_format(start)
+        end = convert_european_format(end)
 
         self.DATES = pd.date_range(start=start, end=end, periods=periods,
                                    freq=str(dt) + 'H')
@@ -52,14 +51,16 @@ class TimeUnit:
         return self.DATES[index]
 
     def get_index_for_date(self, date='YYYY-MM-DD HH:MM:SS'):
+        date = convert_european_format(date)
+
         date_tstp = pd.Timestamp(date)
 
         return list(self.DATES).index(date_tstp)
 
     def get_index_for_date_range(self, starting_date='YYYY-MM-DD HH:MM:SS',
                                  end=None, periods=None):
+        starting_date = convert_european_format(starting_date)
         index_list = []
-
         for date in pd.date_range(start=starting_date, end=end, periods=periods,
                                   freq=str(self.DT) + 'H'):
             index_list.append(self.get_index_for_date(date))
@@ -71,3 +72,20 @@ class TimeUnit:
         end_date = self.get_date_for_index(-1)
         print(('You are studying the period from {0} to {1}'.format(start_date,
                                                                     end_date)))
+
+
+def convert_european_format(date):
+    """
+        Convert a date with an european format DD/MM/YYYY
+        into a datetime format YYYY-MM-DD or return
+
+    :param date: date in european format
+    :return: date in format datetime
+    """
+    # If date format begins with 'XX/XX' consider european date format
+    if date[2] == '/':
+        new_date = pd.to_datetime(date, dayfirst=True)
+    else:
+        new_date = date
+
+    return new_date
