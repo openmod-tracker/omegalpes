@@ -1,6 +1,11 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
+"""
+Unittests for the module elements.py, defining the quantity, constraint and
+objective classes
+"""
+
 import pytest
 import unittest
 from omegalpes.general.optimisation.elements import *
