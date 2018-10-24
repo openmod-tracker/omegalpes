@@ -31,11 +31,6 @@ Matplotlib 2.2.2
 Matplotlib is a Python 2D plotting library.
 https://matplotlib.org/
 
-Seaborn 0.8.1
--------------
-Seaborn helps to produce attractive and informative statistical graphics in Python.
-https://pypi.org/project/seaborn/
-
 Numpy 1.14.2
 ------------
 NumPy is the fundamental package needed for scientific computing with Python.
@@ -45,11 +40,3 @@ Pandas 0.22.0
 -------------
 pandas is a Python package providing fast, flexible, and expressive data structures designed to make working with “relational” or “labeled” data both easy and intuitive.
 https://pandas.pydata.org/pandas-docs/version/0.23.1/index.html
-
-Python_dateutil 2.7.3
----------------------
-Please install Python_dateutil version 2.7.3
-The dateutil module provides powerful extensions to the standard datetime module
-https://pypi.org/project/python-dateutil/2.7.0/
-
-
