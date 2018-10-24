@@ -45,9 +45,6 @@ class TimeUnit:
         return all_days
 
     def get_date_for_index(self, index):
-        if not isinstance(index, (int, float)):
-            raise TypeError("You should enter an single index in order "
-                            "to get the associated date.")
         if isinstance(index, int):
             if index < self.LEN:
                 return self.DATES[index]
@@ -57,8 +54,6 @@ class TimeUnit:
         else:
             raise TypeError("You should enter an integer value for the index "
                             "in order to get the associated date.")
-
-        return self.DATES[index]
 
     def get_index_for_date(self, date='YYYY-MM-DD HH:MM:SS'):
         date = convert_european_format(date)
