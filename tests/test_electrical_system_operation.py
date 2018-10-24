@@ -1,0 +1,111 @@
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
+# __licence__ ==
+
+import unittest
+import os
+from examples.electrical_system_operation import main
+from omegalpes.general.optimisation.model import OptimisationModel
+from omegalpes.general.time import TimeUnit
+from omegalpes.energy.units.consumption_units import FixedConsumptionUnit
+from omegalpes.energy.units.production_units import VariableProductionUnit
+
+
+class TestElectricalSystemOperation(unittest.TestCase):
+    """ Unittests for the example electrical_system_operation.py """
+    def setUp(self):
+        # Hourly operating costs for the first production unit
+        self.work_path = os.getcwd()[:-5] + 'examples'
+        self.consumption_file = self.work_path + \
+                                "/data/building_consumption_day.txt"
+        self.operating_costs_a = [41.1, 41.295, 43.125, 51.96, 58.275, 62.955,
+                                  58.08, 57.705, 59.94, 52.8, 53.865, 46.545,
+                                  41.4, 39, 36.87, 36.6, 39.15, 43.71, 45.195,
+                                  47.04, 44.28, 39.975, 34.815, 28.38]
+        # Hourly operating costs for the second production unit
+        self.operating_costs_b = [58.82, 58.23, 51.95, 47.27, 45.49, 44.5, 44.5,
+                                  44.72, 44.22, 42.06, 45.7, 47.91, 49.57,
+                                  48.69, 46.91, 46.51, 46.52, 51.59, 59.07,
+                                  62.1, 56.26, 55, 56.02, 52]
+
+    def test_load_creation(self):
+        """ Check the name for the load creation """
+        self.assertIsInstance(self.consumption_file, str)
+
+        self.assertEqual(self.consumption_file,
+                         self.work_path + "/data/building_consumption_day.txt")
+
+    def test_return_first_model(self):
+        """ Check if the first value of return is an OptimisationModel """
+        model, _, _, _, _ = main(work_path=self.work_path,
+                                 op_cost_a=self.operating_costs_a,
+                                 op_cost_b=self.operating_costs_b,
+                                 consumption_file=self.consumption_file)
+
+        self.assertIsInstance(model, OptimisationModel)
+
+    def test_return_second_time(self):
+        """ Check if the second value of return is a TimeUnit """
+        _, time, _, _, _ = main(work_path=self.work_path,
+                                op_cost_a=self.operating_costs_a,
+                                op_cost_b=self.operating_costs_b,
+                                consumption_file=self.consumption_file)
+
+        self.assertIsInstance(time, TimeUnit)
+
+    def test_return_third_load(self):
+        """
+        Check if the third value of return is a FixedConsumptionUnit
+        Check  the result of the third value
+        """
+        _, _, fcu, _, _ = main(work_path=self.work_path,
+                               op_cost_a=self.operating_costs_a,
+                               op_cost_b=self.operating_costs_b,
+                               consumption_file=self.consumption_file)
+
+        self.assertIsInstance(fcu, FixedConsumptionUnit)
+
+        self.assertListEqual(getattr(fcu.p, 'value'), [162.0, 138.0, 91.0,
+                                                       171.0, 154.0, 94.0,
+                                                       155.0, 88.0, 161.0,
+                                                       148.0, 155.0, 93.0, 91.0,
+                                                       135.0, 94.0, 225.0, 96.0,
+                                                       97.0, 150.0, 182.0,
+                                                       195.0, 143.0, 198.0,
+                                                       137.0])
+
+    def test_return_fourth_fifth_production(self):
+        """
+        Check if the fourth and fifth values of return is a
+        VariableProductionUnit type
+        Check  the result of the fourth and fifth values
+        """
+        _, _, _, vpu, vpu2 = main(work_path=self.work_path,
+                                  op_cost_a=self.operating_costs_a,
+                                  op_cost_b=self.operating_costs_b,
+                                  consumption_file=self.consumption_file)
+
+        self.assertIsInstance(vpu, VariableProductionUnit)
+        self.assertIsInstance(vpu2, VariableProductionUnit)
+
+        self.assertDictEqual(getattr(vpu.p, 'value'), {0: 161.99999,
+                                                       1: 137.99999,
+                                                       2: 90.99999,
+                                                       3: 0.0, 4: 0.0, 5: 0.0,
+                                                       6: 0.0, 7: 0.0, 8: 0.0,
+                                                       9: 0.0, 10: 0.0,
+                                                       11: 93.0, 12: 90.99999,
+                                                       13: 134.99999, 14: 94.0,
+                                                       15: 225.0, 16: 96.0,
+                                                       17: 97.0, 18: 149.99999,
+                                                       19: 182.0, 20: 194.99999,
+                                                       21: 142.99999, 22: 198.0,
+                                                       23: 137.0})
+
+        self.assertDictEqual(getattr(vpu2.p, 'value'),
+                             {0: 1e-05, 1: 1e-05, 2: 1e-05, 3: 171.0, 4: 154.0,
+                              5: 94.0, 6: 155.0, 7: 88.0, 8: 161.0, 9: 148.0,
+                              10: 155.0, 11: 0.0, 12: 1e-05, 13: 1e-05, 14: 0.0,
+                              15: 0.0, 16: 0.0, 17: 0.0, 18: 1e-05, 19: 0.0,
+                              20: 1e-05, 21: 1e-05, 22: 0.0, 23: 0.0})

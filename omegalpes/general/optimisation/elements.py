@@ -2,6 +2,7 @@
 #  -*- coding: utf-8 -*-
 
 import numpy as np
+import datetime
 from pulp import LpContinuous
 
 """
@@ -14,7 +15,7 @@ from pulp import LpContinuous
 """
 
 
-class Quantity(object):
+class Quantity:
     """"
     **Description**
         Class that defines what is a quantity.
@@ -49,7 +50,7 @@ class Quantity(object):
     """
 
     def __init__(self, name="var0", opt=True, unit="s.u", vlen=None,
-                 value=None, ps={}, description="", vtype=LpContinuous,
+                 value=None, ps=None, description="", vtype=LpContinuous,
                  lb=None, ub=None, parent=None):
 
         self.name = name
@@ -70,13 +71,14 @@ class Quantity(object):
         self.ub = ub
         self.vtype = vtype
         self.value = {}
+        ps = ps or {}
 
         if not isinstance(vlen, int):
             raise TypeError('vlen should be of type int !')
 
         if isinstance(opt, bool):
 
-            if isinstance(value, float) or isinstance(value, int):
+            if isinstance(value, (int, float)):
                 self.opt = opt
                 if value:
                     self.opt = False
@@ -88,7 +90,9 @@ class Quantity(object):
 
             elif isinstance(value, list):
                 if value:
-                    self.opt = [False for i in range(vlen)]
+                    self.opt = []
+                    for i in range(vlen):
+                        self.opt.append(False)
                 if len(value) == vlen:
                     self.value = value
                 else:
@@ -107,7 +111,7 @@ class Quantity(object):
                     raise ValueError('value\'s size should be vlen')
 
             elif isinstance(value, dict):
-                self.opt = dict([(i, opt) for i in list(value.keys())])
+                self.opt = {i: opt for i in value.keys()}
                 self.value = value
                 passed_i = np.array(list(value.keys()))
 
@@ -138,8 +142,7 @@ class Quantity(object):
             else:
                 raise TypeError('Unknown type for argument \'value\'')
 
-        elif isinstance(opt, list) or isinstance(opt, dict) \
-                or isinstance(opt, np.ndarray):
+        elif isinstance(opt, (list, dict, np.ndarray)):
             raise Exception('Not implemented yet...')
 
         else:
@@ -152,21 +155,22 @@ class Quantity(object):
 
     def __repr__(self):
         if isinstance(self.opt, bool):
-            return '<OMEGALPES.general.optimisation.elements.Quantity : (' \
-                   'name:\'{0}\', ' \
-                   'opt:{1}, vlen:{1})> \n'.format(self.name, self.opt,
-                                                   self.vlen)
+            exp = '<OMEGALPES.general.optimisation.elements.Quantity : (' \
+                  'name:\'{0}\', opt:{1}, vlen:{1})> \n'.format(self.name,
+                                                                self.opt,
+                                                                self.vlen)
         else:
-            return '<OMEGALPES.general.optimisation.elements.Quantity : (' \
-                   'name:\'{0}\', ' \
-                   'opt[0]:{1}, vlen:{1})> \n'.format(self.name, self.opt[0],
-                                                      self.vlen)
+            exp = '<OMEGALPES.general.optimisation.elements.Quantity : (' \
+                  'name:\'{0}\', opt[0]:{1}, vlen:{1})> \n'.format(self.name,
+                                                                   self.opt[0],
+                                                                   self.vlen)
+        return exp
 
     def __float__(self):
         return float(self.value)
 
 
-class Constraint(object):
+class Constraint:
     """
     **Description**
         Class that defines a constraint object
@@ -265,7 +269,67 @@ class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
                                    parent=parent)
 
 
-class Objective(object):
+class HourlyDynamicConstraint(DynamicConstraint):
+    """
+    ** Description **
+        Class that defines an dynamic contraint for a time range
+
+        Ex : Constraint applying between 7am and 10pm
+
+        ex_cst = HourlyDynamicConstraint(exp_t, time, init_h=7, final_h=22,
+                                         name='ex_cst')
+
+    **Attributes**
+        - name (str) : name of the constraint
+        - exp_t (str) : expression of the constraint
+        - init_h (int) : hour of beginning of the constraint [0-23]
+        - final_h (int) : hour of end of the constraint [1-24]
+        - description (str) : description of the constraint
+        - active (bool) : defines if the constraint is active or not
+        - parent (Unit) : parent of the constraint
+    """
+
+    def __init__(self, exp_t, time, init_h: int = 0, final_h: int = 24,
+                 name='HDCST0', description='hourly dynamic constraint',
+                 active=True, parent=None):
+
+        if init_h > final_h:
+            raise ValueError('final_h {0} should be greater than init_h '
+                             '{1}'.format(final_h, init_h))
+        if final_h > 24:
+            raise ValueError('final_h {} should be lower than '
+                             '24'.format(final_h))
+
+        index_list = []  # Initialize the list of index
+
+        # For all days in the time periods, select the hour range
+        for day in time.get_days:
+            starting_date = datetime.datetime(year=day.year, month=day.month,
+                                              day=day.day, hour=init_h)
+
+            if final_h == 24:
+                end = day + datetime.timedelta(days=1)
+
+            else:
+                end = datetime.datetime(year=day.year, month=day.month,
+                                        day=day.day, hour=final_h)
+
+            try:
+                index_date = time.get_index_for_date_range(
+                    starting_date=starting_date, end=end)
+                index_list += index_date
+
+            except ValueError:
+                pass  # Exception when no values for the last day for instance
+
+        t_range = 'for t in {}'.format(index_list)
+
+        DynamicConstraint.__init__(self, exp_t, t_range=t_range, name=name,
+                                   description=description, active=active,
+                                   parent=parent)
+
+
+class Objective:
     """
      **Description**
         Class that defines an optimisation objective
