@@ -1,7 +1,6 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
-import numpy as np
 import datetime
 from pulp import LpContinuous
 
@@ -101,16 +100,6 @@ class Quantity:
                         'value\'s size ({0}) should be vlen ({1})'.format(
                             len(value), vlen))
 
-            elif isinstance(value, np.ndarray):
-                if opt:
-                    self.opt = np.ones(value.shape, dtype=bool)
-                else:
-                    self.opt = np.zeros(value.shape, dtype=bool)
-                if len(value) == vlen:
-                    self.value = value
-                else:
-                    raise ValueError('value\'s size should be vlen')
-
             elif isinstance(value, dict):
                 self.opt = {i: opt for i in value.keys()}
                 self.value = value
@@ -143,7 +132,7 @@ class Quantity:
             else:
                 raise TypeError('Unknown type for argument \'value\'')
 
-        elif isinstance(opt, (list, dict, np.ndarray)):
+        elif isinstance(opt, (list, dict)):
             raise Exception('Not implemented yet...')
 
         else:
