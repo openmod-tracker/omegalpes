@@ -38,7 +38,7 @@ class Quantity:
                 * True: this is an optimization variable
                 * False: this is a constant
 
-        - value (float, list, numpy.array, dict) : value (unused if opt=True)
+        - value (float, list, dict) : value (unused if opt=True)
 
         - ub, lb : upper and lower bounds
 
@@ -82,11 +82,12 @@ class Quantity:
                 self.opt = opt
                 if value:
                     self.opt = False
-                self.value = value
-                if vlen >= 2:
+                if vlen <= 1:
+                    self.value = value
+                else:
                     raise ValueError(
-                        'value\'s size should be vlen, but it is actually a '
-                        'float')
+                        'value\'s size is given as vlen = {0}, but the value '
+                        'is actually a {1}'.format(vlen, type(value)))
 
             elif isinstance(value, list):
                 if value:
