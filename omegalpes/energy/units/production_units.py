@@ -406,6 +406,51 @@ class VariableProductionUnit(ProductionUnit):
                                 energy_type=energy_type, owner=owner)
 
 
+class SquareProductionUnit(VariableProductionUnit):
+    """
+    **Description**
+
+        Production unit with a fixed value and fixed duration.
+            >> Only the time of beginning can be modified
+            >> Operation can be mandatory or not
+
+    **Attributs**
+
+        * p : instantaneous power production (kW)
+        * duration : duration of the power delivery (hours)
+        * mandatory : indicates if the power delivery is mandatory or not
+        * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * owner : stakeholder how owns the production unit
+
+    """
+
+    def __init__(self, time, name, p, duration, mandatory=True, CO2_out=None,
+                 starting_cost=None, operating_cost=None, energy_type=None,
+                 owner=None):
+        duration /= time.DT
+        if duration < 1:
+            raise ValueError('The duration of operation of the '
+                             'SquareProductionUnit should be longer than the '
+                             'time step.')
+        VariableProductionUnit.__init__(self, time=time, name=name,
+                                        pmin=p, pmax=p, CO2_out=CO2_out,
+                                        starting_cost=starting_cost,
+                                        operating_cost=operating_cost,
+                                        min_time_on=duration,
+                                        min_time_off=None,
+                                        max_ramp_up=None,
+                                        max_ramp_down=None,
+                                        energy_type=energy_type,
+                                        owner=owner)
+        if mandatory:
+            self.duration = Constraint(exp='lpSum({0}_u[t] for t in time.I) '
+                                           '== {1}'.format(self.name, duration),
+                                       name='duration', parent=self)
+        else:
+            self.duration = Constraint(exp='lpSum({0}_u[t] for t in time.I) '
+                                           '<= {1}'.format(self.name, duration),
+                                       name='duration', parent=self)
+
 class ShiftableProductionUnit(VariableProductionUnit):
     """
     **Description**
