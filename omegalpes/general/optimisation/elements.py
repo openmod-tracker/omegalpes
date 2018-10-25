@@ -101,8 +101,8 @@ class Quantity:
                             len(value), vlen))
 
             elif isinstance(value, dict):
-                if isinstance((list(value.values())[i]
-                               for i in range(0, len(value))), float or int):
+                if any(isinstance(n, int or float) for n in (list(
+                        value.values()))):
                     # At least one value of the dict is specified
                     self.opt = {}
                     self.opt.update({i: False for i in list(value.keys())})
@@ -112,6 +112,7 @@ class Quantity:
                 else:
                     self.opt = {}
                     self.opt.update({i: opt for i in list(value.keys())})
+
                 if len(value) == vlen:
                     self.value = value
                 else:
@@ -123,10 +124,15 @@ class Quantity:
                 if not opt:
                     raise Exception('If the Quantity.opt == False, '
                                     'Quantity.value cannot be None. '
-                                    'Value is required !')
+                                    'Value is required, or opt must be set '
+                                    'to True !')
+                elif vlen >= 2:
+                    self.opt = {i: opt for i in range(vlen)}
+                    self.value = {i: 0 for i in range(vlen)}
 
                 else:
                     self.opt = opt
+                    self.value = 0
 
             else:
                 raise TypeError('Unknown type for argument \'value\'')
@@ -157,9 +163,9 @@ class Quantity:
         elif isinstance(self.opt, dict):
             exp = '<OMEGALPES.general.optimisation.elements.Quantity : (' \
                   'name:\'{0}\', opt:{1}, vlen:{2})> \n'.format(self.name,
-                                                            list(
-                                                            self.opt.values()),
-                                                            self.vlen)
+                                                                list(
+                                                                    self.opt.values()),
+                                                                self.vlen)
         return exp
 
     def __float__(self):
