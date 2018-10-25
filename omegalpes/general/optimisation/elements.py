@@ -101,9 +101,17 @@ class Quantity:
                             len(value), vlen))
 
             elif isinstance(value, dict):
-                if value:
+                if isinstance((list(value.values())[i]
+                               for i in range(0, len(value))), float or int):
+                    # At least one value of the dict is specified
                     self.opt = {}
                     self.opt.update({i: False for i in list(value.keys())})
+                    print('At least one value is specified in the dict '
+                          'value : the opt parameter is set as a dict of '
+                          'False with the value keys')
+                else:
+                    self.opt = {}
+                    self.opt.update({i: opt for i in list(value.keys())})
                 if len(value) == vlen:
                     self.value = value
                 else:
