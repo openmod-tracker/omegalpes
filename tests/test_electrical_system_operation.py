@@ -14,6 +14,7 @@ from omegalpes.energy.units.production_units import VariableProductionUnit
 
 class TestElectricalSystemOperation(unittest.TestCase):
     """ Unittests for the example electrical_system_operation.py """
+
     def setUp(self):
         # Hourly operating costs for the first production unit
         self.work_path = os.getcwd()[:-5] + 'examples'
@@ -89,6 +90,15 @@ class TestElectricalSystemOperation(unittest.TestCase):
         self.assertIsInstance(vpu, VariableProductionUnit)
         self.assertIsInstance(vpu2, VariableProductionUnit)
 
+    def test_power_calculation_variable_production(self):
+        """
+            Check the power calculated for the variable production unit
+            """
+        _, _, _, vpu, _ = main(work_path=self.work_path,
+                               op_cost_a=self.operating_costs_a,
+                               op_cost_b=self.operating_costs_b,
+                               consumption_file=self.consumption_file)
+
         self.assertDictEqual(getattr(vpu.p, 'value'), {0: 161.99999,
                                                        1: 137.99999,
                                                        2: 90.99999,
@@ -103,9 +113,31 @@ class TestElectricalSystemOperation(unittest.TestCase):
                                                        21: 142.99999, 22: 198.0,
                                                        23: 137.0})
 
-        self.assertDictEqual(getattr(vpu2.p, 'value'),
-                             {0: 1e-05, 1: 1e-05, 2: 1e-05, 3: 171.0, 4: 154.0,
-                              5: 94.0, 6: 155.0, 7: 88.0, 8: 161.0, 9: 148.0,
-                              10: 155.0, 11: 0.0, 12: 1e-05, 13: 1e-05, 14: 0.0,
-                              15: 0.0, 16: 0.0, 17: 0.0, 18: 1e-05, 19: 0.0,
-                              20: 1e-05, 21: 1e-05, 22: 0.0, 23: 0.0})
+    def test_total_energy_calculation_variable_production(self):
+        """
+            Check the operating cost calculated for the variable production unit
+        """
+        _, _, _, vpu, _ = main(work_path=self.work_path,
+                               op_cost_a=self.operating_costs_a,
+                               op_cost_b=self.operating_costs_b,
+                               consumption_file=self.consumption_file)
+
+        self.assertAlmostEqual(getattr(vpu.e_tot, 'value'), 2226.9999)
+
+    def test_operating_cost_calculation_variable_production(self):
+        """
+            Check the operating cost calculated for the variable production unit
+            """
+        _, _, _, vpu, _ = main(work_path=self.work_path,
+                               op_cost_a=self.operating_costs_a,
+                               op_cost_b=self.operating_costs_b,
+                               consumption_file=self.consumption_file)
+
+        self.assertDictEqual(getattr(vpu.operating_cost, 'value'),
+                             {0: 6658.1996, 1: 5698.7096, 2: 3924.3746,
+                              3: 0.0, 4: 0.0, 5: 0.0, 6: 0.0, 7: 0.0,
+                              8: 0.0, 9: 0.0, 10: 0.0, 11: 4328.685,
+                              12: 3767.3996, 13: 5264.9996, 14: 3465.78,
+                              15: 8235.0, 16: 3758.4, 17: 4239.87,
+                              18: 6779.2495, 19: 8561.28, 20: 8634.5996,
+                              21: 5716.4246, 22: 6893.37, 23: 3888.06})
