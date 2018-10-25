@@ -121,19 +121,12 @@ class Quantity:
 
             elif value is None:
                 if not opt:
-                    print(
-                        'Warning If the Quantity.opt == False, Quantity.value '
-                        'could not be '
-                        'None. Value is required !')
+                    raise Exception('If the Quantity.opt == False, '
+                                    'Quantity.value cannot be None. '
+                                    'Value is required !')
 
-                if vlen >= 2:
-                    self.opt = {i: opt for i in range(vlen)}
-                    self.value = {i: 0 for i in range(vlen)}
-                    self.value.update(ps)
-                    self.opt.update({i: False for i in list(ps.keys())})
                 else:
                     self.opt = opt
-                    self.value = 0
 
             else:
                 raise TypeError('Unknown type for argument \'value\'')
