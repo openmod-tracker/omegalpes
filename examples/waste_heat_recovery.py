@@ -23,6 +23,7 @@
 """
 
 from pulp import LpStatus
+import os
 from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, \
     VariableConsumptionUnit
@@ -36,7 +37,7 @@ from omegalpes.general.plots import plot_quantity, plt, \
     plot_node_energetic_flows
 
 
-def main(elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
+def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
          pd_min=1000, e_max=20000, cop_hp=3, pmax_elec_hp=1000,
          storage_soc_0=0.2):
 
@@ -48,8 +49,9 @@ def main(elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
     time = TimeUnit(periods=24 * 7, dt=1)
 
     # Importing time-dependent data from files
-    indus_cons_file = open("data/indus_cons_week.txt", "r")
-    heat_load_file = open("data/District_heat_load_consumption.txt", "r")
+    indus_cons_file = open(work_path + "/data/indus_cons_week.txt", "r")
+    heat_load_file = open(work_path +
+                           "/data/District_heat_load_consumption.txt", "r")
 
     # Creating the electro-intensive industry unit
     indus_cons = [c for c in map(float, indus_cons_file)]
@@ -103,7 +105,8 @@ def main(elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
     # Adding all nodes (and connected units) to the optimization model
     model.add_nodes(heat_node_bef_valve, heat_node_aft_valve, heat_node_aft_hp)
 
-    model.writeLP('optim_models\waste_e_recovery.lp')   # Writing into lp file
+    model.writeLP(work_path + r'\optim_models\waste_e_recovery.lp')
+    # Writing into lp file
     model.solve_and_update()  # Running optimization and update values
 
     return model, time, indus, district_heat_load, heat_pump, \
@@ -182,7 +185,7 @@ def print_results():
 
 if __name__ == "__main__":
     # *** OPTIMIZATION PARAMETERS *** #
-
+    WORK_PATH = os.getcwd()
     # --- Electricity-to-Heat conversion ---
     # 90% of the electrical consumption is converted into heat
     ELEC_TO_HEAT_RATIO = 0.9
@@ -205,7 +208,8 @@ if __name__ == "__main__":
     # *** RUN MAIN ***
     MODEL, TIME, INDUS, DISTRICT_HEAT_LOAD, HEAT_PUMP, HEAT_PRODUCTION, \
     DISSIPATION, THERMAL_STORAGE, HEAT_NODE_BEF_VALVE, HEAT_NODE_AFT_VALVE, \
-    HEAT_NODE_AFT_HP= main(elec2heat_ratio=ELEC_TO_HEAT_RATIO,
+    HEAT_NODE_AFT_HP= main(
+        work_path=WORK_PATH, elec2heat_ratio=ELEC_TO_HEAT_RATIO,
                               pc_max=PC_MAX_STORAGE,
          pd_max=PD_MAX_STORAGE, pc_min=PC_MIN_STORAGE,
          pd_min=PD_MIN_STORAGE, e_max=CAPA_STORAGE, cop_hp=COP,
