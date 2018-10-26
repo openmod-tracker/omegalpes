@@ -33,8 +33,7 @@ from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
 from omegalpes.general.time import TimeUnit
-from omegalpes.general.plots import plot_quantity, plt, \
-    plot_node_energetic_flows
+from omegalpes.general.plots import plt, plot_node_energetic_flows
 
 
 def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
