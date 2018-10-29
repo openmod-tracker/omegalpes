@@ -10,8 +10,13 @@
  It includes :
     - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit,
       its power flow direction is always 'in'.
+        3 Objectives are also available :
+            * minimize consumption, maximize consumption and minimize
+            consumption costs.
+
     - FixedConsumptionUnit :  consumption with a fixed load profile. It
       inherits from ConsumptionUnit.
+
     - VariableConsumptionUnit : consumption unit allowing for a variation of
       power between pmin et pmax. It inherits from ConsumptionUnit.
 
@@ -33,6 +38,7 @@ class ConsumptionUnit(EnergyUnit):
         * pmax : maximal instantaneous power demand (kW)
         * pmin : minimal instantaneous power demand (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * consumption_cost : cost associated to the energy consumption
         * owner : stakeholder how owns the consumption unit
     """
 
@@ -124,8 +130,9 @@ class FixedConsumptionUnit(ConsumptionUnit):
 
     **Attributes**
 
-        * p : instantaneous power demand known by advance (kW)
+        * p : instantaneous power demand known in advance (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * consumption_cost : cost associated to the energy consumption
         * owner : stakeholder how owns the consumption unit
 
     """
@@ -152,6 +159,7 @@ class VariableConsumptionUnit(ConsumptionUnit):
         * pmax : maximal instantaneous power demand (kW)
         * pmin : minimal instantaneous power demand (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * consumption_cost : cost associated to the energy consumption
         * owner : stakeholder how owns the consumption unit
 
     """
