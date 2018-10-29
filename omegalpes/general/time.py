@@ -9,7 +9,7 @@ class TimeUnit:
     """
     **Description**
 
-        Class defining the time units.
+        Class defining the studied time period.
 
     **Attributes**
         - DATES : dated list of simulation steps
@@ -20,6 +20,14 @@ class TimeUnit:
     """
 
     def __init__(self, start='01/01/2018', end=None, periods=None, dt=1):
+        """
+        :param start: start of the studied time period. European or DateTime
+        format
+        :param end: end of the studied time period. European or DateTime format
+        :param periods: number of time step between the start and the end of
+        the studied time period
+        :param dt: timestep size, 1 being 1 hour. i.e. 1/6 will be 10 minutes.
+        """
         start = convert_european_format(start)
         end = convert_european_format(end)
 
@@ -33,6 +41,11 @@ class TimeUnit:
 
     @property
     def get_days(self):
+        """
+        Getting days for the studied period
+
+        :return all_days: list of days of the studied period
+        """
         all_days = []  # Initialize the list of days
 
         for date in self.DATES:
@@ -44,6 +57,12 @@ class TimeUnit:
         return all_days
 
     def get_date_for_index(self, index):
+        """
+        Getting a date for a given index
+
+        :param index: int value for the index of the wanted dated, between 0
+        and LEN (it must be in the studied period)
+        """
         if isinstance(index, int):
             if index < self.LEN:
                 return self.DATES[index]
@@ -55,6 +74,13 @@ class TimeUnit:
                             "in order to get the associated date.")
 
     def get_index_for_date(self, date='YYYY-MM-DD HH:MM:SS'):
+        """
+        Getting the index associated with a date
+
+        :param date: date the index of is wanted. Format YYYY-MM-DD
+        HH:MM:SS, must be within the studied period and consistent with the
+        timestep value
+        """
         date = convert_european_format(date)
 
         date_tstp = pd.Timestamp(date)
@@ -63,6 +89,15 @@ class TimeUnit:
 
     def get_index_for_date_range(self, starting_date='YYYY-MM-DD HH:MM:SS',
                                  end=None, periods=None):
+        """
+        Getting a list of index for a date range
+
+        :param starting_date: starting date of the wanted index
+        :param end: ending date of the wanted index
+        :param periods: number of periods from the starting_date of the
+        wanted index
+        :return index_list: list of indexes for the given dates
+        """
         starting_date = convert_european_format(starting_date)
         index_list = []
         for date in pd.date_range(start=starting_date, end=end, periods=periods,
@@ -80,7 +115,7 @@ class TimeUnit:
 
 def convert_european_format(date):
     """
-        Convert a date with an european format DD/MM/YYYY
+        Converting a date with an european format DD/MM/YYYY
         into a datetime format YYYY-MM-DD or return
 
     :param date: date in european format
