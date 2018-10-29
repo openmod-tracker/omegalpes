@@ -208,7 +208,7 @@ class StorageUnit(EnergyUnit):
 
         min_capacity = Objective(name='min_capacity',
                                  exp='{0}_capacity'.format(self.name),
-                                 coef=coef,
+                                 weight=coef,
                                  parent=self)
 
         setattr(self, 'def_capacity', def_capacity)
