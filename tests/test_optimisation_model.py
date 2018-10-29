@@ -499,8 +499,8 @@ class TestAddObjectives(unittest.TestCase):
         """ Check that all objective are added to the model with their
         weights taken into account to create the optimisation expression """
 
-        obj_1 = Objective(exp='2.50 * x', coef=3, parent=self.unit)
-        obj_2 = Objective(exp='3 * x - 5', coef=2, parent=self.unit)
+        obj_1 = Objective(exp='2.50 * x', weight=3, parent=self.unit)
+        obj_2 = Objective(exp='3 * x - 5', weight=2, parent=self.unit)
 
         self.model._add_quantity(q_name='x', q_val=0, q_type=LpContinuous,
                                  q_lb=None, q_ub=None, q_opt=True,

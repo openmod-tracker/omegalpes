@@ -356,12 +356,12 @@ class TestObjective(unittest.TestCase):
     """Checking the attributes of Objective are properly set"""
     def test_objective(self):
         obj = Objective(exp='e', name='OBJ0', description='Test objective',
-                        active=True, coef=1, unit='s.u.', parent=None)
+                        active=True, weight=1, unit='s.u.', parent=None)
         self.assertEqual(obj.name, 'OBJ0')
         self.assertEqual(obj.exp, 'e')
         self.assertEqual(obj.description, 'Test objective')
         self.assertEqual(obj.active, True)
-        self.assertEqual(obj.coef, 1)
+        self.assertEqual(obj.weight, 1)
         self.assertIsNone(obj.parent)
         self.assertEqual(obj.unit, 's.u.')
 

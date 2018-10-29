@@ -297,7 +297,7 @@ class ProductionUnit(EnergyUnit):
         self.min_start_cost = Objective(name='min_start_cost',
                                         exp='lpSum({0}_starting_cost[t] for t '
                                             'in time.I)'
-                                        .format(self.name), coef=coef,
+                                        .format(self.name), weight=coef,
                                         parent=self)
 
     def minimize_operating_cost(self, coef=1):
@@ -308,7 +308,7 @@ class ProductionUnit(EnergyUnit):
         self.min_operating_cost = Objective(name='min_operating_cost',
                                             exp='lpSum({0}_operating_cost[t] '
                                                 'for t in time.I)'
-                                            .format(self.name), coef=coef,
+                                            .format(self.name), weight=coef,
                                             parent=self)
 
     def minimize_costs(self, coef=1):
@@ -329,7 +329,7 @@ class ProductionUnit(EnergyUnit):
         """
         self.min_production = Objective(name='min_production',
                                         exp='lpSum({0}_p[t] for t in time.I)'
-                                        .format(self.name), coef=coef,
+                                        .format(self.name), weight=coef,
                                         parent=self)
 
     def minimize_time_of_use(self, coef=1):
@@ -339,7 +339,7 @@ class ProductionUnit(EnergyUnit):
         """
         self.min_time_of_use = Objective(name='min_time_of_use',
                                          exp='lpSum({0}_u[t] for t in time.I)'
-                                         .format(self.name), coef=coef,
+                                         .format(self.name), weight=coef,
                                          parent=self)
 
 
