@@ -195,11 +195,11 @@ class StorageUnit(EnergyUnit):
                 t_range='for t in time.I[:-{}'.format(delta_t), parent=self)
 
     # OBJECTIVES
-    def minimize_capacity(self, coef=1):
+    def minimize_capacity(self, weight=1):
 
         """
 
-        :param coef: Weight coefficient for the objective
+        :param weight: Weight coefficient for the objective
         """
         def_capacity = DynamicConstraint(exp_t='{0}_e[t] <= {0}_capacity'
                                          .format(self.name),
@@ -208,7 +208,7 @@ class StorageUnit(EnergyUnit):
 
         min_capacity = Objective(name='min_capacity',
                                  exp='{0}_capacity'.format(self.name),
-                                 weight=coef,
+                                 weight=weight,
                                  parent=self)
 
         setattr(self, 'def_capacity', def_capacity)
