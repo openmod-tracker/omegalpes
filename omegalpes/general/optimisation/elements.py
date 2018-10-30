@@ -5,7 +5,7 @@ import datetime
 from pulp import LpContinuous
 
 """
-    This module includes the optimization elements (decision variables,
+    This module includes the optimization elements (quantities,
     constraints and objectives) formulated in LP or MILP :
 
         - Quantity : related to the decision variable or parameter
@@ -17,7 +17,8 @@ from pulp import LpContinuous
 class Quantity:
     """"
     **Description**
-        Class that defines what is a quantity.
+        Class that defines what is a quantity. A quantity can wether be a
+        decision variable or a parameter, depending on the opt parameter
 
     **Attributes**
         - name (str) : the name of the quantity
@@ -35,7 +36,7 @@ class Quantity:
 
         - opt (binary) :
                 * True: this is an optimization variable
-                * False: this is a constant
+                * False: this is a constant - a parameter
 
         - value (float, list, dict) : value (unused if opt=True)
 
@@ -44,13 +45,26 @@ class Quantity:
         - parent (Unit) : the quantity belongs to this unit
 
     .. note::
-        Make sure that all the modifications on Quantities are made before
+        Make sure that all the modifications on Quantity are made before
         adding the unit to the Model
     """
 
     def __init__(self, name="var0", opt=True, unit="s.u", vlen=None,
-                 value=None, ps=None, description="", vtype=LpContinuous,
+                 value=None, description="", vtype=LpContinuous,
                  lb=None, ub=None, parent=None):
+        """
+
+        :param name: (str) name of the quantity
+        :param opt: (binary) optimisation parameter
+        :param unit: (str) unit of the quantity
+        :param vlen: (int) size of the quantity value
+        :param value: (float, list or dict) value of the quantity
+        :param description: (str) description of the quantity
+        :param vtype: (type) the variable type according to PuLP
+        :param lb: (float or int) : lower bound of the value of the quantity
+        :param ub: (float or int) : upper bound of the value of the quantity
+        :param parent: (Unit) parent unit
+        """
 
         self.name = name
         if vlen is None:
@@ -60,8 +74,7 @@ class Quantity:
                 vlen = 1
 
         if parent is None:
-            print(
-                ('Warning : Parent argument of {0} is None'.format(self.name)))
+            print('Warning : Parent argument of {0} is None'.format(self.name))
 
         self.vlen = vlen
         self.description = description
@@ -70,41 +83,50 @@ class Quantity:
         self.ub = ub
         self.vtype = vtype
         self.value = {}
-        ps = ps or {}
 
         if not isinstance(vlen, int):
             raise TypeError('vlen should be of type int !')
 
         if isinstance(opt, bool):
-
+            # The optimisation parameter is a boolean
             if isinstance(value, (int, float)):
+                # The value is an int or a float
                 self.opt = opt
                 if value:
+                    # If the value is not None, the opt parameter should be
+                    # False
                     self.opt = False
                 if vlen <= 1:
                     self.value = value
                 else:
+                    # vlen should be 1 for ints and floats values
                     raise ValueError(
                         'value\'s size is given as vlen = {0}, but the value '
                         'is actually a {1}'.format(vlen, type(value)))
 
             elif isinstance(value, list):
+                # The value is a list
                 if value:
+                    # If value is not None, the opt parameter is a list of
+                    # False
                     self.opt = []
                     for i in range(vlen):
                         self.opt.append(False)
                 if len(value) == vlen:
                     self.value = value
                 else:
+                    # vlen should be the list length
                     raise ValueError(
                         'value\'s size ({0}) should be vlen ({1})'.format(
                             len(value), vlen))
 
             elif isinstance(value, dict):
+                # The value is a dict
                 if any(isinstance(n, int or float) for n in (list(
                         value.values()))):
                     # At least one value of the dict is specified
                     self.opt = {}
+                    # The opt parameter is a dict of False
                     self.opt.update({i: False for i in list(value.keys())})
                     print('At least one value is specified in the dict '
                           'value : the opt parameter is set as a dict of '
@@ -116,17 +138,23 @@ class Quantity:
                 if len(value) == vlen:
                     self.value = value
                 else:
+                    # vlen should be the dict value size
                     raise ValueError(
                         'value\'s size ({0}) should be vlen ({1})'.format(
                             len(value), vlen))
 
             elif value is None:
                 if not opt:
+                    # The quantity should have a specified value if
+                    # opt=False OR opt should be set to True if the Quantity
+                    #  is a decision variable
                     raise Exception('If the Quantity.opt == False, '
                                     'Quantity.value cannot be None. '
                                     'Value is required, or opt must be set '
                                     'to True !')
                 elif vlen >= 2:
+                    # if opt=True, the value is given the default value 0,
+                    # or a list of 0 if vlen>=2
                     self.opt = {i: opt for i in range(vlen)}
                     self.value = {i: 0 for i in range(vlen)}
 
@@ -135,20 +163,25 @@ class Quantity:
                     self.value = 0
 
             else:
+                # Value should be either an int, a float, a list, a dict or
+                # None
                 raise TypeError('Unknown type for argument \'value\'')
 
         elif isinstance(opt, (list, dict)):
             raise Exception('Not implemented yet...')
 
         else:
+            # opt should be a boolean, a list or a dict
             raise TypeError('Unknown type for argument \'opt\'')
 
         self.parent = parent
 
     def __str__(self):
+        # String special method
         return str(self.value)
 
     def __repr__(self):
+        # Repr special method
         if isinstance(self.opt, bool):
             exp = '<OMEGALPES.general.optimisation.elements.Quantity : (' \
                   'name:\'{0}\', opt:{1}, vlen:{1})> \n'.format(self.name,
@@ -169,6 +202,8 @@ class Quantity:
         return exp
 
     def __float__(self):
+        # Special method float (only works for int and float values,
+        # not list and dict ones)
         return float(self.value)
 
 
@@ -194,6 +229,14 @@ class Constraint:
 
     def __init__(self, exp, name='CST0', description='', active=True,
                  parent=None):
+        """
+
+        :param exp: (str) expression of the constraint
+        :param name: (str) name of the constraint
+        :param description: (str) description of the constrain
+        :param active: (bool) is the constraint active or not
+        :param parent: (Unit) parent unit
+        """
         self.name = name
         self.description = description
         self.exp = exp
@@ -205,21 +248,22 @@ class DynamicConstraint(Constraint):
     """
     ** Description **
         Defining a constraint depending on the time.
-            - NB : Mandatory for PuLP
+        NB : Mandatory for PuLP
     """
 
     def __init__(self, exp_t, t_range='for t in time.I', name='DCST0',
                  description='dynamic constraint', active=True, parent=None):
         """
 
-        :param exp_t: constraint expression time-dependant (str)
-        :param t_range: time range defining when the constraint is set (str)
-        :param name: name of the constraint (str)
-        :param description: description of the constraint (str)
-        :param active: is the constraint activated or deactivated (bool)
+        :param exp_t (str): constraint expression time-dependant
+        :param t_range (str): time range defining when the constraint is set
+        :param name (str): name of the constraint
+        :param description (str): description of the constraint
+        :param active (bool): is the constraint activated or deactivated
         :param parent: unit containing the constraint
         """
         if t_range[0] == ' ':
+            # If the t_range starts with an empty space, it is deleted
             t_range = t_range[1:]
         exp = exp_t + ' ' + t_range
 
@@ -302,7 +346,7 @@ class HourlyDynamicConstraint(DynamicConstraint):
             raise ValueError('final_h {} should be lower than '
                              '24'.format(final_h))
 
-        index_list = []  # Initialize the list of index
+        index_list = []  # Initializing the list of index
 
         # For all days in the time periods, select the hour range
         for day in time.get_days:
