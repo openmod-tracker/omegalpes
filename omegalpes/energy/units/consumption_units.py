@@ -87,33 +87,33 @@ class ConsumptionUnit(EnergyUnit):
         return calc_consumption_cost
 
     # OBJECTIVES#
-    def minimize_consumption(self, coef=1):
+    def minimize_consumption(self, weight=1):
         """
-        :param coef: Weight coefficient for the objective
+        :param weight: Weight coefficient for the objective
         """
         self.min_consumption = Objective(name='min_consumption',
                                          exp='lpSum({0}_p[t] for t in time.I)'
-                                         .format(self.name), coef=coef,
+                                         .format(self.name), weight=weight,
                                          parent=self)
 
-    def maximize_consumption(self, coef=1):
+    def maximize_consumption(self, weight=1):
         """
-        :param coef: Weight coefficient for the objective
+        :param weight: Weight coefficient for the objective
         """
         self.max_consumption = Objective(name='max_consumption',
                                          exp='-lpSum({0}_p[t] for t in time.I)'
-                                         .format(self.name), coef=coef,
+                                         .format(self.name), weight=weight,
                                          parent=self)
 
-    def minimize_consumption_cost(self, coef=1):
+    def minimize_consumption_cost(self, weight=1):
         """
 
-        :param coef: Weight coefficient for the objective
+        :param weight: Weight coefficient for the objective
         """
         self.min_consumption_cost = Objective(
             exp='lpSum({}_consumption_cost[t] for t in '
                 'time.I)'.format(self.name),
-            name='min_consumption_cost', coef=coef, parent=self)
+            name='min_consumption_cost', weight=weight, parent=self)
 
 
 class FixedConsumptionUnit(ConsumptionUnit):

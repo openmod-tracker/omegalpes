@@ -9,7 +9,7 @@ class Unit:
     **Description**
             Unit class is used as an "abstract class", i.e. it defines some
             general attributes and methods but doesn't contain variable,
-            constraint nor objective. In the OMEGALPES package, all the
+            constraint nor objective. In the OMEGAlpes package, all the
             subsystem models are represented by a unit. A model is then
             generated adding Unit to it.
             Variable, objective and constraints declarations are usually done
@@ -20,11 +20,12 @@ class Unit:
             - description
 
         **Methods**
-            - get_name
+            - __str__: defines the
+            - __repr__: defines the unit with its name
 
         .. note::
             The Unit class shouldn't be instantiated in a python script,
-            except if  you want to create your own model from the beginning.
+            except if you want to create your own model from the beginning.
             In this case, one should consider creating a new class
             NewModel(Unit).
     """
@@ -39,14 +40,18 @@ class Unit:
         print(("Creating the {0}.".format(name)))
 
     def __str__(self):
+        """"
+        Add in the expression of the unit the variables, constraints and
+        objectives
+        :return: string
+        """
         import numpy
         var = {}
         cst = {}
         cstr = {}
         obj = {}
-        exp = '<OMEGALPES.general.units.Unit: \nname: {0} \ndescription: {' \
-              '1}\n' \
-            .format(self.name, self.description)
+        exp = '<OMEGALPES.general.units.Unit: \nname: {0} \ndescription: {1}' \
+              '\n'.format(self.name, self.description)
         for u_key in list(self.__dict__.keys()):
             key: (Quantity, Constraint, Objective) = getattr(self, u_key)
             if isinstance(key, Quantity):
@@ -57,11 +62,6 @@ class Unit:
                         cst[u_key] = key
                 elif isinstance(key.opt, dict):
                     if numpy.array(list(key.opt.values())).all():
-                        var[u_key] = key
-                    else:
-                        cst[u_key] = key
-                elif isinstance(key.opt, numpy.ndarray):
-                    if key.opt.all():
                         var[u_key] = key
                     else:
                         cst[u_key] = key
@@ -89,8 +89,9 @@ class Unit:
         return exp
 
     def __repr__(self):
+        """
+        Return the description of the unit considering the name
+        :return: string
+        """
         return "<OMEGALPES.general.optimisation.units.Unit: name:\'{0}\'>" \
             .format(self.name)
-
-    def _setattr(self, attr_name, attr_val):
-        self.__setattr__(attr_name, attr_val)

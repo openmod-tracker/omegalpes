@@ -1,7 +1,6 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
-import numpy as np
 import datetime
 from pulp import LpContinuous
 
@@ -38,7 +37,7 @@ class Quantity:
                 * True: this is an optimization variable
                 * False: this is a constant
 
-        - value (float, list, numpy.array, dict) : value (unused if opt=True)
+        - value (float, list, dict) : value (unused if opt=True)
 
         - ub, lb : upper and lower bounds
 
@@ -82,11 +81,12 @@ class Quantity:
                 self.opt = opt
                 if value:
                     self.opt = False
-                self.value = value
-                if vlen >= 2:
+                if vlen <= 1:
+                    self.value = value
+                else:
                     raise ValueError(
-                        'value\'s size should be vlen, but it is actually a '
-                        'float')
+                        'value\'s size is given as vlen = {0}, but the value '
+                        'is actually a {1}'.format(vlen, type(value)))
 
             elif isinstance(value, list):
                 if value:
@@ -100,41 +100,36 @@ class Quantity:
                         'value\'s size ({0}) should be vlen ({1})'.format(
                             len(value), vlen))
 
-            elif isinstance(value, np.ndarray):
-                if opt:
-                    self.opt = np.ones(value.shape, dtype=bool)
+            elif isinstance(value, dict):
+                if any(isinstance(n, int or float) for n in (list(
+                        value.values()))):
+                    # At least one value of the dict is specified
+                    self.opt = {}
+                    self.opt.update({i: False for i in list(value.keys())})
+                    print('At least one value is specified in the dict '
+                          'value : the opt parameter is set as a dict of '
+                          'False with the value keys')
                 else:
-                    self.opt = np.zeros(value.shape, dtype=bool)
+                    self.opt = {}
+                    self.opt.update({i: opt for i in list(value.keys())})
+
                 if len(value) == vlen:
                     self.value = value
                 else:
-                    raise ValueError('value\'s size should be vlen')
-
-            elif isinstance(value, dict):
-                self.opt = {i: opt for i in value.keys()}
-                self.value = value
-                passed_i = np.array(list(value.keys()))
-
-                if opt:
-                    self.value.update({i: 0 for i in range(vlen)})
-                    self.opt.update({i: True for i in range(vlen)})
-                    self.opt.update({i: False for i in passed_i})
-                else:
-                    if not len(value) == vlen:
-                        raise ValueError('value\'s size should be vlen')
+                    raise ValueError(
+                        'value\'s size ({0}) should be vlen ({1})'.format(
+                            len(value), vlen))
 
             elif value is None:
                 if not opt:
-                    print(
-                        'Warning If the Quantity.opt == False, Quantity.value '
-                        'could not be '
-                        'None. Value is required !')
-
-                if vlen >= 2:
+                    raise Exception('If the Quantity.opt == False, '
+                                    'Quantity.value cannot be None. '
+                                    'Value is required, or opt must be set '
+                                    'to True !')
+                elif vlen >= 2:
                     self.opt = {i: opt for i in range(vlen)}
                     self.value = {i: 0 for i in range(vlen)}
-                    self.value.update(ps)
-                    self.opt.update({i: False for i in list(ps.keys())})
+
                 else:
                     self.opt = opt
                     self.value = 0
@@ -142,7 +137,7 @@ class Quantity:
             else:
                 raise TypeError('Unknown type for argument \'value\'')
 
-        elif isinstance(opt, (list, dict, np.ndarray)):
+        elif isinstance(opt, (list, dict)):
             raise Exception('Not implemented yet...')
 
         else:
@@ -159,11 +154,18 @@ class Quantity:
                   'name:\'{0}\', opt:{1}, vlen:{1})> \n'.format(self.name,
                                                                 self.opt,
                                                                 self.vlen)
-        else:
+        elif isinstance(self.opt, list):
             exp = '<OMEGALPES.general.optimisation.elements.Quantity : (' \
-                  'name:\'{0}\', opt[0]:{1}, vlen:{1})> \n'.format(self.name,
+                  'name:\'{0}\', opt[0]:{1}, vlen:{2})> \n'.format(self.name,
                                                                    self.opt[0],
                                                                    self.vlen)
+
+        elif isinstance(self.opt, dict):
+            exp = '<OMEGALPES.general.optimisation.elements.Quantity : (' \
+                  'name:\'{0}\', opt:{1}, vlen:{2})> \n'.format(self.name,
+                                                                list(
+                                                                    self.opt.values()),
+                                                                self.vlen)
         return exp
 
     def __float__(self):
@@ -339,7 +341,7 @@ class Objective:
           - description (str) :
           - active (bool) :
           - exp (str) :
-          - coef (float) : weighted factor of the objective
+          - weight (float) : weighted factor of the objective
           - parent (unit)
           - unit (str) : unit of the cost expression
 
@@ -350,12 +352,12 @@ class Objective:
 
      """
 
-    def __init__(self, exp, name='OBJ0', description='', active=True, coef=1,
+    def __init__(self, exp, name='OBJ0', description='', active=True, weight=1,
                  unit='s.u.', parent=None):
         self.name = name
         self.exp = exp
         self.description = description
         self.active = active
-        self.coef = coef
+        self.weight = weight
         self.parent = parent
         self.unit = unit

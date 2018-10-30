@@ -247,11 +247,11 @@ class OptimisationModel(LpProblem):
         for obj in self.objectives_list:
             obj_name = obj.parent.name + '_' + obj.name
             obj_exp = obj.exp
-            obj_coef = str(obj.coef)
+            obj_weight = str(obj.weight)
 
             if self.verbose:
                 print('Adding objective : {0}'.format(obj_name))
-            objective += eval(obj_coef + ' * (' + obj_exp + ')')
+            objective += eval(obj_weight + ' * (' + obj_exp + ')')
         self += objective, "obj_tot"
 
     def update_units(self):
