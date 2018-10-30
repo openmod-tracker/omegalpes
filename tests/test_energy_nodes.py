@@ -1,0 +1,86 @@
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
+# __licence__ ==
+
+import pytest
+import unittest
+import random
+from omegalpes.general.optimisation.units import Unit
+from omegalpes.general.optimisation.elements import Quantity
+from omegalpes.energy.units.energy_units import EnergyUnit
+from omegalpes.general.time import TimeUnit
+from omegalpes.energy.energy_nodes import EnergyNode
+from omegalpes.energy.io.poles import Epole
+
+
+class TestAddConnectedEnergyUnits(unittest.TestCase):
+    """
+
+    """
+
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.energy_unit = EnergyUnit(time=self.time, name='energy_unit')
+
+    def test_raise_type_error(self):
+        """ Test if a TypeError is raised when the unit is not an EnergyUnit """
+        unit = object()
+        with self.assertRaises(TypeError):
+            self.energy_node.add_connected_energy_unit(unit)
+
+    def test_add_to_list(self):
+        """ Test if the EnergyUnit is added to the connected_energy_units
+        list. """
+        self.energy_node.add_connected_energy_unit(self.energy_unit)
+
+        self.assertIn(self.energy_unit,
+                      self.energy_node._connected_energy_units)
+
+    def test_add_only_once_to_list(self):
+        """ Test if the EnergyUnit is not added into the
+        connected_energy_units list when already in it."""
+        self.energy_node._connected_energy_units = [self.energy_unit]
+        self.energy_node.add_connected_energy_unit(self.energy_unit)
+
+        self.assertListEqual([self.energy_unit],
+                             self.energy_node._connected_energy_units)
+
+    def test_no_energy_type_for_unit(self):
+        """
+            Test if the energy_type of the EnergyUnit becomes the energy_type
+            of the EnergyNode connected to the unit, when there is no
+            energy_type for the EnergyUnit.
+        """
+        self.energy_node.energy_type = 'node_energy_type'
+        self.energy_node.add_connected_energy_unit(self.energy_unit)
+
+        self.assertEqual('node_energy_type', self.energy_unit.energy_type)
+
+    def test_no_energy_type_for_node(self):
+        """
+            Test if the energy_type of the EnergyNode becomes the energy_type
+            of the EnergyUnit connected to the node, when there is no
+            energy_type for the EnergyNode.
+        """
+        self.energy_unit.energy_type = 'unit_energy_type'
+        self.energy_node.add_connected_energy_unit(self.energy_unit)
+
+        self.assertEqual('unit_energy_type', self.energy_node.energy_type)
+
+    def test_raise_energy_type_error(self):
+        """
+            Test if a TypeError is raised when the energy_type of the node
+            is not the same as the energy_type of the unit to be connected.
+        """
+        self.energy_node.energy_type = 'node_energy_type'
+        self.energy_unit.energy_type = 'unit_energy_type'
+
+        with self.assertRaises(TypeError):
+            self.energy_node.add_connected_energy_unit(self.energy_unit)
+
+
+if __name__ == '__main__':
+    pytest.main()
