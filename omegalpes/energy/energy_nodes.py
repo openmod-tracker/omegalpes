@@ -1,6 +1,8 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
+# __licence__ ==
+
 """
 ** This module defines the energy nodes that will allow energy transmission
 between the various energy units and conversion units **
@@ -9,14 +11,12 @@ between production, consumption, conversion and storage. Defining several
 energy nodes and exporting/importing energy between them can also allow for a
 better demarcation of the energy system.
 """
-from typing import List
 
 from pulp import LpBinary
-from .io.poles import Epole
-from .units.energy_units import EnergyUnit
-from ..energy.io.poles import FlowPole, Epole
-from ..general.optimisation.elements import Quantity, DynamicConstraint
 from ..general.optimisation.units import Unit
+from ..energy.io.poles import FlowPole, Epole
+from .units.energy_units import EnergyUnit
+from ..general.optimisation.elements import Quantity, DynamicConstraint
 
 
 class EnergyNode(Unit):
@@ -29,118 +29,87 @@ class EnergyNode(Unit):
 
         self.time = time
         self.energy_type = energy_type
-        self._connected_units = []
-        self._connected_nodes = []
+        self._connected_energy_units = []
+        self._poles_list = []
         self._exports = []
         self._imports = []
-        self._poles_list = []
-
-    def connect_units(self, *units):
-        """
-        ** Description **
-            Connecting all units to the energy node
-
-        :param units: EnergyUnits connected to the EnergyNode
-        :type units: list
-        """
-
-        for unit in units:
-            self._connected_units.append(unit)
-            if isinstance(unit, EnergyUnit):
-                if unit.energy_type is None:
-                    unit.energy_type = self.energy_type
-                    self.add_pole(unit.poles[1])
-                elif self.energy_type is None:
-                    self.energy_type = unit.energy_type
-                    self.add_pole(unit.poles[1])
-                else:
-                    if unit.energy_type != self.energy_type:
-                        raise TypeError(
-                            'You cannot connect an {0} EnergyUnit to a {1} '
-                            'EnergyNode.'
-                            .format(unit.energy_type, self.energy_type))
-                    else:
-                        self.add_pole(unit.poles[1])
-            else:
-                raise TypeError(
-                    "The unit {0} to connect to an EnergyNode should be an "
-                    "EnergyUnit and is {1}".format(unit.name, type(unit)))
 
     @property
-    def get_connected_units(self):
-        """ Return the list of connected units in the EnergyNode """
-        return self._connected_units
+    def get_connected_energy_units(self):
+        """ Return the list of connected EnergyUnits in the EnergyNode """
+        return self._connected_energy_units
 
     @property
-    def get_exports(self):
-        """ Return the list of exports from the EnergyNode """
-        return self._exports
-
-    @property
-    def get_imports(self):
-        """ Return the list of imports to the EnergyNode """
-        return self._imports
-
-    @property
-    def get_poles_list(self):
-        """ Return the list of energy poles in the EnergyNode """
-        return self._poles_list
-
-    @property
-    def get_flows(self) -> List[Quantity]:
+    def get_flows(self):
         """ Get all the power flows of the energy node
         :rtype: list
         :return: list of power flows
         """
-        return [pole['p'] for pole in self.get_poles_list]
+        return [pole['p'] for pole in self.get_poles]
+
+    @property
+    def get_poles(self):
+        """ Return the list of energy poles in the EnergyNode """
+        return self._poles_list
+
+    @property
+    def get_exports(self):
+        """ Return the list of exports to the EnergyNode"""
+        return self._exports
+
+    @property
+    def get_imports(self):
+        """ Return the list of imports to the EnergyNode"""
+        return self._imports
+
+    def add_connected_energy_unit(self, unit):
+        """ Add an EnergyUnit to the connected_units list """
+        if isinstance(unit, EnergyUnit):
+            if unit not in self.get_connected_energy_units:
+                self._connected_energy_units.append(unit)
+
+                if unit.energy_type is None:
+                    unit.energy_type = self.energy_type
+
+                elif self.energy_type is None:
+                    self.energy_type = unit.energy_type
+
+                elif unit.energy_type != self.energy_type:
+                    raise TypeError('You cannot connect an {0} EnergyUnit to a '
+                                    '{1} EnergyNode.'.format(unit.energy_type,
+                                                             self.energy_type))
+                self.add_pole(unit.poles[1])
+
+        else:
+            raise TypeError(
+                "The unit {0} to connect to an EnergyNode should be an "
+                "EnergyUnit and is {1}".format(unit, type(unit)))
 
     def add_pole(self, pole: Epole) -> None:
         """ Add an energy pole to the poles_list
         :param pole: Epole
         """
         assert isinstance(pole, Epole)
-        self._poles_list.append(pole)
+        if pole not in self.get_poles:
+            self._poles_list.append(pole)
 
-    def add_export(self, e_export):
-        """ Add an export to the export_list """
-        assert isinstance(e_export, Quantity)
-        self._exports.append(e_export)
+    def connect_units(self, *units):
+        """
+        ** Description **
+            Connecting all EnergyUnit to the EnergyNode
 
-    def add_import(self, e_import):
-        """ Add an import to the import_list """
-        assert isinstance(e_import, Quantity)
-        self._imports.append(e_import)
+        :param units: EnergyUnits connected to the EnergyNode
+        :type units: list
+        """
 
-    def add_connected_node(self, node):
-        """ Add an EnergyNode to the connected_nodes list """
-        assert isinstance(node, EnergyNode)
-        self._connected_nodes.append(node)
-
-    def is_import_flow(self, flow):
-        """ Get if the power flow is an import or not"""
-        is_import = False
-
-        for import_flow in self._imports:
-            if import_flow == flow:
-                is_import = True
-
-        return is_import
-
-    def is_export_flow(self, flow):
-        """ Get if the power flow is an export or not"""
-        is_export = False
-
-        for export_flow in self._exports:
-            if export_flow == flow:
-                is_export = True
-
-        return is_export
+        for unit in units:
+            self.add_connected_energy_unit(unit)
 
     def set_power_balance(self):
         """ Set the power balance equation for the EnergyNode """
         exp_t = ''
 
-        for pole in self.get_poles_list:
+        for pole in self.get_poles:
             if not isinstance(pole, FlowPole):
                 raise TypeError('Wrong Type of arguments,\
                 arguments should be an FlowPole')
@@ -159,62 +128,95 @@ class EnergyNode(Unit):
         setattr(self, 'power_balance', DynamicConstraint(exp_t=exp_t,
                                                          name='power_balance'))
 
+    def create_export(self, node, export_min, export_max):
+        """
+            Create the export from the EnergyNode (self)
+            to the EnergyNode (node)
+
+        :param node: EnergyNode to whom power can be exported
+        :param export_min: Minimal value of exported power when there is export
+        :param export_max: Maximal value of exported power when there is export
+        :return: Quantity that defines the power exported
+        """
+        energy_export = Quantity(
+            name='energy_export_to_{0}'.format(node.name), opt=True, lb=0,
+            ub=export_max, vlen=self.time.LEN, parent=self)
+
+        is_exporting = Quantity(
+            name='is_exporting_to_{0}'.format(node.name),
+            description='The node is exporting :1 or not :0',
+            vtype=LpBinary, vlen=self.time.LEN, parent=self)
+
+        setattr(self, 'energy_export_to_{0}'.format(node.name),
+                energy_export)
+        setattr(self, 'is_exporting_to_{0}'.format(node.name), is_exporting)
+
+        if isinstance(export_min, (int, float)):
+            set_export_min = DynamicConstraint(
+                exp_t='{0}_is_exporting_to_{1}[t] * {2} <= '
+                      '{0}_energy_export_to_{1}[t]'.format(self.name,
+                                                           node.name,
+                                                           export_min),
+                name='set_export_min')
+            setattr(self, 'set_export_min', set_export_min)
+
+        if isinstance(export_max, (int, float)):
+            set_export_max = DynamicConstraint(
+                exp_t='{0}_is_exporting_to_{1}[t] * {2} >= '
+                      '{0}_energy_export_to_{1}[t]'.format(self.name,
+                                                           node.name,
+                                                           export_max),
+                name='set_export_max')
+            setattr(self, 'set_export_max', set_export_max)
+
+        self._exports.append(energy_export)
+        node._imports.append(energy_export)
+
+        return energy_export
+
     def export_to_node(self, node, export_min=1e-5, export_max=1e+5):
-        """ Add an export of power from the node to another node """
-        if node.energy_type == self.energy_type:
-            energy_export = Quantity(
-                name='energy_export_to_{0}'.format(node.name), opt=True, lb=0,
-                ub=export_max, vlen=self.time.LEN, parent=self)
-            is_exporting = Quantity(
-                name='is_exporting_to_{0}'.format(node.name),
-                description='The node is exporting :1 or not :0',
-                vtype=LpBinary, vlen=self.time.LEN, parent=self)
+        """
+            Add an export of power from the node to another node
 
-            setattr(self, 'energy_export_to_{0}'.format(node.name),
-                    energy_export)
-            setattr(self, 'is_exporting_to_{0}'.format(node.name), is_exporting)
+        :param node: EnergyNode to whom power can be exported
+        :param export_min: Minimal value of exported power when there is export
+        :param export_max: Maximal value of exported power when there is export
+        :return: None
+        """
+        if not isinstance(node, EnergyNode):
+            raise TypeError(
+                'The node {0} should be an EnergyNode'.format(node.name))
 
-            if isinstance(export_min, (int, float)):
-                set_export_min = DynamicConstraint(
-                    exp_t='{0}_is_exporting_to_{1}[t] * {2} <= '
-                          '{0}_energy_export_to_{1}[t]'
-                    .format(self.name, node.name, export_min),
-                    name='set_export_min')
-                setattr(self, 'set_export_min', set_export_min)
-
-            if isinstance(export_max, (int, float)):
-                set_export_max = DynamicConstraint(
-                    exp_t='{0}_is_exporting_to_{1}[t] * {2} >= '
-                          '{0}_energy_export_to_{1}[t]'
-                    .format(self.name, node.name, export_max),
-                    name='set_export_max')
-                setattr(self, 'set_export_max', set_export_max)
-
-            self.add_export(energy_export)
-            node._import_from_node(self, energy_export)
-
-            # Save that the nodes are connected between them
-            self.add_connected_node(node)
-            node.add_connected_node(self)
+        if node.energy_type != self.energy_type:
+            raise AttributeError(
+                'You cannot export energy from an EnergyNode '
+                'with energy_type "{0}" to an EnergyNode with '
+                'energy_type "{1}"'.format(node.energy_type, self.energy_type))
+        else:
+            energy_export = self.create_export(node, export_min, export_max)
 
             self.add_pole(Epole(p=energy_export, direction='in',
                                 energy_type=self.energy_type))
+            node.add_pole(Epole(p=energy_export, direction='out',
+                                energy_type=self.energy_type))
 
-    def _import_from_node(self, node, energy_export):
-        # Create energy import
-        q_name = 'energy_import_from_{0}'.format(node.name)
-        energy_import = Quantity(name=q_name, opt=True, lb=0,
-                                 vlen=self.time.LEN, parent=self)
-        setattr(self, q_name, energy_import)
+    def import_from_node(self, node, import_min=1e-5, import_max=1e5):
+        """
 
-        # Set the energy import equal to the energy export from the source node
-        c_name = 'import_export_{0}_{1}'.format(node.name, self.name)
-        import_export = DynamicConstraint(
-            exp_t='{0}_energy_export_to_{1}[t] == {1}_energy_import_from_{0}[t]'
-            .format(node.name, self.name), t_range='for t in time.I',
-            name=c_name)
-        setattr(self, c_name, import_export)
+        :param node: EnergyNode from whom power can be imported
+        :param import_min: Minimal value of imported power when there is import
+        :param import_max: Maximal value of imported power when there is import
+        :return:
+        """
 
-        self.add_import(energy_export)
-        self.add_pole(Epole(p=energy_export, direction='out',
-                            energy_type=self.energy_type))
+        node.export_to_node(self, export_min=import_min, export_max=import_max)
+
+    def is_import_flow(self, flow):
+        """ Get if the power flow is an import or not"""
+        is_import = flow in self.get_imports
+        return is_import
+
+    def is_export_flow(self, flow):
+        """ Get if the power flow is an export or not"""
+        is_export = flow in self.get_exports
+        return is_export
