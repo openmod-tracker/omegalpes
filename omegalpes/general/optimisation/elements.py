@@ -385,7 +385,7 @@ class Objective:
           - description (str) :
           - active (bool) :
           - exp (str) :
-          - coef (float) : weighted factor of the objective
+          - weight (float) : weighted factor of the objective
           - parent (unit)
           - unit (str) : unit of the cost expression
 
@@ -396,12 +396,12 @@ class Objective:
 
      """
 
-    def __init__(self, exp, name='OBJ0', description='', active=True, coef=1,
+    def __init__(self, exp, name='OBJ0', description='', active=True, weight=1,
                  unit='s.u.', parent=None):
         self.name = name
         self.exp = exp
         self.description = description
         self.active = active
-        self.coef = coef
+        self.weight = weight
         self.parent = parent
         self.unit = unit
