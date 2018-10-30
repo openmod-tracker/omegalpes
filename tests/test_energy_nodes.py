@@ -82,5 +82,35 @@ class TestAddConnectedEnergyUnits(unittest.TestCase):
             self.energy_node.add_connected_energy_unit(self.energy_unit)
 
 
+class TestAddPole(unittest.TestCase):
+
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.energy_unit = EnergyUnit(time=self.time, name='energy_unit')
+        flow = Quantity()
+        direction = random.choice(['in', 'out'])
+        self.e_pole = Epole(p=flow, direction=direction)
+
+    def test_raise_type_error(self):
+        """ Test if a TypeError is raised when the pole is not an Epole """
+        pole = object()
+        with self.assertRaises(AssertionError):
+            self.energy_node.add_pole(pole)
+
+    def test_add_pole_to_list(self):
+        """ Test if the pole is added to the list of poles """
+        self.energy_node.add_pole(self.e_pole)
+        self.assertIn(self.e_pole, self.energy_node._poles_list)
+
+    def test_add_pole_only_once_to_list(self):
+        """ Test if the pole is not added to the list of poles if it
+        is already in it"""
+        self.energy_node._poles_list = [self.e_pole]
+        self.energy_node.add_pole(self.e_pole)
+        self.assertListEqual([self.e_pole], self.energy_node._poles_list)
+
+
 if __name__ == '__main__':
     pytest.main()
