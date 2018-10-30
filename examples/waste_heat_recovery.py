@@ -23,6 +23,7 @@
 """
 
 from pulp import LpStatus
+import os
 from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, \
     VariableConsumptionUnit
@@ -32,17 +33,12 @@ from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
 from omegalpes.general.time import TimeUnit
-from omegalpes.general.plots import plot_quantity, plt, \
-    plot_node_energetic_flows
+from omegalpes.general.plots import plt, plot_node_energetic_flows
 
 
-def main(elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
+def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
          pd_min=1000, e_max=20000, cop_hp=3, pmax_elec_hp=1000,
          storage_soc_0=0.2):
-
-    global time, indus, district_heat_load, heat_pump, heat_production, \
-        heat_node_bef_valve, heat_node_aft_valve, \
-        heat_node_aft_hp, thermal_storage, dissipation, model
 
     # OPTIMIZATION MODEL
     # Creating an empty model
@@ -52,8 +48,9 @@ def main(elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
     time = TimeUnit(periods=24 * 7, dt=1)
 
     # Importing time-dependent data from files
-    indus_cons_file = open("data/indus_cons_week.txt", "r")
-    heat_load_file = open("data/District_heat_load_consumption.txt", "r")
+    indus_cons_file = open(work_path + "/data/indus_cons_week.txt", "r")
+    heat_load_file = open(work_path +
+                           "/data/District_heat_load_consumption.txt", "r")
 
     # Creating the electro-intensive industry unit
     indus_cons = [c for c in map(float, indus_cons_file)]
@@ -107,8 +104,14 @@ def main(elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
     # Adding all nodes (and connected units) to the optimization model
     model.add_nodes(heat_node_bef_valve, heat_node_aft_valve, heat_node_aft_hp)
 
-    model.writeLP('optim_models\waste_e_recovery.lp')   # Writing into lp file
+    model.writeLP(work_path + r'\optim_models\waste_e_recovery.lp')
+    # Writing into lp file
     model.solve_and_update()  # Running optimization and update values
+
+    return model, time, indus, district_heat_load, heat_pump, \
+           heat_production, dissipation,  thermal_storage,  \
+           heat_node_bef_valve, heat_node_aft_valve, \
+        heat_node_aft_hp
 
 
 def print_results():
@@ -130,46 +133,46 @@ def print_results():
     """
 
     # Print results
-    if LpStatus[model.status] == 'Optimal':
+    if LpStatus[MODEL.status] == 'Optimal':
         print("\n - - - - - OPTIMIZATION RESULTS - - - - - ")
         print('District consumption = {0} kWh.'.format(
-            district_heat_load.e_tot))
+            DISTRICT_HEAT_LOAD.e_tot))
         print('Industry consumption = {0} kWh.'.format(
-            indus.elec_consumption_unit.e_tot))
+            INDUS.elec_consumption_unit.e_tot))
         print('District heat network production = {0} kWh.'.format(
-            heat_production.e_tot))
+            HEAT_PRODUCTION.e_tot))
         print('Industry heat exported = {0} kWh.'.format(
             sum(
-                heat_node_bef_valve.energy_export_to_heat_node_aft_valve
+                HEAT_NODE_BEF_VALVE.energy_export_to_heat_node_aft_valve
                     .value.values())))
         print('Heat pump electricity consumption = {0} kWh.'.format(
-            heat_pump.elec_consumption_unit.e_tot))
+            HEAT_PUMP.elec_consumption_unit.e_tot))
         print("{0} % of the load coming from the industry".format(
             round(sum(
-                heat_node_bef_valve.energy_export_to_heat_node_aft_valve
+                HEAT_NODE_BEF_VALVE.energy_export_to_heat_node_aft_valve
                     .value.values()) /
-                  district_heat_load.e_tot.value * 100)))  # value is a dict,
+                  DISTRICT_HEAT_LOAD.e_tot.value * 100)))  # value is a dict,
         # with time as a key, and power levels as values.
 
         # SHOW THE GRAPH
         # Recovered and dissipated heat
-        plot_node_energetic_flows(heat_node_bef_valve)
+        plot_node_energetic_flows(HEAT_NODE_BEF_VALVE)
 
         # Energy on the recovery system
-        plot_node_energetic_flows(heat_node_aft_valve)
+        plot_node_energetic_flows(HEAT_NODE_AFT_VALVE)
 
         # Energy on the district heating network
-        plot_node_energetic_flows(heat_node_aft_hp)
+        plot_node_energetic_flows(HEAT_NODE_AFT_HP)
 
         plt.show()
 
-    elif LpStatus[model.status] == 'Infeasible':
+    elif LpStatus[MODEL.status] == 'Infeasible':
         print("Sorry, the optimisation problem has no feasible solution !")
 
-    elif LpStatus[model.status] == 'Unbounded':
+    elif LpStatus[MODEL.status] == 'Unbounded':
         print("The cost function of the optimisation problem is unbounded !")
 
-    elif LpStatus[model.status] == 'Undefined':
+    elif LpStatus[MODEL.status] == 'Undefined':
         print("Sorry, a feasible solution has not been found (but may exist). "
               "PuLP does not manage to interpret the solver's output, "
               "the infeasibility of the MILP problem may have been "
@@ -181,7 +184,7 @@ def print_results():
 
 if __name__ == "__main__":
     # *** OPTIMIZATION PARAMETERS *** #
-
+    WORK_PATH = os.getcwd()
     # --- Electricity-to-Heat conversion ---
     # 90% of the electrical consumption is converted into heat
     ELEC_TO_HEAT_RATIO = 0.9
@@ -202,7 +205,11 @@ if __name__ == "__main__":
     P_MAX_HP = 1000    # The heat pump has a electrical power limit of 1 MW
 
     # *** RUN MAIN ***
-    main(elec2heat_ratio=ELEC_TO_HEAT_RATIO, pc_max=PC_MAX_STORAGE,
+    MODEL, TIME, INDUS, DISTRICT_HEAT_LOAD, HEAT_PUMP, HEAT_PRODUCTION, \
+    DISSIPATION, THERMAL_STORAGE, HEAT_NODE_BEF_VALVE, HEAT_NODE_AFT_VALVE, \
+    HEAT_NODE_AFT_HP= main(
+        work_path=WORK_PATH, elec2heat_ratio=ELEC_TO_HEAT_RATIO,
+                              pc_max=PC_MAX_STORAGE,
          pd_max=PD_MAX_STORAGE, pc_min=PC_MIN_STORAGE,
          pd_min=PD_MIN_STORAGE, e_max=CAPA_STORAGE, cop_hp=COP,
          pmax_elec_hp=P_MAX_HP, storage_soc_0=SOC_0_STORAGE)

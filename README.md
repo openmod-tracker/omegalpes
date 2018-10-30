@@ -9,7 +9,7 @@ This code is under the licence :
 
 
 Please install OMEG'ALPES Lib with pip:
-    pip install + gitlab link
+    pip install git+https://gricad-gitlab.univ-grenoble-alpes.fr/OptimisationQuartier/omegalpes.git
 
 
 Project Presentation
@@ -20,10 +20,19 @@ Just copy the link in the address bar in the folder OMEGALPES
 
 Installation Requirements
 -------------------------
-Python == 3.6.0
-PuLP == 1.6.8
-Matplotlib == 2.2.2
-Seaborn == 0.8.1
-Numpy == 1.14.2
-Pandas == 0.22.0
-Python_dateutils == 2.7.3
+PuLP >= 1.6.8
+Matplotlib >= 3.0.0
+Numpy >= 1.14.2
+Pandas >= 0.23.4
+
+Notes
+-----
+This library has been tested using
+- PyCharm 2018.2.4
+- Python 3.6.0
+- pip 18.1
+- setuptools 39.1.0 
+
+The command to upgrade the library XX using pip is:
+in the main command 'python pip install --upgrade XX'
+in the python command 'pip install --upgrade XX'

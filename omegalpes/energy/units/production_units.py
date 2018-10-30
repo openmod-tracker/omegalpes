@@ -289,57 +289,57 @@ class ProductionUnit(EnergyUnit):
         return calc_operating_cost
 
     # OBJECTIVES #
-    def minimize_starting_cost(self, coef=1):
+    def minimize_starting_cost(self, weight=1):
         """
 
-        :param coef: Weight coefficient for the objective
+        :param weight: Weight coefficient for the objective
         """
         self.min_start_cost = Objective(name='min_start_cost',
                                         exp='lpSum({0}_starting_cost[t] for t '
                                             'in time.I)'
-                                        .format(self.name), coef=coef,
+                                        .format(self.name), weight=weight,
                                         parent=self)
 
-    def minimize_operating_cost(self, coef=1):
+    def minimize_operating_cost(self, weight=1):
         """
 
-        :param coef: Weight coefficient for the objective
+        :param weight: Weight coefficient for the objective
         """
         self.min_operating_cost = Objective(name='min_operating_cost',
                                             exp='lpSum({0}_operating_cost[t] '
                                                 'for t in time.I)'
-                                            .format(self.name), coef=coef,
+                                            .format(self.name), weight=weight,
                                             parent=self)
 
-    def minimize_costs(self, coef=1):
+    def minimize_costs(self, weight=1):
         """
 
-        :param coef: Weight coefficient for the objective
+        :param weight: Weight coefficient for the objective
         """
         if self.starting_cost is not None:
-            self.minimize_starting_cost(coef)
+            self.minimize_starting_cost(weight)
 
         if self.operating_cost is not None:
-            self.minimize_operating_cost(coef)
+            self.minimize_operating_cost(weight)
 
-    def minimize_production(self, coef=1):
+    def minimize_production(self, weight=1):
         """
 
-        :param coef: Weight coefficient for the objective
+        :param weight: Weight coefficient for the objective
         """
         self.min_production = Objective(name='min_production',
                                         exp='lpSum({0}_p[t] for t in time.I)'
-                                        .format(self.name), coef=coef,
+                                        .format(self.name), weight=weight,
                                         parent=self)
 
-    def minimize_time_of_use(self, coef=1):
+    def minimize_time_of_use(self, weight=1):
         """
 
-        :param coef: Weight coefficient for the objective
+        :param weight: Weight coefficient for the objective
         """
         self.min_time_of_use = Objective(name='min_time_of_use',
                                          exp='lpSum({0}_u[t] for t in time.I)'
-                                         .format(self.name), coef=coef,
+                                         .format(self.name), weight=weight,
                                          parent=self)
 
 

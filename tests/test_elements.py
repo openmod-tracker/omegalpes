@@ -1,15 +1,21 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
+"""
+Unittests for the module elements.py, defining the quantity, constraint and
+objective classes
+"""
+
 import pytest
 import unittest
 from omegalpes.general.optimisation.elements import *
-import numpy as np
 from pulp import LpContinuous
 from omegalpes.general.time import TimeUnit
+import datetime
 
 
 class TestQuantityFloatValue(unittest.TestCase):
+    """Tests on the Quantity class when its value is a float"""
     def setUp(self):
         self.quant = Quantity(name="quant0", opt=True, unit="s.u", vlen=None,
                               value=54.6, ps={}, description="",
@@ -17,13 +23,24 @@ class TestQuantityFloatValue(unittest.TestCase):
                               parent=None)
 
     def test_elements_opt(self):
+        """Checking the opt value"""
         self.assertEqual(self.quant.opt, False)
 
     def test_elements_vlen(self):
+        """Checking the vlen value"""
         self.assertEqual(self.quant.vlen, 1)
 
     def test_elements_value(self):
+        """Checking the quantity value"""
         self.assertEqual(self.quant.value, 54.6)
+
+    def test_elements_vlen_error(self):
+        """Checking error is raised when vlen is wrong"""
+        with self.assertRaises(ValueError):
+            quant_bis = Quantity(name="quant1", opt=True, unit="s.u", vlen=5,
+                              value=54.6, ps={}, description="",
+                              vtype=LpContinuous, lb=None, ub=None,
+                              parent=None)
 
 
 class TestQuantityListValues(unittest.TestCase):
@@ -34,87 +51,97 @@ class TestQuantityListValues(unittest.TestCase):
                               parent=None)
 
     def test_elements_opt(self):
+        """Checking the opt value"""
         self.assertEqual(self.quant.opt, [False, False, False, False])
 
     def test_elements_vlen(self):
+        """Checking the vlen value"""
         self.assertEqual(self.quant.vlen, 4)
 
     def test_elements_value(self):
+        """Checking the quantity value"""
         self.assertEqual(self.quant.value, [1, 4, 8, 10])
 
 
-class TestQuantityListNdArray(unittest.TestCase):
-    def test_elements_opt_true(self):
-        quant = Quantity(name="quant0", opt=True, unit="s.u", vlen=2,
-                              value=np.ndarray((2, 4)), ps={}, description="",
-                              vtype=LpContinuous, lb=None, ub=None,
-                              parent=None)
-        np.testing.assert_array_equal(quant.opt, np.ones(
-            quant.value.shape, dtype=bool))
-        np.testing.assert_array_almost_equal(quant.value, np.ndarray((2, 4)))
-
-    def test_elements_opt_false(self):
-        quant = Quantity(name="quant0", opt=False, unit="s.u", vlen=None,
-                              value=np.ndarray((2, 4)), ps={}, description="",
-                              vtype=LpContinuous, lb=None, ub=None,
-                              parent=None)
-        np.testing.assert_array_equal(quant.opt, np.zeros(
-            quant.value.shape, dtype=bool))
-
-    def test_elements_wrong_vlen(self):
-        with self.assertRaises(ValueError):
-            quant_bis= Quantity(name="quant0", opt=False, unit="s.u", vlen=8,
-                              value=np.ndarray((2, 4)), ps={}, description="",
-                              vtype=LpContinuous, lb=None, ub=None,
-                              parent=None)
-
-
 class TestQuantityDictValue(unittest.TestCase):
+    """Testing Quantity when the value is a dict"""
     def setUp(self):
-        self.quant = Quantity(name="quant0", opt=True, unit="s.u", vlen=None,
-                              value={"p1": 10, "p2": 12, "p3": 15},
-                              ps={},
-                              description="",
-                              vtype=LpContinuous, lb=None, ub=None,
-                              parent=None)
+        self.quant_val = Quantity(name="quant0", opt=True, unit="s.u",
+                                  vlen=None, value={"p1": None, "p2": 8,
+                                                    "p3": 4}, ps={},
+                                  description="", vtype=LpContinuous,
+                                  lb=None,  ub=None, parent=None)
+        self.quant_none = Quantity(name="quant0", opt=True, unit="s.u",
+                                   vlen=None, value={"p1": None, "p2": None,
+                                                     "p3": None}, ps={},
+                                   description="", vtype=LpContinuous,
+                                   lb=None,  ub=None, parent=None)
 
     def test_elements_value(self):
-        self.assertDictEqual(self.quant.value, {'p1': 10, 'p2': 12, 'p3': 15,
-                                                0: 0, 1: 0, 2: 0})
+        """Checking the dict values"""
+        self.assertDictEqual(self.quant_val.value, {'p1': None, 'p2': 8,
+                                                    'p3': 4})
+        self.assertDictEqual(self.quant_none.value, {'p1': None, 'p2': None,
+                                                     'p3': None})
 
     def test_elements_opt(self):
-        self.assertDictEqual(self.quant.opt, {'p1': False, 'p2': False, 'p3':
-                                              False, 0: True, 1: True,
-                                              2: True})
+        """Checking the opt is set to False if at least one dict value is
+        specified"""
+        self.assertDictEqual(self.quant_val.opt, {'p1': False, 'p2': False,
+                                                  'p3': False})
+
+    def test_elements_opt_none(self):
+        """Checking the opt remains the same if at no dict value is
+        specified"""
+        self.assertDictEqual(self.quant_none.opt, {'p1': True, 'p2': True,
+                                                   'p3': True})
 
     def test_elements_wrong_vlen(self):
+        """Checking if the error is raised when the vlen is wrong"""
         with self.assertRaises(ValueError):
             quant_bis= Quantity(name="quant0", opt=False, unit="s.u", vlen=8,
-                              value={"p1": 10, "p2": 12, "p3": 15}, ps={},
+                                value={"p1": 10, "p2": 12, "p3": 15}, ps={},
                                 description="", vtype=LpContinuous, lb=None,
                                 ub=None, parent=None)
 
 
 class TestQuantityNoneValue(unittest.TestCase):
+    """Tests when the quantity has no value"""
     def setUp(self):
         self.quant = Quantity(name="quant0", opt=True, unit="s.u", vlen=3,
-                              value=None, ps={}, description="",
-                              vtype=LpContinuous, lb=None, ub=None,
-                              parent=None)
+                                   value=None, ps={}, description="",
+                                   vtype=LpContinuous, lb=None, ub=None,
+                                   parent=None)
+        self.quant_bis = Quantity(name="quant0", opt=True, unit="s.u", vlen=1,
+                            value=None, ps={}, description="",
+                            vtype=LpContinuous, lb=None, ub=None, parent=None)
+
+    def test_elements_none_value_false_opt(self):
+        """Checking an exception is raised when value = None AND opt=False"""
+        with self.assertRaises(Exception):
+            quant_false = Quantity(name="quant0", opt=False, unit="s.u",
+                                   vlen=3,
+                                   value=None, ps={}, description="",
+                                   vtype=LpContinuous, lb=None, ub=None,
+                                   parent=None)
+
     def test_elements_none_value_vlen_above_two(self):
+        """Checking a dict of value is created when opt=True and vlen is
+        set>2"""
         self.assertDictEqual(self.quant.value, {0: 0, 1: 0, 2: 0})
 
     def test_elements_none_opt_vlen_above_two(self):
+        """Checking a dict of opt is created when opt=True and vlen is
+        set>2"""
         self.assertDictEqual(self.quant.opt, {0: True, 1: True, 2: True})
 
-    def test_element_none_value_null(self):
-        quant_bis= Quantity(name="quant0", opt=False, unit="s.u", vlen=1,
-                            value=None, ps={}, description="",
-                            vtype=LpContinuous, lb=None, ub=None, parent=None)
-        self.assertEqual(quant_bis.value, 0)
+    def test_element_none_value_below_two(self):
+        """Checking the value is set to 0 when opt=True and vlen=1"""
+        self.assertEqual(self.quant_bis.value, 0)
 
 
 class TestQuantityWrongValue(unittest.TestCase):
+    """Checking an error is raised if value has a wrong value"""
     def test_elements_wrong_value(self):
         with self.assertRaises(TypeError):
             quant_bis = Quantity(name="quant0", opt=False, unit="s.u",
@@ -124,6 +151,7 @@ class TestQuantityWrongValue(unittest.TestCase):
 
 
 class TestQuantityOtherOptObjects(unittest.TestCase):
+    """Checking an exception is raised if opt is a list or a dict"""
     def test_elements_other_opt_objects(self):
         with self.assertRaises(Exception):
             quant = Quantity(name="quant0", opt=[True, False], unit="s.u",
@@ -133,6 +161,7 @@ class TestQuantityOtherOptObjects(unittest.TestCase):
 
 
 class TestQuantityWrongOptObjects(unittest.TestCase):
+    """Checking an error is raised if opt has a wrong type"""
     def test_elements_other_opt_objects(self):
         with self.assertRaises(TypeError):
             quant = Quantity(name="quant0", opt="False", unit="s.u",
@@ -142,6 +171,8 @@ class TestQuantityWrongOptObjects(unittest.TestCase):
 
 
 class TestQuantitySpecialMethodStr(unittest.TestCase):
+    """Checking the Str special method works properly with floats,
+      lists and dicts"""
     def setUp(self):
         self.quant_float = Quantity(name="quant0", opt=False, unit="s.u",
                                 vlen=None, value=4800.5, ps={},
@@ -167,21 +198,22 @@ class TestQuantitySpecialMethodStr(unittest.TestCase):
 
 
 class TestQuantitySpecialMethodRepr(unittest.TestCase):
+    """Checking the Repr special method works properly with floats,
+      lists and dicts"""
     def setUp(self):
         self.quant_bool = Quantity(name="quant0", opt=False, unit="s.u",
                                    vlen=None, value=4800.5, ps={},
                                    description="", vtype=LpContinuous, lb=None,
                                    ub=None, parent=None)
-        # self.quant_list = Quantity(name="quant1", opt=[False, True],
-        #                            unit="s.u", vlen=None, value=4800.5, ps={},
-        #                            description="", vtype=LpContinuous, lb=None,
-        #                            ub=None, parent=None)
-        # self.quant_dict = Quantity(name="quant2", opt={"p1": False,
-        #                                                "p2": True},
-        #                            unit="s.u", vlen=None,
-        #                            value={"p1": 54, "p2": 420}, ps={},
-        #                            description="", vtype=LpContinuous, lb=None,
-        #                            ub=None, parent=None)
+        self.quant_list = Quantity(name="quant1", opt=False,
+                                   unit="s.u", vlen=None, value=[8, 21], ps={},
+                                   description="", vtype=LpContinuous, lb=None,
+                                   ub=None, parent=None)
+        self.quant_dict = Quantity(name="quant2", opt=False,
+                                   unit="s.u", vlen=None,
+                                   value={"p1": 54, "p2": 420}, ps={},
+                                   description="", vtype=LpContinuous, lb=None,
+                                   ub=None, parent=None)
 
     def test_elements_repr_bool(self):
         self.assertEqual(repr(self.quant_bool),
@@ -189,17 +221,23 @@ class TestQuantitySpecialMethodRepr(unittest.TestCase):
                          ': (name:\'{0}\', ' 'opt:{1}, vlen:{1})> \n'.format(
                           "quant0", False, 1))
 
-    # def test_elements_repr_list(self):
-    #     self.assertEqual(repr(self.quant_list),
-    #                      '<OMEGALPES.general.optimisation.elements'
-    #                      '.Quantity : (name:\'{0}\', opt[0]:{1}, '
-    #                      'vlen:{1})> \n'.format("quant1", False, 2))
+    def test_elements_repr_list(self):
+        self.assertEqual(repr(self.quant_list),
+                         '<OMEGALPES.general.optimisation.elements'
+                         '.Quantity : (name:\'{0}\', opt[0]:{1}, '
+                         'vlen:{2})> \n'.format("quant1", False, 2))
 
-    # def test_elements_repr_dict(self):
-    #     self.assertEqual(repr(self.quant_dict), str({"p1": 54, "p2": 420}))
+    def test_elements_repr_dict(self):
+        self.assertEqual(repr(self.quant_dict),
+                         '<OMEGALPES.general.optimisation.elements'
+                         '.Quantity : (name:\'{0}\', opt:{1}, '
+                         'vlen:{2})> \n'.format("quant2", [
+                             False, False], 2))
 
 
 class TestQuantitySpecialMethodFloat(unittest.TestCase):
+    """Checking the Str special method works properly with floats,
+    and raises an error for lists and dicts"""
     def setUp(self):
         self.quant_float = Quantity(name="quant0", opt=False, unit="s.u",
                                     vlen=None, value=4800.5, ps={},
@@ -219,13 +257,16 @@ class TestQuantitySpecialMethodFloat(unittest.TestCase):
         self.assertEqual(float(self.quant_float), float(4800.5))
 
     def test_elements_str_list(self):
-        self.assertEqual(float(self.quant_list), float([8, 12, 200]))
+        with self.assertRaises(TypeError):
+            float(self.quant_list)
 
     def test_elements_str_dict(self):
-        self.assertEqual(float(self.quant_dict), float({"p1": 54, "p2": 420}))
+        with self.assertRaises(TypeError):
+            float(self.quant_dict)
 
 
 class TestConstraint(unittest.TestCase):
+    """Checking the attributes of Constraint are properly set"""
     def test_elements_constr(self):
         constr = Constraint(exp='p[t]>pmin', name='CST0', description='Test '
                                                              'constraint',
@@ -238,6 +279,7 @@ class TestConstraint(unittest.TestCase):
 
 
 class TestDynamicConstraint(unittest.TestCase):
+    """Checking the attributes of Dynamic Constraint are properly set"""
     def setUp(self):
         self.time = TimeUnit(periods=24, dt=1)
         self.dcons=DynamicConstraint('p[t]<pmax', t_range='for t in time.I['
@@ -253,6 +295,7 @@ class TestDynamicConstraint(unittest.TestCase):
 
 
 class TestExternalConstraint(unittest.TestCase):
+    """Checking the attributes of Extrenal Constraint are properly set"""
     def test_deactivate_ext_cons(self):
         econs = ExternalConstraint(exp="T<Tmax", name='ExCST0',
                                    description='Temp constraint', active=True,
@@ -261,15 +304,64 @@ class TestExternalConstraint(unittest.TestCase):
         self.assertEqual(econs.active, False)
 
 
+class TestHourlyDynamicConstraint(unittest.TestCase):
+    """Testing Hourly Dynamic Constraint"""
+    def setUp(self):
+        self.time = TimeUnit(periods=48, dt=1)
+        self.hdcons = HourlyDynamicConstraint(exp_t = 'p[t]<pmax',
+                                              time=self.time, init_h=2,
+                                              final_h=6,  name='HDCST0',
+                                              description='hd constraint',
+                                              active=True, parent=None)
+        self.hdconsfinal = HourlyDynamicConstraint(exp_t = 'p[t]<pmax',
+                                                   time=self.time, init_h=2,
+                                                   final_h=24,  name='HDCST0',
+                                                   description='hd constraint',
+                                                   active=True, parent=None)
+
+    def test_hd_cons_wrong_init_final_time(self):
+        """Checking if the ValueError final_h<init_h is raised"""
+        with self.assertRaises(ValueError):
+            hdconswrong1 = HourlyDynamicConstraint(exp_t = 'p[t]<pmax',
+                                                   time=self.time,
+                                                   init_h=22,
+                                                   final_h=6,
+                                                   name='HDCSTW1',
+                                                   description='hd constraint',
+                                                   active=True, parent=None)
+
+    def test_hd_cons_wrong_final_time(self):
+        """Checking if the ValueError finak_h>24 is raised"""
+        with self.assertRaises(ValueError):
+            hdconswrong2 = HourlyDynamicConstraint(exp_t='p[t]<pmax',
+                                                   time=self.time, init_h=2,
+                                                   final_h = 26,
+                                                   name='HDCSTW2',
+                                                   description='hd constraint',
+                                                   active=True, parent=None)
+
+    def test_hd_cons_final_24(self):
+        """Checking t_range if final_h=24"""
+        self.assertEqual(self.hdconsfinal.t_range, 'for t in {0}'.format(
+                         [*range(2, 25)]))
+
+    def test_hd_cons_t_range(self):
+        """Checking t_range values"""
+        l1 = list(range(2, 7))
+        l1.extend(list(range(26, 31)))
+        self.assertEqual(self.hdcons.t_range, 'for t in {0}'.format(l1))
+
+
 class TestObjective(unittest.TestCase):
+    """Checking the attributes of Objective are properly set"""
     def test_objective(self):
         obj = Objective(exp='e', name='OBJ0', description='Test objective',
-                        active=True, coef=1, unit='s.u.', parent=None)
+                        active=True, weight=1, unit='s.u.', parent=None)
         self.assertEqual(obj.name, 'OBJ0')
         self.assertEqual(obj.exp, 'e')
         self.assertEqual(obj.description, 'Test objective')
         self.assertEqual(obj.active, True)
-        self.assertEqual(obj.coef, 1)
+        self.assertEqual(obj.weight, 1)
         self.assertIsNone(obj.parent)
         self.assertEqual(obj.unit, 's.u.')
 
