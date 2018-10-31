@@ -117,7 +117,7 @@ class ProductionUnit(EnergyUnit):
                                                    'of the production unit',
                                        lb=0,
                                        vlen=self.time.LEN, parent=self)
-        self.calc_operating_cost = self._def_op_cost_cost_calc(operating_cost)
+        self.calc_operating_cost = self._def_op_cost_calc(operating_cost)
 
         # Adding a maximal ramp up
         self.set_max_ramp_up = self._def_max_ramp_up_cst(max_ramp_up)
@@ -133,6 +133,11 @@ class ProductionUnit(EnergyUnit):
 
         # Adding an number of available hours of operation
         self.set_availability = self._def_availability_cst(availability_hours)
+
+        self.min_start_cost = None
+        self.min_operating_cost = None
+        self.min_production = None
+        self.min_time_of_use = None
 
     # CONSTRAINTS #
     def _def_availability_cst(self, av_hours):
@@ -251,7 +256,7 @@ class ProductionUnit(EnergyUnit):
 
         return calc_start_cost
 
-    def _def_op_cost_cost_calc(self, operating_cost):
+    def _def_op_cost_calc(self, operating_cost):
         """
             Adds to the ProductionUnit :
                 * the Constraint calc_operating_cost, which define how the
@@ -424,7 +429,7 @@ class SquareProductionUnit(VariableProductionUnit):
 
     """
 
-    def __init__(self, time, name, p, duration, mandatory=True, CO2_out=None,
+    def __init__(self, time, name, p, duration, mandatory=True, co2_out=None,
                  starting_cost=None, operating_cost=None, energy_type=None,
                  owner=None):
         duration /= time.DT
@@ -433,7 +438,7 @@ class SquareProductionUnit(VariableProductionUnit):
                              'SquareProductionUnit should be longer than the '
                              'time step.')
         VariableProductionUnit.__init__(self, time=time, name=name,
-                                        pmin=p, pmax=p, CO2_out=CO2_out,
+                                        pmin=p, pmax=p, co2_out=co2_out,
                                         starting_cost=starting_cost,
                                         operating_cost=operating_cost,
                                         min_time_on=duration,
@@ -450,6 +455,7 @@ class SquareProductionUnit(VariableProductionUnit):
             self.duration = Constraint(exp='lpSum({0}_u[t] for t in time.I) '
                                            '<= {1}'.format(self.name, duration),
                                        name='duration', parent=self)
+
 
 class ShiftableProductionUnit(VariableProductionUnit):
     """
@@ -468,6 +474,7 @@ class ShiftableProductionUnit(VariableProductionUnit):
         * owner : stakeholder how owns the production unit
 
     """
+
     def __init__(self, time, name: str, power_values, mandatory=True,
                  co2_out=None, starting_cost=None, operating_cost=None,
                  energy_type=None, owner=None):
