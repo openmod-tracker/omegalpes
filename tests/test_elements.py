@@ -18,7 +18,7 @@ class TestQuantityFloatValue(unittest.TestCase):
     """Tests on the Quantity class when its value is a float"""
     def setUp(self):
         self.quant = Quantity(name="quant0", opt=True, unit="s.u", vlen=None,
-                              value=54.6, ps={}, description="",
+                              value=54.6, description="",
                               vtype=LpContinuous, lb=None, ub=None,
                               parent=None)
 
@@ -38,7 +38,7 @@ class TestQuantityFloatValue(unittest.TestCase):
         """Checking error is raised when vlen is wrong"""
         with self.assertRaises(ValueError):
             quant_bis = Quantity(name="quant1", opt=True, unit="s.u", vlen=5,
-                              value=54.6, ps={}, description="",
+                              value=54.6, description="",
                               vtype=LpContinuous, lb=None, ub=None,
                               parent=None)
 
@@ -46,7 +46,7 @@ class TestQuantityFloatValue(unittest.TestCase):
 class TestQuantityListValues(unittest.TestCase):
     def setUp(self):
         self.quant = Quantity(name="quant0", opt=True, unit="s.u", vlen=None,
-                              value=[1, 4, 8, 10], ps={}, description="",
+                              value=[1, 4, 8, 10], description="",
                               vtype=LpContinuous, lb=None, ub=None,
                               parent=None)
 
@@ -68,12 +68,12 @@ class TestQuantityDictValue(unittest.TestCase):
     def setUp(self):
         self.quant_val = Quantity(name="quant0", opt=True, unit="s.u",
                                   vlen=None, value={"p1": None, "p2": 8,
-                                                    "p3": 4}, ps={},
+                                                    "p3": 4},
                                   description="", vtype=LpContinuous,
                                   lb=None,  ub=None, parent=None)
         self.quant_none = Quantity(name="quant0", opt=True, unit="s.u",
                                    vlen=None, value={"p1": None, "p2": None,
-                                                     "p3": None}, ps={},
+                                                     "p3": None},
                                    description="", vtype=LpContinuous,
                                    lb=None,  ub=None, parent=None)
 
@@ -100,7 +100,7 @@ class TestQuantityDictValue(unittest.TestCase):
         """Checking if the error is raised when the vlen is wrong"""
         with self.assertRaises(ValueError):
             quant_bis= Quantity(name="quant0", opt=False, unit="s.u", vlen=8,
-                                value={"p1": 10, "p2": 12, "p3": 15}, ps={},
+                                value={"p1": 10, "p2": 12, "p3": 15},
                                 description="", vtype=LpContinuous, lb=None,
                                 ub=None, parent=None)
 
@@ -109,11 +109,11 @@ class TestQuantityNoneValue(unittest.TestCase):
     """Tests when the quantity has no value"""
     def setUp(self):
         self.quant = Quantity(name="quant0", opt=True, unit="s.u", vlen=3,
-                                   value=None, ps={}, description="",
+                                   value=None, description="",
                                    vtype=LpContinuous, lb=None, ub=None,
                                    parent=None)
         self.quant_bis = Quantity(name="quant0", opt=True, unit="s.u", vlen=1,
-                            value=None, ps={}, description="",
+                            value=None, description="",
                             vtype=LpContinuous, lb=None, ub=None, parent=None)
 
     def test_elements_none_value_false_opt(self):
@@ -121,7 +121,7 @@ class TestQuantityNoneValue(unittest.TestCase):
         with self.assertRaises(Exception):
             quant_false = Quantity(name="quant0", opt=False, unit="s.u",
                                    vlen=3,
-                                   value=None, ps={}, description="",
+                                   value=None, description="",
                                    vtype=LpContinuous, lb=None, ub=None,
                                    parent=None)
 
@@ -145,7 +145,7 @@ class TestQuantityWrongValue(unittest.TestCase):
     def test_elements_wrong_value(self):
         with self.assertRaises(TypeError):
             quant_bis = Quantity(name="quant0", opt=False, unit="s.u",
-                                vlen=None, value="puissance", ps={},
+                                vlen=None, value="puissance",
                                 description="", vtype=LpContinuous, lb=None,
                                 ub=None, parent=None)
 
@@ -155,7 +155,7 @@ class TestQuantityOtherOptObjects(unittest.TestCase):
     def test_elements_other_opt_objects(self):
         with self.assertRaises(Exception):
             quant = Quantity(name="quant0", opt=[True, False], unit="s.u",
-                                vlen=None, value="puissance", ps={},
+                                vlen=None, value="puissance",
                                 description="", vtype=LpContinuous, lb=None,
                                 ub=None, parent=None)
 
@@ -165,7 +165,7 @@ class TestQuantityWrongOptObjects(unittest.TestCase):
     def test_elements_other_opt_objects(self):
         with self.assertRaises(TypeError):
             quant = Quantity(name="quant0", opt="False", unit="s.u",
-                                vlen=None, value="puissance", ps={},
+                                vlen=None, value="puissance",
                                 description="", vtype=LpContinuous, lb=None,
                                 ub=None, parent=None)
 
@@ -175,15 +175,15 @@ class TestQuantitySpecialMethodStr(unittest.TestCase):
       lists and dicts"""
     def setUp(self):
         self.quant_float = Quantity(name="quant0", opt=False, unit="s.u",
-                                vlen=None, value=4800.5, ps={},
+                                vlen=None, value=4800.5,
                                 description="", vtype=LpContinuous, lb=None,
                                 ub=None, parent=None)
         self.quant_list = Quantity(name="quant1", opt=False, unit="s.u",
-                               vlen=None, value=[8, 12, 200], ps={},
+                               vlen=None, value=[8, 12, 200],
                                description="", vtype=LpContinuous, lb=None,
                                ub=None, parent=None)
         self.quant_dict = Quantity(name="quant2", opt=False, unit="s.u",
-                               vlen=None, value={"p1": 54, "p2": 420}, ps={},
+                               vlen=None, value={"p1": 54, "p2": 420},
                                description="", vtype=LpContinuous, lb=None,
                                ub=None, parent=None)
 
@@ -202,16 +202,16 @@ class TestQuantitySpecialMethodRepr(unittest.TestCase):
       lists and dicts"""
     def setUp(self):
         self.quant_bool = Quantity(name="quant0", opt=False, unit="s.u",
-                                   vlen=None, value=4800.5, ps={},
+                                   vlen=None, value=4800.5,
                                    description="", vtype=LpContinuous, lb=None,
                                    ub=None, parent=None)
         self.quant_list = Quantity(name="quant1", opt=False,
-                                   unit="s.u", vlen=None, value=[8, 21], ps={},
+                                   unit="s.u", vlen=None, value=[8, 21],
                                    description="", vtype=LpContinuous, lb=None,
                                    ub=None, parent=None)
         self.quant_dict = Quantity(name="quant2", opt=False,
                                    unit="s.u", vlen=None,
-                                   value={"p1": 54, "p2": 420}, ps={},
+                                   value={"p1": 54, "p2": 420},
                                    description="", vtype=LpContinuous, lb=None,
                                    ub=None, parent=None)
 
@@ -240,16 +240,16 @@ class TestQuantitySpecialMethodFloat(unittest.TestCase):
     and raises an error for lists and dicts"""
     def setUp(self):
         self.quant_float = Quantity(name="quant0", opt=False, unit="s.u",
-                                    vlen=None, value=4800.5, ps={},
+                                    vlen=None, value=4800.5,
                                     description="", vtype=LpContinuous,
                                     lb=None, ub=None, parent=None)
         self.quant_list = Quantity(name="quant1", opt=False, unit="s.u",
-                                   vlen=None, value=[8, 12, 200], ps={},
+                                   vlen=None, value=[8, 12, 200],
                                    description="", vtype=LpContinuous, lb=None,
                                    ub=None, parent=None)
         self.quant_dict = Quantity(name="quant2", opt=False, unit="s.u",
                                    vlen=None, value={"p1": 54, "p2": 420},
-                                   ps={},  description="",
+                                   description="",
                                    vtype=LpContinuous, lb=None, ub=None,
                                    parent=None)
 
