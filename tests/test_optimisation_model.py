@@ -3,6 +3,7 @@
 
 # __licence__ ==
 
+import pytest
 import unittest
 import random
 
@@ -510,3 +511,7 @@ class TestAddObjectives(unittest.TestCase):
         self.model._add_objectives(self.time)
 
         self.assertEqual('13.5*x - 10.0', str(self.model.objective))
+
+
+if __name__ == '__main__':
+    pytest.main()

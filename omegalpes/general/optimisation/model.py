@@ -51,7 +51,7 @@ class OptimisationModel(LpProblem):
             self.units_list.append(node)
             node.set_power_balance()
 
-            for unit in node.get_connected_units:
+            for unit in node.get_connected_energy_units:
                 if unit not in self.units_list:
                     self.units_list.append(unit)
             self._get_all_units()
