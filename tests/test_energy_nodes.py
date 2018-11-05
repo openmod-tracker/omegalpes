@@ -112,5 +112,34 @@ class TestAddPole(unittest.TestCase):
         self.assertListEqual([self.e_pole], self.energy_node._poles_list)
 
 
+class TestIsImport(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.q_import = Quantity()
+
+    def test_is_import_True(self):
+        """
+            Test if the method returns True when the quantity test is in the
+            import list.
+        """
+        self.energy_node._imports = [self.q_import]
+
+        is_import = self.energy_node.is_import_flow(self.q_import)
+        self.assertTrue(is_import)
+
+    def test_is_import_False(self):
+        """
+            Test if the method returns False when the quantity test is not in
+            the import list.
+        """
+        q_not_import = Quantity()
+        self.energy_node._imports = [self.q_import]
+
+        is_import = self.energy_node.is_import_flow(q_not_import)
+        self.assertFalse(is_import)
+
+
 if __name__ == '__main__':
     pytest.main()
