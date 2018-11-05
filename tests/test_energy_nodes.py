@@ -141,5 +141,34 @@ class TestIsImport(unittest.TestCase):
         self.assertFalse(is_import)
 
 
+class TestIsExport(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.q_export = Quantity()
+
+    def test_is_export_True(self):
+        """
+            Test if the method returns True when the quantity test is in the
+            export list.
+        """
+        self.energy_node._exports = [self.q_export]
+
+        is_export = self.energy_node.is_export_flow(self.q_export)
+        self.assertTrue(is_export)
+
+    def test_is_export_False(self):
+        """
+            Test if the method returns False when the quantity test is not in
+            the export list.
+        """
+        q_not_export = Quantity()
+        self.energy_node._exports = [self.q_export]
+
+        is_export = self.energy_node.is_import_flow(q_not_export)
+        self.assertFalse(is_export)
+
+
 if __name__ == '__main__':
     pytest.main()
