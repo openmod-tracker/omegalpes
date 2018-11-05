@@ -170,5 +170,35 @@ class TestIsExport(unittest.TestCase):
         self.assertFalse(is_export)
 
 
+class TestExportToNode(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.energy_node_2 = EnergyNode(time=self.time, name='energy_node_2')
+        self.export_min = random.randint(1, 6000)
+        self.export_max = random.randint(self.export_min, 12000)
+
+    def test_raise_error_if_not_EnergyNode(self):
+        """
+            Test if a TypeError is raised when the node is not an EnergyNode.
+        """
+        not_energy_node = object()
+
+        with self.assertRaises(TypeError):
+            self.energy_node.export_to_node(not_energy_node)
+
+    def test_raise_error_if_wrong_energy_type(self):
+        """
+            Test if an AttributeError is raised when the node to whom we export
+            is not the same energy type as the node from whom we export.
+        """
+        self.energy_node.energy_type = 'energy_type_1'
+        self.energy_node_2.energy_type = 'energy_type_2'
+
+        with self.assertRaises(AttributeError):
+            self.energy_node.export_to_node(self.energy_node_2)
+
+
 if __name__ == '__main__':
     pytest.main()
