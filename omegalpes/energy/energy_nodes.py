@@ -185,7 +185,7 @@ class EnergyNode(Unit):
         """
         if not isinstance(node, EnergyNode):
             raise TypeError(
-                'The node {0} should be an EnergyNode'.format(node.name))
+                'The node {0} should be an EnergyNode'.format(node))
 
         if node.energy_type != self.energy_type:
             raise AttributeError(
