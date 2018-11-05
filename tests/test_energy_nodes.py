@@ -176,8 +176,6 @@ class TestExportToNode(unittest.TestCase):
         self.time = TimeUnit(periods=periods)
         self.energy_node = EnergyNode(time=self.time, name='energy_node')
         self.energy_node_2 = EnergyNode(time=self.time, name='energy_node_2')
-        self.export_min = random.randint(1, 6000)
-        self.export_max = random.randint(self.export_min, 12000)
 
     def test_raise_error_if_not_EnergyNode(self):
         """
@@ -198,6 +196,83 @@ class TestExportToNode(unittest.TestCase):
 
         with self.assertRaises(AttributeError):
             self.energy_node.export_to_node(self.energy_node_2)
+
+
+class TestCreateExport(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.energy_node_2 = EnergyNode(time=self.time, name='energy_node_2')
+        self.export_min = random.randint(1, 6000)
+        self.export_max = random.randint(self.export_min, 12000)
+
+    def test_energy_export_to_node_is_added(self):
+        """
+            Test if the Quantity energy_export is added as attribute to the node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+        energy_node_attr = self.energy_node.__dict__.keys()
+
+        self.assertIn("energy_export_to_{}".format(self.energy_node_2.name),
+                      energy_node_attr)
+
+    def test_is_exporting_to_node_is_added(self):
+        """
+            Test if the Quantity is_exporting is added as attribute to the node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+        energy_node_attr = self.energy_node.__dict__.keys()
+
+        self.assertIn("is_exporting_to_{}".format(self.energy_node_2.name),
+                      energy_node_attr)
+
+    def test_set_export_min_to_node_is_added(self):
+        """
+            Test if the Constraint set_export_min is added as attribute to the
+            node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+        energy_node_attr = self.energy_node.__dict__.keys()
+
+        self.assertIn("set_export_min", energy_node_attr)
+
+    def test_set_export_max_to_node_is_added(self):
+        """
+            Test if the Constraint set_export_max is added as attribute to the
+            node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+        energy_node_attr = self.energy_node.__dict__.keys()
+
+        self.assertIn("set_export_max", energy_node_attr)
+
+    def test_add_to_export_list(self):
+        """
+            Test if the energy_export is added to the export list
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+
+        energy_export = getattr(self.energy_node, 'energy_export_to_{0}'.format(
+            self.energy_node_2.name))
+        self.assertIn(energy_export, self.energy_node._exports)
+
+    def test_add_to_import_list(self):
+        """
+            Test if the energy export is added to the import list of the
+            other node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+
+        energy_export = getattr(self.energy_node, 'energy_export_to_{0}'.format(
+            self.energy_node_2.name))
+        self.assertIn(energy_export, self.energy_node_2._imports)
 
 
 if __name__ == '__main__':
