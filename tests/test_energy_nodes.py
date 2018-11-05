@@ -11,7 +11,7 @@ from omegalpes.general.optimisation.elements import Quantity
 from omegalpes.energy.units.energy_units import EnergyUnit
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.energy_nodes import EnergyNode
-from omegalpes.energy.io.poles import Epole
+from omegalpes.energy.io.poles import Epole, FlowPole
 
 
 class TestAddConnectedEnergyUnits(unittest.TestCase):
@@ -273,6 +273,56 @@ class TestCreateExport(unittest.TestCase):
         energy_export = getattr(self.energy_node, 'energy_export_to_{0}'.format(
             self.energy_node_2.name))
         self.assertIn(energy_export, self.energy_node_2._imports)
+
+
+class TestSetPowerBalance(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+
+        self.energy_unit_1 = EnergyUnit(time=self.time, name='energy_unit_1')
+        self.energy_unit_2 = EnergyUnit(time=self.time, name='energy_unit_2')
+
+        flow_in = Quantity(name='flow_in', parent=self.energy_unit_1)
+        flow_out = Quantity(name='flow_out', parent=self.energy_unit_2)
+
+        self.e_pole_in = Epole(p=flow_in, direction='in')
+        self.e_pole_out = Epole(p=flow_out, direction='out')
+
+        self.energy_node._poles_list = [self.e_pole_in, self.e_pole_out]
+
+    def test_raise_TypeError_if_not_FlowPole(self):
+        """
+           Test if a TypeError is raised if there is an object that is not a
+           FlowPole in the pole list
+        """
+        not_a_pole = object()
+        self.energy_node._poles_list = [not_a_pole]
+        with self.assertRaises(TypeError):
+            self.energy_node.set_power_balance()
+
+    def test_if_power_balance_is_added(self):
+        """
+             Test if the Constraint power_balance is added as attribute to the
+             node
+        """
+        self.energy_node.set_power_balance()
+
+        energy_node_attr = self.energy_node.__dict__.keys()
+        self.assertIn("power_balance", energy_node_attr)
+
+    def test_power_balance_expression(self):
+        """
+            Test if the power_balance expression is the expected expression
+        """
+        self.energy_node.set_power_balance()
+
+        power_balance = getattr(self.energy_node, 'power_balance')
+        exp_t = getattr(power_balance, 'exp_t')
+
+        self.assertEqual(exp_t, '-energy_unit_1_flow_in[t]+'
+                                'energy_unit_2_flow_out[t] == 0')
 
 
 if __name__ == '__main__':
