@@ -10,8 +10,13 @@
  It includes :
     - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit,
       its power flow direction is always 'in'.
+        3 Objectives are also available :
+            * minimize consumption, maximize consumption and minimize
+            consumption costs.
+
     - FixedConsumptionUnit :  consumption with a fixed load profile. It
       inherits from ConsumptionUnit.
+
     - VariableConsumptionUnit : consumption unit allowing for a variation of
       power between pmin et pmax. It inherits from ConsumptionUnit.
 
@@ -33,12 +38,13 @@ class ConsumptionUnit(EnergyUnit):
         * pmax : maximal instantaneous power demand (kW)
         * pmin : minimal instantaneous power demand (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * consumption_cost : cost associated to the energy consumption
         * owner : stakeholder how owns the consumption unit
     """
 
-    def __init__(self, time, name='CU1', p_min=1e-5, p_max=1e+5, p=None,
+    def __init__(self, time, name, p_min=1e-5, p_max=1e+5, p=None,
                  energy_type=None, consumption_cost=None, owner=None):
-        EnergyUnit.__init__(self, time, name, flow_direction='in', p=p,
+        EnergyUnit.__init__(self, time, name=name, flow_direction='in', p=p,
                             p_min=p_min, e_min=0, p_max=p_max,
                             energy_type=energy_type, owner=owner)
 
@@ -124,8 +130,9 @@ class FixedConsumptionUnit(ConsumptionUnit):
 
     **Attributes**
 
-        * p : instantaneous power demand known by advance (kW)
+        * p : instantaneous power demand known in advance (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * consumption_cost : cost associated to the energy consumption
         * owner : stakeholder how owns the consumption unit
 
     """
@@ -152,6 +159,7 @@ class VariableConsumptionUnit(ConsumptionUnit):
         * pmax : maximal instantaneous power demand (kW)
         * pmin : minimal instantaneous power demand (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * consumption_cost : cost associated to the energy consumption
         * owner : stakeholder how owns the consumption unit
 
     """
