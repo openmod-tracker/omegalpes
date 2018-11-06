@@ -11,7 +11,7 @@ from omegalpes.general.optimisation.elements import Quantity
 from omegalpes.energy.units.energy_units import EnergyUnit
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.energy_nodes import EnergyNode
-from omegalpes.energy.io.poles import Epole
+from omegalpes.energy.io.poles import Epole, FlowPole
 
 
 class TestAddConnectedEnergyUnits(unittest.TestCase):
@@ -110,6 +110,219 @@ class TestAddPole(unittest.TestCase):
         self.energy_node._poles_list = [self.e_pole]
         self.energy_node.add_pole(self.e_pole)
         self.assertListEqual([self.e_pole], self.energy_node._poles_list)
+
+
+class TestIsImport(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.q_import = Quantity()
+
+    def test_is_import_True(self):
+        """
+            Test if the method returns True when the quantity test is in the
+            import list.
+        """
+        self.energy_node._imports = [self.q_import]
+
+        is_import = self.energy_node.is_import_flow(self.q_import)
+        self.assertTrue(is_import)
+
+    def test_is_import_False(self):
+        """
+            Test if the method returns False when the quantity test is not in
+            the import list.
+        """
+        q_not_import = Quantity()
+        self.energy_node._imports = [self.q_import]
+
+        is_import = self.energy_node.is_import_flow(q_not_import)
+        self.assertFalse(is_import)
+
+
+class TestIsExport(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.q_export = Quantity()
+
+    def test_is_export_True(self):
+        """
+            Test if the method returns True when the quantity test is in the
+            export list.
+        """
+        self.energy_node._exports = [self.q_export]
+
+        is_export = self.energy_node.is_export_flow(self.q_export)
+        self.assertTrue(is_export)
+
+    def test_is_export_False(self):
+        """
+            Test if the method returns False when the quantity test is not in
+            the export list.
+        """
+        q_not_export = Quantity()
+        self.energy_node._exports = [self.q_export]
+
+        is_export = self.energy_node.is_import_flow(q_not_export)
+        self.assertFalse(is_export)
+
+
+class TestExportToNode(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.energy_node_2 = EnergyNode(time=self.time, name='energy_node_2')
+
+    def test_raise_error_if_not_EnergyNode(self):
+        """
+            Test if a TypeError is raised when the node is not an EnergyNode.
+        """
+        not_energy_node = object()
+
+        with self.assertRaises(TypeError):
+            self.energy_node.export_to_node(not_energy_node)
+
+    def test_raise_error_if_wrong_energy_type(self):
+        """
+            Test if an AttributeError is raised when the node to whom we export
+            is not the same energy type as the node from whom we export.
+        """
+        self.energy_node.energy_type = 'energy_type_1'
+        self.energy_node_2.energy_type = 'energy_type_2'
+
+        with self.assertRaises(AttributeError):
+            self.energy_node.export_to_node(self.energy_node_2)
+
+
+class TestCreateExport(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+        self.energy_node_2 = EnergyNode(time=self.time, name='energy_node_2')
+        self.export_min = random.randint(1, 6000)
+        self.export_max = random.randint(self.export_min, 12000)
+
+    def test_energy_export_to_node_is_added(self):
+        """
+            Test if the Quantity energy_export is added as attribute to the node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+        energy_node_attr = self.energy_node.__dict__.keys()
+
+        self.assertIn("energy_export_to_{}".format(self.energy_node_2.name),
+                      energy_node_attr)
+
+    def test_is_exporting_to_node_is_added(self):
+        """
+            Test if the Quantity is_exporting is added as attribute to the node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+        energy_node_attr = self.energy_node.__dict__.keys()
+
+        self.assertIn("is_exporting_to_{}".format(self.energy_node_2.name),
+                      energy_node_attr)
+
+    def test_set_export_min_to_node_is_added(self):
+        """
+            Test if the Constraint set_export_min is added as attribute to the
+            node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+        energy_node_attr = self.energy_node.__dict__.keys()
+
+        self.assertIn("set_export_min", energy_node_attr)
+
+    def test_set_export_max_to_node_is_added(self):
+        """
+            Test if the Constraint set_export_max is added as attribute to the
+            node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+        energy_node_attr = self.energy_node.__dict__.keys()
+
+        self.assertIn("set_export_max", energy_node_attr)
+
+    def test_add_to_export_list(self):
+        """
+            Test if the energy_export is added to the export list
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+
+        energy_export = getattr(self.energy_node, 'energy_export_to_{0}'.format(
+            self.energy_node_2.name))
+        self.assertIn(energy_export, self.energy_node._exports)
+
+    def test_add_to_import_list(self):
+        """
+            Test if the energy export is added to the import list of the
+            other node
+        """
+        self.energy_node.create_export(self.energy_node_2,
+                                       self.export_min, self.export_max)
+
+        energy_export = getattr(self.energy_node, 'energy_export_to_{0}'.format(
+            self.energy_node_2.name))
+        self.assertIn(energy_export, self.energy_node_2._imports)
+
+
+class TestSetPowerBalance(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(1, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.energy_node = EnergyNode(time=self.time, name='energy_node')
+
+        self.energy_unit_1 = EnergyUnit(time=self.time, name='energy_unit_1')
+        self.energy_unit_2 = EnergyUnit(time=self.time, name='energy_unit_2')
+
+        flow_in = Quantity(name='flow_in', parent=self.energy_unit_1)
+        flow_out = Quantity(name='flow_out', parent=self.energy_unit_2)
+
+        self.e_pole_in = Epole(p=flow_in, direction='in')
+        self.e_pole_out = Epole(p=flow_out, direction='out')
+
+        self.energy_node._poles_list = [self.e_pole_in, self.e_pole_out]
+
+    def test_raise_TypeError_if_not_FlowPole(self):
+        """
+           Test if a TypeError is raised if there is an object that is not a
+           FlowPole in the pole list
+        """
+        not_a_pole = object()
+        self.energy_node._poles_list = [not_a_pole]
+        with self.assertRaises(TypeError):
+            self.energy_node.set_power_balance()
+
+    def test_if_power_balance_is_added(self):
+        """
+             Test if the Constraint power_balance is added as attribute to the
+             node
+        """
+        self.energy_node.set_power_balance()
+
+        energy_node_attr = self.energy_node.__dict__.keys()
+        self.assertIn("power_balance", energy_node_attr)
+
+    def test_power_balance_expression(self):
+        """
+            Test if the power_balance expression is the expected expression
+        """
+        self.energy_node.set_power_balance()
+
+        power_balance = getattr(self.energy_node, 'power_balance')
+        exp_t = getattr(power_balance, 'exp_t')
+
+        self.assertEqual(exp_t, '-energy_unit_1_flow_in[t]+'
+                                'energy_unit_2_flow_out[t] == 0')
 
 
 if __name__ == '__main__':
