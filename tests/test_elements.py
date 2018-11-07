@@ -2,7 +2,7 @@
 #  -*- coding: utf-8 -*-
 
 """
-Unittests for the module elements.py, defining the quantity, constraint and
+Unit tests for the module elements.py, defining the quantity, constraint and
 objective classes
 """
 
