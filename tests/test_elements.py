@@ -11,7 +11,6 @@ import unittest
 from omegalpes.general.optimisation.elements import *
 from pulp import LpContinuous
 from omegalpes.general.time import TimeUnit
-import datetime
 
 
 class TestQuantityFloatValue(unittest.TestCase):
