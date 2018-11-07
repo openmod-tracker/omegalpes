@@ -117,14 +117,18 @@ class EnergyUnit(Unit):
         str)
         :param end: Date of end of the time period   YYYY-MM-DD HH:MM:SS (str)
         """
-        if start == 'YYYY-MM-DD HH:MM:SS' or end == 'YYYY-MM-DD HH:MM:SS':
-            period_index = 'time.I'
+        if start == 'YYYY-MM-DD HH:MM:SS':
+            index_start = ''
         else:
             index_start = self.time.get_index_for_date(start)
+
+        if end == 'YYYY-MM-DD HH:MM:SS':
+            index_end = ''
+        else:
             index_end = self.time.get_index_for_date(end)
 
-            period_index = 'range({start}, {end} + 1)'.format(start=index_start,
-                                                              end=index_end)
+        period_index = 'time.I[{start}:{end}]'.format(start=index_start,
+                                                      end=index_end)
 
         if e_min != 0:
             self.set_e_min = Constraint(
