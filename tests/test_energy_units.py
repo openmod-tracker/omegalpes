@@ -65,3 +65,44 @@ class TestSetEnergyLimitsOnTimePeriod(unittest.TestCase):
         self.assertIsNone(set_e_max)
 
 
+class TestInitEnergyUnit(unittest.TestCase):
+    def setUp(self):
+        self.time = TimeUnit(periods=5)
+        self.p_min = random.randint(1, 1000)
+        self.p_max = random.randint(self.p_min, 2000)
+
+    def test_p_lb_list(self):
+        """
+            Test if the expected lower bound is created for p with an int
+            or a float
+        """
+        p_min = random.choice([self.p_min, self.p_min / 1])
+
+        energy_unit = EnergyUnit(self.time, 'energy_unit', p_min=p_min)
+        self.assertEqual(energy_unit.p.lb, 0)
+
+    def test_p_lb_list(self):
+        """
+            Test if the expected lower bound is created for p with a list
+        """
+        p_min = [0, 5, -3, -9.0, 10]
+        energy_unit = EnergyUnit(self.time, 'energy_unit', p_min=p_min)
+        self.assertListEqual(energy_unit.p.lb, [0, 0, -3, -9.0, 0])
+
+    def test_p_ub_list(self):
+        """
+            Test if the expected upper bound is created for p with an int
+            or a float
+        """
+        p_max = random.choice([self.p_max, self.pax / 1])
+
+        energy_unit = EnergyUnit(self.time, 'energy_unit', p_min=p_max)
+        self.assertEqual(energy_unit.p.ub, p_max)
+
+    def test_p_ub_list(self):
+        """
+            Test if the expected upper bound is created for p with a list
+        """
+        p_max = [0, 5, -3, -9.0, 10]
+        energy_unit = EnergyUnit(self.time, 'energy_unit', p_max=p_max)
+        self.assertListEqual(energy_unit.p.ub, [0, 5, 0, 0, 10])
