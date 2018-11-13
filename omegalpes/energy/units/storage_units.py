@@ -192,13 +192,13 @@ class StorageUnit(EnergyUnit):
                                  'should remain set to None')
 
         if cycles is not None:
-            if isinstance(cycles, int):
+            if type(cycles) == int:
                 delta_t = cycles / time.DT
                 self.set_cycles = ExtDynConstraint(
                     name='set_cycles',
                     exp_t='{0}_e[t] == {0}_e[t+{1}]'.format(self.name,
                                                              delta_t),
-                    t_range='for t in time.I[:-{}'.format(delta_t),
+                    t_range='for t in time.I[:-{}]'.format(delta_t),
                     parent=self)
             else:
                 raise TypeError('cycles should be an integer : number of '
