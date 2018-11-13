@@ -275,7 +275,7 @@ class ThermoclineStorage(StorageUnit):
         for is_soc_max
         * def_is_soc_max_sup (DynamicConstraint) : setting the right value
         for is_soc_max
-        * force_soc_max (DynamicConstraint) : The energy has to be at least
+        * force_soc_max (ExtDynConstraint) : The energy has to be at least
         once at its maximal value during the period Tcycl.
     """
 
@@ -337,7 +337,7 @@ class ThermoclineStorage(StorageUnit):
             name='def_is_soc_max_sup', parent=self)
 
         # The soc has to be at least one time at soc_max during 5 days
-        self.force_soc_max = DynamicConstraint(
+        self.force_soc_max = ExtDynConstraint(
             exp_t='lpSum({0}_is_soc_max[k] for k in range(t-{1}+1, t)) '
                   '>= 1'.format(self.name, round(Tcycl / time.DT)),
             t_range='for t in time.I[{0}:]'.format(round(Tcycl / time.DT)),
