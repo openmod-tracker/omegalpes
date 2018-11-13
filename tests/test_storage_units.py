@@ -239,16 +239,32 @@ class TestE0equalEf(unittest.TestCase):
 
 class TestCyclesNone(unittest.TestCase):
     def test_cycles_none(self):
-        sucyclesNone = StorageUnit(name='su_cyclesNone', time=TimeUnit(periods=4,
-                                                               dt=1))
+        sucyclesNone = StorageUnit(name='su_cyclesNone', time=TimeUnit(
+                                   periods=4,  dt=1))
         with self.assertRaises(AttributeError):
             self.sucyclesNone.set_cycles
 
 
+class TestCyclesWrong(unittest.TestCase):
+    def test_cycles_wrong(self):
+        with self.assertRaises(TypeError):
+            sucyclesWrong = StorageUnit(name='su_cyclesWrong', time=TimeUnit(
+                                        periods=4,  dt=1), cycles=True)
+
+
 class TestCycles(unittest.TestCase):
     def setUp(self):
-        self.sucycles= StorageUnit(name='su_cyclesNone', time=TimeUnit(
-            periods=4, dt=1), cycles=12)
+        self.sucycles= StorageUnit(name='su_cycles', time=TimeUnit(
+            periods=25, dt=1), cycles=12)
+
+    def test_cycles(self):
+        self.assertIsInstance(self.sucycles.set_cycles, ExtDynConstraint)
+        self.assertEqual(self.sucycles.set_cycles.name, 'set_cycles')
+        self.assertEqual(self.sucycles.set_cycles.t_range,'for t in time.I['
+                                                          ':-12.0]')
+        self.assertEqual(self.sucycles.set_cycles.exp_t, '{0}_e[t] == {0}_e['
+                                                         't+{1}]'.format(
+                                                         'su_cycles', 12.))
 
 
 class TestMinCapacity(unittest.TestCase):
