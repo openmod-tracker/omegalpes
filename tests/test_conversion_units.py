@@ -66,8 +66,7 @@ class TestConversionUnitAttributes(unittest.TestCase):
     def setUp(self):
         self.pu = ProductionUnit(name='pu', time=TimeUnit(periods=4, dt=1))
         self.cons_u = ConsumptionUnit(name='cons_u',
-                                      time=TimeUnit(periods=4,
-                                                    dt=1))
+                                      time=TimeUnit(periods=4, dt=1))
         self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
                                  prod_units=[self.pu], cons_units=[
                 self.cons_u], owner='Toto')
@@ -76,7 +75,74 @@ class TestConversionUnitAttributes(unittest.TestCase):
         self.assertEqual(self.cu.owner, 'Toto')
         self.assertEqual(self.cu.prod_units, [self.pu])
         self.assertEqual(self.cu.cons_units, [self.cons_u])
-        # self.assertEqual(self.cu.poles, {})
+        poles_dict = {}
+        poles_dict[1] = self.pu.poles[1]
+        poles_dict[2] = self.cons_u.poles[1]
+        self.assertDictEqual(self.cu.poles, poles_dict)
+
+
+class TestAddProdUnit(unittest.TestCase):
+    def setUp(self):
+        self.pu = ProductionUnit(name='pu', time=TimeUnit(periods=4, dt=1))
+        self.pu2 = ProductionUnit(name='pu2', time=TimeUnit(periods=4, dt=1))
+
+        self.cons_u = ConsumptionUnit(name='cons_u',
+                                      time=TimeUnit(periods=4, dt=1))
+        self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
+                                 prod_units=[self.pu], cons_units=[
+                self.cons_u], owner='Toto')
+
+    def test_add_prod_unit(self):
+        self.cu._add_production_unit(self.pu2)
+        poles_dict = {}
+        poles_dict[1] = self.pu.poles[1]
+        poles_dict[2] = self.cons_u.poles[1]
+        poles_dict[3] = self.pu2.poles[1]
+        self.assertEqual(self.cu.poles, poles_dict)
+        self.assertEqual(self.cu.prod_units, [self.pu, self.pu2])
+
+
+class TestAddConsUnit(unittest.TestCase):
+    def setUp(self):
+        self.pu = ProductionUnit(name='pu', time=TimeUnit(periods=4, dt=1))
+        self.cons_u = ConsumptionUnit(name='cons_u',
+                                      time=TimeUnit(periods=4, dt=1))
+        self.cons_u2 = ConsumptionUnit(name='cons_u2',
+                                      time=TimeUnit(periods=4, dt=1))
+        self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
+                                 prod_units=[self.pu], cons_units=[
+                self.cons_u], owner='Toto')
+
+    def test_add_cons_unit(self):
+        self.cu._add_consumption_unit(self.cons_u2)
+        poles_dict = {}
+        poles_dict[1] = self.pu.poles[1]
+        poles_dict[2] = self.cons_u.poles[1]
+        poles_dict[3] = self.cons_u2.poles[1]
+        self.assertEqual(self.cu.poles, poles_dict)
+        self.assertEqual(self.cu.cons_units, [self.cons_u, self.cons_u2])
+
+
+class TestElec2HeatConvUnit(unittest.TestCase):
+    def setUp(self):
+        self.e2h = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
+                                                                dt=1),
+                                                  name='e2h', owner='Toto')
+
+    def test_h_prod_unit(self):
+        self.assertIsInstance(self.e2h.heat_production_unit, ProductionUnit)
+        # self.assertEqual(self.e2h.heat_production_unit.time, TimeUnit(
+        #     periods=4, dt=1))
+        self.assertEqual(self.e2h.heat_production_unit.name, 'e2h_heat_prod')
+        self.assertEqual(self.e2h.heat_production_unit.p.value, {0: 0,
+                                                                 1: 0, 2: 0,
+                                                                 3: 0})
+        self.assertEqual(self.e2h.heat_production_unit.energy_type, 'Heat')
+        # self.assertEqual(self.e2h.heat_production_unit.p_min, 1e-5)
+        # self.assertEqual(self.e2h.heat_production_unit.p_max, 1e+5)
+        #param, not attributes..
+        self.assertEqual(self.e2h.heat_production_unit.owner, 'Toto')
+
 
 
 if __name__ == '__main__':
