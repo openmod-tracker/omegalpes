@@ -183,9 +183,13 @@ class StorageUnit(EnergyUnit):
 
         # Impose ef_is_e0 on the time period
         if ef_is_e0:
-            self.ef_is_e0 = ExternalConstraint(
-                exp='{0}_e[0] == {0}_e[time.I[-1]]'.format(self.name),
-                name='ef_is_e0', parent=self)
+            if e_f is None or e_0 is None or e_f == e_0:
+                self.ef_is_e0 = ExternalConstraint(
+                    exp='{0}_e[0] == {0}_e[time.I[-1]]'.format(self.name),
+                    name='ef_is_e0', parent=self)
+            else:
+                raise ValueError('When ef_is_e0 is set to True, e_f or e_0 '
+                                 'should remain set to None')
 
         if cycles is not None:
             delta_t = cycles / time.DT
