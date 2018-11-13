@@ -48,7 +48,7 @@ class StorageUnit(EnergyUnit):
     def __init__(self, time, name='StU1', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
-                 self_disch=0, ef_is_e0=True, cycles=None, energy_type=None,
+                 self_disch=0, ef_is_e0=False, cycles=None, energy_type=None,
                  owner=None):
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
