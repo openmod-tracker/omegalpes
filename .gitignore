@@ -10,6 +10,11 @@
 ##########################
 *.bak
 *.lp
+*.html
+*.doctree
+*.pickle
+*.js
+*.css
 
 #Eclipse Settings #
 #####################
