@@ -4,7 +4,7 @@ energy package
 energy.units.energy_units module
 --------------------------------
 
-.. automodule:: energy.units.energy_units
+.. automodule:: omegalpes.energy.units.energy_units
     :members:
     :undoc-members:
     :show-inheritance:
@@ -12,7 +12,7 @@ energy.units.energy_units module
 energy.units.consumption_units module
 -------------------------------------
 
-.. automodule:: energy.units.consumption_units
+.. automodule:: omegalpes.energy.units.consumption_units
     :members:
     :undoc-members:
     :show-inheritance:
@@ -20,7 +20,7 @@ energy.units.consumption_units module
 energy.units.production_units module
 ------------------------------------
 
-.. automodule:: energy.units.production_units
+.. automodule:: omegalpes.energy.units.production_units
     :members:
     :undoc-members:
     :show-inheritance:
@@ -28,7 +28,7 @@ energy.units.production_units module
 energy.units.conversion_units module
 ------------------------------------
 
-.. automodule:: energy.units.conversion_units
+.. automodule:: omegalpes.energy.units.conversion_units
     :members:
     :undoc-members:
     :show-inheritance:
@@ -36,7 +36,7 @@ energy.units.conversion_units module
 energy.units.storage_units module
 ---------------------------------
 
-.. automodule:: energy.units.storage_units
+.. automodule:: omegalpes.energy.units.storage_units
     :members:
     :undoc-members:
     :show-inheritance:
@@ -44,7 +44,7 @@ energy.units.storage_units module
 energy.energy_nodes module
 --------------------------
 
-.. automodule:: energy.energy_nodes
+.. automodule:: omegalpes.energy.energy_nodes
     :members:
     :undoc-members:
     :show-inheritance:
@@ -52,7 +52,7 @@ energy.energy_nodes module
 energy.io.poles module
 ----------------------
 
-.. automodule:: energy.io.poles
+.. automodule:: omegalpes.energy.io.poles
     :members:
     :undoc-members:
     :show-inheritance:
