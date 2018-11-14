@@ -1,9 +1,6 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
-import datetime
-from pulp import LpContinuous
-
 """
     This module includes the optimization elements (quantities,
     constraints and objectives) formulated in LP or MILP :
@@ -12,6 +9,11 @@ from pulp import LpContinuous
         - Constraint : related to the optimization problem constraints
         - Objective : related to the objective function
 """
+
+import datetime
+from pulp import LpContinuous
+
+__docformat__ = "restructuredtext en"
 
 
 class Quantity:
