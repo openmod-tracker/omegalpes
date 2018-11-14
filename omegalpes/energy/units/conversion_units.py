@@ -272,6 +272,6 @@ class HeatPump(ConversionUnit):
                 raise IndexError("The COP should have the same length as the "
                                  "studied time period")
         else:
-            raise IndexError(
+            raise TypeError(
                 "The assigned cop should be a mean value or a vector "
                 "(dict or list) over the studied time period !")
