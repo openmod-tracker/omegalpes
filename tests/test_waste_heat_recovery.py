@@ -89,8 +89,11 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     #                                              pmax_elec_hp=self.p_max_hp,
     #                                              storage_soc_0=self.soc_0)
     #
-    #     for power in sto.p.value.values():
-    #         self.assertGreaterEqual(power, storage_p_min)
+    #     for i in range (0, sto.time.LEN):
+    #         self.assertGreaterEqual(sto.p.value[i],
+    #                                 storage_p_min*sto.u.value[i])
+    # TODO: check pc and pd min & max thanks to uc and u (see constraints in
+    #  storage unit)
 
     def test_p_max_storage(self):
         """ Checking if the p_max constraint is respected for the storage. """
@@ -140,7 +143,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                     cop_hp=self.cop,
                                                     pmax_elec_hp=self.p_max_hp,
                                                     storage_soc_0=self.soc_0)
-        self.assertEqual(h_prod.e_tot.value, 171599.4)
+        self.assertEqual(h_prod.e_tot.value, 171563.17)
 
     def test_first_model(self):
         """Checking the first return is a model"""

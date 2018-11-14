@@ -56,7 +56,7 @@ def main(work_path, load_profile, production_pmax, storage_pcharge_max,
     # Create the storage
     storage = StorageUnit(time, name='storage', pc_max=storage_pcharge_max,
                           pd_max=storage_pdischarge_max, soc_min=0.1,
-                          soc_max=0.9, self_disch=0.01)
+                          soc_max=0.9, self_disch=0.01, ef_is_e0=True)
     storage.minimize_capacity()  # Minimize the storage capacity
 
     # Create the energy node and connect units
