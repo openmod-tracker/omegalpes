@@ -143,24 +143,38 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
                                 owner=owner)
 
         if isinstance(elec_to_heat_ratio, (int, float)):
-            self.conversion = DynamicConstraint(
-                exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
-                    self.heat_production_unit.name,
-                    elec_to_heat_ratio,
-                    self.elec_consumption_unit.name),
-                t_range='for t in time.I', name='conversion', parent=self)
+            if elec_to_heat_ratio <= 1:
+                self.conversion = DynamicConstraint(
+                    exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
+                        self.heat_production_unit.name,
+                        elec_to_heat_ratio,
+                        self.elec_consumption_unit.name),
+                    t_range='for t in time.I', name='conversion', parent=self)
+            else:
+                raise ValueError('The elec_to_heat_ratio should be lower '
+                                 'than 1 (heat_production<elec_consumption)')
 
-        elif len(elec_to_heat_ratio) == self.time.LEN:
-            self.conversion = DynamicConstraint(
-                exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
-                    self.heat_production_unit.name,
-                    elec_to_heat_ratio,
-                    self.elec_consumption_unit.name),
-                t_range='for t in time.I', name='conversion', parent=self)
+        elif isinstance(elec_to_heat_ratio, (list, dict)):
+            if len(elec_to_heat_ratio) == self.time.LEN:
+                if (elec_to_heat_ratio[i] <= 1 for i in range(0, time.LEN)):
+                    self.conversion = DynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.heat_production_unit.name,
+                            elec_to_heat_ratio,
+                            self.elec_consumption_unit.name),
+                        t_range='for t in time.I', name='conversion', parent=self)
+                else:
+                    raise ValueError('The elec_to_heat_ratio values should be '
+                                     'lower than 1 (heat_production<elec_'
+                                     'consumption)')
+            else:
+                raise IndexError('The length of the elec_to_heat_ratio '
+                                 'vector should be of the same length as the '
+                                 'TimeUnit of the studied period')
         else:
-            raise IndexError(
-                "Electricity to heat ratio should be a mean value or a vector "
-                "for each time period !")
+            raise TypeError(
+                "Electricity to heat ratio should be a mean value or a "
+                "vector (list or dict) for each time period !")
 
 
 class HeatPump(ConversionUnit):
@@ -236,24 +250,28 @@ class HeatPump(ConversionUnit):
             else:
                 raise ValueError("The COP value should be greater than 1")
 
-        elif len(self.COP.value) == self.time.LEN:
-            if (self.COP.value[i]>=1 for i in range (0, len(self.COP.value))):
-                self.conversion = DynamicConstraint(
-                    exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
-                        self.heat_production_unit.name,
-                        self.COP.value,
-                        self.elec_consumption_unit.name),
-                    t_range='for t in time.I', name='conversion', parent=self)
-                self.power_flow = DynamicConstraint(
-                    exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
-                    .format(self.heat_production_unit.name, losses,
-                            self.heat_consumption_unit.name,
+        elif isinstance(self.COP.value, (list, dict)):
+            if len(self.COP.value) == self.time.LEN:
+                if (self.COP.value[i]>=1 for i in range (0, len(self.COP.value))):
+                    self.conversion = DynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.heat_production_unit.name,
+                            self.COP.value,
                             self.elec_consumption_unit.name),
-                    t_range='for t in time.I',
-                    name='power_flow', parent=self)
+                        t_range='for t in time.I', name='conversion', parent=self)
+                    self.power_flow = DynamicConstraint(
+                        exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
+                        .format(self.heat_production_unit.name, losses,
+                                self.heat_consumption_unit.name,
+                                self.elec_consumption_unit.name),
+                        t_range='for t in time.I',
+                        name='power_flow', parent=self)
+                else:
+                    raise ValueError("The COP values should be greater than 1")
             else:
-                raise ValueError("The COP values should be greater than 1")
+                raise IndexError("The COP should have the same length as the "
+                                 "studied time period")
         else:
             raise IndexError(
-                "The assigned cop should be a mean value or a vector over "
-                "the studied time period !")
+                "The assigned cop should be a mean value or a vector "
+                "(dict or list) over the studied time period !")
