@@ -35,11 +35,12 @@ from omegalpes.general.optimisation.model import OptimisationModel
 from omegalpes.general.time import TimeUnit
 from omegalpes.general.plots import plt, plot_node_energetic_flows
 
+__docformat__ = "restructuredtext en"
+
 
 def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
          pd_min=1000, e_max=20000, cop_hp=3, pmax_elec_hp=1000,
          storage_soc_0=0.2):
-
     # OPTIMIZATION MODEL
     # Creating an empty model
     model = OptimisationModel(name='waste_e_recovery_model')
@@ -50,7 +51,7 @@ def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
     # Importing time-dependent data from files
     indus_cons_file = open(work_path + "/data/indus_cons_week.txt", "r")
     heat_load_file = open(work_path +
-                           "/data/District_heat_load_consumption.txt", "r")
+                          "/data/District_heat_load_consumption.txt", "r")
 
     # Creating the electro-intensive industry unit
     indus_cons = [c for c in map(float, indus_cons_file)]
@@ -109,9 +110,9 @@ def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
     model.solve_and_update()  # Running optimization and update values
 
     return model, time, indus, district_heat_load, heat_pump, \
-           heat_production, dissipation,  thermal_storage,  \
+           heat_production, dissipation, thermal_storage, \
            heat_node_bef_valve, heat_node_aft_valve, \
-        heat_node_aft_hp
+           heat_node_aft_hp
 
 
 def print_results():
@@ -197,22 +198,22 @@ if __name__ == "__main__":
     # maximal charging/discharging powers
     PC_MIN_STORAGE = PD_MIN_STORAGE = 0.15 * PC_MAX_STORAGE
 
-    CAPA_STORAGE = 20000    # Storage capacity of 20MWh
-    SOC_0_STORAGE = 0.2    # Initial state of charge of 25%
+    CAPA_STORAGE = 20000  # Storage capacity of 20MWh
+    SOC_0_STORAGE = 0.2  # Initial state of charge of 25%
 
     # --- Heat pump parameters ---
-    COP = 3            # The coefficient of performance equals 3
-    P_MAX_HP = 1000    # The heat pump has a electrical power limit of 1 MW
+    COP = 3  # The coefficient of performance equals 3
+    P_MAX_HP = 1000  # The heat pump has a electrical power limit of 1 MW
 
     # *** RUN MAIN ***
     MODEL, TIME, INDUS, DISTRICT_HEAT_LOAD, HEAT_PUMP, HEAT_PRODUCTION, \
     DISSIPATION, THERMAL_STORAGE, HEAT_NODE_BEF_VALVE, HEAT_NODE_AFT_VALVE, \
-    HEAT_NODE_AFT_HP= main(
+    HEAT_NODE_AFT_HP = main(
         work_path=WORK_PATH, elec2heat_ratio=ELEC_TO_HEAT_RATIO,
-                              pc_max=PC_MAX_STORAGE,
-         pd_max=PD_MAX_STORAGE, pc_min=PC_MIN_STORAGE,
-         pd_min=PD_MIN_STORAGE, e_max=CAPA_STORAGE, cop_hp=COP,
-         pmax_elec_hp=P_MAX_HP, storage_soc_0=SOC_0_STORAGE)
+        pc_max=PC_MAX_STORAGE,
+        pd_max=PD_MAX_STORAGE, pc_min=PC_MIN_STORAGE,
+        pd_min=PD_MIN_STORAGE, e_max=CAPA_STORAGE, cop_hp=COP,
+        pmax_elec_hp=P_MAX_HP, storage_soc_0=SOC_0_STORAGE)
 
     # *** SHOW THE RESULTS ***
     print_results()

@@ -3,6 +3,8 @@
 
 from .elements import Quantity, Constraint, Objective
 
+__docformat__ = "restructuredtext en"
+
 
 class Unit:
     """
