@@ -14,7 +14,6 @@ from omegalpes.energy.units.consumption_units import ConsumptionUnit
 from omegalpes.energy.units.production_units import ProductionUnit
 import pandas as pd
 from omegalpes.general.optimisation.elements import Quantity, DynamicConstraint
-from omegalpes.general.optimisation.units import Unit
 
 
 class TestWrongConversionUnit(unittest.TestCase):
