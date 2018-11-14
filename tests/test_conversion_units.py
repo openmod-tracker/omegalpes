@@ -109,7 +109,7 @@ class TestAddConsUnit(unittest.TestCase):
         self.cons_u = ConsumptionUnit(name='cons_u',
                                       time=TimeUnit(periods=4, dt=1))
         self.cons_u2 = ConsumptionUnit(name='cons_u2',
-                                      time=TimeUnit(periods=4, dt=1))
+                                       time=TimeUnit(periods=4, dt=1))
         self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
                                  prod_units=[self.pu], cons_units=[
                 self.cons_u], owner='Toto')
@@ -142,23 +142,12 @@ class TestElec2HeatConvUnit(unittest.TestCase):
         self.assertEqual(self.e2h.heat_production_unit.energy_type, 'Heat')
         self.assertEqual(self.e2h.heat_production_unit.owner, 'Toto')
 
-    def test_h_cons_unit(self):
-        self.assertIsInstance(self.e2h.heat_consumption_unit, ConsumptionUnit)
-        self.assertEqual(self.e2h.heat_consumption_unit.time.DT, self.tu.DT)
-        pd.testing.assert_index_equal(self.e2h.heat_consumption_unit.time.DATES,
-                                      self.tu.DATES)
-        self.assertEqual(self.e2h.heat_consumption_unit.name, 'e2h_heat_cons')
-        self.assertEqual(self.e2h.heat_consumption_unit.p.value, {0: 0,
-                                                                  1: 0, 2: 0,
-                                                                  3: 0})
-        self.assertEqual(self.e2h.heat_consumption_unit.energy_type, 'Heat')
-        self.assertEqual(self.e2h.heat_consumption_unit.owner, 'Toto')
-
     def test_e_cons_unit(self):
         self.assertIsInstance(self.e2h.elec_consumption_unit, ConsumptionUnit)
         self.assertEqual(self.e2h.elec_consumption_unit.time.DT, self.tu.DT)
-        pd.testing.assert_index_equal(self.e2h.elec_consumption_unit.time.DATES,
-                                      self.tu.DATES)
+        pd.testing.assert_index_equal(
+            self.e2h.elec_consumption_unit.time.DATES,
+            self.tu.DATES)
         self.assertEqual(self.e2h.elec_consumption_unit.name, 'e2h_elec_cons')
         self.assertEqual(self.e2h.elec_consumption_unit.p.value, {0: 0,
                                                                   1: 0, 2: 0,
@@ -167,58 +156,203 @@ class TestElec2HeatConvUnit(unittest.TestCase):
                          'Electrical')
         self.assertEqual(self.e2h.elec_consumption_unit.owner, 'Toto')
 
-    # def test_prod_cons_units(self):
-    #     self.assertListEqual(self.e2h.prod_units, [ProductionUnit(self.tu,
-    #                                                            'e2h_heat_prod',
-    #                                         p=None, energy_type='Heat',
-    #                                                p_min=None,
-    #                                         p_max=1e+5, owner='Toto')])
-
 
 class TestE2HRatioFloat(unittest.TestCase):
     def setUp(self):
-        self.e2h_inf = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                    dt=1),
-                                                      name='e2h_inf',
-                                                      elec_to_heat_ratio=0.5,
-                                                      owner='Toto')
-        self.e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                    dt=1),
-                                                      name='e2h_sup',
-                                                      elec_to_heat_ratio=4,
-                                                      owner='Toto')
+        self.e2h = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
+                                                                dt=1),
+                                                  name='e2h_inf',
+                                                  elec_to_heat_ratio=0.5,
+                                                  owner='Toto')
 
     def test_conversion_constraint(self):
-        self.assertIsInstance(self.e2h_inf.conversion, DynamicConstraint)
-        self.assertEqual(self.e2h_inf.conversion.name, 'conversion')
-        self.assertEqual(self.e2h_inf.conversion.t_range, 'for t in time.I')
-        self.assertEqual(self.e2h_inf.conversion.exp_t, '{0}_p[t] == {1} * {2}_p[t]'
+        self.assertIsInstance(self.e2h.conversion, DynamicConstraint)
+        self.assertEqual(self.e2h.conversion.name, 'conversion')
+        self.assertEqual(self.e2h.conversion.t_range, 'for t in time.I')
+        self.assertEqual(self.e2h.conversion.exp_t,
+                         '{0}_p[t] == {1} * {2}_p[t]'
                          .format('e2h_inf_heat_prod', 0.5,
                                  'e2h_inf_elec_cons'))
 
-    def test_power_flow_constraint(self):
-        self.assertIsInstance(self.e2h_sup.power_flow, DynamicConstraint)
-        self.assertEqual(self.e2h_sup.power_flow.name, 'power_flow')
-        self.assertEqual(self.e2h_sup.power_flow.t_range, 'for t in time.I')
-        self.assertEqual(self.e2h_sup.power_flow.exp_t, '{0}_p[t]*(1+{1}) =='
-                                                        ' {2}_p[t] + {3}_p[t]'
-                         .format('e2h_sup_heat_prod', 0, 'e2h_sup_heat_cons',
-                                 'e2h_sup_elec_cons'))
+    def test_e2hr_sup(self):
+        with self.assertRaises(ValueError):
+            e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
+                                                                   dt=1),
+                                                     name='e2h_sup',
+                                                     elec_to_heat_ratio=4,
+                                                     owner='Toto')
 
-    # TODO : e2h ratio <1, OU list, OU dict? Assertion et tests associés
+
+class TestE2HRatioList(unittest.TestCase):
+    def setUp(self):
+        self.e2hr_list = [0.8, 0.5, 0.5, 1]
+        self.e2h = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
+                                                                dt=1),
+                                                  name='e2h_inf',
+                                                  elec_to_heat_ratio=
+                                                  self.e2hr_list, owner='Toto')
+
+    def test_conversion_constraint(self):
+        self.assertIsInstance(self.e2h.conversion, DynamicConstraint)
+        self.assertEqual(self.e2h.conversion.name, 'conversion')
+        self.assertEqual(self.e2h.conversion.t_range, 'for t in time.I')
+        self.assertEqual(self.e2h.conversion.exp_t,
+                         '{0}_p[t] == {1}[t] * {2}_p[t]'
+                         .format('e2h_inf_heat_prod', self.e2hr_list,
+                                 'e2h_inf_elec_cons'))
+
+    def test_e2hr_sup(self):
+        with self.assertRaises(ValueError):
+            e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
+                                                                   dt=1),
+                                                     name='e2h_sup',
+                                                     elec_to_heat_ratio=[
+                                                         0.5, 0.8, 1.2, 1],
+                                                     owner='Toto')
+
+    def test_e2hr_sup_dict(self):
+        with self.assertRaises(ValueError):
+            e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
+                                                                   dt=1),
+                                                     name='e2h_sup',
+                                                     elec_to_heat_ratio=
+                                                     {1: 0.5, 2: 0.8, 3: 1.2,
+                                                      4: 1},
+                                                     owner='Toto')
+
+    def test_e2hr_too_long(self):
+        with self.assertRaises(IndexError):
+            e2h_long = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
+                                                                   dt=1),
+                                                     name='e2h_long',
+                                                     elec_to_heat_ratio=[
+                                                         0.5, 0.8, 1, 0.2, 1],
+                                                     owner='Toto')
+
+    def test_e2hr_wrong_type(self):
+        with self.assertRaises(TypeError):
+            e2h_wrong = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
+                                                                     dt=1),
+                                                       name='e2h_wrong',
+                                                       elec_to_heat_ratio=
+                                                       'lala',
+                                                       owner='Toto')
 
 
 class TestHeatPump(unittest.TestCase):
     def setUp(self):
-        self.hp = HeatPump(time=TimeUnit(periods=4, dt=1), name='e2h_inf',
-                           owner='Toto')
+        self.tu = TimeUnit(periods=4, dt=1)
+        self.hp = HeatPump(time=self.tu, name='hp', owner='Toto')
 
-    def test_hp(self):
+    def test_h_prod_unit(self):
+        self.assertIsInstance(self.hp.heat_production_unit, ProductionUnit)
+        self.assertEqual(self.hp.heat_production_unit.time.DT, self.tu.DT)
+        pd.testing.assert_index_equal(self.hp.heat_production_unit.time.DATES,
+                                      self.tu.DATES)
+        self.assertEqual(self.hp.heat_production_unit.name, 'hp_heat_prod')
+        self.assertEqual(self.hp.heat_production_unit.p.value, {0: 0,
+                                                                1: 0, 2: 0,
+                                                                3: 0})
+        self.assertEqual(self.hp.heat_production_unit.energy_type, 'Heat')
+        self.assertEqual(self.hp.heat_production_unit.owner, 'Toto')
+
+    def test_h_cons_unit(self):
+        self.assertIsInstance(self.hp.heat_consumption_unit, ConsumptionUnit)
+        self.assertEqual(self.hp.heat_consumption_unit.time.DT, self.tu.DT)
+        pd.testing.assert_index_equal(
+            self.hp.heat_consumption_unit.time.DATES,
+            self.tu.DATES)
+        self.assertEqual(self.hp.heat_consumption_unit.name, 'hp_heat_cons')
+        self.assertEqual(self.hp.heat_consumption_unit.p.value, {0: 0,
+                                                                 1: 0, 2: 0,
+                                                                 3: 0})
+        self.assertEqual(self.hp.heat_consumption_unit.energy_type, 'Heat')
+        self.assertEqual(self.hp.heat_consumption_unit.owner, 'Toto')
+
+    def test_e_cons_unit(self):
+        self.assertIsInstance(self.hp.elec_consumption_unit, ConsumptionUnit)
+        self.assertEqual(self.hp.elec_consumption_unit.time.DT, self.tu.DT)
+        pd.testing.assert_index_equal(
+            self.hp.elec_consumption_unit.time.DATES,
+            self.tu.DATES)
+        self.assertEqual(self.hp.elec_consumption_unit.name, 'hp_elec_cons')
+        self.assertEqual(self.hp.elec_consumption_unit.p.value, {0: 0,
+                                                                 1: 0, 2: 0,
+                                                                 3: 0})
+        self.assertEqual(self.hp.elec_consumption_unit.energy_type,
+                         'Electrical')
+        self.assertEqual(self.hp.elec_consumption_unit.owner, 'Toto')
+
+    def test_hp_COP(self):
         self.assertIsInstance(self.hp.COP, Quantity)
         self.assertEqual(self.hp.COP.value, 3.)
         self.assertEqual(self.hp.COP.name, 'COP')
         self.assertEqual(self.hp.COP.opt, False)
 
+
+class TestCOPFloat(unittest.TestCase):
+    def setUp(self):
+        self.hp_sup = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_sup',
+                               cop=4, owner='Toto')
+
+    def test_conversion_constraint(self):
+        self.assertIsInstance(self.hp_sup.conversion, DynamicConstraint)
+        self.assertEqual(self.hp_sup.conversion.name, 'conversion')
+        self.assertEqual(self.hp_sup.conversion.t_range, 'for t in time.I')
+        self.assertEqual(self.hp_sup.conversion.exp_t,
+                         '{0}_p[t] == {1} * {2}_p[t]'
+                         .format('hp_sup_heat_prod', 4,
+                                 'hp_sup_elec_cons'))
+
+    def test_wrong_cop_value(self):
+        with self.assertRaises(ValueError):
+            hp_inf = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_inf',
+                              cop=0.5, owner='Toto')
+
+    def test_power_flow_constraint(self):
+        self.assertIsInstance(self.hp_sup.power_flow, DynamicConstraint)
+        self.assertEqual(self.hp_sup.power_flow.name, 'power_flow')
+        self.assertEqual(self.hp_sup.power_flow.t_range, 'for t in time.I')
+        self.assertEqual(self.hp_sup.power_flow.exp_t, '{0}_p[t]*(1+{1}) =='
+                                                       ' {2}_p[t] + {3}_p[t]'
+                         .format('hp_sup_heat_prod', 0, 'hp_sup_heat_cons',
+                                 'hp_sup_elec_cons'))
+
+
+class TestCOPList(unittest.TestCase):
+    def setUp(self):
+        self.cop_list = [4, 3.5, 3.2, 3]
+        self.hp = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp',
+                           cop=self.cop_list, owner='Toto')
+
+    def test_conversion_constraint(self):
+        self.assertIsInstance(self.hp.conversion, DynamicConstraint)
+        self.assertEqual(self.hp.conversion.name, 'conversion')
+        self.assertEqual(self.hp.conversion.t_range, 'for t in time.I')
+        self.assertEqual(self.hp.conversion.exp_t,
+                         '{0}_p[t] == {1}[t] * {2}_p[t]'
+                         .format('hp_heat_prod', self.cop_list,
+                                 'hp_elec_cons'))
+
+    def test_cop_inf(self):
+        with self.assertRaises(ValueError):
+            hp_inf = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_inf',
+                              cop=[4, 0.5, 3, 1], owner='Toto')
+
+    def test_cop_inf_dict(self):
+        with self.assertRaises(ValueError):
+            hp_inf = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_inf',
+                              cop={1: 4, 2: 0.5, 3: 1.2, 4: 1}, owner='Toto')
+
+    def test_cop_too_long(self):
+        with self.assertRaises(IndexError):
+            hp_long = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_long',
+                               cop=[4.5, 1.8, 1, 8, 1], owner='Toto')
+
+    def test_cop_wrong_type(self):
+        with self.assertRaises(TypeError):
+            hp_wrong = HeatPump(time=TimeUnit(periods=4, dt=1),
+                                name='hp_wrong', cop='lala', owner='Toto')
 
 
 if __name__ == '__main__':
