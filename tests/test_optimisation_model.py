@@ -342,20 +342,21 @@ class TestGetAllUnits(unittest.TestCase):
         self.all_units = [self.unit_1, self.unit_2, self.unit_3, self.unit_4,
                           self.unit_5, self.unit_6, self.unit_7]
 
+        # The unit 4 is the parent of units 1, 2 and 3
+        setattr(self.unit_4, 'U1', self.unit_1)
+        setattr(self.unit_4, 'U2', self.unit_2)
+        setattr(self.unit_4, 'U3', self.unit_3)
+
         # The unit 1 is the parent of the unit 5, which is parent of the unit 7
         setattr(self.unit_1, 'U5', self.unit_5)
-        setattr(self.unit_5, 'parent', self.unit_1)
         setattr(self.unit_5, 'U7', self.unit_7)
-        setattr(self.unit_7, 'parent', self.unit_5)
 
         # The unit 2 is the parent of the unit 6
         setattr(self.unit_2, 'U6', self.unit_6)
-        setattr(self.unit_6, 'parent', self.unit_2)
 
     def test_all_units_in_list_no_parent(self):
         """ Check if all units are in self.units_list when the unit with no
         parent is added first when parent are not explicitly defined """
-
         # Initialize the units list with the higher unit in possession : unit4
         self.model.units_list = [self.unit_4]
 
@@ -369,12 +370,16 @@ class TestGetAllUnits(unittest.TestCase):
         parents are correctly defined for each unit """
 
         # The unit 4 is the parent of units 1, 2 and 3
-        setattr(self.unit_4, 'U1', self.unit_1)
         setattr(self.unit_1, 'parent', self.unit_4)
-        setattr(self.unit_4, 'U2', self.unit_2)
         setattr(self.unit_2, 'parent', self.unit_4)
-        setattr(self.unit_4, 'U3', self.unit_3)
         setattr(self.unit_3, 'parent', self.unit_4)
+
+        # The unit 1 is the parent of the unit 5, which is parent of the unit 7
+        setattr(self.unit_5, 'parent', self.unit_1)
+        setattr(self.unit_7, 'parent', self.unit_5)
+
+        # The unit 2 is the parent of the unit 6
+        setattr(self.unit_6, 'parent', self.unit_2)
 
         # Initialize the units list with any unit
         self.model.units_list = [random.choice(self.all_units)]
@@ -390,8 +395,8 @@ class TestCheckIfUnitCouldHaveParent(unittest.TestCase):
         self.unit_1 = Unit('U1')
         self.unit_2 = Unit('U2')
 
-        # The unit 2 is the child of the unit 1
-        setattr(self.unit_1, 'U2', self.unit_2)
+        # The unit 1 is the child of the unit 2
+        setattr(self.unit_2, 'U1', self.unit_1)
 
     def test_warning(self):
         """ Check if a Warning is raised when there is a suspicion that a
