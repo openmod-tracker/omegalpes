@@ -17,14 +17,6 @@ and what are the opportunities:
 - storage_design.py
 - waste_heat_recorvery.py
 
-OMEGAlpes' Community
-====================
-Please subscribe to our mailing list : 
-You will be able to receive update information and our newsletters.
-
-Please use the git issues system to report an error: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git  
-Otherwise you can also contact de developper team using the following email adress:
-
 
 Installation Help
 =================
@@ -59,7 +51,7 @@ Installation as a developer and local branch creation
     ---
     Command lover:
     
-           git clone https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git
+           git clone https://gricad-gitlab.univ-grenoble-alpes.fr/OptimisationQuartier/omegalpes.git
     
     ---
     Pycharm lover:
@@ -69,7 +61,7 @@ Installation as a developer and local branch creation
     A "clone repository" window open.      
     Copy the following link into the URL corresponding area: 
     
-        https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git
+        https://gricad-gitlab.univ-grenoble-alpes.fr/OptimisationQuartier/omegalpes.git
     Copy the path of the new folder created just before.   
     Test if the connection to the git works and if it works click on "Clone".       
     Once OMEGAlpes is cloned, you must be able to see the full OMEGAlpes library on Pycharm 
@@ -171,19 +163,20 @@ Numpy > 1.14.2, <1.16
 Pandas > 0.22.0, <0.24
 
 
-Main Authors: 
-=============
-M. BRUGERON, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, V. REINBOLD,
-F. WURTZ
+Authors: 
+========
+M. BRUGERON, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, F. WURTZ
 
-Partners:
-=========
-Univ. Grenoble Alpes, CNRS, Grenoble INP, G2Elab, CEA, CSTB, Université Paris-Sud
 
 Acknowledgments:
 ================
+Vincent Reinbold - Library For Linear Modeling of Energetic Systems : https://github.com/ReinboldV
+
 This work has been partially supported by the CDP Eco-SESA receiving fund from the French National Research 
-Agency in the framework of the "Investissements d’avenir" program (ANR-15-IDEX-02)
+Agency in the framework of the “Investissements d’avenir” program (ANR-15-IDEX-02) and the VALOCAL project 
+(CNRS Interdisciplinary Mission and INSIS)   
+
+The library has been developed in the Grenoble Electrical Engineering laboratory (GE2lab)
 
 
 Licence
