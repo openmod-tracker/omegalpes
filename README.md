@@ -173,7 +173,7 @@ Acknowledgments:
 Vincent Reinbold - Library For Linear Modeling of Energetic Systems : https://github.com/ReinboldV
 
 This work has been partially supported by the CDP Eco-SESA receiving fund from the French National Research 
-Agency in the framework of the “Investissements d’avenir” program (ANR-15-IDEX-02) and the VALOCAL project 
+Agency in the framework of the "Investissements d’avenir" program (ANR-15-IDEX-02) and the VALOCAL project 
 (CNRS Interdisciplinary Mission and INSIS)   
 
 The library has been developed in the Grenoble Electrical Engineering laboratory (GE2lab)
