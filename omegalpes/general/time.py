@@ -4,6 +4,8 @@
 import numpy as np
 import pandas as pd
 
+__docformat__ = "restructuredtext en"
+
 
 class TimeUnit:
     """

@@ -11,6 +11,8 @@
 import csv
 import pandas as pd
 
+__docformat__ = "restructuredtext en"
+
 
 def save_energy_flows(*nodes, file_name=None, sep='\t'):
     if file_name is None:
