@@ -12,6 +12,7 @@ import numpy as np
 from ..energy.energy_nodes import EnergyNode
 from ..energy.units.production_units import ProductionUnit
 from ..energy.units.storage_units import StorageUnit
+from ..energy.units.consumption_units import ConsumptionUnit
 
 __docformat__ = "restructuredtext en"
 
@@ -48,47 +49,66 @@ def plot_node_energetic_flows(node):
     flows = node.get_flows
     for flow in flows:
         print(("\tAdd power from {0}.".format(flow.parent.name)))
-        if isinstance(flow.parent, (ProductionUnit, StorageUnit)) \
-                or node.is_import_flow(flow):
-            energy_prod = list(
-                flow.value.values())  # Get the energy production profiles
-            label = flow.parent.name
 
-            if isinstance(flow.parent, StorageUnit):
-                energy_prod = list(max(-1 * p, 0) for p in flow.value.values())
-                label = flow.parent.name + ' discharge'
+        label = flow.parent.name
+        parent = flow.parent
+
+        # Get the power profiles
+        if isinstance(flow.value, list):
+            energy_flow = flow.value
+        elif isinstance(flow.value, dict):
+            energy_flow = list(flow.value.values())
+
+        # If production or import
+        if isinstance(parent, ProductionUnit) or node.is_import_flow(flow):
             try:
-                plt.bar(node.time.I, energy_prod,
+                plt.bar(node.time.I, energy_flow,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
                         label=label, color=prod_colors[color_nb])
                 color_nb += 1
 
             except IndexError:
-                plt.bar(node.time.I, energy_prod,
+                plt.bar(node.time.I, energy_flow,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
-                        label=flow.parent.name)
+                        label=label)
 
             for t in range(node.time.LEN):
-                previous_energy_production[t] += energy_prod[t]
+                previous_energy_production[t] += energy_flow[t]
 
-            if isinstance(flow.parent, StorageUnit):
-                energy_cons = list(min(-1 * p, 0) for p in flow.value.values())
-                plt.bar(node.time.I, energy_cons,
-                        label=flow.parent.name + ' charge',
-                        color=prod_colors[color_nb])
+        # If consumption or export
+        elif isinstance(parent, ConsumptionUnit) or node.is_export_flow(flow):
+            cons.plot(energy_flow, marker='.', label=label,
+                      linewidth=0.8, color=prod_colors[color_nb],
+                      linestyle='--')
+            color_nb += 1
+
+        # If storage
+        elif isinstance(parent, StorageUnit):
+            energy_discharge = list(max(-1 * p, 0) for p in energy_flow)
+            energy_charge = list(min(-1 * p, 0) for p in energy_flow)
+
+            # Plot the discharge
+            try:
+                plt.bar(node.time.I, energy_discharge,
+                        bottom=[previous_energy_production[t] for t
+                                in range(node.time.LEN)],
+                        label=label + 'discharge', color=prod_colors[color_nb])
                 color_nb += 1
-        else:
-            if isinstance(flow.value, list):
-                energy_cons = flow.value
-            elif isinstance(flow.value, dict):
-                energy_cons = list(
-                    flow.value.values())  # Get the energy
-                # consumption/storage profiles
-            cons.plot(energy_cons, marker='.', label=flow.parent.name,
-                      linewidth=0.8,
-                      color=prod_colors[color_nb], linestyle='--')
+
+            except IndexError:
+                plt.bar(node.time.I, energy_discharge,
+                        bottom=[previous_energy_production[t] for t
+                                in range(node.time.LEN)],
+                        label=label)
+
+            for t in range(node.time.LEN):
+                previous_energy_production[t] += energy_discharge[t]
+
+            # Plot the charge
+            plt.bar(node.time.I, energy_charge, label=label + ' charge',
+                    color=prod_colors[color_nb])
             color_nb += 1
 
     # for flow in node._exports:
@@ -106,7 +126,6 @@ def plot_node_energetic_flows(node):
 
     plt.legend()
     return plt
-
 
 
 def plot_energy_mix(node):
