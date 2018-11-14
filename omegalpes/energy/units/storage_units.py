@@ -6,9 +6,11 @@
 
  The storage_units module defines various kinds of storage units with
  associated attributes and methods, from simple to specific ones. It includes :
-    - StorageUnit : simple storage unit inheriting from EnergyUnit, with storage
- specific attributes. It includes the objective "minimize capacity".
-    -
+    - StorageUnit : simple storage unit inheriting from EnergyUnit,
+     with storage specific attributes. It includes the objective "minimize
+     capacity".
+    - Thermocline storage : a thermal storage that need to cycle (i.e.
+    reach SOC_max) every period of Tcycle
 """
 
 from pulp import LpBinary
@@ -26,30 +28,64 @@ class StorageUnit(EnergyUnit):
         Simple Storage unit
 
     **Attributes**
-        * pc_min : minimal charging power [kW]
-        * pc_max : maximal charging power [kW]
-        * pd_min : minimal discharging power [kW]
-        * pd_max : maximal discharging power [kW]
-        * capacity : maximal energy that can be stored [kWh]
-        * e_0 : initial level of energy [kWh]
-        * e_f : final level of energy [kWh]
-        * soc_min : minimal state of charge [pu]
-        * soc_max : maximal state of charge [pu]
-        * eff_c : charging efficiency
-        * eff_d : discharging efficiency
-        * self_disch : part of the soc (between 0 and 1) that is
-        self-discharging
-        * ef_is_e0 : binary describing whether the storage is working at
-        constant energy during the entire time period (e_0=e_f) or not.
-        * cycles : number of hours between cycling (e[t] = e[t+cycles/dt]
+        * capacity (Quantity): maximal energy that can be stored
+        * e (Quantity): energy at time t in the storage
+        * set_soc_min (DynamicConstraint): constraining the energy to be
+        above the value : soc_min*capacity
+        * set_soc_max (DynamicConstraint): constraining the energy to be
+        below the value : soc_max*capacity
+        * pc (Quantity) : charging power
+        * pd (Quantity) : discharging power
+        * u_c (Quantity) : binary variable describing the charge of the
+        storage unit : 0 : Not charging & 1 : charging
+        * calc_e (DynamicConstraint) : energy calculation at time t ;
+        relation power/energy
+        * calc_p (DynamicConstraint) : power calculation at time t ; power
+        flow equals charging power minus discharging power
+        * on_off_stock (DynamicConstraint) : making u[t] matching with
+        storage modes (on/off)
+        * def_max_charging (DynamicConstraint) : defining the max charging
+        power, avoiding charging and discharging at the same time
+        * def_max_discharging (DynamicConstraint) : defining the max
+        discharging power, avoiding charging and discharging at the same time
+        * def_min_charging (DynamicConstraint) : defining the min charging
+        power, avoiding charging and discharging at the same time
+        * def_min_discharging (DynamicConstraint) : defining the min
+        discharging power, avoiding charging and discharging at the same time
+        * set_e_0 (ExternalConstraint) : set the energy state for t=0
+        * set_e_f (ExternalConstraint) : set the energy state for the last time step
+        * ef_is_e0 (ExternalConstraint) : Imposing ef=e0 on the time period.
+        * cycles (ExternalDynamicConstraint) : setting a cycle constraint
+        e[t] = e[t+cycles/dt]
 
     """
 
     def __init__(self, time, name='StU1', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
-                 self_disch=0, ef_is_e0=True, cycles=None, energy_type=None,
+                 self_disch=0, ef_is_e0=False, cycles=None, energy_type=None,
                  owner=None):
+        """
+        :param time: TimeUnit describing the studied time period
+        :param name: name of the storage unit
+        :param pc_min: minimal charging power [kW]
+        :param pc_max: maximal charging power [kW]
+        :param pd_min: minimal discharging power [kW]
+        :param pd_max: maximal discharging power [kW]
+        :param capacity: maximal energy that can be stored [kWh]
+        :param e_0: initial level of energy [kWh]
+        :param e_f: final level of energy [kWh]
+        :param soc_min: minimal state of charge [pu]
+        :param soc_max: maximal state of charge [pu]
+        :param eff_c: charging efficiency
+        :param eff_d: discharging efficiency
+        :param self_disch: part of the soc that is self-discharging [pu]
+        :param ef_is_e0: binary describing whether the storage is working at
+        constant energy during the entire time period (e_0=e_f) or not.
+        :param cycles: number of hours between cycling (e[t] = e[t+cycles/dt]
+        :param energy_type: energy type the storage unit is used with
+        :param owner: owner of the storage unit
+        """
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
                             p_min=-pd_max, e_min=-1e+5,
@@ -183,16 +219,26 @@ class StorageUnit(EnergyUnit):
 
         # Impose ef_is_e0 on the time period
         if ef_is_e0:
-            self.ef_is_e0 = ExternalConstraint(
-                exp='{0}_e[0] == {0}_e[time.I[-1]]'.format(self.name),
-                name='ef_is_e0', parent=self)
+            if e_f is None or e_0 is None or e_f == e_0:
+                self.ef_is_e0 = ExternalConstraint(
+                    exp='{0}_e[0] == {0}_e[time.I[-1]]'.format(self.name),
+                    name='ef_is_e0', parent=self)
+            else:
+                raise ValueError('When ef_is_e0 is set to True, e_f or e_0 '
+                                 'should remain set to None')
 
         if cycles is not None:
-            delta_t = cycles / time.DT
-            self.set_cycles = ExtDynConstraint(
-                name='set_cycles',
-                exp_t='{0}_e[t] == {0}_e[t+{1}]'.format(self.name, delta_t),
-                t_range='for t in time.I[:-{}'.format(delta_t), parent=self)
+            if type(cycles) == int:
+                delta_t = cycles / time.DT
+                self.set_cycles = ExtDynConstraint(
+                    name='set_cycles',
+                    exp_t='{0}_e[t] == {0}_e[t+{1}]'.format(self.name,
+                                                             delta_t),
+                    t_range='for t in time.I[:-{0}]'.format(delta_t),
+                    parent=self)
+            else:
+                raise TypeError('cycles should be an integer : number of '
+                                'hours between cycling (e[t] = e[t+cycles/dt]')
 
     # OBJECTIVES
     def minimize_capacity(self, weight=1):
@@ -223,18 +269,43 @@ class ThermoclineStorage(StorageUnit):
         inheriting from StorageUnit.
 
     **Attributes**
-        - name
-        - description
-        - quantities
-            * high_soc : maximum State Of Charge
-            * Tcycl : Cycling time period (hours)
+        * is_soc_max (Quantity) : indicating if the storage is fully charged
+        0:No 1:Yes
+        * def_is_soc_max_inf (DynamicConstraint) : setting the right value
+        for is_soc_max
+        * def_is_soc_max_sup (DynamicConstraint) : setting the right value
+        for is_soc_max
+        * force_soc_max (ExtDynConstraint) : The energy has to be at least
+        once at its maximal value during the period Tcycl.
     """
 
     def __init__(self, time, name='Thermocline', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5,
                  capacity=None, e_0=None, e_f=None, soc_min=None,
                  soc_max=None, eff_c=1, eff_d=1, self_disch=0, Tcycl=120,
-                 ef_is_e0=True, owner=None):
+                 ef_is_e0=False, owner=None):
+        """
+        :param time: TimeUnit describing the studied time period
+        :param name: name of the storage unit
+        :param pc_min: minimal charging power [kW]
+        :param pc_max: maximal charging power [kW]
+        :param pd_min: minimal discharging power [kW]
+        :param pd_max: maximal discharging power [kW]
+        :param capacity: maximal energy that can be stored [kWh]
+        :param e_0: initial level of energy [kWh]
+        :param e_f: final level of energy [kWh]
+        :param soc_min: minimal state of charge [pu]
+        :param soc_max: maximal state of charge [pu]
+        :param eff_c: charging efficiency
+        :param eff_d: discharging efficiency
+        :param self_disch: part of the soc that is self-discharging [pu]
+        :param Tcycl: period over which the storage is cycling (reaching at
+        least once it max state of charge) [hours]
+        :param ef_is_e0: binary describing whether the storage is working at
+        constant energy during the entire time period (e_0=e_f) or not.
+        :param cycles: number of hours between cycling (e[t] = e[t+cycles/dt]
+        :param owner: owner of the storage unit
+        """
         StorageUnit.__init__(self, time, name=name, pc_min=pc_min,
                              pc_max=pc_max, pd_min=pd_min, pd_max=pd_max,
                              capacity=capacity, e_0=e_0, e_f=e_f,
@@ -266,7 +337,7 @@ class ThermoclineStorage(StorageUnit):
             name='def_is_soc_max_sup', parent=self)
 
         # The soc has to be at least one time at soc_max during 5 days
-        self.force_soc_max = DynamicConstraint(
+        self.force_soc_max = ExtDynConstraint(
             exp_t='lpSum({0}_is_soc_max[k] for k in range(t-{1}+1, t)) '
                   '>= 1'.format(self.name, round(Tcycl / time.DT)),
             t_range='for t in time.I[{0}:]'.format(round(Tcycl / time.DT)),
