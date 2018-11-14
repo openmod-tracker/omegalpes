@@ -54,7 +54,7 @@ def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
 
     # Creating the electro-intensive industry unit
     indus_cons = [c for c in map(float, indus_cons_file)]
-    indus = ElectricalToHeatConversionUnit(time, 'indus', pmax_in_heat=1,
+    indus = ElectricalToHeatConversionUnit(time, 'indus',
                                            elec_to_heat_ratio=elec2heat_ratio,
                                            p_in_elec=indus_cons)
 
@@ -68,7 +68,7 @@ def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
                                   capacity=e_max, e_0=storage_soc_0 * e_max)
 
     # Creating the heat pump
-    heat_pump = HeatPump(time, 'heat_pump', COP=cop_hp,
+    heat_pump = HeatPump(time, 'heat_pump', cop=cop_hp,
                          pmax_in_elec=pmax_elec_hp)
 
     # Creating the district heat load
