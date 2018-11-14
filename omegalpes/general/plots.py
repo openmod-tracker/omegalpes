@@ -13,6 +13,8 @@ from ..energy.energy_nodes import EnergyNode
 from ..energy.units.production_units import ProductionUnit
 from ..energy.units.storage_units import StorageUnit
 
+__docformat__ = "restructuredtext en"
+
 
 def plot_node_energetic_flows(node):
     """

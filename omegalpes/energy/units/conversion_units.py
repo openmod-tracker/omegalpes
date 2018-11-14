@@ -23,6 +23,8 @@ from .production_units import ProductionUnit
 from ...general.optimisation.elements import Quantity, DynamicConstraint
 from ...general.optimisation.units import Unit
 
+__docformat__ = "restructuredtext en"
+
 
 class ConversionUnit(Unit):
     """
