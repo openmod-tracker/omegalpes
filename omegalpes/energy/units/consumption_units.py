@@ -172,4 +172,5 @@ class VariableConsumptionUnit(ConsumptionUnit):
                  energy_type=None, consumption_cost=None, owner=None):
         ConsumptionUnit.__init__(self, time=time, name=name, p_min=pmin,
                                  p_max=pmax, energy_type=energy_type,
-                                 consumption_cost=consumption_cost, owner=owner)
+                                 consumption_cost=consumption_cost,
+                                 owner=owner)
