@@ -27,6 +27,8 @@ from ...general.optimisation.elements import Constraint, DynamicConstraint, \
 from ...general.optimisation.elements import Quantity
 from ...general.optimisation.elements import Objective
 
+__docformat__ = "restructuredtext en"
+
 
 class ProductionUnit(EnergyUnit):
     """

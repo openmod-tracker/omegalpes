@@ -26,6 +26,8 @@ from ...general.optimisation.elements import Quantity, Constraint, \
     DynamicConstraint
 from ...general.optimisation.units import Unit
 
+__docformat__ = "restructuredtext en"
+
 
 class EnergyUnit(Unit):
     """

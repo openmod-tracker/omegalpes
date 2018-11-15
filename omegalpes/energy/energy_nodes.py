@@ -18,6 +18,8 @@ from ..energy.io.poles import FlowPole, Epole
 from .units.energy_units import EnergyUnit
 from ..general.optimisation.elements import Quantity, DynamicConstraint
 
+__docformat__ = "restructuredtext en"
+
 
 class EnergyNode(Unit):
     """

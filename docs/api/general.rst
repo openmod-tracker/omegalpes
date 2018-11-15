@@ -4,7 +4,7 @@ general package
 general.optimisation.elements module
 ------------------------------------
 
-.. automodule:: general.optimisation.elements
+.. automodule:: omegalpes.general.optimisation.elements
     :members:
     :undoc-members:
     :show-inheritance:
@@ -12,7 +12,7 @@ general.optimisation.elements module
 general.optimisation.model module
 ---------------------------------
 
-.. automodule:: general.optimisation.model
+.. automodule:: omegalpes.general.optimisation.model
     :members:
     :undoc-members:
     :show-inheritance:
@@ -20,7 +20,7 @@ general.optimisation.model module
 general.optimisation.units module
 ---------------------------------
 
-.. automodule:: general.optimisation.units
+.. automodule:: omegalpes.general.optimisation.units
     :members:
     :undoc-members:
     :show-inheritance:
@@ -28,7 +28,7 @@ general.optimisation.units module
 general.plots module
 --------------------
 
-.. automodule:: general.plots
+.. automodule:: omegalpes.general.plots
     :members:
     :undoc-members:
     :show-inheritance:
@@ -36,7 +36,7 @@ general.plots module
 general.time module
 -------------------
 
-.. automodule:: general.time
+.. automodule:: omegalpes.general.time
     :members:
     :undoc-members:
     :show-inheritance:

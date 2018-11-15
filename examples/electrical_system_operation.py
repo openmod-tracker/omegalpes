@@ -26,6 +26,8 @@ from omegalpes.general.optimisation.model import OptimisationModel
 from omegalpes.general.time import TimeUnit
 from omegalpes.general.plots import plot_quantity, plt
 
+__docformat__ = "restructuredtext en"
+
 
 def main(work_path, op_cost_a, op_cost_b, consumption_file):
     """
@@ -81,7 +83,7 @@ def main(work_path, op_cost_a, op_cost_b, consumption_file):
     model.solve_and_update()  # Run optimization and update values
 
     return model, time, dwelling_consumption, grid_production_a, \
-        grid_production_b
+           grid_production_b
 
 
 def print_results():
@@ -99,7 +101,8 @@ def print_results():
     """
     if LpStatus[MODEL.status] == 'Optimal':
         print("\n - - - - - OPTIMIZATION RESULTS - - - - - ")
-        print('Dwelling consumption = {0} kWh.'.format(DWELLING_CONSUMPTION.e_tot))
+        print('Dwelling consumption = {0} kWh.'.format(
+            DWELLING_CONSUMPTION.e_tot))
         print('grid_production A production = {0} kWh'.format(
             GRID_PRODUCTION_A.e_tot))
         print('grid_production B production = {0} kWh'.format(
@@ -144,6 +147,7 @@ def print_results():
     else:
         print("Sorry, the optimisation problem has not been solved.")
 
+
 if __name__ == "__main__":
     WORK_PATH = os.getcwd()
 
@@ -165,10 +169,10 @@ if __name__ == "__main__":
 
     # *** RUN MAIN ***
     MODEL, TIME, DWELLING_CONSUMPTION, GRID_PRODUCTION_A, \
-        GRID_PRODUCTION_B = main(work_path=WORK_PATH,
-                                 op_cost_a=OPERATING_COSTS_A,
-                                 op_cost_b=OPERATING_COSTS_B,
-                                 consumption_file=CONSUMPTION_PROFILE)
+    GRID_PRODUCTION_B = main(work_path=WORK_PATH,
+                             op_cost_a=OPERATING_COSTS_A,
+                             op_cost_b=OPERATING_COSTS_B,
+                             consumption_file=CONSUMPTION_PROFILE)
 
     # *** SHOW RESULTS ***
     print_results()

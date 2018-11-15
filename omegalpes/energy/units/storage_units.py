@@ -21,6 +21,8 @@ from ...general.optimisation.elements import DynamicConstraint, \
 from ...general.optimisation.elements import Objective
 from ...general.optimisation.elements import Quantity
 
+__docformat__ = "restructuredtext en"
+
 
 class StorageUnit(EnergyUnit):
     """
@@ -53,7 +55,8 @@ class StorageUnit(EnergyUnit):
         * def_min_discharging (DynamicConstraint) : defining the min
         discharging power, avoiding charging and discharging at the same time
         * set_e_0 (ExternalConstraint) : set the energy state for t=0
-        * set_e_f (ExternalConstraint) : set the energy state for the last time step
+        * set_e_f (ExternalConstraint) : set the energy state for the last
+        time step
         * ef_is_e0 (ExternalConstraint) : Imposing ef=e0 on the time period.
         * cycles (ExternalDynamicConstraint) : setting a cycle constraint
         e[t] = e[t+cycles/dt]
@@ -233,7 +236,7 @@ class StorageUnit(EnergyUnit):
                 self.set_cycles = ExtDynConstraint(
                     name='set_cycles',
                     exp_t='{0}_e[t] == {0}_e[t+{1}]'.format(self.name,
-                                                             delta_t),
+                                                            delta_t),
                     t_range='for t in time.I[:-{0}]'.format(delta_t),
                     parent=self)
             else:

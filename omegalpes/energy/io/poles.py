@@ -11,6 +11,8 @@
 
 """
 
+__docformat__ = "restructuredtext en"
+
 
 class FlowPole(dict):
     """
