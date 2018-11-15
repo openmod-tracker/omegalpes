@@ -142,8 +142,10 @@ class FixedConsumptionUnit(ConsumptionUnit):
     def __init__(self, time, name='FCU1', p=None, energy_type=None,
                  consumption_cost=None, owner=None):
         ConsumptionUnit.__init__(self, time=time, name=name, p=p,
+                                 p_min=min(p), p_max=max(p),
                                  energy_type=energy_type,
-                                 consumption_cost=consumption_cost, owner=owner)
+                                 consumption_cost=consumption_cost,
+                                 owner=owner)
 
         if p is None:
             raise ValueError("You have to define the load profile (p) for the "
