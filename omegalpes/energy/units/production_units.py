@@ -369,7 +369,8 @@ class FixedProductionUnit(ProductionUnit):
                  min_time_off=None, max_ramp_up=None, max_ramp_down=None,
                  energy_type=None, owner=None):
         ProductionUnit.__init__(self, time=time, name=name, p=p,
-                                co2_out=co2_out, starting_cost=starting_cost,
+                                p_min=min(p), p_max=max(p), co2_out=co2_out,
+                                starting_cost=starting_cost,
                                 operating_cost=operating_cost,
                                 min_time_on=min_time_on,
                                 min_time_off=min_time_off,
