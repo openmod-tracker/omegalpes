@@ -3,7 +3,6 @@
 
 # __licence__ ==
 
-import pytest
 import unittest
 import random
 from omegalpes.general.optimisation.units import Unit
@@ -323,7 +322,3 @@ class TestSetPowerBalance(unittest.TestCase):
 
         self.assertEqual(exp_t, '-energy_unit_1_flow_in[t]+'
                                 'energy_unit_2_flow_out[t] == 0')
-
-
-if __name__ == '__main__':
-    pytest.main()
