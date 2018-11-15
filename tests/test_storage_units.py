@@ -7,7 +7,6 @@ attributes, constraints and functions.
 """
 
 import unittest
-import pytest
 from omegalpes.energy.units.storage_units import *
 from omegalpes.general.time import TimeUnit
 from pulp import LpBinary
@@ -335,7 +334,3 @@ class TestThermoclineStorageSocMax(unittest.TestCase):
                                                       'k] for k in range(t-{'
                                                       '1}+1, t)) >= 1'
                          .format('ts', 120))
-
-
-if __name__ == '__main__':
-    pytest.main()
