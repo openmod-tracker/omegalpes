@@ -6,7 +6,6 @@ Unit tests for the module elements.py, defining the quantity, constraint and
 objective classes
 """
 
-import pytest
 import unittest
 from omegalpes.general.optimisation.elements import *
 from pulp import LpContinuous
@@ -363,7 +362,3 @@ class TestObjective(unittest.TestCase):
         self.assertEqual(obj.weight, 1)
         self.assertIsNone(obj.parent)
         self.assertEqual(obj.unit, 's.u.')
-
-
-if __name__ == '__main__':
-    pytest.main()

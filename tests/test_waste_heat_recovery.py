@@ -3,7 +3,6 @@
 
 # __licence__ ==
 
-import pytest
 import unittest
 import os
 import random
@@ -310,7 +309,3 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                     pmax_elec_hp=self.p_max_hp,
                                                     storage_soc_0=self.soc_0)
         self.assertIsInstance(hna_hp, EnergyNode)
-
-
-if __name__ == '__main__':
-    pytest.main()
