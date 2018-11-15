@@ -13,8 +13,8 @@ There are four kinds of energy units:
 
 - StorageUnit
 
-The units inherit from the :class:`~energy.units.energy_units.EnergyUnit` object which itself inherit from the
-:class:`~general.optimisation.units.Unit` object.
+The units inherit from the :class:`~omegalpes.energy.units.energy_units.EnergyUnit` object which itself inherit from the
+:class:`~omegalpes.general.optimisation.units.Unit` object.
 
 .. toctree::
    :maxdepth: 2

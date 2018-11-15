@@ -24,6 +24,8 @@ from omegalpes.general.plots import plt, plot_quantity, \
 from omegalpes.general.utils import save_energy_flows
 from omegalpes.general.time import TimeUnit
 
+__docformat__ = "restructuredtext en"
+
 
 def main(work_path, load_profile, production_pmax, storage_pcharge_max,
          storage_pdischarge_max):

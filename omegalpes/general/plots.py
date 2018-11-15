@@ -14,6 +14,8 @@ from ..energy.units.production_units import ProductionUnit
 from ..energy.units.storage_units import StorageUnit
 from ..energy.units.consumption_units import ConsumptionUnit
 
+__docformat__ = "restructuredtext en"
+
 
 def plot_node_energetic_flows(node):
     """

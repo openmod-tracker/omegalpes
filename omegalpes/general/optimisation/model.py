@@ -16,6 +16,8 @@ from ..optimisation.elements import Constraint, DynamicConstraint
 from ..optimisation.elements import Objective
 from ..optimisation.elements import Quantity
 
+__docformat__ = "restructuredtext en"
+
 
 class OptimisationModel(LpProblem):
     """
