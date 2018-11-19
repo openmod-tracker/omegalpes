@@ -451,7 +451,7 @@ class TestFixedProductionUnit(unittest.TestCase):
     def test_variable_consumption_none_p(self):
         """ Check if it raises an error if no energy profile is done for a
         FixedProductionUnit """
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             FixedProductionUnit(TimeUnit(periods=24, dt=1))
 
 

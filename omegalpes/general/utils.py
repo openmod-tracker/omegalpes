@@ -56,8 +56,8 @@ def select_csv_file_between_dates(file_path=None, start='DD/MM/YYYY HH:MM',
     df.sort_index()
 
     # Convert start and end into the format datetime
-    start = pd.to_datetime(start)
-    end = pd.to_datetime(end)
+    start = pd.to_datetime(start, dayfirst=True)
+    end = pd.to_datetime(end, dayfirst=True)
 
     # Select from start to end
     selected_df = df.loc[start: end]

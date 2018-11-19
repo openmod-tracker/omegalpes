@@ -5,7 +5,6 @@
 Unittests for the module time.py, defining the time units class of the models
 """
 
-import pytest
 import unittest
 from omegalpes.general.time import TimeUnit, convert_european_format
 import pandas as pd
@@ -152,7 +151,3 @@ class TestConvertEuropeanFormat(unittest.TestCase):
          format date"""
         self.assertEqual(convert_european_format(self.dateTime),
                          self.dateTime)
-
-
-if __name__ == '__main__':
-    pytest.main()
