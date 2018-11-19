@@ -7,7 +7,6 @@ attributes, constraints and functions.
 """
 
 import unittest
-import pytest
 from omegalpes.energy.units.conversion_units import *
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.units.consumption_units import ConsumptionUnit
@@ -352,7 +351,3 @@ class TestCOPList(unittest.TestCase):
         with self.assertRaises(TypeError):
             hp_wrong = HeatPump(time=TimeUnit(periods=4, dt=1),
                                 name='hp_wrong', cop='lala', owner='Toto')
-
-
-if __name__ == '__main__':
-    pytest.main()

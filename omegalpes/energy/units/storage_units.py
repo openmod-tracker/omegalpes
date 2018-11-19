@@ -66,8 +66,8 @@ class StorageUnit(EnergyUnit):
     def __init__(self, time, name='StU1', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
-                 self_disch=0, ef_is_e0=False, cycles=None, energy_type=None,
-                 owner=None):
+                 self_disch=0, self_disch_t=0, ef_is_e0=False, cycles=None,
+                 energy_type=None, owner=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
@@ -82,7 +82,8 @@ class StorageUnit(EnergyUnit):
         :param soc_max: maximal state of charge [pu]
         :param eff_c: charging efficiency
         :param eff_d: discharging efficiency
-        :param self_disch: part of the soc that is self-discharging [pu]
+        :param self_disch: part of the capacity that is self-discharging [pu]
+        :param self_disch_t: part of the energy that is self-discharging [pu]
         :param ef_is_e0: binary describing whether the storage is working at
         constant energy during the entire time period (e_0=e_f) or not.
         :param cycles: number of hours between cycling (e[t] = e[t+cycles/dt]
@@ -152,23 +153,19 @@ class StorageUnit(EnergyUnit):
 
         # CONSTRAINTS
         # Relation power/energy
-        if 0 <= self_disch <= 1:
-            self.calc_e = DynamicConstraint(name='calc_e',
-                                            t_range=' for t in time.I[:-1]',
-                                            exp_t='{0}_e[t+1] - {0}_e[t] + '
-                                                  '{1} * {0}_capacity + '
-                                                  '({0}_pd[t]*1/{2} '
-                                                  '- {0}_pc[t]*{3}) * time.DT '
-                                                  '== 0'
-                                            .format(self.name, self_disch,
-                                                    eff_d,
-                                                    eff_c),
-                                            parent=self)
+        if 0 <= self_disch <= 1 and 0 <= self_disch_t <= 1:
+            self.calc_e = \
+                DynamicConstraint(name='calc_e',
+                                  t_range=' for t in time.I[:-1]',
+                                  exp_t='{0}_e[t+1] - {0}_e[t]*(1-{1}) +{2}*'
+                                        '{0}_capacity - time.DT * ({0}_pc['
+                                        't]*{3}- {0}_pd[t]*{4}) == 0'
+                                  .format(self.name, self_disch_t, self_disch,
+                                          eff_c, eff_d), parent=self)
         else:
-            raise ValueError('self_disch is the part of the soc that is '
-                             'automatically discharging, it should have a '
-                             'value between 0 and 1 and is set to {0}'
-                             .format(self_disch))
+            raise ValueError('self_disch & self_disch_t should have values '
+                             'between 0 and 1 and are set to {0} and {1}'
+                             .format(self_disch, self_disch_t))
 
         # Power flow equals charging power minus discharging power
         self.calc_p = DynamicConstraint(
@@ -314,7 +311,8 @@ class ThermoclineStorage(StorageUnit):
                              capacity=capacity, e_0=e_0, e_f=e_f,
                              soc_min=soc_min, soc_max=soc_max, eff_c=eff_c,
                              eff_d=eff_d, self_disch=self_disch,
-                             ef_is_e0=ef_is_e0, energy_type='Heat', owner=owner)
+                             ef_is_e0=ef_is_e0, energy_type='Heat',
+                             owner=owner)
 
         # DECISION VARIABLES AND PARAMETERS
         # Creation of quantities needed for the Thermocline model
