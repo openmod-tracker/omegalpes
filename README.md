@@ -125,7 +125,7 @@ Installation as a developer and local branch creation
     You should still have a yellow warning.   
     You can:
     - install automatically the libraries cliking on the yellow bar
-    - install automatically the librarie using pip with Pycharm on "File", "settings...", "Project Interpreter", "+",
+    - install automatically the library using pip with Pycharm on "File", "settings...", "Project Interpreter", "+",
     and choosing the required library as indicated in the Library Installation Requirements 
     part
 
