@@ -86,8 +86,8 @@ Naming
 Organization
 ------------
 
-Documentation about a new feature should be added to a new file in
-``docs/refcards``.
+Documentation about a new functionalities should be added to a new file in
+``docs/new_functionalities``.
 
 Tests should be added to either an existing or a new sub-folder of ``tests``.
 Unit tests are based on ``unittest``.
