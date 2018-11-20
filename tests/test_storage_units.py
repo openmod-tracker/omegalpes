@@ -16,17 +16,19 @@ from omegalpes.general.optimisation.elements import Objective
 
 
 class TestStorageUnitInit(unittest.TestCase):
-    """ Check the initialisation of the StorageUnit class"""
+    """Checking the initialisation of the StorageUnit class"""
 
     def setUp(self):
         self.su0 = StorageUnit(time=TimeUnit(periods=4, dt=1), capacity=10)
 
     def test_SOC_error(self):
+        """Asserting an error is raised when SOCmin > SOCmax"""
         with self.assertRaises(ValueError):
             suErr = StorageUnit(time=TimeUnit(periods=24, dt=1),
                                 soc_min=1e+3, soc_max=5e+2)
 
     def test_default_values_capacity(self):
+        """Checking the default values for the capacity Quantity"""
         self.assertEqual(self.su0.capacity.name, 'capacity')
         self.assertEqual(self.su0.capacity.unit, 'kWh')
         self.assertEqual(self.su0.capacity.value, 10)  # set to 0 in Quantity
@@ -34,6 +36,7 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.capacity.vlen, 1)
 
     def test_default_values_energy(self):
+        """Checking the default values for the energy Quantity"""
         self.assertEqual(self.su0.e.name, 'e')
         self.assertEqual(self.su0.e.opt, {0: True, 1: True, 2: True, 3: True})
         self.assertEqual(self.su0.e.description, 'energy at t in the storage')
@@ -43,6 +46,7 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.e.ub, 10)
 
     def test_default_values_pc(self):
+        """Checking the default values for the pc Quantity"""
         self.assertEqual(self.su0.pc.name, 'pc')
         self.assertEqual(self.su0.pc.opt, {0: True, 1: True, 2: True, 3: True})
         self.assertEqual(self.su0.pc.unit, 'kW')
@@ -51,6 +55,7 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.pc.ub, 1e+5)
 
     def test_default_values_pd(self):
+        """Checking the default values for the pd Quantity"""
         self.assertEqual(self.su0.pd.name, 'pd')
         self.assertEqual(self.su0.pd.opt, {0: True, 1: True, 2: True, 3: True})
         self.assertEqual(self.su0.pd.unit, 'kW')
@@ -59,6 +64,7 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.pd.ub, 1e+5)
 
     def test_default_values_uc(self):
+        """Checking the default values for the uc Quantity"""
         self.assertEqual(self.su0.uc.name, 'uc')
         self.assertEqual(self.su0.uc.vtype, LpBinary)
         self.assertEqual(self.su0.uc.vlen, 4)
@@ -76,6 +82,7 @@ class TestSOCStorageUnits(unittest.TestCase):
                                                                 3e+2])
 
     def test_SOC_float(self):
+        """Checking the SOC is properly set when it is float"""
         self.assertEqual(self.suFloat.set_soc_min.exp_t, '{0}_e[t] >= {1} * '
                                                          '{0}_capacity'.format(
             'suf', 1.5))
@@ -84,6 +91,7 @@ class TestSOCStorageUnits(unittest.TestCase):
             'suf', 1.5e+2))
 
     def test_SOC_list(self):
+        """Checking the SOC is properly set when it is float"""
         self.assertEqual(self.suList.set_soc_min.exp_t, '{0}_e[t] >= {1}[t] '
                                                         '* {0}_capacity'
                          .format('sul', [0, 1.5, 3]))
@@ -101,6 +109,7 @@ class TestSelfDisch(unittest.TestCase):
                                   self_disch_t=2e-3)
 
     def test_calc_e(self):
+        """Checking the energy calculation is properly set"""
         self.assertEqual(self.suSelf.calc_e.name, 'calc_e')
         self.assertEqual(self.suSelf.calc_e.t_range, 'for t in time.I[:-1]')
         self.assertEqual(self.suSelf.calc_e.exp_t, '{0}_e[t+1] - {0}_e[t]*'
@@ -111,9 +120,17 @@ class TestSelfDisch(unittest.TestCase):
                                  1e-3, 1, 1))
 
     def test_wrong_self_disch_value(self):
+        """Asserting an error is raised when the self_disch value is over 1"""
         with self.assertRaises(ValueError):
             suWrongSelf = StorageUnit(time=TimeUnit(periods=4, dt=1),
                                       capacity=10, self_disch=1e+2)
+
+    def test_wrong_self_disch_t_value(self):
+        """Asserting an error is raised when the self_disch_t value is over
+        1"""
+        with self.assertRaises(ValueError):
+            suWrongSelf = StorageUnit(time=TimeUnit(periods=4, dt=1),
+                                      capacity=10, self_disch_t=1e+2)
 
 
 class TestCalcP(unittest.TestCase):
