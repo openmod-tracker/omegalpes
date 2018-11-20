@@ -106,7 +106,7 @@ class TestSelfDisch(unittest.TestCase):
         self.assertEqual(self.suSelf.calc_e.exp_t, '{0}_e[t+1] - {0}_e[t]*'
                                                    '(1-{1}) +{2}*{0}_capacity '
                                                    '- time.DT * ({0}_pc[t]*{3}'
-                                                   '- {0}_pd[t]*{4}) == 0'
+                                                   '- {0}_pd[t]*1/{4}) == 0'
                          .format('su_self', 2e-3,
                                  1e-3, 1, 1))
 
