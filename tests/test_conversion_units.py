@@ -22,12 +22,15 @@ class TestWrongConversionUnit(unittest.TestCase):
                                                                    dt=1))
 
     def test_no_defined_prod_units(self):
+        """Asserting an error is raised when no production unit is defined"""
         with self.assertRaises(IndexError):
             cu_p_index = ConversionUnit(name='cu_p_index',
                                         time=TimeUnit(periods=4, dt=1),
                                         cons_units=[self.cons_u])
 
     def test_no_list_prod_units(self):
+        """Asserting an error is raised when no list of production unit is
+        defined"""
         with self.assertRaises(TypeError):
             cu_p_type = ConversionUnit(name='cu_p_type',
                                        time=TimeUnit(periods=4, dt=1),
@@ -35,6 +38,8 @@ class TestWrongConversionUnit(unittest.TestCase):
                                        cons_units=[self.cons_u])
 
     def test_wrong_prod_units(self):
+        """Asserting an error is raised when the objects in the list of
+        production units are not production units"""
         with self.assertRaises(TypeError):
             cu_wpu = ConversionUnit(time=TimeUnit(periods=4, dt=1),
                                     name='cu_wrong_pu',
@@ -42,12 +47,14 @@ class TestWrongConversionUnit(unittest.TestCase):
                                     cons_units=[self.cons_u], owner='Toto')
 
     def test_no_defined_cons_units(self):
+        """Asserting an error is raised when no consumption unit is defined"""
         with self.assertRaises(IndexError):
             cu_c_index = ConversionUnit(name='cu_c_index',
                                         time=TimeUnit(periods=4, dt=1),
                                         prod_units=[self.pu])
 
     def test_no_list_cons_units(self):
+        """Asserting an error is raised when no consumption unit is defined"""
         with self.assertRaises(TypeError):
             cu_c_type = ConversionUnit(name='cu_c_type',
                                        time=TimeUnit(periods=4, dt=1),
@@ -55,6 +62,8 @@ class TestWrongConversionUnit(unittest.TestCase):
                                        cons_units=self.cons_u)
 
     def test_wrong_cons_units(self):
+        """Asserting an error is raised when the objects in the list of
+        consumption units are not consumption units"""
         with self.assertRaises(TypeError):
             cu_wcu = ConversionUnit(time=TimeUnit(periods=4, dt=1),
                                     name='cu_wrong_cu', prod_units=[self.pu],
@@ -71,6 +80,12 @@ class TestConversionUnitAttributes(unittest.TestCase):
                 self.cons_u], owner='Toto')
 
     def test_attributes(self):
+        """Checking the attributes of the conversion unit are properly set :
+        - owner,
+        - prod_units
+        - cons_units
+        - poles
+        """
         self.assertEqual(self.cu.owner, 'Toto')
         self.assertEqual(self.cu.prod_units, [self.pu])
         self.assertEqual(self.cu.cons_units, [self.cons_u])
@@ -92,8 +107,9 @@ class TestAddProdUnit(unittest.TestCase):
                 self.cons_u], owner='Toto')
 
     def test_add_prod_unit(self):
+        """Checking the method add_prod_unit"""
         self.cu._add_production_unit(self.pu2)
-        poles_dict = {}
+        poles_dict = dict()
         poles_dict[1] = self.pu.poles[1]
         poles_dict[2] = self.cons_u.poles[1]
         poles_dict[3] = self.pu2.poles[1]
@@ -113,6 +129,7 @@ class TestAddConsUnit(unittest.TestCase):
                 self.cons_u], owner='Toto')
 
     def test_add_cons_unit(self):
+        """Checking the method add_cons_unit"""
         self.cu._add_consumption_unit(self.cons_u2)
         poles_dict = dict()
         poles_dict[1] = self.pu.poles[1]
@@ -129,6 +146,7 @@ class TestElec2HeatConvUnit(unittest.TestCase):
                                                   owner='Toto')
 
     def test_h_prod_unit(self):
+        """Checking the heat_production_unit is properly defined"""
         self.assertIsInstance(self.e2h.heat_production_unit, ProductionUnit)
         self.assertEqual(self.e2h.heat_production_unit.time.DT, self.tu.DT)
         pd.testing.assert_index_equal(self.e2h.heat_production_unit.time.DATES,
@@ -141,6 +159,7 @@ class TestElec2HeatConvUnit(unittest.TestCase):
         self.assertEqual(self.e2h.heat_production_unit.owner, 'Toto')
 
     def test_e_cons_unit(self):
+        """Checking the elec_consumption_unit is properly defined"""
         self.assertIsInstance(self.e2h.elec_consumption_unit, ConsumptionUnit)
         self.assertEqual(self.e2h.elec_consumption_unit.time.DT, self.tu.DT)
         pd.testing.assert_index_equal(
@@ -164,6 +183,7 @@ class TestE2HRatioFloat(unittest.TestCase):
                                                   owner='Toto')
 
     def test_conversion_constraint(self):
+        """Checking the conversion constraint"""
         self.assertIsInstance(self.e2h.conversion, DynamicConstraint)
         self.assertEqual(self.e2h.conversion.name, 'conversion')
         self.assertEqual(self.e2h.conversion.t_range, 'for t in time.I')
@@ -173,6 +193,8 @@ class TestE2HRatioFloat(unittest.TestCase):
                                  'e2h_inf_elec_cons'))
 
     def test_e2hr_sup(self):
+        """Asserting an error is raised when the elec_to_heat ratio value is
+        over 1"""
         with self.assertRaises(ValueError):
             e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
                                                                    dt=1),
@@ -191,6 +213,7 @@ class TestE2HRatioList(unittest.TestCase):
                                                   self.e2hr_list, owner='Toto')
 
     def test_conversion_constraint(self):
+        """Checking the conversion constraint with a list elec_to_heat_ratio"""
         self.assertIsInstance(self.e2h.conversion, DynamicConstraint)
         self.assertEqual(self.e2h.conversion.name, 'conversion')
         self.assertEqual(self.e2h.conversion.t_range, 'for t in time.I')
@@ -200,6 +223,8 @@ class TestE2HRatioList(unittest.TestCase):
                                  'e2h_inf_elec_cons'))
 
     def test_e2hr_sup(self):
+        """Asserting an error is raised when at least one element of the
+        elec_to_heat_ratio list is over 1"""
         with self.assertRaises(ValueError):
             e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
                                                                    dt=1),
@@ -209,6 +234,8 @@ class TestE2HRatioList(unittest.TestCase):
                                                      owner='Toto')
 
     def test_e2hr_sup_dict(self):
+        """Asserting an error is raised when at least one element of the
+        elec_to_heat_ratio dict is over 1"""
         with self.assertRaises(ValueError):
             e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
                                                                    dt=1),
@@ -219,15 +246,19 @@ class TestE2HRatioList(unittest.TestCase):
                                                      owner='Toto')
 
     def test_e2hr_too_long(self):
+        """Asserting an error is raised when the elec_to_heat_ratio list is
+        longer than the studied time period"""
         with self.assertRaises(IndexError):
             e2h_long = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                   dt=1),
-                                                     name='e2h_long',
-                                                     elec_to_heat_ratio=[
-                                                         0.5, 0.8, 1, 0.2, 1],
-                                                     owner='Toto')
+                                                                    dt=1),
+                                                      name='e2h_long',
+                                                      elec_to_heat_ratio=[
+                                                          0.5, 0.8, 1, 0.2, 1],
+                                                      owner='Toto')
 
     def test_e2hr_wrong_type(self):
+        """Asserting an error is raised when the elec_to_heat_ratio is a
+        string"""
         with self.assertRaises(TypeError):
             e2h_wrong = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
                                                                      dt=1),
@@ -243,6 +274,8 @@ class TestHeatPump(unittest.TestCase):
         self.hp = HeatPump(time=self.tu, name='hp', owner='Toto')
 
     def test_h_prod_unit(self):
+        """Checking the heat_production_unit of the heat pump is properly
+        set"""
         self.assertIsInstance(self.hp.heat_production_unit, ProductionUnit)
         self.assertEqual(self.hp.heat_production_unit.time.DT, self.tu.DT)
         pd.testing.assert_index_equal(self.hp.heat_production_unit.time.DATES,
@@ -255,6 +288,8 @@ class TestHeatPump(unittest.TestCase):
         self.assertEqual(self.hp.heat_production_unit.owner, 'Toto')
 
     def test_h_cons_unit(self):
+        """Checking the heat_consumption_unit of the heat pump is properly
+        set"""
         self.assertIsInstance(self.hp.heat_consumption_unit, ConsumptionUnit)
         self.assertEqual(self.hp.heat_consumption_unit.time.DT, self.tu.DT)
         pd.testing.assert_index_equal(
@@ -268,6 +303,8 @@ class TestHeatPump(unittest.TestCase):
         self.assertEqual(self.hp.heat_consumption_unit.owner, 'Toto')
 
     def test_e_cons_unit(self):
+        """Checking the elec_consumption_unit of the heat pump is properly
+        set"""
         self.assertIsInstance(self.hp.elec_consumption_unit, ConsumptionUnit)
         self.assertEqual(self.hp.elec_consumption_unit.time.DT, self.tu.DT)
         pd.testing.assert_index_equal(
@@ -282,6 +319,7 @@ class TestHeatPump(unittest.TestCase):
         self.assertEqual(self.hp.elec_consumption_unit.owner, 'Toto')
 
     def test_hp_COP(self):
+        """Checking the heat pump COP Quantity is properly set"""
         self.assertIsInstance(self.hp.COP, Quantity)
         self.assertEqual(self.hp.COP.value, 3.)
         self.assertEqual(self.hp.COP.name, 'COP')
@@ -294,6 +332,8 @@ class TestCOPFloat(unittest.TestCase):
                                cop=4, owner='Toto')
 
     def test_conversion_constraint(self):
+        """Checking the conversion constraint of the heat pump is properly
+        set"""
         self.assertIsInstance(self.hp_sup.conversion, DynamicConstraint)
         self.assertEqual(self.hp_sup.conversion.name, 'conversion')
         self.assertEqual(self.hp_sup.conversion.t_range, 'for t in time.I')
@@ -303,11 +343,14 @@ class TestCOPFloat(unittest.TestCase):
                                  'hp_sup_elec_cons'))
 
     def test_wrong_cop_value(self):
+        """Asserting an error is raised when the COP value is below 1"""
         with self.assertRaises(ValueError):
             hp_inf = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_inf',
                               cop=0.5, owner='Toto')
 
     def test_power_flow_constraint(self):
+        """Checking the power flow constraint is properly set in the heat
+        pump"""
         self.assertIsInstance(self.hp_sup.power_flow, DynamicConstraint)
         self.assertEqual(self.hp_sup.power_flow.name, 'power_flow')
         self.assertEqual(self.hp_sup.power_flow.t_range, 'for t in time.I')
@@ -324,6 +367,8 @@ class TestCOPList(unittest.TestCase):
                            cop=self.cop_list, owner='Toto')
 
     def test_conversion_constraint(self):
+        """Checking the conversion constraint is properly set with a COP
+        list"""
         self.assertIsInstance(self.hp.conversion, DynamicConstraint)
         self.assertEqual(self.hp.conversion.name, 'conversion')
         self.assertEqual(self.hp.conversion.t_range, 'for t in time.I')
@@ -333,21 +378,29 @@ class TestCOPList(unittest.TestCase):
                                  'hp_elec_cons'))
 
     def test_cop_inf(self):
+        """Asserting an error is raised when at least one value of the COP
+        list is below 1"""
         with self.assertRaises(ValueError):
             hp_inf = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_inf',
                               cop=[4, 0.5, 3, 1], owner='Toto')
 
     def test_cop_inf_dict(self):
+        """Asserting an error is raised when at least one value of the COP
+        dict is below 1"""
         with self.assertRaises(ValueError):
             hp_inf = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_inf',
                               cop={1: 4, 2: 0.5, 3: 1.2, 4: 1}, owner='Toto')
 
     def test_cop_too_long(self):
+        """Asserting an error is raised when the cop list is too long
+        compared to the studied period"""
         with self.assertRaises(IndexError):
             hp_long = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_long',
                                cop=[4.5, 1.8, 1, 8, 1], owner='Toto')
 
     def test_cop_wrong_type(self):
+        """Asserting an error is raised when the cop value is set to a
+        string"""
         with self.assertRaises(TypeError):
             hp_wrong = HeatPump(time=TimeUnit(periods=4, dt=1),
                                 name='hp_wrong', cop='lala', owner='Toto')
