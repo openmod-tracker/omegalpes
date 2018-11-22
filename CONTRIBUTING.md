@@ -1,36 +1,33 @@
 How to contribute
 #################
 
-Please, feel free to contribute to omegalpes library.
+Please, feel free to contribute to OMEGAlpes library.
 
 Issues & Feedback
 =================
+Please, have a look first to the former issues on  
+    https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes/issues   
+Otherwise new issues must be described on the former repository 
 
-Issues must be described on the repository 
-    
-   https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.
+New functionalities can be requested either as an *New functionalities* issue.
 
 Please, feel free to send feedback using the following mailing list.
  omegalpes-users@groupes.renater.fr
-
-New functionalities can be requested either as an *New functionalities* issue or discussed
-on the users mailing list.
 
 
 Code contribution
 =================
 
-In order io contribute code to omegalpes, you must fork the project then use
+In order to contribute to OMEGAlpes library, you must fork the project then use
 https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes
 Your code will be reviewed, tested and inserted into the master branch.
 
 Your code style must follow some rules, described in the following section.
 
 Please, write unittest with your code to increase the chance and reducing the
-time of integrating your code in omegalpes lib.
+time of integrating your code in OMEGAlpes lib.
 
-Note that your contributions must be released under the project's license,
-which is 
+Note that your contributions must be released under the project's license
 
 
 Code Style
