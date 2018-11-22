@@ -30,7 +30,7 @@ setup(
     # version=omegalpes.__version__,
     packages=["omegalpes"],
     author="M. BRUGERON, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, "
-           "C. PAJOT, F. WURTZ",
+           "C. PAJOT, V. REINBOLD, F. WURTZ",
     # TODO: add the email adress
     # author_email='',
     description="OMEGAlpes is a linear energy systems modelling library",
