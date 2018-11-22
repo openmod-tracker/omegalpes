@@ -16,17 +16,19 @@ from omegalpes.general.optimisation.elements import Objective
 
 
 class TestStorageUnitInit(unittest.TestCase):
-    """ Check the initialisation of the StorageUnit class"""
+    """Checking the initialisation of the StorageUnit class"""
 
     def setUp(self):
         self.su0 = StorageUnit(time=TimeUnit(periods=4, dt=1), capacity=10)
 
     def test_SOC_error(self):
+        """Asserting an error is raised when SOCmin > SOCmax"""
         with self.assertRaises(ValueError):
             suErr = StorageUnit(time=TimeUnit(periods=24, dt=1),
                                 soc_min=1e+3, soc_max=5e+2)
 
     def test_default_values_capacity(self):
+        """Checking the default values for the capacity Quantity"""
         self.assertEqual(self.su0.capacity.name, 'capacity')
         self.assertEqual(self.su0.capacity.unit, 'kWh')
         self.assertEqual(self.su0.capacity.value, 10)  # set to 0 in Quantity
@@ -34,6 +36,7 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.capacity.vlen, 1)
 
     def test_default_values_energy(self):
+        """Checking the default values for the energy Quantity"""
         self.assertEqual(self.su0.e.name, 'e')
         self.assertEqual(self.su0.e.opt, {0: True, 1: True, 2: True, 3: True})
         self.assertEqual(self.su0.e.description, 'energy at t in the storage')
@@ -43,6 +46,7 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.e.ub, 10)
 
     def test_default_values_pc(self):
+        """Checking the default values for the pc Quantity"""
         self.assertEqual(self.su0.pc.name, 'pc')
         self.assertEqual(self.su0.pc.opt, {0: True, 1: True, 2: True, 3: True})
         self.assertEqual(self.su0.pc.unit, 'kW')
@@ -51,6 +55,7 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.pc.ub, 1e+5)
 
     def test_default_values_pd(self):
+        """Checking the default values for the pd Quantity"""
         self.assertEqual(self.su0.pd.name, 'pd')
         self.assertEqual(self.su0.pd.opt, {0: True, 1: True, 2: True, 3: True})
         self.assertEqual(self.su0.pd.unit, 'kW')
@@ -59,6 +64,7 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.pd.ub, 1e+5)
 
     def test_default_values_uc(self):
+        """Checking the default values for the uc Quantity"""
         self.assertEqual(self.su0.uc.name, 'uc')
         self.assertEqual(self.su0.uc.vtype, LpBinary)
         self.assertEqual(self.su0.uc.vlen, 4)
@@ -76,6 +82,7 @@ class TestSOCStorageUnits(unittest.TestCase):
                                                                 3e+2])
 
     def test_SOC_float(self):
+        """Checking the SOC is properly set when it is float"""
         self.assertEqual(self.suFloat.set_soc_min.exp_t, '{0}_e[t] >= {1} * '
                                                          '{0}_capacity'.format(
             'suf', 1.5))
@@ -84,6 +91,7 @@ class TestSOCStorageUnits(unittest.TestCase):
             'suf', 1.5e+2))
 
     def test_SOC_list(self):
+        """Checking the SOC is properly set when it is float"""
         self.assertEqual(self.suList.set_soc_min.exp_t, '{0}_e[t] >= {1}[t] '
                                                         '* {0}_capacity'
                          .format('sul', [0, 1.5, 3]))
@@ -101,19 +109,28 @@ class TestSelfDisch(unittest.TestCase):
                                   self_disch_t=2e-3)
 
     def test_calc_e(self):
+        """Checking the energy calculation is properly set"""
         self.assertEqual(self.suSelf.calc_e.name, 'calc_e')
         self.assertEqual(self.suSelf.calc_e.t_range, 'for t in time.I[:-1]')
         self.assertEqual(self.suSelf.calc_e.exp_t, '{0}_e[t+1] - {0}_e[t]*'
                                                    '(1-{1}) +{2}*{0}_capacity '
                                                    '- time.DT * ({0}_pc[t]*{3}'
-                                                   '- {0}_pd[t]*{4}) == 0'
+                                                   '- {0}_pd[t]*1/{4}) == 0'
                          .format('su_self', 2e-3,
                                  1e-3, 1, 1))
 
     def test_wrong_self_disch_value(self):
+        """Asserting an error is raised when the self_disch value is over 1"""
         with self.assertRaises(ValueError):
             suWrongSelf = StorageUnit(time=TimeUnit(periods=4, dt=1),
                                       capacity=10, self_disch=1e+2)
+
+    def test_wrong_self_disch_t_value(self):
+        """Asserting an error is raised when the self_disch_t value is over
+        1"""
+        with self.assertRaises(ValueError):
+            suWrongSelf = StorageUnit(time=TimeUnit(periods=4, dt=1),
+                                      capacity=10, self_disch_t=1e+2)
 
 
 class TestCalcP(unittest.TestCase):
@@ -122,6 +139,7 @@ class TestCalcP(unittest.TestCase):
                                                                   dt=1))
 
     def test_calc_p(self):
+        """Checking the power calculation is properly set"""
         self.assertEqual(self.suCalcP.calc_p.exp_t, '{0}_p[t] == {0}_pc[t] - '
                                                     '{0}_pd[t]'
                          .format('su_calcP'))
@@ -134,6 +152,7 @@ class TestOnOffStock(unittest.TestCase):
         self.suoos = StorageUnit(name='su_oos', time=TimeUnit(periods=4, dt=1))
 
     def test_on_off_stock(self):
+        """Checking the on_off_stock is properly set"""
         self.assertEqual(self.suoos.on_off_stock.name, 'on_off_stock')
         self.assertEqual(self.suoos.on_off_stock.t_range, 'for t in time.I')
         self.assertEqual(self.suoos.on_off_stock.exp_t, '{0}_pc[t] + {0}_pd['
@@ -147,6 +166,7 @@ class TestMaxMinCharging(unittest.TestCase):
         self.suc = StorageUnit(name='su_c', time=TimeUnit(periods=4, dt=1))
 
     def test_max_charging(self):
+        """Checking the max_charging constraint"""
         self.assertEqual(self.suc.def_max_charging.name, 'def_max_charging')
         self.assertEqual(self.suc.def_max_charging.t_range, 'for t in time.I')
         self.assertEqual(self.suc.def_max_charging.exp_t, '{0}_pc[t] - '
@@ -155,6 +175,7 @@ class TestMaxMinCharging(unittest.TestCase):
                          .format('su_c', 1e+5))
 
     def test_min_charging(self):
+        """Checking the min_charging constraint"""
         self.assertEqual(self.suc.def_min_charging.name, 'def_min_charging')
         self.assertEqual(self.suc.def_min_charging.t_range, 'for t in time.I')
         self.assertEqual(self.suc.def_min_charging.exp_t, '{0}_pc[t] - {'
@@ -167,6 +188,7 @@ class TestMaxMinDischarging(unittest.TestCase):
         self.sud = StorageUnit(name='su_d', time=TimeUnit(periods=4, dt=1))
 
     def test_max_discharging(self):
+        """Checking the max_discharging constraint"""
         self.assertEqual(self.sud.def_max_discharging.name,
                          'def_max_discharging')
         self.assertEqual(self.sud.def_max_discharging.t_range, 'for t in '
@@ -177,6 +199,7 @@ class TestMaxMinDischarging(unittest.TestCase):
                          .format('su_d', 1e+5))
 
     def test_min_discharging(self):
+        """Checking the min_discharging constraint"""
         self.assertEqual(self.sud.def_min_discharging.name,
                          'def_min_discharging')
         self.assertEqual(self.sud.def_min_discharging.t_range, 'for t in '
@@ -194,10 +217,14 @@ class Teste0eFNone(unittest.TestCase):
                                                                    dt=1))
 
     def test_none_e0(self):
+        """Asserting an error is raised when the set_e_0 method is used
+        while e_0 is set to None"""
         with self.assertRaises(AttributeError):
             self.sueNone.set_e_0
 
     def test_none_eF(self):
+        """Asserting an error is raised when the set_e_f method is used
+        while e_f is set to None"""
         with self.assertRaises(AttributeError):
             self.sueNone.set_e_f
 
@@ -208,12 +235,14 @@ class Teste0eF(unittest.TestCase):
                                e_0=1e+2, e_f=5e+2)
 
     def test_e0(self):
+        """Checking set_e_0 is properly set"""
         self.assertIsInstance(self.sue.set_e_0, ExternalConstraint)
         self.assertEqual(self.sue.set_e_0.name, 'set_e_0')
         self.assertEqual(self.sue.set_e_0.exp, '{0}_e[0] == {1}'
                          .format('su_e', 1e+2))
 
     def test_ef(self):
+        """Checking set_e_f is properly set"""
         self.assertIsInstance(self.sue.set_e_f, ExternalConstraint)
         self.assertEqual(self.sue.set_e_f.name, 'set_e_f')
         self.assertEqual(self.sue.set_e_f.exp, '{0}_e[time.I[-1]] == {1}'
@@ -222,6 +251,7 @@ class Teste0eF(unittest.TestCase):
 
 class TestE0equalEf(unittest.TestCase):
     def test_e0_eq_ef(self):
+        """Checking ef_is_e0 is properly set"""
         sue0eq = StorageUnit(name='su_e0eq', time=TimeUnit(periods=4, dt=1),
                              e_f=5e+2, ef_is_e0=True)
         self.assertIsInstance(sue0eq.ef_is_e0, ExternalConstraint)
@@ -230,6 +260,8 @@ class TestE0equalEf(unittest.TestCase):
                          .format('su_e0eq'))
 
     def test_e0_eq_ef_error(self):
+        """Asserting e0_is_e0 raises an error when e_0 and e_f are set to
+        different values"""
         with self.assertRaises(ValueError):
             sue0eqerror = StorageUnit(name='su_e0eq', time=TimeUnit(periods=4,
                                                                     dt=1),
@@ -238,6 +270,8 @@ class TestE0equalEf(unittest.TestCase):
 
 class TestCyclesNone(unittest.TestCase):
     def test_cycles_none(self):
+        """Asserting an error is raised when set_cycles is used while cycles
+        is not defined"""
         sucyclesNone = StorageUnit(name='su_cyclesNone', time=TimeUnit(
             periods=4, dt=1))
         with self.assertRaises(AttributeError):
@@ -245,6 +279,8 @@ class TestCyclesNone(unittest.TestCase):
 
 
 class TestCyclesWrong(unittest.TestCase):
+    """Asserting an error is raised when cycles is not an int"""
+
     def test_cycles_wrong(self):
         with self.assertRaises(TypeError):
             sucyclesWrong = StorageUnit(name='su_cyclesWrong', time=TimeUnit(
@@ -257,6 +293,7 @@ class TestCycles(unittest.TestCase):
             periods=25, dt=1), cycles=12)
 
     def test_cycles(self):
+        """Checking the cycles constraint is properly set"""
         self.assertIsInstance(self.sucycles.set_cycles, ExtDynConstraint)
         self.assertEqual(self.sucycles.set_cycles.name, 'set_cycles')
         self.assertEqual(self.sucycles.set_cycles.t_range, 'for t in time.I['
@@ -273,6 +310,7 @@ class TestMinCapacity(unittest.TestCase):
         self.suMinCapa.minimize_capacity()
 
     def test_def_capacity(self):
+        """Checking the def_capacity constraint is properly defined"""
         self.assertIsInstance(self.suMinCapa.def_capacity, DynamicConstraint)
         self.assertEqual(self.suMinCapa.def_capacity.name, 'def_capacity')
         self.assertEqual(self.suMinCapa.def_capacity.t_range, 'for t in '
@@ -282,6 +320,7 @@ class TestMinCapacity(unittest.TestCase):
                          .format('su_min_capa'))
 
     def test_min_capacity(self):
+        """Checking the min_capacity objective is properly defined"""
         self.assertIsInstance(self.suMinCapa.min_capacity, Objective)
         self.assertEqual(self.suMinCapa.min_capacity.name, 'min_capacity')
         self.assertEqual(self.suMinCapa.min_capacity.weight, 1)
@@ -298,6 +337,7 @@ class TestThermoclineStorageSocMax(unittest.TestCase):
             self.dict_opt[i] = True
 
     def test_is_soc_max(self):
+        """Checking is_soc_max is properly defined"""
         self.assertEqual(self.ts.is_soc_max.name, 'is_soc_max')
         self.assertEqual(self.ts.is_soc_max.opt, self.dict_opt)
         self.assertEqual(self.ts.is_soc_max.vlen, 250)
@@ -307,6 +347,7 @@ class TestThermoclineStorageSocMax(unittest.TestCase):
                                                          'charged 0:No 1:Yes')
 
     def test_is_soc_max_inf(self):
+        """Checking is_soc_max_inf constraint is properly defined"""
         self.assertIsInstance(self.ts.def_is_soc_max_inf, DynamicConstraint)
         self.assertEqual(self.ts.def_is_soc_max_inf.name, 'def_is_soc_max_inf')
         self.assertEqual(self.ts.def_is_soc_max_inf.t_range, 'for t in time.I')
@@ -317,6 +358,7 @@ class TestThermoclineStorageSocMax(unittest.TestCase):
             'ts', 0.1))
 
     def test_is_soc_max_sup(self):
+        """Checking is_soc_max_sup constraint is properly defined"""
         self.assertIsInstance(self.ts.def_is_soc_max_sup, DynamicConstraint)
         self.assertEqual(self.ts.def_is_soc_max_sup.name, 'def_is_soc_max_sup')
         self.assertEqual(self.ts.def_is_soc_max_sup.t_range, 'for t in time.I')
@@ -326,6 +368,7 @@ class TestThermoclineStorageSocMax(unittest.TestCase):
                          .format('ts'))
 
     def test_force_soc_max(self):
+        """Checking the force_soc_max constraint is properly defined"""
         self.assertIsInstance(self.ts.force_soc_max, DynamicConstraint)
         self.assertEqual(self.ts.force_soc_max.name, 'force_soc_max')
         self.assertEqual(self.ts.force_soc_max.t_range, 'for t in time.I['
