@@ -175,7 +175,7 @@ class StorageUnit(EnergyUnit):
                                   t_range=' for t in time.I[:-1]',
                                   exp_t='{0}_e[t+1] - {0}_e[t]*(1-{1}) +{2}*'
                                         '{0}_capacity - time.DT * ({0}_pc['
-                                        't]*{3}- {0}_pd[t]*{4}) == 0'
+                                        't]*{3}- {0}_pd[t]*1/{4}) == 0'
                                   .format(self.name, self_disch_t, self_disch,
                                           eff_c, eff_d), parent=self)
         else:

@@ -11,19 +11,28 @@ Project Presentation
 ====================
 Please have a look to the html presentation of the project : docs\_build\html\index.html
 
-You have access to 3 main examples in order to understand how OMEGAlpes works 
-and what are the opportunities:
+You can have access to 
+
+**the OMEGAlpes library :**
+    https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git
+
+
+**3 main examples and other case studies :**
+    https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes-examples.git
+
+examples: 
 - electrical_system_operation.py (to begin)
 - storage_design.py
 - waste_heat_recorvery.py
 
 OMEGAlpes' Community
 ====================
-Please subscribe to our mailing list : 
-You will be able to receive update information and our newsletters.
+Please subscribe to our mailing lists :
+- as an OMEAGAlpes' user: omegalpes-users@groupes.renater.fr 
+- just for our newsletters: omegalpes-news@groupes.renater.fr
 
 Please use the git issues system to report an error: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git  
-Otherwise you can also contact de developper team using the following email adress:
+Otherwise you can also contact de developer team using the following email adress:
 
 
 Installation Help
@@ -45,6 +54,30 @@ Write the path to the Python 3.6/Lib/sites-packages directory instead of < dir >
 
     pip install git+https://gricad-gitlab.univ-grenoble-alpes.fr/OptimisationQuartier/omegalpes.git 
     --target <dir>
+
+
+In order to download the examples, create a new folder in the suitable path, 
+name it as you wish for example : OMEGAlpes_examples
+Clone the OMEGAlpes library repository
+
+Command lover:
+
+           git clone https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes-examples.git
+
+Pycharm lover:
+
+Open Pycharm       
+On the Pycharm window, click on "Check out from version control" then choose "Git".   
+A "clone repository" window open.      
+Copy the following link into the URL corresponding area: 
+https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git   
+Copy the path of the new folder created just before.   
+Test if the connection to the git works and if it works click on "Clone".       
+Once OMEGAlpes is cloned, you must be able to see the full OMEGAlpes library on Pycharm 
+or on another development environment.
+
+If the connection does not work and if you are working with local protected network,
+please try again with the wifi.
 
 Try the examples to understand how the OMEGAlpes Lib works.
 
@@ -125,7 +158,7 @@ Installation as a developer and local branch creation
     You should still have a yellow warning.   
     You can:
     - install automatically the libraries cliking on the yellow bar
-    - install automatically the librarie using pip with Pycharm on "File", "settings...", "Project Interpreter", "+",
+    - install automatically the library using pip with Pycharm on "File", "settings...", "Project Interpreter", "+",
     and choosing the required library as indicated in the Library Installation Requirements 
     part
 
@@ -156,6 +189,9 @@ Installation as a developer and local branch creation
     
     To do so, select "VCS", "Git", "Pull" and select "Origin/master" or the appropriate branch
     and click on "Pull"
+
+If you want to have access to other examples and study cases, 
+please have a look to the user's installation.
     
 Enjoy your time developing OMEGAlpes!
 
