@@ -162,6 +162,33 @@ class StorageUnit(EnergyUnit):
                                         't]*{3}- {0}_pd[t]*1/{4}) == 0'
                                   .format(self.name, self_disch_t, self_disch,
                                           eff_c, eff_d), parent=self)
+            # Edge behaviour :
+            self.force_last_pd = ExternalConstraint(exp='{0}_pd[{1}] '
+                                                        '<= {2}*(1/{3}*('
+                                                        '{0}_e[{1}]*(1-{4})-'
+                                                        '{5}*{0}_capacity - '
+                                                        '{6}*{0}_capacity)+'
+                                                        '{0}_pc[{1}]*{7})'
+                                                        ''.format(
+                self.name, time.I[-1], eff_d, time.DT, self_disch_t,
+                soc_min, self_disch, eff_c),
+                name='force_last_pd',
+                description='Force viable pd at the edge',
+                active=True, parent=self)
+            self.force_last_pc = ExternalConstraint(exp='{0}_pc[{1}] '
+                                                        '<= 1/{2}*(-1/{3}*('
+                                                        '{0}_e[{1}]*(1-{4})-'
+                                                        '{5}*{0}_capacity - '
+                                                        '{6}*{0}_capacity)+'
+                                                        '{0}_pd[{1}]*1/{7})'
+                                                        .format(
+                self.name, time.I[-1], eff_c, time.DT, self_disch_t,
+                soc_min, self_disch, eff_d), name='force_last_pc',
+                description='Force '
+                            'pc=0 at '
+                            'the edge',
+                active=True, parent=self)
+
         else:
             raise ValueError('self_disch & self_disch_t should have values '
                              'between 0 and 1 and are set to {0} and {1}'

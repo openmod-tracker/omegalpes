@@ -133,6 +133,41 @@ class TestSelfDisch(unittest.TestCase):
                                       capacity=10, self_disch_t=1e+2)
 
 
+class TestEdgeBehaviour(unittest.TestCase):
+    def setUp(self):
+        self.su = StorageUnit(name='su', time=TimeUnit(periods=4, dt=1),
+                              capacity=10, self_disch=1e-3,
+                              self_disch_t=2e-3)
+
+    def test_force_last_pd(self):
+        """Checking the power discharge forcing is properly set"""
+        self.assertIsInstance(self.su.force_last_pd, ExternalConstraint)
+        self.assertEqual(self.su.force_last_pd.name, 'force_last_pd')
+        self.assertEqual(self.su.force_last_pd.active, True)
+        self.assertEqual(self.su.force_last_pd.exp, '{0}_pd[{1}] '
+                                                        '<= {2}*(1/{3}*('
+                                                        '{0}_e[{1}]*(1-{4})-'
+                                                        '{5}*{0}_capacity - '
+                                                        '{6}*{0}_capacity)+'
+                                                        '{0}_pc[{1}]*{7})'
+                                                        ''.format(
+                'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
+
+    def test_force_last_pc(self):
+        """Checking the power charge forcing is properly set"""
+        self.assertIsInstance(self.su.force_last_pc, ExternalConstraint)
+        self.assertEqual(self.su.force_last_pc.name, 'force_last_pc')
+        self.assertEqual(self.su.force_last_pc.active, True)
+        self.assertEqual(self.su.force_last_pc.exp, '{0}_pc[{1}] '
+                                                        '<= 1/{2}*(-1/{3}*('
+                                                        '{0}_e[{1}]*(1-{4})-'
+                                                        '{5}*{0}_capacity - '
+                                                        '{6}*{0}_capacity)+'
+                                                        '{0}_pd[{1}]*1/{7})'
+                                                        .format(
+                'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
+
+
 class TestCalcP(unittest.TestCase):
     def setUp(self):
         self.suCalcP = StorageUnit(name='su_calcP', time=TimeUnit(periods=4,
