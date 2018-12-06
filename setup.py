@@ -1,16 +1,36 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
+"""
+OMEGAlpes installation script
+
+:authors: M. BRUGERON, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET,
+          C. PAJOT, F. WURTZ
+:license:
+:version: 0.0.1
+"""
+
 from setuptools import setup, find_packages
+
+# ------------------------------------------------------------------------------
+
+# Module version
+__version_info__ = (0, 0, 1)
+__version__ = ".".join(str(x) for x in __version_info__)
+
+# Documentation strings format
+__docformat__ = "restructuredtext en"
+
+# ------------------------------------------------------------------------------
 
 
 setup(
 
     name='omegalpes',
     # version=omegalpes.__version__,
-    packages=find_packages(),
+    packages=["omegalpes"],
     author="M. BRUGERON, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, "
-           "C. PAJOT, F. WURTZ",
+           "C. PAJOT, V. REINBOLD, F. WURTZ",
     # TODO: add the email adress
     # author_email='',
     description="OMEGAlpes is a linear energy systems modelling library",

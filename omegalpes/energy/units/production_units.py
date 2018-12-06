@@ -18,14 +18,30 @@
     - VariableProductionUnit : Production unit with a variation of power between
      pmin et pmax.
 
+..
+
+    Copyright 2018 G2ELab / MAGE
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
 """
 
 from pulp import LpBinary
+
 from .energy_units import EnergyUnit
 from ...general.optimisation.elements import Constraint, DynamicConstraint, \
     ExtDynConstraint
-from ...general.optimisation.elements import Quantity
 from ...general.optimisation.elements import Objective
+from ...general.optimisation.elements import Quantity
 
 __docformat__ = "restructuredtext en"
 
@@ -494,7 +510,7 @@ class ShiftableProductionUnit(VariableProductionUnit):
                                         energy_type=energy_type,
                                         owner=owner)
 
-        e_max = sum(power_values)
+        e_max = sum(power_values) * time.DT
 
         if mandatory:
             self.duration = Constraint(exp='lpSum({0}_u[t] for t in time.I) '
