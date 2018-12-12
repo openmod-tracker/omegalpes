@@ -1,13 +1,30 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
-# __licence__ ==
+"""
+..
 
+    Copyright 2018 G2ELab / MAGE
 
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+"""
+
+import os
 import warnings
+import glob
 
 from pulp import LpProblem, LpStatus, LpVariable, lpSum, LpVariableDict
-from pulp.solvers import LpSolver
+from pulp.solvers import LpSolver, COIN_CMD
 
 from ..optimisation.units import Unit
 from ..time import TimeUnit
@@ -310,6 +327,10 @@ class OptimisationModel(LpProblem):
         else:
             warnings.warn("Your optimization failed with status : {}.".format(
                 LpStatus[self.status]))
+            if LpStatus[self.status] == 'Not Solved':
+                print('If you are a Gurobi user and you want to catch the '
+                      'source of infeasibility, please refer to the method '
+                      '"compute_gurobi_IIS()" in general\optimation\model.')
 
 
 def check_if_unit_could_have_parent(unit):
@@ -326,3 +347,39 @@ def check_if_unit_could_have_parent(unit):
                                                                    parent_name))
         except (TypeError, KeyError):
             pass
+
+
+def compute_gurobi_IIS(gurobi_exe_path=r'C:\gurobi800\win64\bin',
+                       opt_model=None, MPS_model=None):
+    """
+
+    :param gurobi_exe_path: Path to the gurobi solver "gurobi_cl.exe"
+    :param opt_model: OptimisationModel to whom compute IIS
+    :param MPS_model: name of the mps model
+    :return:
+    """
+    try:
+        # Remove all the existing .mps in your directory
+        os.system('"del ' + str('*.mps') + '"')
+    except:
+        pass
+
+    if MPS_model is None:
+        # Create the .mps  in order to get the .mps
+        if opt_model is None:
+            raise ValueError('You should provide either the OptimisationModel '
+                             'or the MPS model')
+        opt_model.solve()
+        opt_model.writeMPS('{}.mps'.format(opt_model.name))
+        MPS_file = glob.glob("*.mps")
+
+    else:
+        if MPS_model[-4:] == '.mps':
+            MPS_file = [MPS_model]
+        else:
+            MPS_file = [MPS_model + '.mps']
+
+    # Transform the .mps into a .ilp'
+    cmd = '"' + gurobi_exe_path + '\gurobi_cl.exe ResultFile=IISresults.ilp ' \
+          + MPS_file[0] + '"'
+    os.system(cmd)

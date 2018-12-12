@@ -4,6 +4,22 @@
 """
 Unit tests for the module storage_units.py, defining the storage units
 attributes, constraints and functions.
+
+..
+
+    Copyright 2018 G2ELab / MAGE
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
 """
 
 import unittest
@@ -131,6 +147,41 @@ class TestSelfDisch(unittest.TestCase):
         with self.assertRaises(ValueError):
             suWrongSelf = StorageUnit(time=TimeUnit(periods=4, dt=1),
                                       capacity=10, self_disch_t=1e+2)
+
+
+class TestEdgeBehaviour(unittest.TestCase):
+    def setUp(self):
+        self.su = StorageUnit(name='su', time=TimeUnit(periods=4, dt=1),
+                              capacity=10, self_disch=1e-3,
+                              self_disch_t=2e-3)
+
+    def test_force_last_pd(self):
+        """Checking the power discharge forcing is properly set"""
+        self.assertIsInstance(self.su.force_last_pd, ExternalConstraint)
+        self.assertEqual(self.su.force_last_pd.name, 'force_last_pd')
+        self.assertEqual(self.su.force_last_pd.active, True)
+        self.assertEqual(self.su.force_last_pd.exp, '{0}_pd[{1}] '
+                                                        '<= {2}*(1/{3}*('
+                                                        '{0}_e[{1}]*(1-{4})-'
+                                                        '{5}*{0}_capacity - '
+                                                        '{6}*{0}_capacity)+'
+                                                        '{0}_pc[{1}]*{7})'
+                                                        ''.format(
+                'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
+
+    def test_force_last_pc(self):
+        """Checking the power charge forcing is properly set"""
+        self.assertIsInstance(self.su.force_last_pc, ExternalConstraint)
+        self.assertEqual(self.su.force_last_pc.name, 'force_last_pc')
+        self.assertEqual(self.su.force_last_pc.active, True)
+        self.assertEqual(self.su.force_last_pc.exp, '{0}_pc[{1}] '
+                                                        '<= 1/{2}*(-1/{3}*('
+                                                        '{0}_e[{1}]*(1-{4})-'
+                                                        '{5}*{0}_capacity - '
+                                                        '{6}*{0}_capacity)+'
+                                                        '{0}_pd[{1}]*1/{7})'
+                                                        .format(
+                'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
 
 
 class TestCalcP(unittest.TestCase):
