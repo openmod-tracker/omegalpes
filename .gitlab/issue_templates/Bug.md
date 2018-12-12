@@ -2,17 +2,9 @@
 Please read this!
 
 Before opening a new issue, make sure to search for keywords in the issues
-filtered by the "Bug" label.
+filtered by the "Bug" label, following this link :
 
-For the Community Edition issue tracker:
-
-- https://gitlab.com/gitlab-org/gitlab-ce/issues?label_name%5B%5D=regression
-- https://gitlab.com/gitlab-org/gitlab-ce/issues?label_name%5B%5D=bug
-
-For the Enterprise Edition issue tracker:
-
-- https://gitlab.com/gitlab-org/gitlab-ee/issues?label_name%5B%5D=regression
-- https://gitlab.com/gitlab-org/gitlab-ee/issues?label_name%5B%5D=bug
+- https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes/issues?label_name%5B%5D=bug
 
 and verify the issue you're about to submit isn't a duplicate.
 --->
@@ -39,49 +31,14 @@ and verify the issue you're about to submit isn't a duplicate.
 
 (What you should see instead)
 
-### Relevant logs and/or screenshots
+### Relevant logs and/or screenshots, python output
 
-(Paste any relevant logs - please use code blocks (```) to format console output,
-logs, and code as it's very hard to read otherwise.)
-
-### Output of checks
-
-(If you are reporting a bug on GitLab.com, write: This bug happens on GitLab.com)
-
-#### Results of GitLab environment info
-
-<details>
-<summary>Expand for output related to GitLab environment info</summary>
-<pre>
-
-(For installations with omnibus-gitlab package run and paste the output of:
-`sudo gitlab-rake gitlab:env:info`)
-
-(For installations from source run and paste the output of:
-`sudo -u git -H bundle exec rake gitlab:env:info RAILS_ENV=production`)
-
-</pre>
-</details>
-
-#### Results of GitLab application Check
-
-<details>
-<summary>Expand for output related to the GitLab application check</summary>
-<pre>
-
-(For installations with omnibus-gitlab package run and paste the output of:
-`sudo gitlab-rake gitlab:check SANITIZE=true`)
-
-(For installations from source run and paste the output of:
-`sudo -u git -H bundle exec rake gitlab:check RAILS_ENV=production SANITIZE=true`)
-
-(we will only investigate if the tests are passing)
-
-</pre>
-</details>
+(Paste any relevant logs)
 
 ### Possible fixes
 
 (If you can, link to the line of code that might be responsible for the problem)
+
+### Note : we will only investigate if the tests are passing
 
 /label ~Bug
