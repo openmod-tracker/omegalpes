@@ -28,7 +28,7 @@ examples:
 OMEGAlpes' Community
 ====================
 Please subscribe to our mailing lists :
-- as an OMEAGAlpes' user: omegalpes-users@groupes.renater.fr 
+- as an OMEGAlpes' user: omegalpes-users@groupes.renater.fr 
 - just for our newsletters: omegalpes-news@groupes.renater.fr
 
 Please use the git issues system to report an error: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git  
@@ -52,13 +52,12 @@ Installation as a user
 Please install OMEGAlpes Lib with pip using the command prompt.   
 Write the path to the Python 3.6/Lib/sites-packages directory instead of < dir >.
 
-    pip install git+https://gricad-gitlab.univ-grenoble-alpes.fr/OptimisationQuartier/omegalpes.git 
-    --target <dir>
-
+    pip install --user git+https://gricad-gitlab.univ-grenoble-alpes.fr/OptimisationQuartier/omegalpes.git
 
 In order to download the examples, create a new folder in the suitable path, 
 name it as you wish for example : OMEGAlpes_examples
-Clone the OMEGAlpes library repository
+Clone the OMEGAlpes library repository or download it at 
+https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes-examples
 
 Command lover:
 
