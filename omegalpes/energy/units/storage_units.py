@@ -11,6 +11,22 @@
      capacity".
     - Thermocline storage : a thermal storage that need to cycle (i.e.
     reach SOC_max) every period of Tcycle
+
+..
+
+    Copyright 2018 G2ELab / MAGE
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
 """
 
 from pulp import LpBinary
@@ -162,6 +178,33 @@ class StorageUnit(EnergyUnit):
                                         't]*{3}- {0}_pd[t]*1/{4}) == 0'
                                   .format(self.name, self_disch_t, self_disch,
                                           eff_c, eff_d), parent=self)
+            # Edge behaviour :
+            self.force_last_pd = ExternalConstraint(exp='{0}_pd[{1}] '
+                                                        '<= {2}*(1/{3}*('
+                                                        '{0}_e[{1}]*(1-{4})-'
+                                                        '{5}*{0}_capacity - '
+                                                        '{6}*{0}_capacity)+'
+                                                        '{0}_pc[{1}]*{7})'
+                                                        ''.format(
+                self.name, time.I[-1], eff_d, time.DT, self_disch_t,
+                soc_min, self_disch, eff_c),
+                name='force_last_pd',
+                description='Force viable pd at the edge',
+                active=True, parent=self)
+            self.force_last_pc = ExternalConstraint(exp='{0}_pc[{1}] '
+                                                        '<= 1/{2}*(-1/{3}*('
+                                                        '{0}_e[{1}]*(1-{4})-'
+                                                        '{5}*{0}_capacity - '
+                                                        '{6}*{0}_capacity)+'
+                                                        '{0}_pd[{1}]*1/{7})'
+                                                        .format(
+                self.name, time.I[-1], eff_c, time.DT, self_disch_t,
+                soc_min, self_disch, eff_d), name='force_last_pc',
+                description='Force '
+                            'pc=0 at '
+                            'the edge',
+                active=True, parent=self)
+
         else:
             raise ValueError('self_disch & self_disch_t should have values '
                              'between 0 and 1 and are set to {0} and {1}'
