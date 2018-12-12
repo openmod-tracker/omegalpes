@@ -7,12 +7,12 @@ filtered by the "Bug" label.
 For the Community Edition issue tracker:
 
 - https://gitlab.com/gitlab-org/gitlab-ce/issues?label_name%5B%5D=regression
-- https://gitlab.com/gitlab-org/gitlab-ce/issues?label_name%5B%5D=Bug
+- https://gitlab.com/gitlab-org/gitlab-ce/issues?label_name%5B%5D=bug
 
 For the Enterprise Edition issue tracker:
 
 - https://gitlab.com/gitlab-org/gitlab-ee/issues?label_name%5B%5D=regression
-- https://gitlab.com/gitlab-org/gitlab-ee/issues?label_name%5B%5D=Bug
+- https://gitlab.com/gitlab-org/gitlab-ee/issues?label_name%5B%5D=bug
 
 and verify the issue you're about to submit isn't a duplicate.
 --->
