@@ -8,6 +8,8 @@ Issues & Feedback
 Please, have a look first to the former issues on  
     https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes/issues   
 Otherwise new issues must be described on the former repository 
+The following issues template are available :
+    - *Bug*
 
 New functionalities can be requested either as an *New functionalities* issue.
 
