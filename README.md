@@ -209,12 +209,12 @@ Pandas > 0.22.0, <0.24
 
 Main Authors: 
 =============
-M. BRUGERON, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, V. REINBOLD,
+B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, V. REINBOLD,
 F. WURTZ
 
 Partners:
 =========
-Univ. Grenoble Alpes, CNRS, Grenoble INP, G2Elab, CEA, CSTB, Université Paris-Sud
+Univ. Grenoble Alpes, CNRS, Grenoble INP, G2Elab, CEA, Université Paris-Sud
 
 Acknowledgments:
 ================
