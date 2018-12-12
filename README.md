@@ -214,7 +214,7 @@ F. WURTZ
 
 Partners:
 =========
-Univ. Grenoble Alpes, CNRS, Grenoble INP, G2Elab, CEA, CSTB, Université Paris-Sud
+Univ. Grenoble Alpes, CNRS, Grenoble INP, G2Elab, CEA, Université Paris-Sud
 
 Acknowledgments:
 ================
