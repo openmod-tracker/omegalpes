@@ -128,10 +128,11 @@ class TestSelfDisch(unittest.TestCase):
         """Checking the energy calculation is properly set"""
         self.assertEqual(self.suSelf.calc_e.name, 'calc_e')
         self.assertEqual(self.suSelf.calc_e.t_range, 'for t in time.I[:-1]')
-        self.assertEqual(self.suSelf.calc_e.exp_t, '{0}_e[t+1] - {0}_e[t]*'
-                                                   '(1-{1}) +{2}*{0}_capacity '
-                                                   '- time.DT * ({0}_pc[t]*{3}'
-                                                   '- {0}_pd[t]*1/{4}) == 0'
+        self.assertEqual(self.suSelf.calc_e.exp_t,
+                         '{0}_e[t+1] - {0}_e[t]*(1-{1}*time.DT)'
+                         ' - time.DT * ({0}_pc[t]*{3}- '
+                         '{0}_pd[t]*1/{4}- {2}*'
+                         '{0}_capacity) == 0'
                          .format('su_self', 2e-3,
                                  1e-3, 1, 1))
 
@@ -161,13 +162,13 @@ class TestEdgeBehaviour(unittest.TestCase):
         self.assertEqual(self.su.force_last_pd.name, 'force_last_pd')
         self.assertEqual(self.su.force_last_pd.active, True)
         self.assertEqual(self.su.force_last_pd.exp, '{0}_pd[{1}] '
-                                                        '<= {2}*(1/{3}*('
-                                                        '{0}_e[{1}]*(1-{4})-'
-                                                        '{5}*{0}_capacity - '
-                                                        '{6}*{0}_capacity)+'
-                                                        '{0}_pc[{1}]*{7})'
-                                                        ''.format(
-                'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
+                                                    '<= {2}*(1/{3}*('
+                                                    '{0}_e[{1}]*(1-{4})-'
+                                                    '{5}*{0}_capacity - '
+                                                    '{6}*{0}_capacity)+'
+                                                    '{0}_pc[{1}]*{7})'
+                                                    ''.format(
+            'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
 
     def test_force_last_pc(self):
         """Checking the power charge forcing is properly set"""
@@ -175,13 +176,13 @@ class TestEdgeBehaviour(unittest.TestCase):
         self.assertEqual(self.su.force_last_pc.name, 'force_last_pc')
         self.assertEqual(self.su.force_last_pc.active, True)
         self.assertEqual(self.su.force_last_pc.exp, '{0}_pc[{1}] '
-                                                        '<= 1/{2}*(-1/{3}*('
-                                                        '{0}_e[{1}]*(1-{4})-'
-                                                        '{5}*{0}_capacity - '
-                                                        '{6}*{0}_capacity)+'
-                                                        '{0}_pd[{1}]*1/{7})'
-                                                        .format(
-                'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
+                                                    '<= 1/{2}*(-1/{3}*('
+                                                    '{0}_e[{1}]*(1-{4})-'
+                                                    '{5}*{0}_capacity - '
+                                                    '{6}*{0}_capacity)+'
+                                                    '{0}_pd[{1}]*1/{7})'
+                         .format(
+            'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
 
 
 class TestCalcP(unittest.TestCase):
