@@ -21,8 +21,8 @@
     limitations under the License.
 """
 
-from omegalpes.actor.operator_actors.operator_actors import OperatorActor
-from omegalpes.general.optimisation.elements import Constraint, Objective
+from .operator_actors import OperatorActor
+from ...general.optimisation.elements import Constraint, Objective
 
 __docformat__ = "restructuredtext en"
 
@@ -50,7 +50,6 @@ class Consumer(OperatorActor):
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
-        exp = ''
         for operated_unit in final_operated_unit_list:
             operated_unit.minimize_consumption(weight=weight)
 
