@@ -20,8 +20,8 @@
     limitations under the License.
 """
 
-from omegalpes.actor.operator_actors.operator_actors import OperatorActor
-from omegalpes.general.optimisation.elements import Constraint, Objective
+from ..operator_actors.operator_actors import OperatorActor
+from ...general.optimisation.elements import Constraint, Objective
 
 __docformat__ = "restructuredtext en"
 
