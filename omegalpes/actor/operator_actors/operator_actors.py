@@ -20,7 +20,7 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 """
-from omegalpes.actor.actor import Actor
+from ..actor import Actor
 
 
 class OperatorActor(Actor):
