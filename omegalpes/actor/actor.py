@@ -20,7 +20,7 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 """
-from omegalpes.general.optimisation.units import Unit
+from ..general.optimisation.units import Unit
 
 
 class Actor(Unit):
