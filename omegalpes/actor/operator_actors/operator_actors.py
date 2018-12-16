@@ -1,0 +1,60 @@
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
+"""
+** This module defines the operator_actor and its scope of responsibility **
+"""
+from omegalpes.actor.actor import Actor
+
+
+class OperatorActor(Actor):
+    """
+    **Description**
+        OperatorActor class inherits from the the basic class Actor. It
+        enables one to model an actor who operates energy units which is part
+        of its scope of responsibility.
+        An operator actor has objectives and constraints which are
+        linked to the energy units he operates.
+
+    **Attributes**
+        - name : name of the actor
+        - operated_unit_list:  list of the energy units operated by the actor or
+         more precisely in its scope of responsibility
+    """
+
+    def __init__(self, name, operated_unit_list=None):
+        Actor.__init__(self, name=name)
+
+        self.description = 'Operator Actor Unit'
+        self.operated_unit_list = operated_unit_list or []
+
+        for unit in self.operated_unit_list:
+            unit.operator = self
+
+    def _check_operated_unit_list(self, obj_operated_unit_list):
+        """
+        Check if the objective must be applied to the whole energy units
+        under the scope of responsibility (if obj_operated_unit_list is
+        empty); or to selected units and in this case, if the units are under
+        the scope of responsibility
+
+        :param obj_operated_unit_list: List of units on which the
+        objective will be applied. Might be empty.
+        :return: the list of the operated energy unit in order to apply
+        the objective on these units
+        """
+        final_operated_unit_list = []
+        if not obj_operated_unit_list:
+            final_operated_unit_list = self.operated_unit_list
+        else:
+            if not isinstance(obj_operated_unit_list, list):
+                raise TypeError("The operated unit list in order to add an "
+                                "objective should be a list")
+            else:
+                for operated_unit in obj_operated_unit_list:
+                    if operated_unit not in self.operated_unit_list:
+                        raise ValueError("the unit {0} must be operated by {1}"
+                                         .format(operated_unit.name, self.name))
+                    else:
+                        final_operated_unit_list = obj_operated_unit_list
+        return final_operated_unit_list
