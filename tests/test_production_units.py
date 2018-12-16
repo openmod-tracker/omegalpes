@@ -30,7 +30,7 @@ from omegalpes.general.optimisation.elements import Constraint, \
 
 
 class TestQuantitiesAndConstraints(unittest.TestCase):
-    """ Check the initialisation of the ConsumptionUnit class"""
+    """ Check the initialisation of the ProductionUnit class"""
 
     def setUp(self):
         self.time = TimeUnit(periods=24, dt=1)
@@ -152,7 +152,7 @@ class TestQuantitiesAndConstraints(unittest.TestCase):
 
 
 class TestTheConstraintsMethods(unittest.TestCase):
-    """ Check the constraint methods of the ConsumptionUnit class"""
+    """ Check the constraint methods of the ProductionUnit class"""
 
     def setUp(self):
         self.time = TimeUnit(periods=24, dt=1)
@@ -263,7 +263,7 @@ class TestTheConstraintsMethods(unittest.TestCase):
 
 
 class TestCalculationMethods(unittest.TestCase):
-    """ Check the calculation methods of the ConsumptionUnit class"""
+    """ Check the calculation methods of the ProductionUnit class"""
 
     def test_def_co2_emissions_calc_none(self):
         """ Test the _def_co2_emissions_calc method if co2_out is none """
@@ -463,7 +463,7 @@ class TestObjectives(unittest.TestCase):
 class TestFixedProductionUnit(unittest.TestCase):
     """ Check the FixedProductionUnit class """
 
-    def test_variable_consumption_none_p(self):
+    def test_variable_production_none_p(self):
         """ Check if it raises an error if no energy profile is done for a
         FixedProductionUnit """
         with self.assertRaises(TypeError):
