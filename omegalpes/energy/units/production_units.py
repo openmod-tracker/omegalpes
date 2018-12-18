@@ -240,7 +240,7 @@ class ProductionUnit(EnergyUnit):
             if isinstance(co2_out, (int, float)):
                 calc_co2_emissions = DynamicConstraint(
                     exp_t='{0}_co2_emissions[t] == {1} * '
-                          '{0}_p[t]'.format(self.name, co2_out),
+                          '{0}_p[t] * time.DT'.format(self.name, co2_out),
                     name='calc_co2_emissions', parent=self)
             elif isinstance(co2_out, list):
                 if len(co2_out) != self.time.LEN:
@@ -250,7 +250,7 @@ class ProductionUnit(EnergyUnit):
                 else:
                     calc_co2_emissions = DynamicConstraint(
                         exp_t='{0}_co2_emissions[t] == {1}[t] * '
-                              '{0}_p[t]'.format(self.name, co2_out),
+                              '{0}_p[t] * time.DT'.format(self.name, co2_out),
                         name='calc_co2_emissions', parent=self)
             else:
                 raise TypeError('co2_out should be an int, a float or a list.')
@@ -364,6 +364,18 @@ class ProductionUnit(EnergyUnit):
                                          exp='lpSum({0}_u[t] for t in time.I)'
                                          .format(self.name), weight=weight,
                                          parent=self)
+
+    def minimize_CO2_emissions(self, weight=1):
+        """
+
+        :param weight: Weight coefficient for the objective
+        :return:
+        """
+        self.min_CO2_emissions = Objective(name='min_CO2_emissions',
+                                           exp='lpSum({0}_co2_emissions[t] '
+                                               'for t in time.I)'.format(
+                                               self.name),
+                                           weight=weight, parent=self)
 
 
 class FixedProductionUnit(ProductionUnit):
