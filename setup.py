@@ -45,7 +45,7 @@ setup(
 
     classifiers=[
         "Programming Language :: Python",
-        "License :: ",
+        "License :: OSI Approved :: Apache Software License",
         "Programming Language :: Python :: 3.6",
         "Topic :: Energy modelling",
     ],
