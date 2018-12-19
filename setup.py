@@ -47,7 +47,7 @@ setup(
         "Programming Language :: Python",
         "License :: OSI Approved :: Apache Software License",
         "Programming Language :: Python :: 3.6",
-        "Topic :: Energy modelling",
+        "Topic :: Scientific/Engineering",
     ],
 
 )
