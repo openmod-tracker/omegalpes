@@ -222,6 +222,6 @@ https://cocalc.com/share/f34239ec-d317-420c-9e32-050b10689810/example_BS.ipynb?v
 
 .. figure::  images/OMEGAlpes_study_case.png
    :align:   center
-   :scale:   10 %
+   :scale:   10000 %
 
    *Figure 4: Principle diagram of the PV self-consumption example*
