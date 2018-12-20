@@ -220,10 +220,8 @@ in order to maximize the self-consumption, by shifting two household appliances 
 domestic hot water consumption. This example is available online at:
 https://cocalc.com/share/f34239ec-d317-420c-9e32-050b10689810/example_BS.ipynb?viewer=share
 
-.. figure::  images/OMEGAlpes_study_case.png
+.. figure::  images/example_PV_self_consumption.png
    :align:   center
-   :height:  220 px
-   :width:   400 px
-   :scale:   10
+   :scale:   50%
 
    *Figure 4: Principle diagram of the PV self-consumption example*
