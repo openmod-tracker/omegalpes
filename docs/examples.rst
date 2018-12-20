@@ -194,7 +194,7 @@ the load during the whole time horizon.
 .. figure::  images/example_storage_design_presentation.jpg
    :align:   center
 
-   *Figure 2: principle diagram of the storage design example*
+   *Figure 2: Principle diagram of the storage design example*
 
 Example 3. Waste heat recovery
 ------------------------------
@@ -209,4 +209,18 @@ heat.
 .. figure::  images/example_waste_heat_recovery_presentation.jpg
    :align:   center
 
-   *Figure 3: principle diagram of the waste heat recovery example*
+   *Figure 3: Principle diagram of the waste heat recovery example*
+   
+Example 4. PV self-consumption
+------------------------------
+In this PV self-consuption example, a single-house with roof-integrated photovoltaic 
+panels (PV) is studied. Specifically, the study case is about demand-side management 
+in order to maximize the self-consumption, by shifting two household appliances consumption 
+(clothes washing machine and clothes dryer) and using a water tank for the
+domestic hot water consumption. This example is available online at:
+<https://cocalc.com/share/f34239ec-d317-420c-9e32-050b10689810/example_BS.ipynb?viewer=share>
+
+.. figure::  images/OMEGAlpes_study_case.png
+   :align:   center
+
+   *Figure 4: Principle diagram of the PV self-consumption example*
