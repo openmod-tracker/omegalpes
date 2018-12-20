@@ -218,9 +218,10 @@ panels (PV) is studied. Specifically, the study case is about demand-side manage
 in order to maximize the self-consumption, by shifting two household appliances consumption 
 (clothes washing machine and clothes dryer) and using a water tank for the
 domestic hot water consumption. This example is available online at:
-<https://cocalc.com/share/f34239ec-d317-420c-9e32-050b10689810/example_BS.ipynb?viewer=share>
+https://cocalc.com/share/f34239ec-d317-420c-9e32-050b10689810/example_BS.ipynb?viewer=share
 
 .. figure::  images/OMEGAlpes_study_case.png
    :align:   center
+   :scale:   0.25  
 
    *Figure 4: Principle diagram of the PV self-consumption example*
