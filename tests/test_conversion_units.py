@@ -60,7 +60,7 @@ class TestWrongConversionUnit(unittest.TestCase):
             cu_wpu = ConversionUnit(time=TimeUnit(periods=4, dt=1),
                                     name='cu_wrong_pu',
                                     prod_units=[self.cons_u],
-                                    cons_units=[self.cons_u], owner='Toto')
+                                    cons_units=[self.cons_u], operator='Toto')
 
     def test_no_defined_cons_units(self):
         """Asserting an error is raised when no consumption unit is defined"""
@@ -83,7 +83,7 @@ class TestWrongConversionUnit(unittest.TestCase):
         with self.assertRaises(TypeError):
             cu_wcu = ConversionUnit(time=TimeUnit(periods=4, dt=1),
                                     name='cu_wrong_cu', prod_units=[self.pu],
-                                    cons_units=[self.pu], owner='Toto')
+                                    cons_units=[self.pu], operator='Toto')
 
 
 class TestConversionUnitAttributes(unittest.TestCase):
@@ -93,16 +93,16 @@ class TestConversionUnitAttributes(unittest.TestCase):
                                       time=TimeUnit(periods=4, dt=1))
         self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
                                  prod_units=[self.pu], cons_units=[
-                self.cons_u], owner='Toto')
+                self.cons_u], operator='Toto')
 
     def test_attributes(self):
         """Checking the attributes of the conversion unit are properly set :
-        - owner,
+        - operator,
         - prod_units
         - cons_units
         - poles
         """
-        self.assertEqual(self.cu.owner, 'Toto')
+        self.assertEqual(self.cu.operator, 'Toto')
         self.assertEqual(self.cu.prod_units, [self.pu])
         self.assertEqual(self.cu.cons_units, [self.cons_u])
         poles_dict = {}
@@ -120,7 +120,7 @@ class TestAddProdUnit(unittest.TestCase):
                                       time=TimeUnit(periods=4, dt=1))
         self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
                                  prod_units=[self.pu], cons_units=[
-                self.cons_u], owner='Toto')
+                self.cons_u], operator='Toto')
 
     def test_add_prod_unit(self):
         """Checking the method add_prod_unit"""
@@ -142,7 +142,7 @@ class TestAddConsUnit(unittest.TestCase):
                                        time=TimeUnit(periods=4, dt=1))
         self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
                                  prod_units=[self.pu], cons_units=[
-                self.cons_u], owner='Toto')
+                self.cons_u], operator='Toto')
 
     def test_add_cons_unit(self):
         """Checking the method add_cons_unit"""
@@ -159,7 +159,7 @@ class TestElec2HeatConvUnit(unittest.TestCase):
     def setUp(self):
         self.tu = TimeUnit(periods=4, dt=1)
         self.e2h = ElectricalToHeatConversionUnit(time=self.tu, name='e2h',
-                                                  owner='Toto')
+                                                  operator='Toto')
 
     def test_h_prod_unit(self):
         """Checking the heat_production_unit is properly defined"""
@@ -172,7 +172,7 @@ class TestElec2HeatConvUnit(unittest.TestCase):
                                                                  1: 0, 2: 0,
                                                                  3: 0})
         self.assertEqual(self.e2h.heat_production_unit.energy_type, 'Heat')
-        self.assertEqual(self.e2h.heat_production_unit.owner, 'Toto')
+        self.assertEqual(self.e2h.heat_production_unit.operator, 'Toto')
 
     def test_e_cons_unit(self):
         """Checking the elec_consumption_unit is properly defined"""
@@ -187,7 +187,7 @@ class TestElec2HeatConvUnit(unittest.TestCase):
                                                                   3: 0})
         self.assertEqual(self.e2h.elec_consumption_unit.energy_type,
                          'Electrical')
-        self.assertEqual(self.e2h.elec_consumption_unit.owner, 'Toto')
+        self.assertEqual(self.e2h.elec_consumption_unit.operator, 'Toto')
 
 
 class TestE2HRatioFloat(unittest.TestCase):
@@ -196,7 +196,7 @@ class TestE2HRatioFloat(unittest.TestCase):
                                                                 dt=1),
                                                   name='e2h_inf',
                                                   elec_to_heat_ratio=0.5,
-                                                  owner='Toto')
+                                                  operator='Toto')
 
     def test_conversion_constraint(self):
         """Checking the conversion constraint"""
@@ -216,7 +216,7 @@ class TestE2HRatioFloat(unittest.TestCase):
                                                                    dt=1),
                                                      name='e2h_sup',
                                                      elec_to_heat_ratio=4,
-                                                     owner='Toto')
+                                                     operator='Toto')
 
 
 class TestE2HRatioList(unittest.TestCase):
@@ -226,7 +226,7 @@ class TestE2HRatioList(unittest.TestCase):
                                                                 dt=1),
                                                   name='e2h_inf',
                                                   elec_to_heat_ratio=
-                                                  self.e2hr_list, owner='Toto')
+                                                  self.e2hr_list, operator='Toto')
 
     def test_conversion_constraint(self):
         """Checking the conversion constraint with a list elec_to_heat_ratio"""
@@ -247,7 +247,7 @@ class TestE2HRatioList(unittest.TestCase):
                                                      name='e2h_sup',
                                                      elec_to_heat_ratio=[
                                                          0.5, 0.8, 1.2, 1],
-                                                     owner='Toto')
+                                                     operator='Toto')
 
     def test_e2hr_sup_dict(self):
         """Asserting an error is raised when at least one element of the
@@ -259,7 +259,7 @@ class TestE2HRatioList(unittest.TestCase):
                                                      elec_to_heat_ratio=
                                                      {1: 0.5, 2: 0.8, 3: 1.2,
                                                       4: 1},
-                                                     owner='Toto')
+                                                     operator='Toto')
 
     def test_e2hr_too_long(self):
         """Asserting an error is raised when the elec_to_heat_ratio list is
@@ -270,7 +270,7 @@ class TestE2HRatioList(unittest.TestCase):
                                                       name='e2h_long',
                                                       elec_to_heat_ratio=[
                                                           0.5, 0.8, 1, 0.2, 1],
-                                                      owner='Toto')
+                                                      operator='Toto')
 
     def test_e2hr_wrong_type(self):
         """Asserting an error is raised when the elec_to_heat_ratio is a
@@ -281,13 +281,13 @@ class TestE2HRatioList(unittest.TestCase):
                                                        name='e2h_wrong',
                                                        elec_to_heat_ratio=
                                                        'lala',
-                                                       owner='Toto')
+                                                       operator='Toto')
 
 
 class TestHeatPump(unittest.TestCase):
     def setUp(self):
         self.tu = TimeUnit(periods=4, dt=1)
-        self.hp = HeatPump(time=self.tu, name='hp', owner='Toto')
+        self.hp = HeatPump(time=self.tu, name='hp', operator='Toto')
 
     def test_h_prod_unit(self):
         """Checking the heat_production_unit of the heat pump is properly
@@ -301,7 +301,7 @@ class TestHeatPump(unittest.TestCase):
                                                                 1: 0, 2: 0,
                                                                 3: 0})
         self.assertEqual(self.hp.heat_production_unit.energy_type, 'Heat')
-        self.assertEqual(self.hp.heat_production_unit.owner, 'Toto')
+        self.assertEqual(self.hp.heat_production_unit.operator, 'Toto')
 
     def test_h_cons_unit(self):
         """Checking the heat_consumption_unit of the heat pump is properly
@@ -316,7 +316,7 @@ class TestHeatPump(unittest.TestCase):
                                                                  1: 0, 2: 0,
                                                                  3: 0})
         self.assertEqual(self.hp.heat_consumption_unit.energy_type, 'Heat')
-        self.assertEqual(self.hp.heat_consumption_unit.owner, 'Toto')
+        self.assertEqual(self.hp.heat_consumption_unit.operator, 'Toto')
 
     def test_e_cons_unit(self):
         """Checking the elec_consumption_unit of the heat pump is properly
@@ -332,7 +332,7 @@ class TestHeatPump(unittest.TestCase):
                                                                  3: 0})
         self.assertEqual(self.hp.elec_consumption_unit.energy_type,
                          'Electrical')
-        self.assertEqual(self.hp.elec_consumption_unit.owner, 'Toto')
+        self.assertEqual(self.hp.elec_consumption_unit.operator, 'Toto')
 
     def test_hp_COP(self):
         """Checking the heat pump COP Quantity is properly set"""
@@ -345,7 +345,7 @@ class TestHeatPump(unittest.TestCase):
 class TestCOPFloat(unittest.TestCase):
     def setUp(self):
         self.hp_sup = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_sup',
-                               cop=4, owner='Toto')
+                               cop=4, operator='Toto')
 
     def test_conversion_constraint(self):
         """Checking the conversion constraint of the heat pump is properly
@@ -362,7 +362,7 @@ class TestCOPFloat(unittest.TestCase):
         """Asserting an error is raised when the COP value is below 1"""
         with self.assertRaises(ValueError):
             hp_inf = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_inf',
-                              cop=0.5, owner='Toto')
+                              cop=0.5, operator='Toto')
 
     def test_power_flow_constraint(self):
         """Checking the power flow constraint is properly set in the heat
@@ -380,7 +380,7 @@ class TestCOPList(unittest.TestCase):
     def setUp(self):
         self.cop_list = [4, 3.5, 3.2, 3]
         self.hp = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp',
-                           cop=self.cop_list, owner='Toto')
+                           cop=self.cop_list, operator='Toto')
 
     def test_conversion_constraint(self):
         """Checking the conversion constraint is properly set with a COP
@@ -398,25 +398,25 @@ class TestCOPList(unittest.TestCase):
         list is below 1"""
         with self.assertRaises(ValueError):
             hp_inf = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_inf',
-                              cop=[4, 0.5, 3, 1], owner='Toto')
+                              cop=[4, 0.5, 3, 1], operator='Toto')
 
     def test_cop_inf_dict(self):
         """Asserting an error is raised when at least one value of the COP
         dict is below 1"""
         with self.assertRaises(ValueError):
             hp_inf = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_inf',
-                              cop={1: 4, 2: 0.5, 3: 1.2, 4: 1}, owner='Toto')
+                              cop={1: 4, 2: 0.5, 3: 1.2, 4: 1}, operator='Toto')
 
     def test_cop_too_long(self):
         """Asserting an error is raised when the cop list is too long
         compared to the studied period"""
         with self.assertRaises(IndexError):
             hp_long = HeatPump(time=TimeUnit(periods=4, dt=1), name='hp_long',
-                               cop=[4.5, 1.8, 1, 8, 1], owner='Toto')
+                               cop=[4.5, 1.8, 1, 8, 1], operator='Toto')
 
     def test_cop_wrong_type(self):
         """Asserting an error is raised when the cop value is set to a
         string"""
         with self.assertRaises(TypeError):
             hp_wrong = HeatPump(time=TimeUnit(periods=4, dt=1),
-                                name='hp_wrong', cop='lala', owner='Toto')
+                                name='hp_wrong', cop='lala', operator='Toto')

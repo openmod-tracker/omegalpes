@@ -55,14 +55,14 @@ class EnergyUnit(Unit):
 
     def __init__(self, time, name, flow_direction='in', p=None, p_min=-1e+5,
                  p_max=1e+5, e_min=-1e10, e_max=1e10, energy_type=None,
-                 owner=None):
+                 operator=None):
 
         Unit.__init__(self, name=name, description='Energy unit')
 
         self.parent = None
         self.time = time  # Time unit
         self.energy_type = energy_type
-        self.owner = owner
+        self.operator = operator
 
         self.set_e_min = None
         self.set_e_max = None

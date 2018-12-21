@@ -55,14 +55,14 @@ class ConsumptionUnit(EnergyUnit):
         * pmin : minimal instantaneous power demand (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
         * consumption_cost : cost associated to the energy consumption
-        * owner : stakeholder how owns the consumption unit
+        * operator : stakeholder how owns the consumption unit
     """
 
     def __init__(self, time, name, p_min=1e-5, p_max=1e+5, p=None,
-                 energy_type=None, consumption_cost=None, owner=None):
+                 energy_type=None, consumption_cost=None, operator=None):
         EnergyUnit.__init__(self, time, name=name, flow_direction='in', p=p,
                             p_min=p_min, e_min=0, p_max=p_max,
-                            energy_type=energy_type, owner=owner)
+                            energy_type=energy_type, operator=operator)
 
         # No objective when initialized
         self.min_consumption = None
@@ -150,17 +150,17 @@ class FixedConsumptionUnit(ConsumptionUnit):
         * p : instantaneous power demand known in advance (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
         * consumption_cost : cost associated to the energy consumption
-        * owner : stakeholder how owns the consumption unit
+        * operator : stakeholder how owns the consumption unit
 
     """
 
     def __init__(self, time, name='FCU1', p=None, energy_type=None,
-                 consumption_cost=None, owner=None):
+                 consumption_cost=None, operator=None):
         ConsumptionUnit.__init__(self, time=time, name=name, p=p,
                                  p_min=min(p), p_max=max(p),
                                  energy_type=energy_type,
                                  consumption_cost=consumption_cost,
-                                 owner=owner)
+                                 operator=operator)
 
         if p is None:
             raise ValueError("You have to define the load profile (p) for the "
@@ -179,13 +179,13 @@ class VariableConsumptionUnit(ConsumptionUnit):
         * pmin : minimal instantaneous power demand (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
         * consumption_cost : cost associated to the energy consumption
-        * owner : stakeholder how owns the consumption unit
+        * operator : stakeholder how owns the consumption unit
 
     """
 
     def __init__(self, time, name='VCU1', pmin=1e-5, pmax=1e+5,
-                 energy_type=None, consumption_cost=None, owner=None):
+                 energy_type=None, consumption_cost=None, operator=None):
         ConsumptionUnit.__init__(self, time=time, name=name, p_min=pmin,
                                  p_max=pmax, energy_type=energy_type,
                                  consumption_cost=consumption_cost,
-                                 owner=owner)
+                                 operator=operator)

@@ -83,7 +83,7 @@ class StorageUnit(EnergyUnit):
                  pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
                  self_disch=0, self_disch_t=0, ef_is_e0=False, cycles=None,
-                 energy_type=None, owner=None):
+                 energy_type=None, operator=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
@@ -104,12 +104,12 @@ class StorageUnit(EnergyUnit):
         constant energy during the entire time period (e_0=e_f) or not.
         :param cycles: number of hours between cycling (e[t] = e[t+cycles/dt]
         :param energy_type: energy type the storage unit is used with
-        :param owner: owner of the storage unit
+        :param operator: operator of the storage unit
         """
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
                             p_min=-pd_max, e_min=-1e+5,
-                            p_max=pc_max, energy_type=energy_type, owner=owner)
+                            p_max=pc_max, energy_type=energy_type, operator=operator)
 
         # --- State of charge of the storage system ---
         if soc_max is None:
@@ -327,7 +327,7 @@ class ThermoclineStorage(StorageUnit):
                  pd_min=1e-5, pd_max=1e+5,
                  capacity=None, e_0=None, e_f=None, soc_min=None,
                  soc_max=None, eff_c=1, eff_d=1, self_disch=0, Tcycl=120,
-                 ef_is_e0=False, owner=None):
+                 ef_is_e0=False, operator=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
@@ -348,7 +348,7 @@ class ThermoclineStorage(StorageUnit):
         :param ef_is_e0: binary describing whether the storage is working at
         constant energy during the entire time period (e_0=e_f) or not.
         :param cycles: number of hours between cycling (e[t] = e[t+cycles/dt]
-        :param owner: owner of the storage unit
+        :param operator: operator of the storage unit
         """
         StorageUnit.__init__(self, time, name=name, pc_min=pc_min,
                              pc_max=pc_max, pd_min=pd_min, pd_max=pd_max,
@@ -356,7 +356,7 @@ class ThermoclineStorage(StorageUnit):
                              soc_min=soc_min, soc_max=soc_max, eff_c=eff_c,
                              eff_d=eff_d, self_disch=self_disch,
                              ef_is_e0=ef_is_e0, energy_type='Heat',
-                             owner=owner)
+                             operator=operator)
 
         # DECISION VARIABLES AND PARAMETERS
         # Creation of quantities needed for the Thermocline model

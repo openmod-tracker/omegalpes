@@ -50,16 +50,16 @@ class ConversionUnit(Unit):
         * time : TimeUnit describing the studied time period
         * prod_units : list of the production units
         * cons_units : list of the consumption units
-        * owner : stakeholder who owns the conversion unit
+        * operator : stakeholder who owns the conversion unit
         * poles : dictionary of the poles of the conversion unit
     """
 
     def __init__(self, time, name, prod_units=None, cons_units=None,
-                 owner=None):
+                 operator=None):
         Unit.__init__(self, name=name, description='Conversion unit')
 
         self.time = time
-        self.owner = owner  # Owner of the conversion unit
+        self.operator = operator  # Operator of the conversion unit
         self.prod_units = []  # Initialize an empty list for the
         # production units
         self.cons_units = []  # Initialize an empty list for the consumption
@@ -139,7 +139,7 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
 
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
                  p_in_elec=None, pmin_out_heat=1e-5, pmax_out_heat=1e+5,
-                 p_out_heat=None, elec_to_heat_ratio=1, owner=None):
+                 p_out_heat=None, elec_to_heat_ratio=1, operator=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the electrical to heat conversion unit
@@ -150,7 +150,7 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
         :param pmax_out_heat: maximal power output (heat)
         :param p_out_heat: power output (heat)
         :param elec_to_heat_ratio: electricity to heat ratio <=1
-        :param owner : owner of the electrical to heat conversion unit
+        :param operator : operator of the electrical to heat conversion unit
         """
 
         self.heat_production_unit = ProductionUnit(time, name + '_heat_prod',
@@ -158,19 +158,19 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
                                                    energy_type='Heat',
                                                    p_min=pmin_out_heat,
                                                    p_max=pmax_out_heat,
-                                                   owner=owner)
+                                                   operator=operator)
 
         self.elec_consumption_unit = ConsumptionUnit(time, name + '_elec_cons',
                                                      p_min=pmin_in_elec,
                                                      p_max=pmax_in_elec,
                                                      p=p_in_elec,
                                                      energy_type='Electrical',
-                                                     owner=owner)
+                                                     operator=operator)
 
         ConversionUnit.__init__(self, time, name,
                                 prod_units=[self.heat_production_unit],
                                 cons_units=[self.elec_consumption_unit],
-                                owner=owner)
+                                operator=operator)
 
         if isinstance(elec_to_heat_ratio, (int, float)):  # e2h_ratio is a
             # mean value
@@ -256,7 +256,7 @@ class HeatPump(ConversionUnit):
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
                  p_in_elec=None, pmin_in_heat=1e-5, pmax_in_heat=1e+5,
                  p_in_heat=None, pmin_out_heat=1e-5, pmax_out_heat=1e+5,
-                 p_out_heat=None, cop=3, losses=0, owner=None):
+                 p_out_heat=None, cop=3, losses=0, operator=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the heat pump
@@ -271,7 +271,7 @@ class HeatPump(ConversionUnit):
         :param p_out_heat: power output (heat)
         :param cop: Coefficient Of Performance of the Heat Pump (cop>1)
         :param losses: losses as a percentage of Pheat produced (p_out)
-        :param owner: owner of the heat pump
+        :param operator: operator of the heat pump
         """
 
         self.heat_production_unit = ProductionUnit(time, name + '_heat_prod',
@@ -279,19 +279,19 @@ class HeatPump(ConversionUnit):
                                                    energy_type='Heat',
                                                    p_min=pmin_out_heat,
                                                    p_max=pmax_out_heat,
-                                                   owner=owner)
+                                                   operator=operator)
         self.heat_consumption_unit = ConsumptionUnit(time, name + '_heat_cons',
                                                      p_min=pmin_in_heat,
                                                      p_max=pmax_in_heat,
                                                      p=p_in_heat,
                                                      energy_type='Heat',
-                                                     owner=owner)
+                                                     operator=operator)
         self.elec_consumption_unit = ConsumptionUnit(time, name + '_elec_cons',
                                                      p_min=pmin_in_elec,
                                                      p_max=pmax_in_elec,
                                                      p=p_in_elec,
                                                      energy_type='Electrical',
-                                                     owner=owner)
+                                                     operator=operator)
 
         self.COP = Quantity(name='COP', opt=False, value=cop, parent=self)
 
@@ -299,7 +299,7 @@ class HeatPump(ConversionUnit):
                                 prod_units=[self.heat_production_unit],
                                 cons_units=[self.heat_consumption_unit,
                                             self.elec_consumption_unit],
-                                owner=owner)
+                                operator=operator)
 
         if isinstance(self.COP.value, (int, float)):  # The cop has a single
             #  value
