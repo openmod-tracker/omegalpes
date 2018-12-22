@@ -5,7 +5,7 @@ Please use Python 3.6.0 for the project interpreter.
 https://www.python.org/downloads/release/python-360/
 
 
-Please install the following packages to use OMEG'ALPES:
+Please install the following packages to use OMEGAlpes:
 
 .. contents::
     :depth: 1
