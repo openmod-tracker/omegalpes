@@ -109,7 +109,8 @@ class StorageUnit(EnergyUnit):
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
                             p_min=-pd_max, e_min=-1e+5,
-                            p_max=pc_max, energy_type=energy_type, operator=operator)
+                            p_max=pc_max, energy_type=energy_type,
+                            operator=operator)
 
         # --- State of charge of the storage system ---
         if soc_max is None:
@@ -179,31 +180,24 @@ class StorageUnit(EnergyUnit):
                                         '{0}_capacity) == 0'
                                   .format(self.name, self_disch_t, self_disch,
                                           eff_c, eff_d), parent=self)
-            # Edge behaviour :
-            self.force_last_pd = ExternalConstraint(exp='{0}_pd[{1}] '
-                                                        '<= {2}*(1/{3}*('
-                                                        '{0}_e[{1}]*(1-{4})-'
-                                                        '{5}*{0}_capacity - '
-                                                        '{6}*{0}_capacity)+'
-                                                        '{0}_pc[{1}]*{7})'
-                                                        ''.format(
-                self.name, time.I[-1], eff_d, time.DT, self_disch_t,
-                soc_min, self_disch, eff_c),
-                name='force_last_pd',
-                description='Force viable pd at the edge',
+            # Edge behaviour : after the last time step power flows,
+            # the energy level in the storage should not be above
+            # SOC_mac*capacity or below SOC_min*capacity
+            self.last_pc_calc = ExternalConstraint(
+                exp='{0}_capacity*{2}-{0}_e[{1}] >= {3}*({0}_pc[{1}]*{4}-'
+                    '{0}_pd[{1}]*1/{5}-{6}*{0}_e[{1}]-{7}*{0}_capacity)'
+                    .format(self.name, time.I[-1], soc_max, time.DT, eff_c,
+                            eff_d, self_disch_t, self_disch),
+                name='last_pc_calc',
+                description='Put a limit on pc at the edge',
                 active=True, parent=self)
-            self.force_last_pc = ExternalConstraint(exp='{0}_pc[{1}] '
-                                                        '<= 1/{2}*(-1/{3}*('
-                                                        '{0}_e[{1}]*(1-{4})-'
-                                                        '{5}*{0}_capacity - '
-                                                        '{6}*{0}_capacity)+'
-                                                        '{0}_pd[{1}]*1/{7})'
-                                                        .format(
-                self.name, time.I[-1], eff_c, time.DT, self_disch_t,
-                soc_min, self_disch, eff_d), name='force_last_pc',
-                description='Force '
-                            'pc=0 at '
-                            'the edge',
+            self.last_pd_calc = ExternalConstraint(
+                exp='{0}_capacity*{2}-{0}_e[{1}] <= {3}*({0}_pc[{1}]*{4}-'
+                    '{0}_pd[{1}]*1/{5}-{6}*{0}_e[{1}]-{7}*{0}_capacity)'
+                    .format(self.name, time.I[-1], soc_min, time.DT, eff_c,
+                            eff_d, self_disch_t, self_disch),
+                name='last_pd_calc',
+                description='Put a limit on pd at the edge (last time step)',
                 active=True, parent=self)
 
         else:
