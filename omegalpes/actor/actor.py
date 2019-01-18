@@ -21,6 +21,8 @@
     limitations under the License.
 """
 from ..general.optimisation.units import Unit
+from ..general.optimisation.elements import ExternalConstraint, \
+    ExtDynConstraint, Objective
 
 
 class Actor(Unit):
@@ -38,3 +40,19 @@ class Actor(Unit):
         Unit.__init__(self, name=name)
 
         self.description = 'Actor Unit'
+
+    def add_external_constraint(self, cst_name, exp):
+        setattr(self, cst_name, ExternalConstraint(exp=exp,
+                                                   name=cst_name))
+
+    def add_external_dynamic_constraint(self, cst_name, exp_t,
+                                        t_range='for t in time.I'):
+        setattr(self, cst_name, ExtDynConstraint(exp_t=exp_t,
+                                                 name=cst_name,
+                                                 t_range=t_range))
+
+    def remove_external_constraint(self, external_cst):
+        external_cst.deactivate_constraint()
+
+    def add_objective(self, obj_name, exp):
+        setattr(self, obj_name, Objective(exp=exp, name=obj_name))
