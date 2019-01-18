@@ -156,33 +156,27 @@ class TestEdgeBehaviour(unittest.TestCase):
                               capacity=10, self_disch=1e-3,
                               self_disch_t=2e-3)
 
-    def test_force_last_pd(self):
-        """Checking the power discharge forcing is properly set"""
-        self.assertIsInstance(self.su.force_last_pd, ExternalConstraint)
-        self.assertEqual(self.su.force_last_pd.name, 'force_last_pd')
-        self.assertEqual(self.su.force_last_pd.active, True)
-        self.assertEqual(self.su.force_last_pd.exp, '{0}_pd[{1}] '
-                                                    '<= {2}*(1/{3}*('
-                                                    '{0}_e[{1}]*(1-{4})-'
-                                                    '{5}*{0}_capacity - '
-                                                    '{6}*{0}_capacity)+'
-                                                    '{0}_pc[{1}]*{7})'
-                                                    ''.format(
-            'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
+    def test_last_pd_calc(self):
+        """Checking the last power discharge calculation is properly set"""
+        self.assertIsInstance(self.su.last_pd_calc, ExternalConstraint)
+        self.assertEqual(self.su.last_pd_calc.name, 'last_pd_calc')
+        self.assertEqual(self.su.last_pd_calc.active, True)
+        self.assertEqual(self.su.last_pd_calc.exp,
+                         '{0}_capacity*{2}-{0}_e[{1}] <= {3}*({0}_pc[{1}]*{4}-'
+                         '{0}_pd[{1}]*1/{5}-{6}*{0}_e[{1}]-{7}*{0}_capacity)'
+                         .format('su', self.su.time.I[-1], 0, 1, 1, 1, 2e-3,
+                                 1e-3))
 
-    def test_force_last_pc(self):
-        """Checking the power charge forcing is properly set"""
-        self.assertIsInstance(self.su.force_last_pc, ExternalConstraint)
-        self.assertEqual(self.su.force_last_pc.name, 'force_last_pc')
-        self.assertEqual(self.su.force_last_pc.active, True)
-        self.assertEqual(self.su.force_last_pc.exp, '{0}_pc[{1}] '
-                                                    '<= 1/{2}*(-1/{3}*('
-                                                    '{0}_e[{1}]*(1-{4})-'
-                                                    '{5}*{0}_capacity - '
-                                                    '{6}*{0}_capacity)+'
-                                                    '{0}_pd[{1}]*1/{7})'
-                         .format(
-            'su', self.su.time.I[-1], 1, 1, 2e-3, 0, 1e-3, 1))
+    def test_last_pc_calc(self):
+        """Checking the last power charge calculation is properly set"""
+        self.assertIsInstance(self.su.last_pc_calc, ExternalConstraint)
+        self.assertEqual(self.su.last_pc_calc.name, 'last_pc_calc')
+        self.assertEqual(self.su.last_pc_calc.active, True)
+        self.assertEqual(self.su.last_pc_calc.exp,
+                         '{0}_capacity*{2}-{0}_e[{1}] >= {3}*({0}_pc[{1}]*{4}-'
+                         '{0}_pd[{1}]*1/{5}-{6}*{0}_e[{1}]-{7}*{0}_capacity)'
+                         .format('su', self.su.time.I[-1], 1, 1, 1, 1, 2e-3,
+                                 1e-3))
 
 
 class TestCalcP(unittest.TestCase):
