@@ -40,7 +40,7 @@ class EnergyNode(Unit):
     This class defines an energy node.
     """
 
-    def __init__(self, time, name, energy_type=None):
+    def __init__(self, time, name, energy_type=None, operator=None):
         Unit.__init__(self, name=name, description='Energy Node')
 
         self.time = time
@@ -49,6 +49,7 @@ class EnergyNode(Unit):
         self._poles_list = []
         self._exports = []
         self._imports = []
+        self.operator = operator
 
     @property
     def get_connected_energy_units(self):
