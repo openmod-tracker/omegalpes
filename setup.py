@@ -37,8 +37,7 @@ setup(
               ],
     author="B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, "
            "C. PAJOT, V. REINBOLD, F. WURTZ",
-    # TODO: add the email adress
-    # author_email='',
+    author_email='omegalpes-users@groupes.renater.fr',
     description="OMEGAlpes is a linear energy systems modelling library",
     long_description=open('README.rst').read(),
     install_requires=[
