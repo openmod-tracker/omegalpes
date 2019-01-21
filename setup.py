@@ -6,7 +6,7 @@ OMEGAlpes installation script
 
 :authors: B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET,
           C. PAJOT, F. WURTZ
-:license:
+:license: Apache Software License 2.0
 :version: 0.0.1
 """
 
@@ -27,14 +27,20 @@ __docformat__ = "restructuredtext en"
 setup(
 
     name='omegalpes',
-    # version=omegalpes.__version__,
-    packages=["omegalpes"],
+    version=__version__,
+    packages=["omegalpes",
+              "omegalpes.energy",
+              "omegalpes.energy.io",
+              "omegalpes.energy.units",
+              "omegalpes.general",
+              "omegalpes.general.optimisation"
+              ],
     author="B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, "
            "C. PAJOT, V. REINBOLD, F. WURTZ",
     # TODO: add the email adress
     # author_email='',
     description="OMEGAlpes is a linear energy systems modelling library",
-    long_description=open('README.md').read(),
+    long_description=open('README.rst').read(),
     install_requires=[
         "PuLP >= 1.6.8",
         "Matplotlib >= 2.2.2, <3.1",
