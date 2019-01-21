@@ -108,7 +108,7 @@ class TestStorageDesign(unittest.TestCase):
                                    storage_pdischarge_max=
                                    self.storage_pdischarge_max)
         e_init = list(stor.e.value.values())[0]
-        e_final = list(stor.e.value.values())[-1]
+        e_final = stor.e_f.value
 
         self.assertEqual(e_init, e_final)
 
