@@ -81,7 +81,7 @@ class StorageUnit(EnergyUnit):
 
     def __init__(self, time, name='StU1', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
-                 e_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
+                 e_f=None, soc_min=0, soc_max=1, eff_c=1, eff_d=1,
                  self_disch=0, self_disch_t=0, ef_is_e0=False, cycles=None,
                  energy_type=None, operator=None):
         """
@@ -112,16 +112,11 @@ class StorageUnit(EnergyUnit):
                             p_max=pc_max, energy_type=energy_type,
                             operator=operator)
 
-        # --- State of charge of the storage system ---
-        if soc_max is None:
-            soc_max = 1
-        else:
-            if soc_min is not None:
-                if soc_min > soc_max:
-                    raise ValueError(
-                        'You cannot have soc_min > soc_max / capacity !')
-            else:
-                soc_min = 0
+        # --- Checking the state of charge of the storage system ---
+        if soc_min > soc_max:
+            raise ValueError('You cannot have soc_min > soc_max / capacity !')
+        elif soc_min is None or soc_max is None:
+            raise ValueError('soc_min and soc_max should not be None')
 
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
                                  lb=0, vlen=1, parent=self)
