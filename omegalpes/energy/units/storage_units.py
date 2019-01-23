@@ -113,14 +113,18 @@ class StorageUnit(EnergyUnit):
                             operator=operator)
 
         # --- Checking the state of charge boundaries of the storage system ---
-        if soc_min > soc_max:
-            raise ValueError('You cannot have soc_min > soc_max / capacity !')
-        elif soc_min > 1 or soc_min < 0 or soc_max > 1 or soc_max < 0:
-            raise ValueError('The soc_min and soc_max values are '
-                             'expressed as percentages of the capacity and '
-                             'must be set between 0 and 1')
-        elif soc_min is None or soc_max is None:
+        if isinstance(soc_min, (float, int)) and isinstance(soc_max, (float,
+                                                            int)):
+            if soc_min > soc_max:
+                raise ValueError('You cannot have soc_min > soc_max')
+            elif soc_min > 1 or soc_min < 0 or soc_max > 1 or soc_max < 0:
+                raise ValueError('The soc_min and soc_max values are '
+                                 'expressed as percentages of the capacity and '
+                                 'must be set between 0 and 1')
+        if soc_min is None or soc_max is None:
             raise ValueError('soc_min and soc_max should not be None')
+        # Todo : running the same checks when soc_min and/or soc_max are
+        # lists
 
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
                                  lb=0, vlen=1, parent=self)
