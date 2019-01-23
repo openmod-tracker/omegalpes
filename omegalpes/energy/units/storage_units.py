@@ -248,21 +248,42 @@ class StorageUnit(EnergyUnit):
                                               .format(self.name, e_0),
                                               parent=self)
 
-        # Set the state of charge for t=t_end
+        # Set the state of charge at the end of the time horizon
         if e_f is not None:
-            self.set_e_f = ExternalConstraint(name='set_e_f',
-                                              exp='{0}_e[time.I[-1]] == {1}'
-                                              .format(self.name, e_f),
-                                              parent=self)
+            self.e_f = Quantity(name='e_f', opt=False, value=e_f,
+                                description='energy in the storage at the end '
+                                            'of the time horizon, i.e. after '
+                                            'the last time step', unit='kWh',
+                                vlen=1, lb=0, ub=capacity, parent=self)
+
+            self.set_e_f = ExternalConstraint \
+                (name='set_e_f',
+                 exp='{0}_e_f-{0}_e[{1}] == {3}*({0}_pc[{1}]*{4}-'
+                     '{0}_pd[{1}]*1/{5}-{6}*{0}_e[{1}]-{7}*{0}_capacity)'
+                 .format(self.name, time.I[-1], soc_min, time.DT, eff_c,
+                         eff_d, self_disch_t, self_disch), parent=self)
+        else:
+            self.e_f = Quantity(name='e_f', opt=True,
+                                description='energy in the storage at the end '
+                                            'of the time horizon, i.e. after '
+                                            'the last time step', unit='kWh',
+                                vlen=1, lb=0, ub=capacity, parent=self)
+            # e_f calculation, not constrained
+            self.calc_e_f = ExternalConstraint \
+                (name='calc_e_f',
+                 exp='{0}_e_f-{0}_e[{1}] == {3}*({0}_pc[{1}]*{4}-'
+                     '{0}_pd[{1}]*1/{5}-{6}*{0}_e[{1}]-{7}*{0}_capacity)'
+                 .format(self.name, time.I[-1], soc_min, time.DT, eff_c,
+                         eff_d, self_disch_t, self_disch), parent=self)
 
         # Impose ef_is_e0 on the time period
         if ef_is_e0:
             if e_f is None or e_0 is None or e_f == e_0:
                 self.ef_is_e0 = ExternalConstraint(
-                    exp='{0}_e[0] == {0}_e[time.I[-1]]'.format(self.name),
+                    exp='{0}_e[0] == {0}_e_f'.format(self.name),
                     name='ef_is_e0', parent=self)
             else:
-                raise ValueError('When ef_is_e0 is set to True, e_f or e_0 '
+                raise ValueError('When ef_is_e0 is set to True, e_f OR e_0 '
                                  'should remain set to None')
 
         if cycles is not None:
