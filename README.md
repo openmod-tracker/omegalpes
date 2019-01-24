@@ -49,12 +49,15 @@ Installation as a user
 Please install OMEGAlpes Lib with pip using the command prompt.   
 
 If you are admin on Windows or working on a virtual environment
+    
     pip install omegalpes
 
 If you want a local installation or you are not admin
+    
     pip install --user omegalpes
 
 If you are admin on Linux:
+    
     sudo pip install omegalpes
 
 Then, you can download (or clone) the OMEGAlpes Examples folder (repository) at :
