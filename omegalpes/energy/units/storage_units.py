@@ -281,9 +281,9 @@ class StorageUnit(EnergyUnit):
 
             self.set_e_f = ExternalConstraint \
                 (name='set_e_f',
-                 exp='{0}_e_f-{0}_e[{1}] == {3}*({0}_pc[{1}]*{4}-'
-                     '{0}_pd[{1}]*1/{5}-{6}*{0}_e[{1}]-{7}*{0}_capacity)'
-                 .format(self.name, time.I[-1], soc_min, time.DT, eff_c,
+                 exp='{0}_e_f-{0}_e[{1}] == {2}*({0}_pc[{1}]*{3}-'
+                     '{0}_pd[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
+                 .format(self.name, time.I[-1], time.DT, eff_c,
                          eff_d, self_disch_t, self_disch), parent=self)
         else:
             self.e_f = Quantity(name='e_f', opt=True,
@@ -318,9 +318,9 @@ class StorageUnit(EnergyUnit):
             # e_f calculation
             self.calc_e_f = ExternalConstraint \
                 (name='calc_e_f',
-                 exp='{0}_e_f-{0}_e[{1}] == {3}*({0}_pc[{1}]*{4}-'
-                     '{0}_pd[{1}]*1/{5}-{6}*{0}_e[{1}]-{7}*{0}_capacity)'
-                 .format(self.name, time.I[-1], soc_min, time.DT, eff_c,
+                 exp='{0}_e_f-{0}_e[{1}] == {2}*({0}_pc[{1}]*{3}-'
+                     '{0}_pd[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
+                 .format(self.name, time.I[-1], time.DT, eff_c,
                          eff_d, self_disch_t, self_disch), parent=self)
 
         # Impose ef_is_e0 on the time period
