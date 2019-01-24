@@ -123,8 +123,6 @@ class StorageUnit(EnergyUnit):
                                  'must be set between 0 and 1')
         if soc_min is None or soc_max is None:
             raise ValueError('soc_min and soc_max should not be None')
-        # Todo : running the same checks when soc_min and/or soc_max are
-        # lists
 
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
                                  lb=0, vlen=1, parent=self)
@@ -238,16 +236,6 @@ class StorageUnit(EnergyUnit):
         # last charging/ discharging powers and losses applied the energy at
         # the last timestep.
         if e_f is not None:
-            # Todo : the checks hereunder, taking into account soc_min and
-            # soc_max can be int or float but also lists !
-            # if capacity is not None and (e_f > soc_max * capacity or
-            #                              e_f < soc_min * capacity):
-            #     # the e_f value should be in between :
-            #     # [soc_min*capacity; soc_max*capacity]
-            #     raise ValueError('e_f should be in the following boundaries '
-            #                      '[soc_min*capacity; soc_max*capacity] but '
-            #                      'is {0}'.format(e_f))
-            # else:
             self.e_f = Quantity(name='e_f', opt=False, value=e_f,
                                 description='energy in the storage at the '
                                             'end of the time horizon, i.e.'
