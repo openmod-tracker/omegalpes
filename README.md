@@ -48,9 +48,16 @@ Installation as a user
 ----------------------
 Please install OMEGAlpes Lib with pip using the command prompt.   
 
+If you are admin on Windows or working on a virtual environment
     pip install omegalpes
 
-You can download (or clone) the OMEGAlpes Examples folder (repository) at :
+If you want a local installation or you are not admin
+    pip install --user omegalpes
+
+If you are admin on Linux:
+    sudo pip install omegalpes
+
+Then, you can download (or clone) the OMEGAlpes Examples folder (repository) at :
 https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes-examples
 
 Launch the examples (with Pycharm for instance) to understand how the OMEGAlpes Lib works.
@@ -87,7 +94,7 @@ Installation as a developer and local branch creation
     If the connection does not work and if you are working with local protected network,
     please try again with the wifi.
 
-4. First, choose or change your project interpreter
+3. First, choose or change your project interpreter
     
     ---
     Pycharm lover:
@@ -105,8 +112,13 @@ Installation as a developer and local branch creation
     Then click on "Ok"
             
     ---
-    
-4. Then, install library requirements if it is not already done. 
+
+4. You can install the library on developing mode using the following command in command prompt
+once your are located it on the former folder.
+
+    python setup.py develop
+
+5. If it is not already done, install the library requirements.
     
     ---
     Command lover:
@@ -126,7 +138,7 @@ Installation as a developer and local branch creation
     and choosing the required library as indicated in the Library Installation Requirements 
     part
 
-5. Finally, you can create your own local development branch.
+6. Finally, you can create your own local development branch.
     
     ---
     Command lover:
@@ -141,7 +153,7 @@ Installation as a developer and local branch creation
     Select "+ New Branch"   
     Name the branch as you convenience for instance "dev_your_name"
 
-6. Do not forget to "rebase" regularly to update your version of the library.
+7. Do not forget to "rebase" regularly to update your version of the library.
     
     ---
     Command lover:
