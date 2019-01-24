@@ -71,8 +71,17 @@ class StorageUnit(EnergyUnit):
         * def_min_discharging (DynamicConstraint) : defining the min
         discharging power, avoiding charging and discharging at the same time
         * set_e_0 (ExternalConstraint) : set the energy state for t=0
-        * set_e_f (ExternalConstraint) : set the energy state for the last
-        time step
+        * e_f (Quantity) : energy in the storage at the end of the time
+        horizon, i.e. after the last time step
+        * e_f_min (ExternalConstraint) : e_f value is constrained above
+        soc_min*capacity
+        e_f_max (ExternalConstraint) : e_f value is constrained below
+        soc_max*capacity
+        * set_e_f (ExternalConstraint) : when e_f is given, it is set in the
+         same way the energy is, but after the last time step
+         * calc_e_f (ExternalConstraint) : when e_f is not given,
+         it is calculated in the same way the energy is, but after the last
+         time step
         * ef_is_e0 (ExternalConstraint) : Imposing ef=e0 on the time period.
         * cycles (ExternalDynamicConstraint) : setting a cycle constraint
         e[t] = e[t+cycles/dt]
@@ -338,7 +347,6 @@ class StorageUnit(EnergyUnit):
     def minimize_capacity(self, weight=1):
 
         """
-
         :param weight: Weight coefficient for the objective
         """
         def_capacity = DynamicConstraint(exp_t='{0}_e[t] <= {0}_capacity'
