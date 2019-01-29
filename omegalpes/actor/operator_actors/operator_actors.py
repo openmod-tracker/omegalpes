@@ -38,13 +38,14 @@ class OperatorActor(Actor):
          more precisely in its scope of responsibility
     """
 
-    def __init__(self, name, operated_unit_list=None):
+    def __init__(self, name, operated_unit_type_tuple, operated_unit_list=None):
         Actor.__init__(self, name=name)
 
         self.description = 'Operator Actor Unit'
         self.operated_unit_list = operated_unit_list or []
 
         for unit in self.operated_unit_list:
+            self._check_unit_type(unit, operated_unit_type_tuple)
             unit.operator = self
 
     def _check_operated_unit_list(self, obj_operated_unit_list):
@@ -74,3 +75,9 @@ class OperatorActor(Actor):
                     else:
                         final_operated_unit_list = obj_operated_unit_list
         return final_operated_unit_list
+
+    def _check_unit_type(self, operated_unit, operated_unit_type_tuple):
+        if not issubclass(operated_unit.__class__, operated_unit_type_tuple):
+            raise TypeError("The operated unit type {0} does not correspond "
+                            "to the actor energy unit type {1}".format(
+                operated_unit.__class__, operated_unit_type_tuple))

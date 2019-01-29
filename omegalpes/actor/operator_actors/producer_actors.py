@@ -22,6 +22,8 @@
 
 from ..operator_actors.operator_actors import OperatorActor
 from ...general.optimisation.elements import Constraint, Objective
+from ...energy.units.production_units import ProductionUnit
+from ...energy.energy_nodes import EnergyNode
 
 __docformat__ = "restructuredtext en"
 
@@ -35,6 +37,8 @@ class Producer(OperatorActor):
 
     def __init__(self, name, operated_unit_list):
         OperatorActor.__init__(self, name=name,
+                               operated_unit_type_tuple=(ProductionUnit,
+                                                         EnergyNode),
                                operated_unit_list=operated_unit_list)
 
     # OBJECTIVES #

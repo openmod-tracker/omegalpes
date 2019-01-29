@@ -23,6 +23,8 @@
 
 from .operator_actors import OperatorActor
 from ...general.optimisation.elements import Constraint, Objective
+from ...energy.units.consumption_units import ConsumptionUnit
+from ...energy.energy_nodes import EnergyNode
 
 __docformat__ = "restructuredtext en"
 
@@ -36,9 +38,11 @@ class Consumer(OperatorActor):
 
     def __init__(self, name, operated_unit_list):
         OperatorActor.__init__(self, name=name,
+                               operated_unit_type_tuple=(ConsumptionUnit,
+                                                         EnergyNode),
                                operated_unit_list=operated_unit_list)
 
-        # OBJECTIVES #
+    # OBJECTIVES #
     # Energy objectives
     def minimize_consumption(self, obj_operated_unit_list, weight=1):
         """
