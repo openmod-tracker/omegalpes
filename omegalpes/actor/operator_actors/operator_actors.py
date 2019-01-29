@@ -77,6 +77,15 @@ class OperatorActor(Actor):
         return final_operated_unit_list
 
     def _check_unit_type(self, operated_unit, operated_unit_type_tuple):
+        """
+        Check if the unit type corresponds to the actor energy unit type
+        otherwise it raises a TypeError
+
+        :param operated_unit: operated energy unit on the actor scope of
+        responsibility
+        :param operated_unit_type_tuple: available type of the energy units
+        considering the actor plus energynode type
+        """
         if not issubclass(operated_unit.__class__, operated_unit_type_tuple):
             raise TypeError("The operated unit type {0} does not correspond "
                             "to the actor energy unit type {1}".format(
