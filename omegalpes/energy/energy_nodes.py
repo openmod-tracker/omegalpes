@@ -11,7 +11,7 @@ better demarcation of the energy system.
 
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ class EnergyNode(Unit):
     This class defines an energy node.
     """
 
-    def __init__(self, time, name, energy_type=None):
+    def __init__(self, time, name, energy_type=None, operator=None):
         Unit.__init__(self, name=name, description='Energy Node')
 
         self.time = time
@@ -49,6 +49,7 @@ class EnergyNode(Unit):
         self._poles_list = []
         self._exports = []
         self._imports = []
+        self.operator = operator
 
     @property
     def get_connected_energy_units(self):

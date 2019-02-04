@@ -58,8 +58,9 @@ def plot_node_energetic_flows(node):
     # bar graph
 
     # For all production units connected to the node
-    prod_colors = ['tomato', 'orange', 'gold', 'coral', 'chocolate', 'maroon',
-                   'salmon', 'saddlebrown', 'crimson',
+    prod_colors = ['aqua', 'maroon', 'azure', 'tomato', 'darkblue',
+                   'orange', 'green', 'fuchsia', 'darkgreen', 'gold',
+                   'coral', 'chocolate', 'salmon', 'saddlebrown', 'crimson',
                    'mediumvioletred']
     color_nb = 0
     flows = node.get_flows
@@ -78,14 +79,16 @@ def plot_node_energetic_flows(node):
         # If production or import
         if isinstance(parent, ProductionUnit) or node.is_import_flow(flow):
             try:
-                plt.bar(node.time.I, energy_flow,
+                plt.bar(node.time.I*node.time.DT, energy_flow,
+                        width=0.8*node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
                         label=label, color=prod_colors[color_nb])
                 color_nb += 1
 
             except IndexError:
-                plt.bar(node.time.I, energy_flow,
+                plt.bar(node.time.I*node.time.DT, energy_flow,
+                        width=0.8*node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
                         label=label)
@@ -95,7 +98,8 @@ def plot_node_energetic_flows(node):
 
         # If consumption or export
         elif isinstance(parent, ConsumptionUnit) or node.is_export_flow(flow):
-            cons.plot(energy_flow, marker='.', label=label,
+            cons.plot(node.time.I*node.time.DT, energy_flow, marker='.',
+                      label=label,
                       linewidth=0.8, color=prod_colors[color_nb],
                       linestyle='--')
             color_nb += 1
@@ -107,14 +111,16 @@ def plot_node_energetic_flows(node):
 
             # Plot the discharge
             try:
-                plt.bar(node.time.I, energy_discharge,
+                plt.bar(node.time.I*node.time.DT, energy_discharge,
+                        width=0.8*node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
                         label=label + 'discharge', color=prod_colors[color_nb])
                 color_nb += 1
 
             except IndexError:
-                plt.bar(node.time.I, energy_discharge,
+                plt.bar(node.time.I*node.time.DT, energy_discharge,
+                        width=0.8*node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
                         label=label)
@@ -123,7 +129,9 @@ def plot_node_energetic_flows(node):
                 previous_energy_production[t] += energy_discharge[t]
 
             # Plot the charge
-            plt.bar(node.time.I, energy_charge, label=label + ' charge',
+            plt.bar(node.time.I*node.time.DT, energy_charge,
+                    width=0.8*node.time.DT,
+                    label=label + ' charge',
                     color=prod_colors[color_nb])
             color_nb += 1
 
@@ -196,7 +204,7 @@ def plot_quantity(time, q, fig=None, ax=None, color=None):
 
     if isinstance(v, (list, np.ndarray)):
         try:
-            ld = ax.plot(time.I, v, 'x-', color=color)
+            ld = ax.plot(time.I*time.DT, v, 'x-', color=color)
             fig.canvas.draw()
 
         except ValueError:

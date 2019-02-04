@@ -71,8 +71,17 @@ class StorageUnit(EnergyUnit):
         * def_min_discharging (DynamicConstraint) : defining the min
         discharging power, avoiding charging and discharging at the same time
         * set_e_0 (ExternalConstraint) : set the energy state for t=0
-        * set_e_f (ExternalConstraint) : set the energy state for the last
-        time step
+        * e_f (Quantity) : energy in the storage at the end of the time
+        horizon, i.e. after the last time step
+        * e_f_min (ExternalConstraint) : e_f value is constrained above
+        soc_min*capacity
+        e_f_max (ExternalConstraint) : e_f value is constrained below
+        soc_max*capacity
+        * set_e_f (ExternalConstraint) : when e_f is given, it is set in the
+         same way the energy is, but after the last time step
+         * calc_e_f (ExternalConstraint) : when e_f is not given,
+         it is calculated in the same way the energy is, but after the last
+         time step
         * ef_is_e0 (ExternalConstraint) : Imposing ef=e0 on the time period.
         * cycles (ExternalDynamicConstraint) : setting a cycle constraint
         e[t] = e[t+cycles/dt]
@@ -81,9 +90,9 @@ class StorageUnit(EnergyUnit):
 
     def __init__(self, time, name='StU1', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
-                 e_f=None, soc_min=0, soc_max=None, eff_c=1, eff_d=1,
+                 e_f=None, soc_min=0, soc_max=1, eff_c=1, eff_d=1,
                  self_disch=0, self_disch_t=0, ef_is_e0=False, cycles=None,
-                 energy_type=None, owner=None):
+                 energy_type=None, operator=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
@@ -98,29 +107,31 @@ class StorageUnit(EnergyUnit):
         :param soc_max: maximal state of charge [pu]
         :param eff_c: charging efficiency
         :param eff_d: discharging efficiency
-        :param self_disch: part of the capacity that is self-discharging [pu]
-        :param self_disch_t: part of the energy that is self-discharging [pu]
+        :param self_disch: part of the capacity that is self-discharging [pu/h]
+        :param self_disch_t: part of the energy that is self-discharging [pu/h]
         :param ef_is_e0: binary describing whether the storage is working at
         constant energy during the entire time period (e_0=e_f) or not.
         :param cycles: number of hours between cycling (e[t] = e[t+cycles/dt]
         :param energy_type: energy type the storage unit is used with
-        :param owner: owner of the storage unit
+        :param operator: operator of the storage unit
         """
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
                             p_min=-pd_max, e_min=-1e+5,
-                            p_max=pc_max, energy_type=energy_type, owner=owner)
+                            p_max=pc_max, energy_type=energy_type,
+                            operator=operator)
 
-        # --- State of charge of the storage system ---
-        if soc_max is None:
-            soc_max = 1
-        else:
-            if soc_min is not None:
-                if soc_min > soc_max:
-                    raise ValueError(
-                        'You cannot have soc_min > soc_max / capacity !')
-            else:
-                soc_min = 0
+        # --- Checking the state of charge boundaries of the storage system ---
+        if isinstance(soc_min, (float, int)) and isinstance(soc_max, (float,
+                                                            int)):
+            if soc_min > soc_max:
+                raise ValueError('You cannot have soc_min > soc_max')
+            elif soc_min > 1 or soc_min < 0 or soc_max > 1 or soc_max < 0:
+                raise ValueError('The soc_min and soc_max values are '
+                                 'expressed as percentages of the capacity and '
+                                 'must be set between 0 and 1')
+        if soc_min is None or soc_max is None:
+            raise ValueError('soc_min and soc_max should not be None')
 
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
                                  lb=0, vlen=1, parent=self)
@@ -148,7 +159,7 @@ class StorageUnit(EnergyUnit):
                                                               soc_max),
                 name='set_soc_max', parent=self)
 
-        elif isinstance(soc_min, list):
+        elif isinstance(soc_max, list):
             self.set_soc_max = DynamicConstraint(
                 exp_t='{0}_e[t] <= {1}[t] * {0}_capacity'.format(self.name,
                                                                  soc_max),
@@ -173,37 +184,12 @@ class StorageUnit(EnergyUnit):
             self.calc_e = \
                 DynamicConstraint(name='calc_e',
                                   t_range=' for t in time.I[:-1]',
-                                  exp_t='{0}_e[t+1] - {0}_e[t]*(1-{1}) +{2}*'
-                                        '{0}_capacity - time.DT * ({0}_pc['
-                                        't]*{3}- {0}_pd[t]*1/{4}) == 0'
+                                  exp_t='{0}_e[t+1] - {0}_e[t]*(1-{1}*time.DT)'
+                                        ' - time.DT * ({0}_pc[t]*{3}- '
+                                        '{0}_pd[t]*1/{4}- {2}*'
+                                        '{0}_capacity) == 0'
                                   .format(self.name, self_disch_t, self_disch,
                                           eff_c, eff_d), parent=self)
-            # Edge behaviour :
-            self.force_last_pd = ExternalConstraint(exp='{0}_pd[{1}] '
-                                                        '<= {2}*(1/{3}*('
-                                                        '{0}_e[{1}]*(1-{4})-'
-                                                        '{5}*{0}_capacity - '
-                                                        '{6}*{0}_capacity)+'
-                                                        '{0}_pc[{1}]*{7})'
-                                                        ''.format(
-                self.name, time.I[-1], eff_d, time.DT, self_disch_t,
-                soc_min, self_disch, eff_c),
-                name='force_last_pd',
-                description='Force viable pd at the edge',
-                active=True, parent=self)
-            self.force_last_pc = ExternalConstraint(exp='{0}_pc[{1}] '
-                                                        '<= 1/{2}*(-1/{3}*('
-                                                        '{0}_e[{1}]*(1-{4})-'
-                                                        '{5}*{0}_capacity - '
-                                                        '{6}*{0}_capacity)+'
-                                                        '{0}_pd[{1}]*1/{7})'
-                                                        .format(
-                self.name, time.I[-1], eff_c, time.DT, self_disch_t,
-                soc_min, self_disch, eff_d), name='force_last_pc',
-                description='Force '
-                            'pc=0 at '
-                            'the edge',
-                active=True, parent=self)
 
         else:
             raise ValueError('self_disch & self_disch_t should have values '
@@ -246,28 +232,102 @@ class StorageUnit(EnergyUnit):
             name='def_min_discharging', parent=self)
 
         # --- External constraints for initial and final states of charge ---
-        # Set the state of charge for t=0
+        # Setting the state of charge for t=0
         if e_0 is not None:
             self.set_e_0 = ExternalConstraint(name='set_e_0',
                                               exp='{0}_e[0] == {1}'
                                               .format(self.name, e_0),
                                               parent=self)
 
-        # Set the state of charge for t=t_end
+        # e_f should be in between the boundaries
+        # [soc_min*capacity; soc_max*capacity]
+        # (even when the capacity is not defined), and the result of the
+        # last charging/ discharging powers and losses applied the energy at
+        # the last timestep.
         if e_f is not None:
-            self.set_e_f = ExternalConstraint(name='set_e_f',
-                                              exp='{0}_e[time.I[-1]] == {1}'
-                                              .format(self.name, e_f),
-                                              parent=self)
+            self.e_f = Quantity(name='e_f', opt=False, value=e_f,
+                                description='energy in the storage at the '
+                                            'end of the time horizon, i.e.'
+                                            ' after the last time step',
+                                unit='kWh', vlen=1, lb=0, ub=capacity,
+                                parent=self)
+
+            if isinstance(soc_min, (int, float)):
+                self.e_f_min = ExternalConstraint(
+                    exp='{0}_e_f >= {1} * {0}_capacity'.format(self.name,
+                                                               soc_min),
+                    name='e_f_min', parent=self)
+
+            elif isinstance(soc_min, list):
+                self.e_f_min = ExternalConstraint(
+                    exp='{0}_e_f >= {1}[{2}] * {0}_capacity'.format(
+                        self.name, soc_min, time.I[-1]),
+                    name='set_soc_min', parent=self)
+
+            if isinstance(soc_max, (int, float)):
+                self.e_f_max = ExternalConstraint(
+                    exp='{0}_e_f <= {1} * {0}_capacity'.format(self.name,
+                                                               soc_max),
+                    name='e_f_max', parent=self)
+
+            elif isinstance(soc_max, list):
+                self.e_f_max = ExternalConstraint(
+                    exp='{0}_e_f <= {1}[{2}] * {0}_capacity'.format(
+                        self.name, soc_max, time.I[-1]),
+                    name='set_soc_max', parent=self)
+
+            self.set_e_f = ExternalConstraint \
+                (name='set_e_f',
+                 exp='{0}_e_f-{0}_e[{1}] == {2}*({0}_pc[{1}]*{3}-'
+                     '{0}_pd[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
+                 .format(self.name, time.I[-1], time.DT, eff_c,
+                         eff_d, self_disch_t, self_disch), parent=self)
+        else:
+            self.e_f = Quantity(name='e_f', opt=True,
+                                description='energy in the storage at the end '
+                                            'of the time horizon, i.e. after '
+                                            'the last time step', unit='kWh',
+                                vlen=1, lb=0, ub=capacity, parent=self)
+            if isinstance(soc_min, (int, float)):
+                self.e_f_min = ExternalConstraint(
+                    exp='{0}_e_f >= {1} * {0}_capacity'.format(self.name,
+                                                               soc_min),
+                    name='e_f_min', parent=self)
+
+            elif isinstance(soc_min, list):
+                self.e_f_min = ExternalConstraint(
+                    exp='{0}_e_f >= {1}[{2}] * {0}_capacity'.format(
+                        self.name, soc_min, time.I[-1]),
+                    name='set_soc_min', parent=self)
+
+            if isinstance(soc_max, (int, float)):
+                self.e_f_max = ExternalConstraint(
+                    exp='{0}_e_f <= {1} * {0}_capacity'.format(self.name,
+                                                               soc_max),
+                    name='e_f_max', parent=self)
+
+            elif isinstance(soc_max, list):
+                self.e_f_max = ExternalConstraint(
+                    exp='{0}_e_f <= {1}[{2}] * {0}_capacity'.format(
+                        self.name, soc_max, time.I[-1]),
+                    name='set_soc_max', parent=self)
+
+            # e_f calculation
+            self.calc_e_f = ExternalConstraint \
+                (name='calc_e_f',
+                 exp='{0}_e_f-{0}_e[{1}] == {2}*({0}_pc[{1}]*{3}-'
+                     '{0}_pd[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
+                 .format(self.name, time.I[-1], time.DT, eff_c,
+                         eff_d, self_disch_t, self_disch), parent=self)
 
         # Impose ef_is_e0 on the time period
         if ef_is_e0:
             if e_f is None or e_0 is None or e_f == e_0:
                 self.ef_is_e0 = ExternalConstraint(
-                    exp='{0}_e[0] == {0}_e[time.I[-1]]'.format(self.name),
+                    exp='{0}_e[0] == {0}_e_f'.format(self.name),
                     name='ef_is_e0', parent=self)
             else:
-                raise ValueError('When ef_is_e0 is set to True, e_f or e_0 '
+                raise ValueError('When ef_is_e0 is set to True, e_f OR e_0 '
                                  'should remain set to None')
 
         if cycles is not None:
@@ -287,7 +347,6 @@ class StorageUnit(EnergyUnit):
     def minimize_capacity(self, weight=1):
 
         """
-
         :param weight: Weight coefficient for the objective
         """
         def_capacity = DynamicConstraint(exp_t='{0}_e[t] <= {0}_capacity'
@@ -324,9 +383,9 @@ class ThermoclineStorage(StorageUnit):
 
     def __init__(self, time, name='Thermocline', pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5,
-                 capacity=None, e_0=None, e_f=None, soc_min=None,
-                 soc_max=None, eff_c=1, eff_d=1, self_disch=0, Tcycl=120,
-                 ef_is_e0=False, owner=None):
+                 capacity=None, e_0=None, e_f=None, soc_min=0,
+                 soc_max=1, eff_c=1, eff_d=1, self_disch=0, Tcycl=120,
+                 ef_is_e0=False, operator=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
@@ -347,7 +406,7 @@ class ThermoclineStorage(StorageUnit):
         :param ef_is_e0: binary describing whether the storage is working at
         constant energy during the entire time period (e_0=e_f) or not.
         :param cycles: number of hours between cycling (e[t] = e[t+cycles/dt]
-        :param owner: owner of the storage unit
+        :param operator: operator of the storage unit
         """
         StorageUnit.__init__(self, time, name=name, pc_min=pc_min,
                              pc_max=pc_max, pd_min=pd_min, pd_max=pd_max,
@@ -355,7 +414,7 @@ class ThermoclineStorage(StorageUnit):
                              soc_min=soc_min, soc_max=soc_max, eff_c=eff_c,
                              eff_d=eff_d, self_disch=self_disch,
                              ef_is_e0=ef_is_e0, energy_type='Heat',
-                             owner=owner)
+                             operator=operator)
 
         # DECISION VARIABLES AND PARAMETERS
         # Creation of quantities needed for the Thermocline model

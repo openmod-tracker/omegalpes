@@ -20,16 +20,17 @@
     limitations under the License."""
 
 import unittest
-from pulp import LpBinary
+from pulp import LpBinary, LpInteger
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.units.production_units import ProductionUnit, \
-    FixedProductionUnit, SquareProductionUnit, ShiftableProductionUnit
+    FixedProductionUnit, SeveralProductionUnit, SquareProductionUnit, \
+    ShiftableProductionUnit
 from omegalpes.general.optimisation.elements import Constraint, \
     DynamicConstraint, ExtDynConstraint, Objective
 
 
 class TestQuantitiesAndConstraints(unittest.TestCase):
-    """ Check the initialisation of the ConsumptionUnit class"""
+    """ Check the initialisation of the ProductionUnit class"""
 
     def setUp(self):
         self.time = TimeUnit(periods=24, dt=1)
@@ -151,7 +152,7 @@ class TestQuantitiesAndConstraints(unittest.TestCase):
 
 
 class TestTheConstraintsMethods(unittest.TestCase):
-    """ Check the constraint methods of the ConsumptionUnit class"""
+    """ Check the constraint methods of the ProductionUnit class"""
 
     def setUp(self):
         self.time = TimeUnit(periods=24, dt=1)
@@ -262,7 +263,7 @@ class TestTheConstraintsMethods(unittest.TestCase):
 
 
 class TestCalculationMethods(unittest.TestCase):
-    """ Check the calculation methods of the ConsumptionUnit class"""
+    """ Check the calculation methods of the ProductionUnit class"""
 
     def test_def_co2_emissions_calc_none(self):
         """ Test the _def_co2_emissions_calc method if co2_out is none """
@@ -462,11 +463,49 @@ class TestObjectives(unittest.TestCase):
 class TestFixedProductionUnit(unittest.TestCase):
     """ Check the FixedProductionUnit class """
 
-    def test_variable_consumption_none_p(self):
+    def test_variable_production_none_p(self):
         """ Check if it raises an error if no energy profile is done for a
         FixedProductionUnit """
         with self.assertRaises(TypeError):
             FixedProductionUnit(TimeUnit(periods=24, dt=1))
+
+
+class TestSeveralProductionUnit(unittest.TestCase):
+    """ Check the SeveralProductionUnit class """
+
+    def test_production_curve_quantity(self):
+        """ Test the creation of the production_curve quantity """
+        spu = SeveralProductionUnit(TimeUnit(periods=2, dt=1), 'SPU',
+                                    fixed_prod=[1, 2])
+        self.assertIs(spu.production_curve.name, 'fixed_p')
+        self.assertEqual(spu.production_curve.opt, [False, False])
+        self.assertEqual(spu.production_curve.value, [1, 2])
+        self.assertEqual(spu.production_curve.vlen,
+                         TimeUnit(periods=2, dt=1).LEN)
+
+    def test_nb_unit_quantity(self):
+        """ Test the creation of the nb_unit quantity """
+        spu = SeveralProductionUnit(TimeUnit(periods=2, dt=1), 'SPU',
+                                    fixed_prod=[1, 2])
+        self.assertIs(spu.nb_unit.name, 'nb_unit')
+        self.assertEqual(spu.nb_unit.opt, True)
+        self.assertIs(spu.nb_unit.vtype, LpInteger)
+        self.assertEqual(spu.nb_unit.vlen, 1)
+
+    def test_nb_unit_constraint(self):
+        """ Test the creation of the calc_prod_with_nb_unit_cst constraint """
+        spu = SeveralProductionUnit(TimeUnit(periods=2, dt=1), 'SPU',
+                                    fixed_prod=[1, 2])
+        self.assertIs(spu.calc_prod_with_nb_unit_cst.__class__,
+                      DynamicConstraint)
+        self.assertIs(spu.calc_prod_with_nb_unit_cst.name,
+                      'calc_prod_with_nb_unit')
+        self.assertEqual(spu.calc_prod_with_nb_unit_cst.exp_t,
+                         '{0}_p[t] == {0}_nb_unit * {0}_fixed_p[t]'.format(
+                             spu.name))
+        self.assertEqual(spu.calc_prod_with_nb_unit_cst.t_range, 'for t in '
+                                                                 'time.I')
+        self.assertIs(spu.calc_prod_with_nb_unit_cst.parent, spu)
 
 
 class TestSquareProductionUnit(unittest.TestCase):

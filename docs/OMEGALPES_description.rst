@@ -1,4 +1,4 @@
-OMEG'ALPES structure
+OMEGAlpes structure
 ====================
 
 The models are bases on **energy objects** and other **general classes**.

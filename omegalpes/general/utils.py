@@ -32,7 +32,10 @@ from .optimisation.elements import Constraint, DynamicConstraint
 __docformat__ = "restructuredtext en"
 
 
-def save_energy_flows(*nodes, file_name=None, sep='\t'):
+def save_energy_flows(*nodes, file_name=None, sep='\t', decimal_sep='.'):
+    if decimal_sep != '.' and decimal_sep != ',':
+        raise ValueError("The decimal separator should be either a dot "
+                         "or a comma but is {0}".format(decimal_sep))
     if file_name is None:
         file_name = 'energy_flows_results.csv'
     else:
@@ -49,9 +52,21 @@ def save_energy_flows(*nodes, file_name=None, sep='\t'):
             name = getattr(parent, 'name')
 
             if isinstance(v, list):
-                energy_flows.append([name] + v)
+                # Using european format
+                if decimal_sep == ',':
+                    v_euro = [str(el).replace('.', ',')
+                              if isinstance(el, float) else el for el in v]
+                    energy_flows.append([name] + v_euro)
+                else:
+                    energy_flows.append([name] + v)
             elif isinstance(v, dict):
-                energy_flows.append([name] + list(v.values()))
+                if decimal_sep == ',':
+                    v_values_euro = [str(el).replace('.', ',')
+                                     if isinstance(el, float) else el for el
+                                     in list(v.values())]
+                    energy_flows.append([name] + v_values_euro)
+                else :
+                    energy_flows.append([name] + list(v.values()))
             else:
                 pass
 
