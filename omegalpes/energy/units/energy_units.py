@@ -53,8 +53,8 @@ class EnergyUnit(Unit):
                 - storage units
     """
 
-    def __init__(self, time, name, flow_direction='in', p=None, p_min=-1e+5,
-                 p_max=1e+5, e_min=-1e10, e_max=1e10, energy_type=None,
+    def __init__(self, time, name, flow_direction='in', p=None, p_min=-1e+4,
+                 p_max=1e+4, e_min=-1e6, e_max=1e6, energy_type=None,
                  owner=None):
 
         Unit.__init__(self, name=name, description='Energy unit')
