@@ -321,8 +321,8 @@ class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
             see: DynamicConstraint, ExternalConstraint
     """
 
-    def __init__(self, exp_t, t_range, name='EDCST0', active=True,
-                 description='Non-physical and dynamic constraint',
+    def __init__(self, exp_t, t_range='for t in time.I', name='EDCST0',
+                 active=True, description='Non-physical and dynamic constraint',
                  parent=None):
         ExternalConstraint.__init__(self, exp='', name=name,
                                     description=description,
