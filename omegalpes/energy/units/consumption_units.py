@@ -36,9 +36,10 @@
     limitations under the License.
   """
 
+from pulp import LpBinary
 from .energy_units import EnergyUnit
 from ...general.optimisation.elements import Objective, Quantity, \
-    DynamicConstraint
+    Constraint, DynamicConstraint
 
 __docformat__ = "restructuredtext en"
 
@@ -189,3 +190,104 @@ class VariableConsumptionUnit(ConsumptionUnit):
                                  p_max=pmax, energy_type=energy_type,
                                  consumption_cost=consumption_cost,
                                  owner=owner)
+
+
+class ShiftableConsumptionUnit(VariableConsumptionUnit):
+    """
+    **Description**
+
+        Consumption unit with shiftable production profile.
+
+    **Attributs**
+
+        * power_values : production profile to shift (kW)
+        * mandatory : indicates if the production is mandatory : True
+                      or not : False
+        * starting_cost : cost of the starting of the production
+        * operating_cost : cost of the operation (€/kW)
+        * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * owner : stakeholder how owns the production unit
+
+    """
+
+    def __init__(self, time, name: str, power_values, mandatory=True,
+                 energy_type=None, owner=None):
+
+        VariableConsumptionUnit.__init__(self, time=time, name=name,
+                                         pmin=1e-5, pmax=max(power_values),
+                                         energy_type=energy_type,
+                                         owner=owner)
+        # Add a variable for start/switch off
+        self.start_up = Quantity(name='start_up',
+                                 description='The ProductionUnit is '
+                                             'starting :1 or not :0',
+                                 vtype=LpBinary, vlen=time.LEN, parent=self)
+
+        self.switch_off = Quantity(name='switch_off',
+                                   description='The ProductionUnit is '
+                                               'switching off :1 or not :0',
+                                   vtype=LpBinary, vlen=time.LEN,
+                                   parent=self)
+
+        # When u[t] = 0 and u[t+1] = 1, start_up[t+1] = 1
+        self.def_start_up = DynamicConstraint(
+            exp_t='{0}_u[t+1] - {0}_u[t] <= '
+                  '{0}_start_up[t+1]'.format(self.name),
+            t_range='for t in time.I[:-1]', name='def_start_up')
+
+        # Else start_up[t+1] = 0
+        self.def_no_start_up = DynamicConstraint(
+            exp_t='{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t]'
+                  ' + 1)/2'.format(self.name),
+            t_range='for t in time.I[:-1]',
+            name='def_no_start_up')
+
+        # When u[t} = 1 and u[t+1] = 0, switch_off[t+1] = 0
+        self.def_switch_off = DynamicConstraint(
+            exp_t='{0}_switch_off[t+1] == {0}_start_up[t+1] '
+                  '+ {0}_u[t] - {0}_u[t+1]'.format(self.name),
+            t_range='for t in time.I[:-1]',
+            name='def_switch_off')
+
+        # Def initial start_up
+        self.def_init_start_up = Constraint(
+            exp='{0}_start_up[0] == {0}_u[0]'.format(self.name),
+            name='def_init_start_up', parent=self)
+
+        # Set initial switch_off to 0
+        self.def_init_switch_off = Constraint(
+            exp='{0}_switch_off[0] == 0'.format(self.name),
+            name='def_init_switch_off', parent=self)
+
+        e_max = sum(power_values) * time.DT
+
+        if mandatory:
+            self.duration = Constraint(exp='lpSum({0}_u[t] for t in time.I) '
+                                           '== {1}'.format(self.name,
+                                                           len(power_values)),
+                                       name='duration', parent=self)
+            e_min = e_max
+
+        else:
+            self.duration = Constraint(exp='lpSum({0}_u[t] for t in time.I) '
+                                           '<= {1}'.format(self.name,
+                                                           len(power_values)),
+                                       name='duration', parent=self)
+            e_min = 0
+
+        self.set_energy_limits_on_time_period(e_min=e_min, e_max=e_max)
+
+        self.power_values = Quantity(name='power_values', opt=False,
+                                     value=power_values,
+                                     parent=self)
+
+        for i, _ in enumerate(power_values):
+            cst_name = 'def_{}_power_value'.format(i)
+
+            exp_t = "{0}_p[t] >= {0}_power_values[{1}] * " \
+                    "{0}_start_up[t-{1}]".format(self.name, i)
+
+            cst = DynamicConstraint(name=cst_name, exp_t=exp_t,
+                                    t_range="for t in time.I[{}:-1]".format(i),
+                                    parent=self)
+            setattr(self, cst_name, cst)
