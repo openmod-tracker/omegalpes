@@ -33,7 +33,8 @@ class TimeUnit:
 
     **Attributes**
         - DATES : dated list of simulation steps
-        - DT : delta t  between values in hours (int or float)
+        - DT : delta t between values in hours (int or float), i.e. 1/6 will
+               be 10 minutes.
         - LEN : number of simulation steps (length of DATES)
         - I : index of time ([0 : LEN])
 
