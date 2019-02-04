@@ -162,15 +162,15 @@ class TestCalcP(unittest.TestCase):
         self.assertEqual(self.suCalcP.calc_p.t_range, 'for t in time.I')
 
 
-class TestOnOffStock(unittest.TestCase):
+class TestOnOffStor(unittest.TestCase):
     def setUp(self):
         self.suoos = StorageUnit(name='su_oos', time=TimeUnit(periods=4, dt=1))
 
-    def test_on_off_stock(self):
-        """Checking the on_off_stock is properly set"""
-        self.assertEqual(self.suoos.on_off_stock.name, 'on_off_stock')
-        self.assertEqual(self.suoos.on_off_stock.t_range, 'for t in time.I')
-        self.assertEqual(self.suoos.on_off_stock.exp_t, '{0}_pc[t] + {0}_pd['
+    def test_on_off_stor(self):
+        """Checking the on_off_stor is properly set"""
+        self.assertEqual(self.suoos.on_off_stor.name, 'on_off_stor')
+        self.assertEqual(self.suoos.on_off_stor.t_range, 'for t in time.I')
+        self.assertEqual(self.suoos.on_off_stor.exp_t, '{0}_pc[t] + {0}_pd['
                                                         't] - {0}_u[t] * {1}'
                                                         ' >= 0'
                          .format('su_oos', 0.001))
