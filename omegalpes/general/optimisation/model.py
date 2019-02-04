@@ -4,7 +4,7 @@
 """
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -22,6 +22,7 @@
 import os
 import warnings
 import glob
+import time as pytime
 
 from pulp import LpProblem, LpStatus, LpVariable, lpSum, LpVariableDict
 from pulp.solvers import LpSolver, COIN_CMD
@@ -317,7 +318,10 @@ class OptimisationModel(LpProblem):
         """
         print("\n - - - - - RUN OPTIMIZATION - - - - - ")
         if solver is None:
+            start_time = pytime.time()
             self.solve(solver=solver, use_mps=False)
+            print('Resolution duration =', pytime.time() - start_time,
+                  'seconds.')
         else:
             self.solve(solver=solver)
 
