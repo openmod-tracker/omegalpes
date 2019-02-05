@@ -91,7 +91,7 @@ class Producer(OperatorActor):
             operated_unit.minimize_time_of_use(weight=weight)
 
     # CO2 objectives
-    def minimize_co2_emission(self, obj_operated_unit_list=None, weight=1):
+    def minimize_co2_emissions(self, obj_operated_unit_list=None, weight=1):
         """
         To create the objective in order to minimize the co2 emissions of the
         producer's units (all or part of them).
@@ -104,7 +104,7 @@ class Producer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_co2_emission(weight=weight)
+            operated_unit.minimize_co2_emissions(weight=weight)
 
     # Economic objectives
     def minimize_costs(self, obj_operated_unit_list=None, weight=1):
