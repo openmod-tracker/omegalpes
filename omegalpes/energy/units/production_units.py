@@ -471,12 +471,13 @@ class VariableProductionUnit(ProductionUnit):
                                 energy_type=energy_type, operator=operator)
 
 
-class SeveralProductionUnit(VariableProductionUnit):
+class SeveralProductionUnit(ProductionUnit):
     """
     **Description**
 
         Production unit based on a fixed production curve enabling to multiply
         several times (nb_unit) the same production curve
+        nb_unit is an integer variable
 
     **Attributs**
 
@@ -484,13 +485,13 @@ class SeveralProductionUnit(VariableProductionUnit):
 
     """
 
-    def __init__(self, time, name, fixed_prod, pmin=1e-5, pmax=1e+5,
+    def __init__(self, time, name, fixed_prod, p_min=1e-5, p_max=1e+5,
                  co2_out=None,
                  starting_cost=None, operating_cost=None, min_time_on=None,
                  min_time_off=None, max_ramp_up=None, max_ramp_down=None,
                  energy_type=None, operator=None):
-        ProductionUnit.__init__(self, time=time, name=name, p_min=pmin,
-                                p_max=pmax, co2_out=co2_out,
+        ProductionUnit.__init__(self, time=time, name=name, p_min=p_min,
+                                p_max=p_max, co2_out=co2_out,
                                 starting_cost=starting_cost,
                                 operating_cost=operating_cost,
                                 min_time_on=min_time_on,
@@ -512,7 +513,7 @@ class SeveralProductionUnit(VariableProductionUnit):
             t_range='for t in time.I', parent=self)
 
 
-class SeveralImaginaryProductionUnit(VariableProductionUnit):
+class SeveralImaginaryProductionUnit(SeveralProductionUnit):
     """
     **Description**
 
@@ -532,27 +533,21 @@ class SeveralImaginaryProductionUnit(VariableProductionUnit):
                  starting_cost=None, operating_cost=None, min_time_on=None,
                  min_time_off=None, max_ramp_up=None, max_ramp_down=None,
                  energy_type=None, operator=None):
-        ProductionUnit.__init__(self, time=time, name=name, p_min=pmin,
-                                p_max=pmax, co2_out=co2_out,
-                                starting_cost=starting_cost,
-                                operating_cost=operating_cost,
-                                min_time_on=min_time_on,
-                                min_time_off=min_time_off,
-                                max_ramp_up=max_ramp_up,
-                                max_ramp_down=max_ramp_down,
-                                energy_type=energy_type, operator=operator)
-
-        self.production_curve = Quantity(name='fixed_p', opt=False,
-                                         value=fixed_prod, vlen=time.LEN)
+        SeveralProductionUnit.__init__(self, time=time, name=name,
+                                       fixed_prod=fixed_prod, p_min=pmin,
+                                       p_max=pmax, co2_out=co2_out,
+                                       starting_cost=starting_cost,
+                                       operating_cost=operating_cost,
+                                       min_time_on=min_time_on,
+                                       min_time_off=min_time_off,
+                                       max_ramp_up=max_ramp_up,
+                                       max_ramp_down=max_ramp_down,
+                                       energy_type=energy_type,
+                                       operator=operator)
 
         self.nb_unit = Quantity(name='nb_unit', opt=True, vtype=LpContinuous,
                                 vlen=1)
         warnings.warn('The solution may be imaginary as nb_unit is continuous')
-
-        self.calc_prod_with_nb_unit_cst = DynamicConstraint(
-            exp_t='{0}_p[t] == {0}_nb_unit * {0}_fixed_p[t]'.format(
-                self.name), name='calc_prod_with_nb_unit',
-            t_range='for t in time.I', parent=self)
 
 
 class SquareProductionUnit(VariableProductionUnit):

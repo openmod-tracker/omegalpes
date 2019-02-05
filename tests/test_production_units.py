@@ -20,10 +20,11 @@
     limitations under the License."""
 
 import unittest
-from pulp import LpBinary, LpInteger
+from pulp import LpBinary, LpInteger, LpContinuous
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.units.production_units import ProductionUnit, \
-    FixedProductionUnit, SeveralProductionUnit, SquareProductionUnit, \
+    FixedProductionUnit, SeveralProductionUnit, \
+    SeveralImaginaryProductionUnit, SquareProductionUnit, \
     ShiftableProductionUnit
 from omegalpes.general.optimisation.elements import Constraint, \
     DynamicConstraint, ExtDynConstraint, Objective
@@ -518,6 +519,19 @@ class TestSeveralProductionUnit(unittest.TestCase):
         self.assertEqual(spu.calc_prod_with_nb_unit_cst.t_range, 'for t in '
                                                                  'time.I')
         self.assertIs(spu.calc_prod_with_nb_unit_cst.parent, spu)
+
+
+class TestSeveralImaginaryProductionUnit(unittest.TestCase):
+    """ Check the SeveralImaginaryProductionUnit class """
+
+    def test_nb_unit_quantity(self):
+        """ Test the creation of the continuous nb_unit quantity """
+        sipu = SeveralImaginaryProductionUnit(TimeUnit(periods=2, dt=1), 'SIPU',
+                                              fixed_prod=[1, 2])
+        self.assertIs(sipu.nb_unit.name, 'nb_unit')
+        self.assertEqual(sipu.nb_unit.opt, True)
+        self.assertIs(sipu.nb_unit.vtype, LpContinuous)
+        self.assertEqual(sipu.nb_unit.vlen, 1)
 
 
 class TestSquareProductionUnit(unittest.TestCase):
