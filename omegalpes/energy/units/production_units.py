@@ -11,8 +11,10 @@
  the operating cost, the minimal operating time, the minimal non-operating time,
  the maximal increasing ramp and the maximal decreasing ramp can be filled.
 
-        3 Objectives are also available :
-            * minimize starting cost, operating cost or production.
+        Objectives are also available :
+            * minimize starting cost, operating cost, total cost
+            * minimize production, co2_emissions, time of use
+            * maximize production
 
     - FixedProductionUnit : Production unit with a fixed production profile.
     - VariableProductionUnit : Production unit with a variation of power between
@@ -169,6 +171,7 @@ class ProductionUnit(EnergyUnit):
         self.min_start_cost = None
         self.min_operating_cost = None
         self.min_production = None
+        self.max_production = None
         self.min_time_of_use = None
         self.min_co2_emissions = None
 
@@ -368,6 +371,16 @@ class ProductionUnit(EnergyUnit):
         """
         self.min_production = Objective(name='min_production',
                                         exp='lpSum({0}_p[t] for t in time.I)'
+                                        .format(self.name), weight=weight,
+                                        parent=self)
+
+    def maximize_production(self, weight=1):
+        """
+
+        :param weight: Weight coefficient for the objective
+        """
+        self.max_production = Objective(name='max_production',
+                                        exp='-lpSum({0}_p[t] for t in time.I)'
                                         .format(self.name), weight=weight,
                                         parent=self)
 

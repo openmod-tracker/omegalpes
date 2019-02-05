@@ -450,6 +450,17 @@ class TestObjectives(unittest.TestCase):
                          'lpSum({}_p[t] for t in time.I)'.format(self.pu0.name))
         self.assertIs(self.pu0.min_production.weight, 2)
 
+    def test_maximize_production(self):
+        """ Check max_production objective """
+        self.pu0.maximize_production(weight=2)
+        self.assertIs(self.pu0.max_production.name,
+                      'max_production')
+        self.assertIs(self.pu0.max_production.__class__, Objective)
+        self.assertEqual(self.pu0.max_production.exp,
+                         '-lpSum({}_p[t] for t in time.I)'.format(
+                             self.pu0.name))
+        self.assertIs(self.pu0.max_production.weight, 2)
+
     def test_minimize_time_of_use(self):
         """ Check min_time_of_use objective """
         self.pu0.minimize_time_of_use(weight=2)

@@ -56,13 +56,7 @@ class Producer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            self.max_production = Objective(name='max_production_{}'
-                                            .format(operated_unit.name),
-                                            exp='-lpSum({}_p[t] '
-                                                'for t in time.I)'
-                                            .format(operated_unit.name),
-                                            weight=weight,
-                                            parent=self)
+            operated_unit.maximize_production(weight=weight)
 
     def minimize_production(self, obj_operated_unit_list=None, weight=1):
         """
