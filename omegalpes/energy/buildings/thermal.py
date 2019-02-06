@@ -19,7 +19,7 @@ BOLTZMANN = 0.000000056697  # W/m2K4
 RSE = 0.04
 
 
-class ThermalZoneProperties(Unit):
+class RCNetwork_1(Unit):
     """
                       H_EA
                       ____
@@ -118,7 +118,7 @@ class ThermalZoneProperties(Unit):
                              vtype=LpContinuous, parent=self)
 
 
-class ZEAThermalZoneProperties(ThermalZoneProperties):
+class ZEA_RCNetwork_1(RCNetwork_1):
     """
         Copyright 2015, Architecture and Building Systems - ETH Zurich
     """
@@ -176,7 +176,7 @@ class ZEAThermalZoneProperties(ThermalZoneProperties):
         f_sc = calc_f_sc(A_tot, A_m, A_win, h_ec)
         f_ic = calc_f_ic(A_tot, A_m, h_ec)
 
-        ThermalZoneProperties.__init__(self, time, name, T_ext=T_ext,
+        RCNetwork_1.__init__(self, time, name, T_ext=T_ext,
                                        theta_ec=T_ext, theta_em=T_ext,
                                        T_int_min=T_int_min,
                                        T_int_max=T_int_max, theta_ea=T_ext,
@@ -191,16 +191,16 @@ class ZEAThermalZoneProperties(ThermalZoneProperties):
                                        A_win=A_win, A_roof=A_roof, owner=owner)
 
 
-class ThermalZoneWithFlows(Unit):
+class ThermalZone(Unit):
 
-    def __init__(self, tz_prop, phi_i_a, phi_i_l, phi_i_p, I_sol,
+    def __init__(self, rc_network, phi_i_a, phi_i_l, phi_i_p, I_sol,
                  T_mean, T_dew, sky_cover=1, hvac_prop=None):
-        Unit.__init__(self, tz_prop.name, 'Thermal zone with power flows')
+        Unit.__init__(self, rc_network.name, 'Thermal zone with power flows')
 
-        self.time = tz_prop.time
-        self.owner = tz_prop.owner
-        self.prop = tz_prop
-        tz_prop.parent = self
+        self.time = rc_network.time
+        self.owner = rc_network.owner
+        self.prop = rc_network
+        rc_network.parent = self
 
         # ++ Creation of energy flows ++
         self.phi_a = Quantity(name='phi_a', vlen=self.time.LEN,
@@ -251,25 +251,25 @@ class ThermalZoneWithFlows(Unit):
                                parent=self)
 
         # Get all coefficients from thermal zone properties
-        f_im = tz_prop.F_DICT['F_IM']
-        f_r_l = tz_prop.F_DICT['F_R_L']
-        f_r_p = tz_prop.F_DICT['F_R_P']
-        f_r_a = tz_prop.F_DICT['F_R_A']
-        f_sa = tz_prop.F_DICT['F_SA']
-        f_sm = tz_prop.F_DICT['F_SM']
-        f_ic = tz_prop.F_DICT['F_IC']
-        f_sc = tz_prop.F_DICT['F_SC']
-        f_hc_cv = tz_prop.F_DICT['F_HC_CV']
+        f_im = rc_network.F_DICT['F_IM']
+        f_r_l = rc_network.F_DICT['F_R_L']
+        f_r_p = rc_network.F_DICT['F_R_P']
+        f_r_a = rc_network.F_DICT['F_R_A']
+        f_sa = rc_network.F_DICT['F_SA']
+        f_sm = rc_network.F_DICT['F_SM']
+        f_ic = rc_network.F_DICT['F_IC']
+        f_sc = rc_network.F_DICT['F_SC']
+        f_hc_cv = rc_network.F_DICT['F_HC_CV']
 
-        h_em = tz_prop.H_C_DICT['H_EM']
-        h_ea = tz_prop.H_C_DICT['H_EA']
-        h_ac = tz_prop.H_C_DICT['H_AC']
-        h_ec = tz_prop.H_C_DICT['H_EC']
-        h_mc = tz_prop.H_C_DICT['H_MC']
-        h_1 = tz_prop.H_C_DICT['H_1']
-        h_2 = tz_prop.H_C_DICT['H_2']
-        h_3 = tz_prop.H_C_DICT['H_3']
-        c_m = tz_prop.H_C_DICT['C_M']
+        h_em = rc_network.H_C_DICT['H_EM']
+        h_ea = rc_network.H_C_DICT['H_EA']
+        h_ac = rc_network.H_C_DICT['H_AC']
+        h_ec = rc_network.H_C_DICT['H_EC']
+        h_mc = rc_network.H_C_DICT['H_MC']
+        h_1 = rc_network.H_C_DICT['H_1']
+        h_2 = rc_network.H_C_DICT['H_2']
+        h_3 = rc_network.H_C_DICT['H_3']
+        c_m = rc_network.H_C_DICT['C_M']
 
         # Get ventilation data from hvac_prop
         if hvac_prop is not None:
@@ -283,7 +283,7 @@ class ThermalZoneWithFlows(Unit):
             m_v_inf = 0
             theta_v_sys = None
             Warning("You didn't enter any HVAC property for the thermal"
-                    " zone properties {}.".format(tz_prop.name))
+                    " zone properties {}.".format(rc_network.name))
 
         # Set all equations into constraints
         self.__set_thermal_flows_equations(f_im, f_r_l, f_r_p, f_r_a, f_sa,
@@ -522,7 +522,7 @@ class HeatingLoad(VariableConsumptionUnit):
         self.temp_margin = temp_margin
         tz.parent = self
 
-        if not isinstance(tz, ThermalZoneWithFlows):
+        if not isinstance(tz, ThermalZone):
             raise TypeError("tz should be a ThermalZone !")
 
         print('Redefining minimal and maximal air temperatures for '
