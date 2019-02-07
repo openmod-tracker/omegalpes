@@ -7,6 +7,8 @@ OMEGAlpes Lib for linear energy systems modelling
 
 We are happy that you will use or develop the OMEGAlpes library. 
 
+It is an **Open Source** project located on GitLab at https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes
+
 
 Project Presentation
 ====================
