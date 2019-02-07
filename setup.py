@@ -42,6 +42,7 @@ setup(
            "C. PAJOT, V. REINBOLD, F. WURTZ",
     author_email='omegalpes-users@groupes.renater.fr',
     description="OMEGAlpes is a linear energy systems modelling library",
+    long_description_content_type='text/markdown',
     long_description=open('README.md').read(),
     install_requires=[
         "PuLP >= 1.6.8",
@@ -50,7 +51,6 @@ setup(
         "Pandas >= 0.22.0, <0.24"
     ],
     include_package_data=True,
-
     classifiers=[
         "Programming Language :: Python",
         "License :: OSI Approved :: Apache Software License",
