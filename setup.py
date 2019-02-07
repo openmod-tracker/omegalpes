@@ -7,7 +7,7 @@ OMEGAlpes installation script
 :authors: B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET,
           C. PAJOT, F. WURTZ
 :license: Apache Software License 2.0
-:version: 0.0.2
+:version: 0.0.3
 """
 
 from setuptools import setup, find_packages
