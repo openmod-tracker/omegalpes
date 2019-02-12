@@ -3,7 +3,7 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-Welcome to OMEGALPES's documentation!
+Welcome to OMEGAlpes's documentation!
 =====================================
 
 
@@ -11,8 +11,7 @@ Introduction to OMEGAlpes
 --------------------------
 
 OMEGAlpes stands for Generation of Optimization Models As Linear Programming for Energy Systems.
-
-OMEGAlpes aims to be an energy systems modelling tool for linear optimisation (LP, MILP).
+It aims to be an energy systems modelling tool for linear optimisation (LP, MILP).
 It is currently based on the LP modeler PuLP.
 
 It is an Open Source project located on GitLab at https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes
@@ -20,18 +19,18 @@ It is an Open Source project located on GitLab at https://gricad-gitlab.univ-gre
 Contents
 --------
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
 
    installation_requirements
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
 
    OMEGALPES_description
 
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
 
    examples
 

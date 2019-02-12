@@ -49,8 +49,9 @@ class Producer(OperatorActor):
         """
         To create the objective in order to maximize the production of the
         producer's units (all or part of them).
+
         :param obj_operated_unit_list: List of units on which the
-        objective will be applied. Might be empty.
+            objective will be applied. Might be empty.
         :param weight: Weight coefficient for the objective
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -62,8 +63,9 @@ class Producer(OperatorActor):
         """
         To create the objective in order to minimize the production of the
         producer's units (all or part of them).
+
         :param obj_operated_unit_list: List of units on which the
-        objective will be applied. Might be empty.
+            objective will be applied. Might be empty.
         :param weight: Weight coefficient for the objective
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -75,8 +77,9 @@ class Producer(OperatorActor):
         """
         To create the objective in order to minimize the time of use of the
         producer's units (all or part of them).
+
         :param obj_operated_unit_list: List of units on which the
-        objective will be applied. Might be empty.
+            objective will be applied. Might be empty.
         :param weight: Weight coefficient for the objective
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -92,7 +95,7 @@ class Producer(OperatorActor):
         based on the quantity "co2_emission"
 
         :param obj_operated_unit_list: list of the operated energy units on
-        which the objective will be applied
+            which the objective will be applied
         :param weight: weight of the objective
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -107,7 +110,7 @@ class Producer(OperatorActor):
         producer's units (all or part of them).
 
         :param obj_operated_unit_list: list of the operated energy units on
-        which the objective will be applied
+            which the objective will be applied
         :param weight: weight of the objective
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -121,7 +124,7 @@ class Producer(OperatorActor):
         producer's units (all or part of them).
 
         :param obj_operated_unit_list: list of the operated energy units on
-        which the objective will be applied
+            which the objective will be applied
         :param weight: weight of the objective
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -135,7 +138,7 @@ class Producer(OperatorActor):
         producer's units (all or part of them).
 
         :param obj_operated_unit_list: list of the operated energy units on
-        which the objective will be applied
+            which the objective will be applied
         :param weight: weight of the objective
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -151,10 +154,9 @@ class Producer(OperatorActor):
         To create the actor constraint of a minimum of energy production.
 
         :param min_e_tot: Minimum of the total energy production over the
-        period of the study
+            period of the study
         :param cst_operated_unit_list: List of units on which the constraint
-        will be applied. Might be empty.
-
+            will be applied. Might be empty.
 
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -183,10 +185,9 @@ class Producer(OperatorActor):
         To create the actor constraint of a maximum of energy production.
 
         :param max_e_tot: Maximum of the total energy production over the
-        period of the study
+            period of the study
         :param cst_operated_unit_list: List of units on which the constraint
-        will be applied. Might be empty.
-
+            will be applied. Might be empty.
 
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -215,11 +216,10 @@ class Producer(OperatorActor):
         To create the constraint of a minimum of power production.
 
         :param min_p: Minimum of the power production. May be an int,
-        float or a list with the size of the period study
+            float or a list with the size of the period study
         :param time: period of the study
         :param cst_operated_unit_list: List of units on which the constraint
-        will be applied. Might be empty.
-
+            will be applied. Might be empty.
 
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -264,10 +264,10 @@ class Producer(OperatorActor):
         To create the actor constraint of a maximum of power production.
 
         :param max_p: Minimum of the power production. May be an int,
-        float or a list with the size of the period study
+            float or a list with the size of the period study
         :param time: period of the study
         :param cst_operated_unit_list: List of units on which the constraint
-        will be applied. Might be empty.
+            will be applied. Might be empty.
 
         """
         final_operated_unit_list = self._check_operated_unit_list(

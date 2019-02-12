@@ -40,9 +40,9 @@ __docformat__ = "restructuredtext en"
 class OptimisationModel(LpProblem):
     """
     ** Description **
+
         This module includes the optimization model formulated in LP or MILP
-        - based on the package PuLP (LpProblem)
-    **
+        based on the package PuLP (LpProblem)
 
     """
 
@@ -82,8 +82,8 @@ class OptimisationModel(LpProblem):
 
     def _get_all_units(self) -> None:
         """
-            Gets all units linked to the units directly
-            connected to the units in self.units_list
+        Gets all units linked to the units directly
+        connected to the units in self.units_list
         """
         for unit in self.units_list:
             self._add_unit_parent(unit)
@@ -91,12 +91,12 @@ class OptimisationModel(LpProblem):
 
     def _add_unit_parent(self, unit: Unit) -> None:
         """
-            If the parent of the unit is a Unit, the method adds it to the
+        If the parent of the unit is a Unit, the method adds it to the
         list of units : self.units_list
-            Else : nothing happens
+        Else : nothing happens
 
-            :param unit: Unit whose parent will be added to the list of units
-            if also a Unit
+        :param unit: Unit whose parent will be added to the list of units
+        if also a Unit
         """
 
         try:
@@ -108,14 +108,14 @@ class OptimisationModel(LpProblem):
 
     def _add_unit_attributes(self, unit: Unit) -> None:
         """
-            Adds :
-                - The Unit elements contained in the unit to the list of units
+        Adds :
+            - The Unit elements contained in the unit to the list of units
                 self.units_list
-                - The Quantity elements contained in the unit to the list of
+            - The Quantity elements contained in the unit to the list of
                 quantities self.quantities_list
-                - The Constraint elements contained in the unit to the list of
+            - The Constraint elements contained in the unit to the list of
                 constraints self.constraints_list
-                - The Objective elements contained in the unit to the list of
+            - The Objective elements contained in the unit to the list of
                 objectives self.objectives_list
 
         :param unit: Unit whose attributes (Unit, Quantity, Constraint
@@ -226,7 +226,8 @@ class OptimisationModel(LpProblem):
 
     def _add_constraints(self, time: TimeUnit) -> None:
         """
-            Add all constraints to the model
+        Add all constraints to the model
+
         :param time: TimeUnit
         """
         print('\n--- Adding all constraints to the model ---')
@@ -259,7 +260,8 @@ class OptimisationModel(LpProblem):
 
     def _add_objectives(self, time: TimeUnit) -> None:
         """
-            Adds all objectives to the model
+        Adds all objectives to the model
+
         :param time: TimeUnit
         """
         print('\n--- Adding all objectives to the model ---')
@@ -276,7 +278,7 @@ class OptimisationModel(LpProblem):
 
     def update_units(self):
         """
-            Updates all units values with optimization results
+        Updates all units values with optimization results
         """
         var_dict = self.variablesDict()
         for unit in self.units_list:
@@ -312,7 +314,8 @@ class OptimisationModel(LpProblem):
 
     def solve_and_update(self, solver: LpSolver = None) -> None:
         """
-            Solves the optimization model and updates all variables values.
+        Solves the optimization model and updates all variables values.
+
         :param solver: Optimization solver
         :type solver: LpSolver
         """
@@ -360,7 +363,6 @@ def compute_gurobi_IIS(gurobi_exe_path=r'C:\gurobi800\win64\bin',
     :param gurobi_exe_path: Path to the gurobi solver "gurobi_cl.exe"
     :param opt_model: OptimisationModel to whom compute IIS
     :param MPS_model: name of the mps model
-    :return:
     """
     try:
         # Remove all the existing .mps in your directory

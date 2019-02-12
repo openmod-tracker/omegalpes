@@ -2,12 +2,11 @@
 #  -*- coding: utf-8 -*-
 
 """
-**Description**
-    This  module includes the display tools
+This  module includes the display tools
 
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -36,10 +35,11 @@ __docformat__ = "restructuredtext en"
 def plot_node_energetic_flows(node):
     """
     ** Description **
-        This function allows to plot the energy flows through an EnergyNode
-        The display is realized :
-            - with histograms for production and storage flow
-            - with dashed curve for consumption flow
+    This function allows to plot the energy flows through an EnergyNode
+
+    The display is realized :
+     - with histograms for production and storage flow
+     - with dashed curve for consumption flow
 
     :param node: EnergyNode
     """
@@ -176,17 +176,21 @@ def plot_energy_mix(node):
 def plot_quantity(time, q, fig=None, ax=None, color=None):
     """
     **Description**
+
         Function that plots a OMEGALPES.general.optimisation.elements.Quantity
 
     **Attributes**
+
         - q is the Quantity
         - fig could be None, a matplotlib.pyplot.Figure or Axes for multiple
-        plots
+            plots
 
     **Returns**
+
         - arg1 the matplotlib.pyplot.Figure handle object
         - arg2 the matplotlib.pyplot.Axes handle object
         - arg3 the matplotlib.pyplot.Line2D handle object
+
     """
 
     v = getattr(q, 'value')

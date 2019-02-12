@@ -33,8 +33,10 @@ __docformat__ = "restructuredtext en"
 class Consumer(OperatorActor):
     """
     **Description**
+
         Consumer class inherits from the the class OperatorActor. It enables
         one to model a consumer actor.
+
     """
 
     def __init__(self, name, operated_unit_list, operated_node_list=None):
@@ -50,9 +52,11 @@ class Consumer(OperatorActor):
         """
         To create the objective in order to minimize the consumption of the
         consumer's units (all or part of them).
+
         :param obj_operated_unit_list: List of units on which the
-        objective will be applied. Might be empty.
+            objective will be applied. Might be empty
         :param weight: Weight coefficient for the objective
+
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
@@ -63,9 +67,11 @@ class Consumer(OperatorActor):
         """
         To create the objective in order to maximize the consumption of the
         consumer's units (all or part of them).
+
         :param obj_operated_unit_list: List of units on which the objective
-        will be applied. Might be empty.
+            will be applied. Might be empty
         :param weight: Weight coefficient for the objective
+
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
@@ -77,9 +83,11 @@ class Consumer(OperatorActor):
         """
         To create the objective in order to minimize the expenses due to the
         consumer's units (all or part of them).
+
         :param obj_operated_unit_list: List of units on which the objective
-        will be applied. Might be empty.
+            will be applied. Might be empty
         :param weight: Weight coefficient for the objective
+
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
@@ -91,9 +99,11 @@ class Consumer(OperatorActor):
         """
         To create the objective in order to minimize the co2 emissions due to
         the consumer's units (all or part of them).
+
         :param obj_operated_unit_list: List of units on which the objective
-        will be applied. Might be empty.
+            will be applied. Might be empty
         :param weight: Weight coefficient for the objective
+
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
@@ -115,9 +125,9 @@ class Consumer(OperatorActor):
         To create the actor constraint of a minimum of energy consumption.
 
         :param min_e_tot: Minimum of the total energy consumption over the
-        study period
+            study period
         :param cst_operated_unit_list: List of units on which the constraint
-        will be applied. Might be empty.
+            will be applied. Might be empty.
 
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -146,10 +156,9 @@ class Consumer(OperatorActor):
         To create the actor constraint of a maximum of energy consumption.
 
         :param max_e_tot: Maximum of the total energy consumption over the
-        study period
+            study period
         :param cst_operated_unit_list: List of units on which the constraint
-        will be applied. Might be empty.
-
+            will be applied. Might be empty.
 
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -178,11 +187,10 @@ class Consumer(OperatorActor):
         To create the actor constraint of a minimum of power consumption.
 
         :param min_p: Minimum of the power consumption. May be an int,
-        float or a list with the size of the period study
+            float or a list with the size of the period study
         :param time: period of the study
         :param cst_operated_unit_list: List of units on which the constraint
-        will be applied. Might be empty.
-
+            will be applied. Might be empty.
 
         """
         final_operated_unit_list = self._check_operated_unit_list(
@@ -228,11 +236,10 @@ class Consumer(OperatorActor):
         To create the actor constraint of a maximum of power consumption.
 
         :param max_p: Maximum of the power consumption. May be an int,
-        float or a list with the size of the period study
+            float or a list with the size of the period study
         :param time: period of the study
         :param cst_operated_unit_list: List of units on which the constraint
-        will be applied. Might be empty.
-
+            will be applied. Might be empty.
 
         """
         final_operated_unit_list = self._check_operated_unit_list(

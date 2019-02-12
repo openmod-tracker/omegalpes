@@ -7,19 +7,20 @@ consumption and storage unit will inherit from it. **
 
  The energy_units module defines the basic attributes and methods of an
  energy unit in OMEGALPES.
+
  It includes the following attributes and quantities:
- - p : instantaneous power of the energy unit (kW)
- - p_min : minimal power (kW)
- - p_max : maximal power (kW)
- - e_tot : total energy during the time period (kWh)
- - e_min : minimal energy of the unit (kWh)
- - e_max : maximal energy of the unit (kWh)
- - u : binary describing if the unit is operating or not at t (delivering or
- consuming P)
+    - p : instantaneous power of the energy unit (kW)
+    - p_min : minimal power (kW)
+    - p_max : maximal power (kW)
+    - e_tot : total energy during the time period (kWh)
+    - e_min : minimal energy of the unit (kWh)
+    - e_max : maximal energy of the unit (kWh)
+    - u : binary describing if the unit is operating or not at t (delivering or
+      consuming P)
 
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -47,10 +48,11 @@ __docformat__ = "restructuredtext en"
 class EnergyUnit(Unit):
     """
         ** Description **
-            Module dedicated to the parent class (EnergyUnit) of :
-                - production units
-                - consumption units
-                - storage units
+
+        Module dedicated to the parent class (EnergyUnit) of :
+         - production units
+         - consumption units
+         - storage units
     """
 
     def __init__(self, time, name, flow_direction='in', p=None, p_min=-1e+4,
@@ -131,7 +133,7 @@ class EnergyUnit(Unit):
         :param e_min: Minimal energy set during the time period (int or float)
         :param e_max: Maximal energy set during the time period (int or float)
         :param start: Date of start of the time period  YYYY-MM-DD HH:MM:SS (
-        str)
+            str)
         :param end: Date of end of the time period   YYYY-MM-DD HH:MM:SS (str)
         """
         if start == 'YYYY-MM-DD HH:MM:SS':

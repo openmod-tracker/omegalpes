@@ -4,34 +4,37 @@
 """
 ** This module defines the production units**
 
- The production_units module defines various kinds of production units with
- associated attributes and methods. It includes :
-    - ProductionUnit : simple production unit inheriting from EnergyUnit and
- with an outer flow direction. The outside co2 emissions, the starting cost,
- the operating cost, the minimal operating time, the minimal non-operating time,
- the maximal increasing ramp and the maximal decreasing ramp can be filled.
+The production_units module defines various kinds of production units with
+associated attributes and methods.
 
-        Objectives are also available :
-            * minimize starting cost, operating cost, total cost
-            * minimize production, co2_emissions, time of use
-            * maximize production
+It includes :
+ - ProductionUnit : simple production unit inheriting from EnergyUnit and
+   with an outer flow direction. The outside co2 emissions, the starting cost,
+   the operating cost, the minimal operating time, the minimal non-operating
+   time, the maximal increasing ramp and the maximal decreasing ramp can be
+   filled.
 
-    - FixedProductionUnit : Production unit with a fixed production profile.
-    - VariableProductionUnit : Production unit with a variation of power between
-     pmin et pmax.
+   Objectives are also available :
+    * minimize starting cost, operating cost, total cost
+    * minimize production, co2_emissions, time of use
+    * maximize production
 
-     but also
-     - SeveralProductionUnit: Production unit based on a fixed production curve
-     enabling to multiply several times (nb_unit) the same production curve
-     - SeveralImaginaryProductionUnit: Production unit based on a fixed
-     production curve enabling to multiply several times (nb_unit) the same
-     production curve. Be careful, the solution may be imaginary as nb_unit
-     can be continuous. The accurate number of the production unit should be
-     calculated later
-     - SquareProductionUnit: Production unit with a fixed value and fixed
-     duration.
-     - ShiftableProductionUnit: Production unit with shiftable production
-     profile.
+ - FixedProductionUnit : Production unit with a fixed production profile.
+ - VariableProductionUnit : Production unit with a variation of power between
+   pmin et pmax.
+
+And also :
+ - SeveralProductionUnit: Production unit based on a fixed production curve
+   enabling to multiply several times (nb_unit) the same production curve
+ - SeveralImaginaryProductionUnit: Production unit based on a fixed
+   production curve enabling to multiply several times (nb_unit) the same
+   production curve. Be careful, the solution may be imaginary as nb_unit
+   can be continuous. The accurate number of the production unit should be
+   calculated later
+ - SquareProductionUnit: Production unit with a fixed value and fixed
+   duration.
+ - ShiftableProductionUnit: Production unit with shiftable production
+   profile.
 
 ..
 
@@ -64,17 +67,19 @@ __docformat__ = "restructuredtext en"
 
 class ProductionUnit(EnergyUnit):
     """
-     **Description**
+    **Description**
+
         Simple Production unit
 
     **Attributes**
-        * co2_out: outside co2 emissions
-        * starting_cost: the starting cost
-        * operating_cost: the operating cost
-        * min_time_on : the minimal operating time
-        * min_time_off : the minimal non-operating time
-        * max_ramp_up : the  maximal increasing ramp
-        * max_ramp_down ; the maximal decreasing ramp
+
+     * co2_out: outside co2 emissions
+     * starting_cost: the starting cost
+     * operating_cost: the operating cost
+     * min_time_on : the minimal operating time
+     * min_time_off : the minimal non-operating time
+     * max_ramp_up : the  maximal increasing ramp
+     * max_ramp_down ; the maximal decreasing ramp
     """
 
     def __init__(self, time, name, p=None, p_min=1e-5, p_max=1e+5, co2_out=None,
@@ -398,7 +403,6 @@ class ProductionUnit(EnergyUnit):
         """
 
         :param weight: Weight coefficient for the objective
-        :return:
         """
         self.min_co2_emissions = Objective(name='min_co2_emissions',
                                            exp='lpSum({0}_co2_emissions[t] '
@@ -413,11 +417,11 @@ class FixedProductionUnit(ProductionUnit):
 
         Production unit with a fixed production profile.
 
-    **Attributs**
+    **Attributes**
 
-        * p : instantaneous power production known by advance (kW)
-        * energy_type : type of energy ('Electrical', 'Heat', ...)
-        * operator : stakeholder how owns the production unit
+     * p : instantaneous power production known by advance (kW)
+     * energy_type : type of energy ('Electrical', 'Heat', ...)
+     * operator : stakeholder how owns the production unit
 
     """
 
@@ -447,12 +451,12 @@ class VariableProductionUnit(ProductionUnit):
 
         Production unit with a variation of power between pmin et pmax.
 
-    **Attributs**
+    **Attributes**
 
-        * pmax : maximal instantaneous power production (kW)
-        * pmin : minimal instantaneous power production (kW)
-        * energy_type : type of energy ('Electrical', 'Heat', ...)
-        * operator : stakeholder how owns the production unit
+     * pmax : maximal instantaneous power production (kW)
+     * pmin : minimal instantaneous power production (kW)
+     * energy_type : type of energy ('Electrical', 'Heat', ...)
+     * operator : stakeholder how owns the production unit
 
     """
 
@@ -479,9 +483,9 @@ class SeveralProductionUnit(ProductionUnit):
         several times (nb_unit) the same production curve
         nb_unit is an integer variable
 
-    **Attributs**
+    **Attributes**
 
-        * fixed_prod : fixed production curve
+     * fixed_prod : fixed production curve
 
     """
 
@@ -523,8 +527,9 @@ class SeveralImaginaryProductionUnit(SeveralProductionUnit):
         continuous. The accurate number of the production unit should be
         calculated later
 
-    **Attributs**
-        * fixed_prod : fixed production curve
+    **Attributes**
+
+     * fixed_prod : fixed production curve
 
     """
 
@@ -555,16 +560,16 @@ class SquareProductionUnit(VariableProductionUnit):
     **Description**
 
         Production unit with a fixed value and fixed duration.
-            >> Only the time of beginning can be modified
-            >> Operation can be mandatory or not
+        Only the time of beginning can be modified
+        Operation can be mandatory or not
 
-    **Attributs**
+    **Attributes**
 
-        * p : instantaneous power production (kW)
-        * duration : duration of the power delivery (hours)
-        * mandatory : indicates if the power delivery is mandatory or not
-        * energy_type : type of energy ('Electrical', 'Heat', ...)
-        * operator : stakeholder how owns the production unit
+     * p : instantaneous power production (kW)
+     * duration : duration of the power delivery (hours)
+     * mandatory : indicates if the power delivery is mandatory or not
+     * energy_type : type of energy ('Electrical', 'Heat', ...)
+     * operator : stakeholder how owns the production unit
 
     """
 
@@ -602,15 +607,15 @@ class ShiftableProductionUnit(VariableProductionUnit):
 
         Production unit with shiftable production profile.
 
-    **Attributs**
+    **Attributes**
 
-        * power_values : production profile to shift (kW)
-        * mandatory : indicates if the production is mandatory : True
-                      or not : False
-        * starting_cost : cost of the starting of the production
-        * operating_cost : cost of the operation (€/kW)
-        * energy_type : type of energy ('Electrical', 'Heat', ...)
-        * operator : stakeholder how owns the production unit
+     * power_values : production profile to shift (kW)
+     * mandatory : indicates if the production is mandatory : True
+       or not : False
+     * starting_cost : cost of the starting of the production
+     * operating_cost : cost of the operation (€/kW)
+     * energy_type : type of energy ('Electrical', 'Heat', ...)
+     * operator : stakeholder how owns the production unit
 
     """
 

@@ -1,6 +1,13 @@
 general package
 ===============
 
+Please, have a look to the following general modules
+
+.. contents::
+    :depth: 1
+    :local:
+    :backlinks: top
+
 general.optimisation.elements module
 ------------------------------------
 

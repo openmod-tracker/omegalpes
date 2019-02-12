@@ -4,6 +4,7 @@
 """
 ** This module defines the energy nodes that will allow energy transmission
 between the various energy units and conversion units **
+
 The energy_node module includes the EnergyNode class for energy transmission
 between production, consumption, conversion and storage. Defining several
 energy nodes and exporting/importing energy between them can also allow for a
@@ -104,6 +105,7 @@ class EnergyNode(Unit):
 
     def add_pole(self, pole: Epole) -> None:
         """ Add an energy pole to the poles_list
+
         :param pole: Epole
         """
         assert isinstance(pole, Epole)
@@ -112,8 +114,7 @@ class EnergyNode(Unit):
 
     def connect_units(self, *units):
         """
-        ** Description **
-            Connecting all EnergyUnit to the EnergyNode
+        Connecting all EnergyUnit to the EnergyNode
 
         :param units: EnergyUnits connected to the EnergyNode
         :type units: list
@@ -146,9 +147,8 @@ class EnergyNode(Unit):
                                                          name='power_balance'))
 
     def create_export(self, node, export_min, export_max):
-        """
-            Create the export from the EnergyNode (self)
-            to the EnergyNode (node)
+        """Create the export from the EnergyNode (self)
+        to the EnergyNode (node)
 
         :param node: EnergyNode to whom power can be exported
         :param export_min: Minimal value of exported power when there is export
@@ -192,13 +192,11 @@ class EnergyNode(Unit):
         return energy_export
 
     def export_to_node(self, node, export_min=1e-5, export_max=1e+5):
-        """
-            Add an export of power from the node to another node
+        """ Add an export of power from the node to another node
 
         :param node: EnergyNode to whom power can be exported
         :param export_min: Minimal value of exported power when there is export
         :param export_max: Maximal value of exported power when there is export
-        :return: None
         """
         if not isinstance(node, EnergyNode):
             raise TypeError(
@@ -223,7 +221,6 @@ class EnergyNode(Unit):
         :param node: EnergyNode from whom power can be imported
         :param import_min: Minimal value of imported power when there is import
         :param import_max: Maximal value of imported power when there is import
-        :return:
         """
 
         node.export_to_node(self, export_min=import_min, export_max=import_max)

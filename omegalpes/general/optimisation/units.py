@@ -2,7 +2,7 @@
 #  -*- coding: utf-8 -*-
 
 """"
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -25,6 +25,7 @@ __docformat__ = "restructuredtext en"
 class Unit:
     """
     **Description**
+
             Unit class is used as an "abstract class", i.e. it defines some
             general attributes and methods but doesn't contain variable,
             constraint nor objective. In the OMEGAlpes package, all the
@@ -33,19 +34,21 @@ class Unit:
             Variable, objective and constraints declarations are usually done
             using the __init__ method of the Unit class.
 
-        **Attributes**
-            - name
-            - description
+    **Attributes**
 
-        **Methods**
-            - __str__: defines the
-            - __repr__: defines the unit with its name
+     - name
+     - description
 
-        .. note::
-            The Unit class shouldn't be instantiated in a python script,
-            except if you want to create your own model from the beginning.
-            In this case, one should consider creating a new class
-            NewModel(Unit).
+    **Methods**
+
+     - __str__: defines the
+     - __repr__: defines the unit with its name
+
+    .. note::
+        The Unit class shouldn't be instantiated in a python script,
+        except if you want to create your own model from the beginning.
+        In this case, one should consider creating a new class
+        NewModel(Unit).
     """
 
     def __init__(self, name='U0', description="General unit"):
@@ -61,6 +64,7 @@ class Unit:
         """"
         Add in the expression of the unit the variables, constraints and
         objectives
+
         :return: string
         """
         import numpy
@@ -109,6 +113,7 @@ class Unit:
     def __repr__(self):
         """
         Return the description of the unit considering the name
+
         :return: string
         """
         return "<OMEGALPES.general.optimisation.units.Unit: name:\'{0}\'>" \

@@ -8,7 +8,7 @@
 
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -26,8 +26,9 @@
 import csv
 import pandas as pd
 from pulp import LpBinary
-from .optimisation.elements import Quantity
-from .optimisation.elements import Constraint, DynamicConstraint
+from omegalpes.general.optimisation.elements import Quantity
+from omegalpes.general.optimisation.elements import Constraint, \
+    DynamicConstraint
 
 __docformat__ = "restructuredtext en"
 
@@ -65,7 +66,7 @@ def save_energy_flows(*nodes, file_name=None, sep='\t', decimal_sep='.'):
                                      if isinstance(el, float) else el for el
                                      in list(v.values())]
                     energy_flows.append([name] + v_values_euro)
-                else :
+                else:
                     energy_flows.append([name] + list(v.values()))
             else:
                 pass
@@ -106,7 +107,7 @@ def def_abs_value(quantity, q_min, q_max):
     :param q_max: Maximal value of the quantity (positive value)
 
     :return: A new Quantity whose values equal absolute values of the
-    initial Quantity
+        initial Quantity
     """
 
     if q_max <= 0:

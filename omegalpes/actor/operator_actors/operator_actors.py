@@ -26,6 +26,7 @@ from ..actor import Actor
 class OperatorActor(Actor):
     """
     **Description**
+
         OperatorActor class inherits from the the basic class Actor. It
         enables one to model an actor who operates energy units which is part
         of its scope of responsibility.
@@ -33,9 +34,11 @@ class OperatorActor(Actor):
         linked to the energy units he operates.
 
     **Attributes**
-        - name : name of the actor
-        - operated_unit_list:  list of the energy units operated by the actor or
-         more precisely in its scope of responsibility
+
+     - name : name of the actor
+     - operated_unit_list:  list of the energy units operated by the actor or
+       more precisely in its scope of responsibility
+
     """
 
     def __init__(self, name, operated_unit_type_tuple,
@@ -58,9 +61,9 @@ class OperatorActor(Actor):
         the scope of responsibility
 
         :param obj_operated_unit_list: List of units on which the
-        objective will be applied. Might be empty.
+            objective will be applied. Might be empty.
         :return: the list of the operated energy unit in order to apply
-        the objective on these units
+            the objective on these units
         """
         final_operated_unit_list = []
         if not obj_operated_unit_list:
@@ -87,9 +90,9 @@ class OperatorActor(Actor):
         otherwise it raises a TypeError
 
         :param operated_unit: operated energy unit on the actor scope of
-        responsibility
+            responsibility
         :param operated_unit_type_tuple: available type of the energy units
-        considering the actor plus energynode type
+            considering the actor plus energynode type
         """
         if not issubclass(operated_unit.__class__, operated_unit_type_tuple):
             raise TypeError("The operated unit type {0} does not correspond "

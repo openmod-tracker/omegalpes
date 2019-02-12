@@ -5,16 +5,18 @@
 ** This module defines the storage units**
 
  The storage_units module defines various kinds of storage units with
- associated attributes and methods, from simple to specific ones. It includes :
+ associated attributes and methods, from simple to specific ones.
+
+ It includes :
     - StorageUnit : simple storage unit inheriting from EnergyUnit,
-     with storage specific attributes. It includes the objective "minimize
-     capacity".
+      with storage specific attributes. It includes the objective "minimize
+      capacity".
     - Thermocline storage : a thermal storage that need to cycle (i.e.
-    reach SOC_max) every period of Tcycle
+      reach SOC_max) every period of Tcycle
 
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -43,48 +45,50 @@ __docformat__ = "restructuredtext en"
 class StorageUnit(EnergyUnit):
     """
     **Description**
+
         Simple Storage unit
 
     **Attributes**
-        * capacity (Quantity): maximal energy that can be stored
-        * e (Quantity): energy at time t in the storage
-        * set_soc_min (DynamicConstraint): constraining the energy to be
-        above the value : soc_min*capacity
-        * set_soc_max (DynamicConstraint): constraining the energy to be
-        below the value : soc_max*capacity
-        * pc (Quantity) : charging power
-        * pd (Quantity) : discharging power
-        * u_c (Quantity) : binary variable describing the charge of the
-        storage unit : 0 : Not charging & 1 : charging
-        * calc_e (DynamicConstraint) : energy calculation at time t ;
-        relation power/energy
-        * calc_p (DynamicConstraint) : power calculation at time t ; power
-        flow equals charging power minus discharging power
-        * on_off_stock (DynamicConstraint) : making u[t] matching with
-        storage modes (on/off)
-        * def_max_charging (DynamicConstraint) : defining the max charging
-        power, avoiding charging and discharging at the same time
-        * def_max_discharging (DynamicConstraint) : defining the max
-        discharging power, avoiding charging and discharging at the same time
-        * def_min_charging (DynamicConstraint) : defining the min charging
-        power, avoiding charging and discharging at the same time
-        * def_min_discharging (DynamicConstraint) : defining the min
-        discharging power, avoiding charging and discharging at the same time
-        * set_e_0 (ExternalConstraint) : set the energy state for t=0
-        * e_f (Quantity) : energy in the storage at the end of the time
-        horizon, i.e. after the last time step
-        * e_f_min (ExternalConstraint) : e_f value is constrained above
-        soc_min*capacity
-        e_f_max (ExternalConstraint) : e_f value is constrained below
-        soc_max*capacity
-        * set_e_f (ExternalConstraint) : when e_f is given, it is set in the
-         same way the energy is, but after the last time step
-         * calc_e_f (ExternalConstraint) : when e_f is not given,
-         it is calculated in the same way the energy is, but after the last
-         time step
-        * ef_is_e0 (ExternalConstraint) : Imposing ef=e0 on the time period.
-        * cycles (ExternalDynamicConstraint) : setting a cycle constraint
-        e[t] = e[t+cycles/dt]
+
+     * capacity (Quantity): maximal energy that can be stored
+     * e (Quantity): energy at time t in the storage
+     * set_soc_min (DynamicConstraint): constraining the energy to be
+       above the value : soc_min*capacity
+     * set_soc_max (DynamicConstraint): constraining the energy to be
+       below the value : soc_max*capacity
+     * pc (Quantity) : charging power
+     * pd (Quantity) : discharging power
+     * u_c (Quantity) : binary variable describing the charge of the
+       storage unit : 0 : Not charging & 1 : charging
+     * calc_e (DynamicConstraint) : energy calculation at time t ;
+       relation power/energy
+     * calc_p (DynamicConstraint) : power calculation at time t ; power
+       flow equals charging power minus discharging power
+     * on_off_stock (DynamicConstraint) : making u[t] matching with
+       storage modes (on/off)
+     * def_max_charging (DynamicConstraint) : defining the max charging
+       power, avoiding charging and discharging at the same time
+     * def_max_discharging (DynamicConstraint) : defining the max
+       discharging power, avoiding charging and discharging at the same time
+     * def_min_charging (DynamicConstraint) : defining the min charging
+       power, avoiding charging and discharging at the same time
+     * def_min_discharging (DynamicConstraint) : defining the min
+       discharging power, avoiding charging and discharging at the same time
+     * set_e_0 (ExternalConstraint) : set the energy state for t=0
+     * e_f (Quantity) : energy in the storage at the end of the time
+       horizon, i.e. after the last time step
+     * e_f_min (ExternalConstraint) : e_f value is constrained above
+       soc_min*capacity
+     * e_f_max (ExternalConstraint) : e_f value is constrained below
+       soc_max*capacity
+     * set_e_f (ExternalConstraint) : when e_f is given, it is set in the
+       same way the energy is, but after the last time step
+     * calc_e_f (ExternalConstraint) : when e_f is not given,
+       it is calculated in the same way the energy is, but after the last
+       time step
+     * ef_is_e0 (ExternalConstraint) : Imposing ef=e0 on the time period.
+     * cycles (ExternalDynamicConstraint) : setting a cycle constraint
+       e[t] = e[t+cycles/dt]
 
     """
 
@@ -371,14 +375,15 @@ class ThermoclineStorage(StorageUnit):
         inheriting from StorageUnit.
 
     **Attributes**
+
         * is_soc_max (Quantity) : indicating if the storage is fully charged
-        0:No 1:Yes
+          0:No 1:Yes
         * def_is_soc_max_inf (DynamicConstraint) : setting the right value
-        for is_soc_max
+          for is_soc_max
         * def_is_soc_max_sup (DynamicConstraint) : setting the right value
-        for is_soc_max
+          for is_soc_max
         * force_soc_max (ExtDynConstraint) : The energy has to be at least
-        once at its maximal value during the period Tcycl.
+          once at its maximal value during the period Tcycl.
     """
 
     def __init__(self, time, name='Thermocline', pc_min=1e-5, pc_max=1e+5,

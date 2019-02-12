@@ -4,24 +4,22 @@
 """
 ** This module defines the consumption units**
 
- The consumption_units module defines various classes of consumption units,
- from generic to specific ones.
+The consumption_units module defines various classes of consumption units,
+from generic to specific ones.
 
- It includes :
-    - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit,
-      its power flow direction is always 'in'.
-        3 Objectives are also available :
-            * minimize consumption, maximize consumption and minimize
-            consumption costs.
+It includes :
+ - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit,
+   its power flow direction is always 'in'.
+   3 objectives are also available : minimize consumption, maximize
+   consumption and minimize consumption costs.
+ - FixedConsumptionUnit :  consumption with a fixed load profile. It
+   inherits from ConsumptionUnit.
+ - VariableConsumptionUnit : consumption unit allowing for a variation of
+   power between pmin et pmax. It inherits from ConsumptionUnit.
 
-    - FixedConsumptionUnit :  consumption with a fixed load profile. It
-      inherits from ConsumptionUnit.
-
-    - VariableConsumptionUnit : consumption unit allowing for a variation of
-      power between pmin et pmax. It inherits from ConsumptionUnit.
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -34,7 +32,7 @@
     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
     See the License for the specific language governing permissions and
     limitations under the License.
-  """
+"""
 
 from pulp import LpBinary
 from .energy_units import EnergyUnit
@@ -47,16 +45,17 @@ __docformat__ = "restructuredtext en"
 class ConsumptionUnit(EnergyUnit):
     """
     **Description**
+
         Simple Consumption unit
 
     **Attributes**
 
-        * p : instantaneous power demand (kW)
-        * pmax : maximal instantaneous power demand (kW)
-        * pmin : minimal instantaneous power demand (kW)
-        * energy_type : type of energy ('Electrical', 'Heat', ...)
-        * consumption_cost : cost associated to the energy consumption
-        * operator : stakeholder how owns the consumption unit
+         * p : instantaneous power demand (kW)
+         * pmax : maximal instantaneous power demand (kW)
+         * pmin : minimal instantaneous power demand (kW)
+         * energy_type : type of energy ('Electrical', 'Heat', ...)
+         * consumption_cost : cost associated to the energy consumption
+         * operator : stakeholder how owns the consumption unit
     """
 
     def __init__(self, time, name, p_min=1e-5, p_max=1e+5, p=None,
@@ -201,8 +200,8 @@ class ShiftableConsumptionUnit(VariableConsumptionUnit):
     **Attributs**
 
         * power_values : production profile to shift (kW)
-        * mandatory : indicates if the production is mandatory : True
-                      or not : False
+        * mandatory : indicates if the production is mandatory : True or
+          not: False
         * starting_cost : cost of the starting of the production
         * operating_cost : cost of the operation (€/kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)

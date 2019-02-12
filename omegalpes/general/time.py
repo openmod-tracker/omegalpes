@@ -4,7 +4,7 @@
 """
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -32,21 +32,22 @@ class TimeUnit:
         Class defining the studied time period.
 
     **Attributes**
-        - DATES : dated list of simulation steps
-        - DT : delta t between values in hours (int or float), i.e. 1/6 will
-               be 10 minutes.
-        - LEN : number of simulation steps (length of DATES)
-        - I : index of time ([0 : LEN])
+
+     - DATES : dated list of simulation steps
+     - DT : delta t between values in hours (int or float), i.e. 1/6 will
+       be 10 minutes.
+     - LEN : number of simulation steps (length of DATES)
+     - I : index of time ([0 : LEN])
 
     """
 
     def __init__(self, start='01/01/2018', end=None, periods=None, dt=1):
         """
         :param start: start of the studied time period. European or DateTime
-        format
+            format
         :param end: end of the studied time period. European or DateTime format
         :param periods: number of time step between the start and the end of
-        the studied time period
+            the studied time period
         :param dt: timestep size, 1 being 1 hour. i.e. 1/6 will be 10 minutes.
         """
         start = convert_european_format(start)
@@ -82,7 +83,7 @@ class TimeUnit:
         Getting a date for a given index
 
         :param index: int value for the index of the wanted dated, between 0
-        and LEN (it must be in the studied period)
+            and LEN (it must be in the studied period)
         """
         if isinstance(index, int):
             if index < self.LEN:
@@ -99,8 +100,8 @@ class TimeUnit:
         Getting the index associated with a date
 
         :param date: date the index of is wanted. Format YYYY-MM-DD
-        HH:MM:SS, must be within the studied period and consistent with the
-        timestep value
+            HH:MM:SS, must be within the studied period and consistent with the
+            timestep value
         """
         date = convert_european_format(date)
 
@@ -116,7 +117,7 @@ class TimeUnit:
         :param starting_date: starting date of the wanted index
         :param end: ending date of the wanted index
         :param periods: number of periods from the starting_date of the
-        wanted index
+            wanted index
         :return index_list: list of indexes for the given dates
         """
         starting_date = convert_european_format(starting_date)

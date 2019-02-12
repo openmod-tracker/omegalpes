@@ -1,23 +1,25 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
-""""
+"""
 ** This module defines the conversion units, with at least a production unit
 and a consumption unit and using one or several energy types**
 
- The conversion_units module defines various classes of conversion units,
- from generic to specific ones. It includes :
-    - ConversionUnit : simple conversion unit. It inherits from Unit.
-    - ElectricalToHeatConversionUnit : Electrical to heat Conversion unit with
- an electricity consumption and a heat production linked by and electrical
- to heat ratio. It inherits from ConversionUnit
-    - HeatPump : Simple Heat Pump with an electricity consumption, a heat
-    production and a heat consumption. It has a theoretical coefficient of
-    performance COP and inherits from ConversionUnit.
+The conversion_units module defines various classes of conversion units,
+from generic to specific ones.
+
+It includes :
+ - ConversionUnit : simple conversion unit. It inherits from Unit.
+ - ElectricalToHeatConversionUnit : Electrical to heat Conversion unit with
+   an electricity consumption and a heat production linked by and electrical
+   to heat ratio. It inherits from ConversionUnit
+ - HeatPump : Simple Heat Pump with an electricity consumption, a heat
+   production and a heat consumption. It has a theoretical coefficient of
+   performance COP and inherits from ConversionUnit.
 
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -44,14 +46,17 @@ __docformat__ = "restructuredtext en"
 class ConversionUnit(Unit):
     """
     **Description**
+
         Simple Conversion unit
 
     **Attributes**
-        * time : TimeUnit describing the studied time period
-        * prod_units : list of the production units
-        * cons_units : list of the consumption units
-        * operator : stakeholder who owns the conversion unit
-        * poles : dictionary of the poles of the conversion unit
+
+     * time : TimeUnit describing the studied time period
+     * prod_units : list of the production units
+     * cons_units : list of the consumption units
+     * operator : stakeholder who owns the conversion unit
+     * poles : dictionary of the poles of the conversion unit
+
     """
 
     def __init__(self, time, name, prod_units=None, cons_units=None,
@@ -97,7 +102,7 @@ class ConversionUnit(Unit):
     def _add_production_unit(self, prod_unit):
         """
         :param prod_unit: production unit to be added to the
-        production_units list
+            production_units list
         """
         if prod_unit not in self.prod_units:
             poles_nb = len(self.poles)
@@ -111,7 +116,7 @@ class ConversionUnit(Unit):
     def _add_consumption_unit(self, cons_unit):
         """
         :param cons_unit: consumption unit to be added to the
-        consumption_units list
+            consumption_units list
         """
         if cons_unit not in self.cons_units:
             poles_nb = len(self.poles)
@@ -126,15 +131,18 @@ class ConversionUnit(Unit):
 class ElectricalToHeatConversionUnit(ConversionUnit):
     """
     **Description**
+
         Electrical to heat Conversion unit with an electricity consumption
         and a heat production
 
     **Attributes**
-        * heat_production_unit : heat production unit (heat output)
-        * elec_consumption_unit : electricity consumption unit (electrical
-        input)
-        * conversion : Dynamic Constraint linking the electrical input to
-        the heat output through the electrical to heat ratio
+
+     * heat_production_unit : heat production unit (heat output)
+     * elec_consumption_unit : electricity consumption unit (electrical
+       input)
+     * conversion : Dynamic Constraint linking the electrical input to
+       the heat output through the electrical to heat ratio
+
     """
 
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
@@ -234,22 +242,23 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
 class HeatPump(ConversionUnit):
     """
     **Description**
+
         Simple Heat Pump with an electricity consumption, a heat production
         and a heat consumption. It has a theoretical coefficient of
-    performance COP and inherits from ConversionUnit.
+        performance COP and inherits from ConversionUnit.
 
     **Attributes**
 
-        * heat_production_unit : heat production unit (condenser)
-        * elec_consumption_unit : electricity consumption unit (electrical
-        input)
-        * heat_consumption_unit : heay consumption unit (evaporator)
-        * COP : Quantity describing the coefficient of performance of the
-        heat pump
-        * conversion : Dynamic Constraint linking the electrical input to
-        the heat output through the electrical to heat ratio
-        * power_flow : Dynamic constraint linking the heat output to the
-        electrical and heat inputs in relation to the losses.
+     * heat_production_unit : heat production unit (condenser)
+     * elec_consumption_unit : electricity consumption unit (electrical
+       input)
+     * heat_consumption_unit : heay consumption unit (evaporator)
+     * COP : Quantity describing the coefficient of performance of the
+       heat pump
+     * conversion : Dynamic Constraint linking the electrical input to
+       the heat output through the electrical to heat ratio
+     * power_flow : Dynamic constraint linking the heat output to the
+       electrical and heat inputs in relation to the losses.
 
     """
 

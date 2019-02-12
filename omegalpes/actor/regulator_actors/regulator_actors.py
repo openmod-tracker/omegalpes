@@ -28,12 +28,14 @@ from ...general.optimisation.elements import ExternalConstraint, \
 class RegulatorActor(Actor):
     """
     **Description**
+
         RegulatorActor class inherits from the the basic class Actor. It
         enables one to model an actor who can add constraints on all
         energy units of the study case.
 
     **Attributes**
-        - name : name of the actor
+
+     - name : name of the actor
     """
 
     def __init__(self, name):
@@ -46,10 +48,10 @@ class RegulatorActor(Actor):
         To create the actor constraint of a maximum of CO2 emission.
 
         :param max_co2: Minimum of the CO2 emission. May be an int,
-        float or a list with the size of the period study
+            float or a list with the size of the period study
         :param time: period of the study
         :param cst_unit_list: List of units on which the constraint
-        will be applied.
+            will be applied.
 
         """
 
