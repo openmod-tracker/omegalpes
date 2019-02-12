@@ -27,8 +27,8 @@
 import csv
 import pandas as pd
 from pulp import LpBinary
-from omegalpes.general.optimisation.elements import Quantity
-from omegalpes.general.optimisation.elements import Constraint, \
+from .optimisation.elements import Quantity
+from .optimisation.elements import Constraint, \
     DynamicConstraint
 
 __docformat__ = "restructuredtext en"
