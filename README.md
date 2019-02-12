@@ -38,12 +38,12 @@ Installation Help
 =================
 You can install the library as a user or as a developer. Please follow the corresponding installation steps below.
 
-Prerequisite
-------------
 You can use any development environment
 If you use Pycharm, some indications below will help you for the installation
 https://www.jetbrains.com/pycharm/
 
+Prerequisite
+------------
 Please install Python 3.6
 https://www.python.org/downloads/
 
