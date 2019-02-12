@@ -1,9 +1,33 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
-import math
-import pandas as pd
+"""
+** This module defines the energy nodes that will allow energy transmission
+between the various energy units and conversion units **
+The energy_node module includes the EnergyNode class for energy transmission
+between production, consumption, conversion and storage. Defining several
+energy nodes and exporting/importing energy between them can also allow for a
+better demarcation of the energy system.
+
+..
+
+    Copyright 2018 G2Elab / MAGE
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+"""
+
 import numpy as np
+import pandas as pd
 from pulp import LpContinuous, LpBinary
 
 from ...energy.units.consumption_units import VariableConsumptionUnit
@@ -12,10 +36,12 @@ from ...general.optimisation.elements import Quantity, Constraint, \
 from ...general.optimisation.units import Unit
 from ...general.utils import def_abs_value
 
-# stefan-boltzmann constant
+__docformat__ = "restructuredtext en"
+
+# Stefan-boltzmann constant
 BOLTZMANN = 0.000000056697  # W/m2K4
 
-# thermal resistance of external surfaces according to ISO 6946
+# Thermal resistance of external surfaces according to ISO 6946
 RSE = 0.04
 
 
@@ -51,7 +77,8 @@ class RCNetwork_1(Unit):
                  f_im=None, f_r_l=0.7, f_r_p=0.5, f_r_a=0.2, f_sa=0.1,
                  f_sm=None, f_sc=None, f_ic=None, f_hc_cv=None, U_wall=0.2,
                  U_win=1.2, U_roof=0.2, e_wall=0.9, e_win=0.9, e_roof=0.9,
-                 A_wall=None, A_win=None, A_roof=None, owner=None):
+                 a_wall=0.6, a_roof=0.6, A_wall=None, A_win=None, A_roof=None,
+                 owner=None):
 
         Unit.__init__(self, name, 'Thermal_zone')
 
@@ -65,6 +92,7 @@ class RCNetwork_1(Unit):
         self.U_DICT = {'WIN': U_win, 'WALL': U_wall, 'ROOF': U_roof}
         self.E_DICT = {'WIN': e_win, 'WALL': e_wall, 'ROOF': e_roof}
         self.A_DICT = {'WIN': A_win, 'WALL': A_wall, 'ROOF': A_roof}
+        self.AB_DICT = {'WALL': a_wall, 'ROOF': a_roof}
 
         # Calculation simplifications
         # TODO : Check
@@ -119,15 +147,38 @@ class RCNetwork_1(Unit):
 
 
 class ZEA_RCNetwork_1(RCNetwork_1):
-    """
-        Copyright 2015, Architecture and Building Systems - ETH Zurich
-    """
+    def __init__(self, time, name, T_ext, A_f, A_win, Aext_v, A_roof,
+                 footprint, U_win, U_wall, U_roof, U_base, floors, e_wall=0.9,
+                 e_win=0.9, e_roof=0.9, a_wall=0.6, a_roof=0.6,
+                 construction='heavy', height_bg=0, perimeter=0, f_hc_cv=1,
+                 void=0, hvac_prop=None, T_int_min=0, T_int_max=50, owner=None):
 
-    def __init__(self, time, name, T_ext, A_f, A_win, A_contour, A_roof,
-                 footprint, U_win, U_wall, U_roof, U_base, floors,
-                 window_to_wall_ratio, construction='heavy', height_bg=0,
-                 perimeter=0, f_hc_cv=1, void=0, hvac_prop=None, T_int_min=0,
-                 T_int_max=50, owner=None):
+        """
+            Copyright 2015, Architecture and Building Systems - ETH Zurich
+
+        :param time:
+        :param name:
+        :param T_ext:
+        :param A_f:
+        :param A_win:
+        :param Aext_v:
+        :param A_roof:
+        :param footprint:
+        :param U_win:
+        :param U_wall:
+        :param U_roof:
+        :param U_base:
+        :param floors:
+        :param construction:
+        :param height_bg:
+        :param perimeter:
+        :param f_hc_cv:
+        :param void:
+        :param hvac_prop:
+        :param T_int_min:
+        :param T_int_max:
+        :param owner:
+        """
 
         # Import functions from City Energy Analyst - ETH Zurich
         from cea.demand.rc_model_SIA import calc_h_ea, calc_h_ac, calc_h_ec, \
@@ -146,7 +197,10 @@ class ZEA_RCNetwork_1(RCNetwork_1):
             Warning("You didn't enter any HVAC property for the thermal"
                     " zone properties {}.".format(name))
 
-        Aop_sup = calc_Aop_sup(Awall_all=A_contour, void=void,
+        # Calculation of the fraction of windows on walls
+        window_to_wall_ratio = A_win / Aext_v
+
+        Aop_sup = calc_Aop_sup(Awall_all=Aext_v, void=void,
                                window_to_wall_ratio=window_to_wall_ratio)
         Aop_bel = calc_Aop_bel(height_bg=height_bg, perimeter=perimeter,
                                footprint=footprint)
@@ -176,24 +230,23 @@ class ZEA_RCNetwork_1(RCNetwork_1):
         f_sc = calc_f_sc(A_tot, A_m, A_win, h_ec)
         f_ic = calc_f_ic(A_tot, A_m, h_ec)
 
-        RCNetwork_1.__init__(self, time, name, T_ext=T_ext,
-                                       theta_ec=T_ext, theta_em=T_ext,
-                                       T_int_min=T_int_min,
-                                       T_int_max=T_int_max, theta_ea=T_ext,
-                                       theta_c=None, theta_m=None,
-                                       h_ea=h_ea, h_ac=h_ac, h_ec=h_ec,
-                                       h_mc=h_mc, h_em=h_em, c_m=C_m, f_im=f_im,
-                                       f_r_l=f_r_l, f_r_p=f_r_p, f_r_a=f_r_a,
-                                       f_sa=f_sa, f_sm=f_sm, f_sc=f_sc,
-                                       f_ic=f_ic, f_hc_cv=f_hc_cv,
-                                       U_wall=U_wall, U_win=U_win,
-                                       U_roof=U_roof, A_wall=Aop_sup,
-                                       A_win=A_win, A_roof=A_roof, owner=owner)
+        RCNetwork_1.__init__(self, time, name, T_ext=T_ext, theta_ec=T_ext,
+                             theta_em=T_ext, T_int_min=T_int_min,
+                             T_int_max=T_int_max, theta_ea=T_ext,
+                             theta_c=None, theta_m=None, h_ea=h_ea,
+                             h_ac=h_ac, h_ec=h_ec, h_mc=h_mc, h_em=h_em,
+                             c_m=C_m, f_im=f_im, f_r_l=f_r_l, f_r_p=f_r_p,
+                             f_r_a=f_r_a, f_sa=f_sa, f_sm=f_sm, f_sc=f_sc,
+                             f_ic=f_ic, f_hc_cv=f_hc_cv, U_wall=U_wall,
+                             U_win=U_win, U_roof=U_roof, e_wall=e_wall,
+                             e_win=e_win, e_roof=e_roof, a_wall=a_wall,
+                             a_roof=a_roof, A_wall=Aop_sup, A_win=A_win,
+                             A_roof=A_roof, owner=owner)
 
 
 class ThermalZone(Unit):
 
-    def __init__(self, rc_network, phi_i_a, phi_i_l, phi_i_p, I_sol,
+    def __init__(self, rc_network, phi_i_a, phi_i_l, phi_i_p, I_sol_av, Fsh_win,
                  T_mean, T_dew, sky_cover=1, hvac_prop=None):
         Unit.__init__(self, rc_network.name, 'Thermal zone with power flows')
 
@@ -229,6 +282,15 @@ class ThermalZone(Unit):
                                 parent=self)
 
         # Solar gains
+        I_sol = calc_I_sol(I_sol_average=I_sol_av,
+                           Aop_sup=self.prop.A_DICT['WALL'],
+                           Awin=self.prop.A_DICT['WIN'],
+                           Aroof=self.prop.A_DICT['ROOF'],
+                           a_wall=self.prop.AB_DICT['WALL'],
+                           a_roof=self.prop.AB_DICT['ROOF'],
+                           U_wall=self.prop.U_DICT['WALL'],
+                           U_roof=self.prop.U_DICT['ROOF'], Fsh_win=Fsh_win)
+
         self.I_sol = Quantity(name='I_sol', value=I_sol,
                               vlen=self.time.LEN, vtype=LpContinuous,
                               parent=self)
@@ -301,17 +363,13 @@ class ThermalZone(Unit):
                                       sky_cover):
 
         # Calculation of energy flows
-        self.calc_phi_m_tot = DynamicConstraint(name='calc_phi_m_tot',
-                                                exp_t='{0}_phi_m_tot[t] == {'
-                                                      '0}_phi_m[t] + '
-                                                      '{h_em} * {0}_theta_em['
-                                                      't] + ({h_3} * '
-                                                      '({0}_phi_c[t] + {h_ec} '
-                                                      '* {0}_theta_ec[t]'
-                                                      ' + {h_1} * ({0}_phi_a['
-                                                      't] * 1 / {h_ea} + '
-                                                      '{0}_theta_ea[t]))) / {'
-                                                      'h_2}'
+        self.calc_phi_m_tot = DynamicConstraint(
+            name='calc_phi_m_tot',
+            exp_t='{0}_phi_m_tot[t] == {0}_phi_m[t] '
+                  '+ {h_em} * {0}_theta_em[t] '
+                  '+ ({h_3} * ({0}_phi_c[t] + {h_ec} * {0}_theta_ec[t]'
+                  '            + {h_1} * ({0}_phi_a[t] * 1 / {h_ea} '
+                  '                        + {0}_theta_ea[t]))) / {h_2}'
                                                 .format(self.name, h_em=h_em,
                                                         h_3=h_3,
                                                         h_ec=h_ec, h_1=h_1,
@@ -362,12 +420,12 @@ class ThermalZone(Unit):
 
         self.calc_phi_s = DynamicConstraint(name='calc_phi_s',
                                             exp_t='{0}_phi_s[t] == {0}_I_sol['
-                                                  't] + {0}_I_rad[t]'.format(
+                                                  't] - {0}_I_rad[t]'.format(
                                                 self.name))
 
         # Linearization of the irradiated heat rate flow to the sky
         exp_t = write_linerazation_exp(T_dry=self.prop.T_ext.value,
-                                         T_dew=Tdew,
+                                       T_dew=Tdew,
                                        Tlin=Tmean, sky_cover=sky_cover,
                                        U_wall=self.prop.U_DICT['WALL'],
                                        U_win=self.prop.U_DICT['WIN'],
@@ -679,12 +737,12 @@ def lookup_effective_mass_area_factor(cm):
         return 3.2
 
 
-def calc_I_sol(I_sol_average, Awall_all, Aroof, Awin, a_wall, a_roof, U_wall,
-               U_roof, Fsh_win, window_to_wall_ratio, void=0):
+def calc_I_sol(I_sol_average, Aop_sup, Aroof, Awin, a_wall, a_roof, U_wall,
+               U_roof, Fsh_win):
     """
 
     :param I_sol_average: W/m2
-    :param Aop_sup: Opaque wall areas above ground (excluding voids  and
+    :param Aop_sup: Opaque wall areas above ground (excluding voids and
     windows) [m2]
     :param Aroof: Roof area [m2]
     :param Awin: Windows area [m2]
@@ -697,8 +755,6 @@ def calc_I_sol(I_sol_average, Awall_all, Aroof, Awin, a_wall, a_roof, U_wall,
     """
 
     from cea.demand.constants import RSE, F_F
-
-    Aop_sup = calc_Aop_sup(Awall_all, void, window_to_wall_ratio)
 
     Asol_wall = Aop_sup * a_wall * RSE * U_wall
     Asol_roof = Aroof * a_roof * RSE * U_roof
@@ -736,25 +792,10 @@ def calc_T_sky(T_dry, T_dew, sky_cover=1):
 
     :param T_dry: Dry bulb temperature in Celsius
     :param T_dew: Dew point temperature in Celsius
-    :param sky_cover:
+    :param sky_cover: Sky cover
     :return:
     """
-    weather_df = pd.DataFrame()
-    weather_df['T_dry'] = T_dry
-    weather_df['T_dew'] = T_dew
-    weather_df['sky_cover'] = sky_cover
-
-    weather_df['log'] = np.vectorize(math.log)((weather_df['T_dew'] + 273) /
-                                               273)
-    weather_df['sky_e'] = (0.787 + 0.764 * weather_df['log']) * 1 \
-            + 0.0224 * weather_df['sky_cover'] + 0.0035 * weather_df[
-                              'sky_cover'] ** 2 + 0.00025 * weather_df[
-                              'sky_cover'] ** 3
-
-    weather_df['hor_IR'] = weather_df['sky_e'] * BOLTZMANN * \
-                           (weather_df['T_dry'] + 273) ** 4
-    weather_df['sky_T'] = ((weather_df['hor_IR'] / BOLTZMANN) ** 0.25) - 273
-    sky_T = list(weather_df['sky_T'])
+    sky_T = np.vectorize(calc_skytemp)(T_dry, T_dew, 1)
 
     return sky_T  # sky temperature in C
 
