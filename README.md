@@ -40,7 +40,8 @@ You can install the library as a user or as a developer. Please follow the corre
 
 Prerequisite
 ------------
-Please install Pycharm (or another development environment).
+You can use any development environment
+If you use Pycharm, some indications below will help you for the installation
 https://www.jetbrains.com/pycharm/
 
 Please install Python 3.6
