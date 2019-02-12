@@ -15,7 +15,7 @@ The energy units are detailed in the energy package
 .. toctree::
    :maxdepth: 2
 
-   api/energy
+   api/energy_package
 
 The **actor classes** enables to build the energy model considering pre-defined
 stakeholders' constraints and objectives
