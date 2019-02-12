@@ -8,6 +8,9 @@ The energy package gathers the energy units, poles and nodes modules:
     :local:
     :backlinks: top
 
+The energy units inherit from the :class:`~omegalpes.energy.units.energy_units.EnergyUnit` object which
+itself inherit from the :class:`~omegalpes.general.optimisation.units.Unit` object.
+
 Energy_units module
 -------------------
 

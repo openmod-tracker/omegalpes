@@ -26,7 +26,7 @@ Contents
 .. toctree::
    :maxdepth: 2
 
-   OMEGALPES_description
+   OMEGAlpes_description
 
 
 .. toctree::
