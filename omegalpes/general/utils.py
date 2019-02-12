@@ -5,6 +5,7 @@
 **Description**
     This module includes the utils
         - To save results
+        - To define easily absolute value for quantity
 
 ..
 

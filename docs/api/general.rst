@@ -8,42 +8,50 @@ Please, have a look to the following general modules
     :local:
     :backlinks: top
 
-general.optimisation.elements module
-------------------------------------
+Elements module
+---------------
 
 .. automodule:: omegalpes.general.optimisation.elements
     :members:
     :undoc-members:
     :show-inheritance:
 
-general.optimisation.model module
----------------------------------
+Model module
+------------
 
 .. automodule:: omegalpes.general.optimisation.model
     :members:
     :undoc-members:
     :show-inheritance:
 
-general.optimisation.units module
----------------------------------
+Units module
+------------
 
 .. automodule:: omegalpes.general.optimisation.units
     :members:
     :undoc-members:
     :show-inheritance:
 
-general.plots module
---------------------
+Plots module
+------------
 
 .. automodule:: omegalpes.general.plots
     :members:
     :undoc-members:
     :show-inheritance:
 
-general.time module
--------------------
+Time module
+-----------
 
 .. automodule:: omegalpes.general.time
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+Utils module
+------------
+
+.. automodule:: omegalpes.general.utils
     :members:
     :undoc-members:
     :show-inheritance:
