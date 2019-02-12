@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.abspath('..'))
 
 # -- Project information -----------------------------------------------------
 
-project = 'OMEGALPES'
+project = 'OMEGAlpes'
 copyright = '2018, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, F. WURTZ'
 author = 'B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, F. WURTZ'
 
@@ -81,7 +81,8 @@ pygments_style = 'sphinx'
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 #
-html_theme = 'alabaster'
+# html_theme = 'alabaster'
+html_theme = 'sphinx_rtd_theme'
 
 # Theme options are theme-specific and customize the look and feel of a theme
 # further.  For a list of options available for each theme, see the
@@ -108,7 +109,7 @@ html_static_path = ['_static']
 # -- Options for HTMLHelp output ---------------------------------------------
 
 # Output file base name for HTML help builder.
-htmlhelp_basename = 'OMEGALPESdoc'
+htmlhelp_basename = 'OMEGAlpes_doc'
 
 
 # -- Options for LaTeX output ------------------------------------------------
@@ -135,7 +136,7 @@ latex_elements = {
 # (source start file, target name, title,
 #  author, documentclass [howto, manual, or own class]).
 latex_documents = [
-    (master_doc, 'OMEGALPES.tex', 'OMEGALPES Documentation',
+    (master_doc, 'OMEGAlpes.tex', 'OMEGAlpes Documentation',
      'B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, F. WURTZ', 'manual'),
 ]
 
@@ -145,7 +146,7 @@ latex_documents = [
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    (master_doc, 'omegalpes', 'OMEGALPES Documentation',
+    (master_doc, 'OMEGAlpes', 'OMEGALPES Documentation',
      [author], 1)
 ]
 
@@ -156,8 +157,8 @@ man_pages = [
 # (source start file, target name, title, author,
 #  dir menu entry, description, category)
 texinfo_documents = [
-    (master_doc, 'OMEGALPES', 'OMEGALPES Documentation',
-     author, 'OMEGALPES', 'One line description of project.',
+    (master_doc, 'OMEGAlpes', 'OMEGAlpes Documentation',
+     author, 'OMEGAlpes', 'One line description of project.',
      'Miscellaneous'),
 ]
 
