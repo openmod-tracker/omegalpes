@@ -7,7 +7,7 @@ OMEGAlpes installation script
 :authors: B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET,
           C. PAJOT, F. WURTZ
 :license: Apache Software License 2.0
-:version: 0.0.3
+:version: 0.0.4
 """
 
 from setuptools import setup, find_packages
@@ -15,7 +15,7 @@ from setuptools import setup, find_packages
 # ------------------------------------------------------------------------------
 
 # Module version
-__version_info__ = (0, 0, 3)
+__version_info__ = (0, 0, 4)
 __version__ = ".".join(str(x) for x in __version_info__)
 
 # Documentation strings format
@@ -36,7 +36,8 @@ setup(
               "omegalpes.general.optimisation",
               "omegalpes.actor",
               "omegalpes.actor.operator_actors",
-              "omegalpes.actor.regulator_actors"
+              "omegalpes.actor.regulator_actors",
+              "omegalpes.energy.buildings"
               ],
     author="B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, "
            "C. PAJOT, V. REINBOLD, F. WURTZ",
