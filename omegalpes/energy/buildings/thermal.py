@@ -802,3 +802,26 @@ def write_linerazation_exp(T_dry, T_dew, sky_cover, Tlin, U_win, U_wall,
     exp_tot = '{0}_I_rad[t] ==  {1} * ('.format(name, coef_tot) + exp_t + ')'
 
     return exp_tot
+
+
+def calc_skytemp(Tdrybulb, Tdewpoint, N=1):
+    """
+
+        Copyright 2014, Architecture and Building Systems - ETH Zurich
+
+    :param Tdrybulb: Drybuld temperature [°C]
+    :param Tdewpoint: Dewpoint temperature [°C]
+    :param N: Sky cover
+
+    :return: Sky temperature in °C
+
+    """
+
+    import math
+    sky_e = (0.787 + 0.764 * math.log((Tdewpoint + 273) / 273)) * 1 \
+            + 0.0224 * N + 0.0035 * N ** 2 + 0.00025 * N ** 3
+    hor_IR = sky_e * BOLTZMANN * (Tdrybulb + 273) ** 4
+    sky_T = ((hor_IR / BOLTZMANN) ** 0.25) - 273
+
+    return sky_T  # sky temperature in C
+
