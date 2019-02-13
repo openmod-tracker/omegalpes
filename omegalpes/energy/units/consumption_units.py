@@ -210,12 +210,12 @@ class ShiftableConsumptionUnit(VariableConsumptionUnit):
     """
 
     def __init__(self, time, name: str, power_values, mandatory=True,
-                 energy_type=None, owner=None):
+                 energy_type=None, operator=None):
 
         VariableConsumptionUnit.__init__(self, time=time, name=name,
                                          pmin=1e-5, pmax=max(power_values),
                                          energy_type=energy_type,
-                                         owner=owner)
+                                         operator=operator)
         # Add a variable for start/switch off
         self.start_up = Quantity(name='start_up',
                                  description='The ProductionUnit is '
