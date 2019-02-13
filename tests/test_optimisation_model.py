@@ -29,6 +29,8 @@ from omegalpes.general.optimisation.elements import Constraint, \
     DynamicConstraint, Quantity, Objective
 from omegalpes.general.optimisation.units import Unit
 from omegalpes.general.time import TimeUnit
+from omegalpes.energy.energy_nodes import EnergyNode
+from omegalpes.energy.units.energy_units import EnergyUnit
 
 
 class TestAddUnitParent(unittest.TestCase):
@@ -485,3 +487,45 @@ class TestAddObjectives(unittest.TestCase):
         self.model._add_objectives(self.time)
 
         self.assertEqual('13.5*x - 10.0', str(self.model.objective))
+
+
+class TestGetLists(unittest.TestCase):
+    """ Test quantity, constraint and objective get methods"""
+
+    def setUp(self):
+        self.time = TimeUnit(periods=1, dt=1)
+        self.model = OptimisationModel(name='model')
+        self.unit0 = EnergyUnit(time=self.time, name='unit0')
+        self.node = EnergyNode(name='node', time=self.time)
+
+    def test_add_and_get_constraints(self):
+        """ Test if the constraint is added into the model is available with
+        get_constraints_name_list()
+        """
+        self.unit0.constraint = Constraint(exp="unit0_p==1", name='cst_test')
+        self.node.connect_units(self.unit0)
+        self.model.add_nodes(self.node)
+        self.model.solve()
+        self.assertEqual(self.model.get_constraints_name_list(), [
+            'power_balance', 'on_off_max', 'on_off_min', 'calc_e_tot',
+            'cst_test'])
+
+    def test_add_and_get_objectives(self):
+        """ Test if the objective is added into the model is available with
+        get_objectives_name_list() """
+        self.unit0.objectives = Objective(exp="lpSum(unit0_p)",
+                                          name='obj_test')
+        self.node.connect_units(self.unit0)
+        self.model.add_nodes(self.node)
+        self.model.solve()
+        self.assertEqual(self.model.get_objectives_name_list(), ['obj_test'])
+
+    def test_add_and_get_quantities(self):
+        """ Test if the quantity is added into the model is available with
+        get_quantities_name_list() """
+        self.unit0.quantity = Quantity(name='quantity_test')
+        self.node.connect_units(self.unit0)
+        self.model.add_nodes(self.node)
+        self.model.solve()
+        self.assertEqual(self.model.get_quantities_name_list(),
+                         ['p', 'e_tot', 'u', 'quantity_test'])

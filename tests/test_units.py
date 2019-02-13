@@ -23,9 +23,14 @@ import unittest
 from omegalpes.general.optimisation.units import Unit
 from omegalpes.general.optimisation.elements import Quantity, Constraint, \
     Objective
+from omegalpes.general.optimisation.model import OptimisationModel
+from omegalpes.energy.units.energy_units import EnergyUnit
+from omegalpes.energy.energy_nodes import EnergyNode
+from omegalpes.general.time import TimeUnit
 
 
 class TestUnit(unittest.TestCase):
+    """ Test the Unit class"""
     def test_init(self):
         """ Test the initialisation with empty quantities, constraints and
         objectives """
@@ -36,9 +41,9 @@ class TestUnit(unittest.TestCase):
         self.assertIs('test_name', unit0.name)
         self.assertIs('test_description', unit0.description)
 
-        self.assertListEqual(unit0._quantities_list, [])
-        self.assertListEqual(unit0._constraints_list, [])
-        self.assertListEqual(unit0._objectives_list, [])
+        self.assertListEqual(unit0.quantities_list, [])
+        self.assertListEqual(unit0.constraints_list, [])
+        self.assertListEqual(unit0.objectives_list, [])
 
 
 class Teststr(unittest.TestCase):
@@ -138,3 +143,47 @@ class Testrepr(unittest.TestCase):
         self.assertEqual(unit0.__repr__(),
                          "<OMEGALPES.general.optimisation.units.Unit: "
                          "name:\'U0\'>")
+
+
+class TestLists(unittest.TestCase):
+    """ Test add_unit_attributes_in_lists and associated quantity,
+    constraint and objective methods"""
+
+    def setUp(self):
+        self.time = TimeUnit(periods=1, dt=1)
+        self.model = OptimisationModel(name='model')
+        self.unit0 = EnergyUnit(time=self.time, name='unit0')
+        self.node = EnergyNode(name='node', time=self.time)
+
+    def test_add_and_get_constraints(self):
+        """ Test if the constraint is added into the constraints_list and that
+        the list of constraints is available with get_constraints_name_list()
+        """
+        self.unit0.constraint = Constraint(exp="unit0_p==1", name='cst_test')
+        self.node.connect_units(self.unit0)
+        self.model.add_nodes(self.node)
+        self.model.solve()
+        self.assertEqual(self.unit0.get_constraints_name_list(), ['on_off_max',
+                                                                  'on_off_min',
+                                                                  'calc_e_tot',
+                                                                  'cst_test'])
+
+    def test_add_and_get_objectives(self):
+        """ Test if the objective is added into the objectives_list and that
+        the list of objective is available with get_objectives_name_list() """
+        self.unit0.objectives = Objective(exp="lpSum(unit0_p)",
+                                          name='obj_test')
+        self.node.connect_units(self.unit0)
+        self.model.add_nodes(self.node)
+        self.model.solve()
+        self.assertEqual(self.unit0.get_objectives_name_list(), ['obj_test'])
+
+    def test_add_and_get_quantities(self):
+        """ Test if the quantity is added into the quantities_list and that
+        the list of quantities is available with get_quantities_name_list() """
+        self.unit0.quantity = Quantity(name='quantity_test')
+        self.node.connect_units(self.unit0)
+        self.model.add_nodes(self.node)
+        self.model.solve()
+        self.assertEqual(self.unit0.get_quantities_name_list(),
+                         ['p', 'e_tot', 'u', 'quantity_test'])

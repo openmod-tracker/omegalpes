@@ -43,6 +43,14 @@ class Unit:
 
      - __str__: defines the
      - __repr__: defines the unit with its name
+     - add_unit_attributes_in_lists
+     - get_constraints_list
+     - get_constraints_name_list
+     - get_objectives_list
+     - get_objectives_name_list
+     - get_quantities_list
+     - get_quantities_name_list
+
 
     .. note::
         The Unit class shouldn't be instantiated in a python script,
@@ -54,9 +62,10 @@ class Unit:
     def __init__(self, name='U0', description="General unit"):
         self.name = name
         self.description = description
-        self._quantities_list = []
-        self._constraints_list = []
-        self._objectives_list = []
+        self.units_list = []
+        self.quantities_list = []
+        self.constraints_list = []
+        self.objectives_list = []
 
         print(("Creating the {0}.".format(name)))
 
@@ -118,3 +127,63 @@ class Unit:
         """
         return "<OMEGALPES.general.optimisation.units.Unit: name:\'{0}\'>" \
             .format(self.name)
+
+    def add_unit_attributes_in_lists(self) -> None:
+        """
+        Adds :
+         - The name of the Quantity elements contained in the unit to
+           the list of quantities self.quantities_list
+         - The name of the Constraint elements contained in the unit to
+           the list of constraints self.constraints_list
+         - The name of the Objective elements contained in the unit to
+           the list of objectives self.objectives_list
+
+        """
+        try:
+            for key in list(self.__dict__.keys()):
+                child = getattr(self, key)
+                if isinstance(child, Quantity) and child not in \
+                        self.quantities_list:
+                    self.quantities_list.append(child)
+                elif isinstance(child, Constraint) and child.active and \
+                        child not in self.constraints_list:
+                    self.constraints_list.append(child)
+                elif isinstance(child, Objective) and child not in \
+                        self.objectives_list:
+                    self.objectives_list.append(child)
+
+        except AttributeError:
+            pass
+
+    def get_constraints_list(self):
+        """ Get the constraints associated with the unit """
+        return self.constraints_list
+
+    def get_constraints_name_list(self):
+        """ Get the names of the constraints associated with the unit """
+        constraints_name_list = []
+        for constraint in self.constraints_list:
+            constraints_name_list.append(constraint.name)
+        return constraints_name_list
+
+    def get_objectives_list(self):
+        """ Get objectives associated with the unit """
+        return self.objectives_list
+
+    def get_objectives_name_list(self):
+        """ Get the names of the objectives associated with the unit """
+        objectives_name_list = []
+        for objective in self.objectives_list:
+            objectives_name_list.append(objective.name)
+        return objectives_name_list
+
+    def get_quantities_list(self):
+        """ Get the quantities associated with the unit """
+        return self.quantities_list
+
+    def get_quantities_name_list(self):
+        """ Get the names of the quantities associated with the unit """
+        quantities_name_list = []
+        for quantity in self.quantities_list:
+            quantities_name_list.append(quantity.name)
+        return quantities_name_list

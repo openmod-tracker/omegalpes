@@ -76,6 +76,9 @@ class OptimisationModel(LpProblem):
                     self.units_list.append(unit)
             self._get_all_units()
 
+            for unit in self.units_list:
+                unit.add_unit_attributes_in_lists()
+
         self._add_quantities()
         self._add_objectives(nodes[0].time)
         self._add_constraints(nodes[0].time)
@@ -339,8 +342,45 @@ class OptimisationModel(LpProblem):
                       'source of infeasibility, please refer to the method '
                       '"compute_gurobi_IIS()" in general\optimation\model.')
 
+    def get_constraints_list(self):
+        """ Get constraints of the model """
+        return self.constraints_list
+
+    def get_constraints_name_list(self):
+        """ Get the names of the constraints of the model """
+        constraints_name_list = []
+        for constraint in self.constraints_list:
+            constraints_name_list.append(constraint.name)
+        return constraints_name_list
+
+    def get_quantities_list(self):
+        """ Get quantities of the model """
+        return self.quantities_list
+
+    def get_quantities_name_list(self):
+        """ Get the names of the quantities of the model """
+        quantities_name_list = []
+        for quantity in self.quantities_list:
+            quantities_name_list.append(quantity.name)
+        return quantities_name_list
+
+    def get_objectives_list(self):
+        """ Get objectives of the model """
+        return self.objectives_list
+
+    def get_objectives_name_list(self):
+        """ Get the names of the objectives of the model """
+        objectives_name_list = []
+        for objective in self.objectives_list:
+            objectives_name_list.append(objective.name)
+        return objectives_name_list
+
 
 def check_if_unit_could_have_parent(unit):
+    """ Check if the unit has an associated parent
+
+    :param : unit
+    """
     import gc
     ref = gc.get_referrers(unit)
     attributes = gc.get_referents(unit)[0]
