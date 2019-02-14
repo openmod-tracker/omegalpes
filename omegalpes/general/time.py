@@ -134,6 +134,45 @@ class TimeUnit:
         print(('You are studying the period from {0} to {1}'.format(start_date,
                                                                     end_date)))
 
+    def get_working_days(self, country='France'):
+        exec('from workalendar.europe import ' + country)
+        cal = eval(country + '()')
+
+        working_days = [day for day in self.get_days if cal.is_working_day(day)]
+
+        return working_days
+
+    def get_working_dates(self, month_range=range(12), hour_range=range(0, 24),
+                          country='France'):
+        exec('from workalendar.europe import ' + country)
+        cal = eval(country + '()')
+        working_dates = [date for date in self.DATES
+                         if cal.is_working_day(date)
+                         if date.hour in hour_range
+                         if date.month in month_range]
+
+        return working_dates
+
+    def get_non_working_days(self, country='France'):
+        exec('from workalendar.europe import ' + country)
+        cal = eval(country + '()')
+
+        working_days = [day for day in self.get_days
+                        if not cal.is_working_day(day)]
+
+        return working_days
+
+    def get_non_working_dates(self, month_range=range(12), hour_range=range(24),
+                              country='France'):
+        exec('from workalendar.europe import ' + country)
+        cal = eval(country + '()')
+        working_dates = [date for date in self.DATES
+                         if not cal.is_working_day(date)
+                         if date.hour in hour_range
+                         if date.month in month_range]
+
+        return working_dates
+
 
 def convert_european_format(date):
     """
