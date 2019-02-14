@@ -47,9 +47,3 @@ in the framework of the "Investissements d’avenir” program (ANR-15-IDEX-02) 
 
 .. _CDP Eco-SESA: https://ecosesa.univ-grenoble-alpes.fr/
 
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
