@@ -78,10 +78,15 @@ def save_energy_flows(*nodes, file_name=None, sep='\t', decimal_sep='.'):
 
 
 def select_csv_file_between_dates(file_path=None, start='DD/MM/YYYY HH:MM',
-                                  end='DD/MM/YYYY HH:MM', sep=';'):
+                                  end='DD/MM/YYYY HH:MM', v_cols=[],
+                                  sep=';'):
     # Read CSV file from path and store into dataframe df
-    df = pd.read_csv(file_path, sep=sep, usecols=[0, 1], header=0,
-                     names=['date', 'value'])
+    if not v_cols:
+        df = pd.read_csv(file_path, sep=sep, usecols=[0, 1], header=0,
+                         names=['date', 'value'])
+    else:
+        df = pd.read_csv(file_path, sep=sep, usecols=range(len(v_cols) + 1),
+                         header=0, names=['date'] + v_cols)
 
     # Ensure that the 'date' column is at the format datetime
     df['date'] = pd.to_datetime(df['date'], dayfirst=True)
@@ -97,7 +102,10 @@ def select_csv_file_between_dates(file_path=None, start='DD/MM/YYYY HH:MM',
     # Select from start to end
     selected_df = df.loc[start: end]
 
-    return selected_df['value']
+    if not v_cols:
+        return selected_df['value']
+    else:
+        return selected_df.loc[:, v_cols]
 
 
 def def_abs_value(quantity, q_min, q_max):
