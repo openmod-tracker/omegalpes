@@ -30,6 +30,7 @@ from pulp.solvers import LpSolver, COIN_CMD
 from ..optimisation.units import Unit
 from ..time import TimeUnit
 from ...energy.energy_nodes import EnergyNode
+from ...energy.units.conversion_units import ConversionUnit
 from ..optimisation.elements import Constraint, DynamicConstraint
 from ..optimisation.elements import Objective
 from ..optimisation.elements import Quantity
@@ -389,9 +390,18 @@ def check_if_unit_could_have_parent(unit):
         try:
             parent_name = parent['name']
             if parent_name not in attributes:
-                warnings.warn('The unit {} seems to have as parent {} which '
-                              'was not declared as parent.'.format(unit.name,
-                                                                   parent_name))
+                if not isinstance(unit, ConversionUnit):
+                    warnings.warn('The unit {} seems to have as parent {} '
+                                  'which was not declared as '
+                                  'parent.'.format(unit.name, parent_name))
+                else:
+                    if (parent in unit.prod_units) or (parent in
+                                                       unit.cons_units):
+                        pass
+                    else:
+                        warnings.warn('The unit {} seems to have as parent {} '
+                                      'which was not declared as '
+                                      'parent.'.format(unit.name, parent_name))
         except (TypeError, KeyError):
             pass
 
