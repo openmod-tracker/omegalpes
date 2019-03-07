@@ -280,7 +280,7 @@ class TestCalculationMethods(unittest.TestCase):
                          'calc_co2_emissions')
         self.assertEqual(pu_co2_int.calc_co2_emissions.exp_t,
                          '{0}_co2_emissions[t] == {1} * '
-                         '{0}_p[t]'.format(pu_co2_int.name, 10))
+                         '{0}_p[t] * time.DT'.format(pu_co2_int.name, 10))
         self.assertEqual(pu_co2_int.calc_co2_emissions.parent, pu_co2_int)
 
     def test_def_co2_emissions_calc_float(self):
