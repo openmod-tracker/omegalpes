@@ -30,7 +30,7 @@ from omegalpes.general.optimisation.elements import Constraint, \
 from omegalpes.general.optimisation.units import Unit
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.energy_nodes import EnergyNode
-from omegalpes.energy.units.energy_units import EnergyUnit
+from omegalpes.energy.units.energy_units import EnergyUnit, VariableEnergyUnit
 
 
 class TestAddUnitParent(unittest.TestCase):
@@ -496,18 +496,19 @@ class TestGetLists(unittest.TestCase):
         self.time = TimeUnit(periods=1, dt=1)
         self.model = OptimisationModel(name='model')
         self.unit0 = EnergyUnit(time=self.time, name='unit0')
+        self.unit1 = VariableEnergyUnit(time=self.time, name='unit1')
         self.node = EnergyNode(name='node', time=self.time)
 
     def test_add_and_get_constraints(self):
         """ Test if the constraint is added into the model is available with
         get_constraints_name_list()
         """
-        self.unit0.constraint = Constraint(exp="unit0_p==1", name='cst_test')
-        self.node.connect_units(self.unit0)
+        self.unit1.constraint = Constraint(exp="unit1_p==1", name='cst_test')
+        self.node.connect_units(self.unit1)
         self.model.add_nodes(self.node)
         self.model.solve()
         self.assertEqual(self.model.get_constraints_name_list(), [
-            'power_balance', 'on_off_max', 'on_off_min', 'calc_e_tot',
+            'power_balance', 'calc_e_tot', 'on_off_max', 'on_off_min',
             'cst_test'])
 
     def test_add_and_get_objectives(self):
@@ -523,8 +524,8 @@ class TestGetLists(unittest.TestCase):
     def test_add_and_get_quantities(self):
         """ Test if the quantity is added into the model is available with
         get_quantities_name_list() """
-        self.unit0.quantity = Quantity(name='quantity_test')
-        self.node.connect_units(self.unit0)
+        self.unit1.quantity = Quantity(name='quantity_test')
+        self.node.connect_units(self.unit1)
         self.model.add_nodes(self.node)
         self.model.solve()
         self.assertEqual(self.model.get_quantities_name_list(),

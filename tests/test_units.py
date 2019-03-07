@@ -4,7 +4,7 @@
 """"
 ..
 
-    Copyright 2018 G2ELab / MAGE
+    Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ from omegalpes.general.optimisation.units import Unit
 from omegalpes.general.optimisation.elements import Quantity, Constraint, \
     Objective
 from omegalpes.general.optimisation.model import OptimisationModel
-from omegalpes.energy.units.energy_units import EnergyUnit
+from omegalpes.energy.units.energy_units import VariableEnergyUnit
 from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.general.time import TimeUnit
 
@@ -152,7 +152,7 @@ class TestLists(unittest.TestCase):
     def setUp(self):
         self.time = TimeUnit(periods=1, dt=1)
         self.model = OptimisationModel(name='model')
-        self.unit0 = EnergyUnit(time=self.time, name='unit0')
+        self.unit0 = VariableEnergyUnit(time=self.time, name='unit0')
         self.node = EnergyNode(name='node', time=self.time)
 
     def test_add_and_get_constraints(self):
@@ -163,9 +163,9 @@ class TestLists(unittest.TestCase):
         self.node.connect_units(self.unit0)
         self.model.add_nodes(self.node)
         self.model.solve()
-        self.assertEqual(self.unit0.get_constraints_name_list(), ['on_off_max',
+        self.assertEqual(self.unit0.get_constraints_name_list(), ['calc_e_tot',
+                                                                  'on_off_max',
                                                                   'on_off_min',
-                                                                  'calc_e_tot',
                                                                   'cst_test'])
 
     def test_add_and_get_objectives(self):
