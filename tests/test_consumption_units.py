@@ -30,12 +30,14 @@ class TestInitConsumptionUnit(unittest.TestCase):
     """ Check the initialisation of the ConsumptionUnit class"""
 
     def test_none_definition(self):
-        """ Check if the objectives are none at the initialisation """
+        """ Check if the external constraints are none at the initialisation """
         cu0 = ConsumptionUnit(time=TimeUnit(periods=24, dt=1), name='CU0')
 
-        self.assertIsNone(cu0.max_consumption)
-        self.assertIsNone(cu0.min_consumption)
-        self.assertIsNone(cu0.min_consumption_cost)
+        self.assertIsNone(cu0.set_max_ramp_up)
+        self.assertIsNone(cu0.set_max_ramp_down)
+        self.assertIsNone(cu0.set_min_up_time)
+        self.assertIsNone(cu0.set_min_down_time)
+        self.assertIsNone(cu0.set_availability)
 
 
 class TestDefConsumptionCostCalc(unittest.TestCase):
@@ -44,22 +46,22 @@ class TestDefConsumptionCostCalc(unittest.TestCase):
     def test_none_consumption_cost_calc(self):
         """ check if the consumption_cost is none """
         cu0 = ConsumptionUnit(time=TimeUnit(periods=24, dt=1), name='CU0')
-        self.assertIsNone(cu0.consumption_cost)
+        self.assertIsNone(cu0.operating_cost)
 
     def test_int_consumption_cost_calc(self):
         """ check the cost calculation if consumption_cost is an int """
         cu_cost_int = ConsumptionUnit(time=TimeUnit(periods=24, dt=1),
                                       consumption_cost=3, name='CU0')
-        self.assertEqual(cu_cost_int.calc_consumption_cost.exp,
-                         'CU0_consumption_cost[t] == 3 * CU0_p[t] * time.DT '
+        self.assertEqual(cu_cost_int.calc_operating_cost.exp,
+                         'CU0_operating_cost[t] == 3 * CU0_p[t] * time.DT '
                          'for t in time.I')
 
     def test_float_consumption_cost_calc(self):
         """ check the cost calculation if consumption_cost is a float """
         cu_cost_float = ConsumptionUnit(time=TimeUnit(periods=24, dt=1),
                                         consumption_cost=3.5, name='CU0')
-        self.assertEqual(cu_cost_float.calc_consumption_cost.exp,
-                         'CU0_consumption_cost[t] == 3.5 * CU0_p[t] * time.DT '
+        self.assertEqual(cu_cost_float.calc_operating_cost.exp,
+                         'CU0_operating_cost[t] == 3.5 * CU0_p[t] * time.DT '
                          'for t in time.I')
 
     def test_list_consumption_cost_calc(self):
@@ -73,8 +75,8 @@ class TestDefConsumptionCostCalc(unittest.TestCase):
 
         cu_cost_float = ConsumptionUnit(time=TimeUnit(periods=2, dt=1),
                                         consumption_cost=[0, 1], name='CU0')
-        self.assertEqual(cu_cost_float.calc_consumption_cost.exp,
-                         'CU0_consumption_cost[t] == [0, 1][t] * CU0_p[t] * '
+        self.assertEqual(cu_cost_float.calc_operating_cost.exp,
+                         'CU0_operating_cost[t] == [0, 1][t] * CU0_p[t] * '
                          'time.DT for t in time.I')
 
     def test_dict_consumption_cost_calc(self):
@@ -93,12 +95,12 @@ class TestMinimizeConsumption(unittest.TestCase):
 
     def test_minimize_consumption_name(self):
         """ Check the name of the min_consumption objective """
-        self.assertIs(self.cu0.min_consumption.name,
+        self.assertIs(self.cu0.min_energy.name,
                       'min_consumption')
 
     def test_minimize_consumption_expression(self):
         """ Check the expression of the min_consumption objective """
-        self.assertEqual(self.cu0.min_consumption.exp,
+        self.assertEqual(self.cu0.min_energy.exp,
                          'lpSum(CU0_p[t] for t in time.I)')
 
 
@@ -111,13 +113,14 @@ class TestMaximizeConsumption(unittest.TestCase):
 
     def test_minimize_consumption_name(self):
         """ Check the name of the max_consumption objective """
-        self.assertIs(self.cu0.max_consumption.name,
+        self.assertIs(self.cu0.min_energy.name,
                       'max_consumption')
 
     def test_minimize_consumption_expression(self):
         """ Check the expression of the max_consumption objective """
-        self.assertEqual(self.cu0.max_consumption.exp,
-                         '-lpSum(CU0_p[t] for t in time.I)')
+        self.assertEqual(self.cu0.min_energy.exp,
+                         'lpSum(CU0_p[t] for t in time.I)')
+        self.assertEqual(self.cu0.min_energy.weight, -1)
 
 
 class TestMinimizeConsumptionCost(unittest.TestCase):
@@ -129,13 +132,13 @@ class TestMinimizeConsumptionCost(unittest.TestCase):
 
     def test_minimize_consumption_name(self):
         """ Check the name of the min_consumption_cost objective """
-        self.assertIs(self.cu0.min_consumption_cost.name,
+        self.assertIs(self.cu0.min_operating_cost.name,
                       'min_consumption_cost')
 
     def test_minimize_consumption_expression(self):
         """ Check the expression of the min_consumption_cost objective """
-        self.assertEqual(self.cu0.min_consumption_cost.exp,
-                         'lpSum(CU0_consumption_cost[t] for t in time.I)')
+        self.assertEqual(self.cu0.min_operating_cost.exp,
+                         'lpSum(CU0_operating_cost[t] for t in time.I)')
 
 
 class TestFixedConsumptionUnit(unittest.TestCase):
