@@ -33,7 +33,7 @@
 
 from pulp import LpBinary
 
-from .energy_units import EnergyUnit
+from .energy_units import VariableEnergyUnit
 from ...general.optimisation.elements import DynamicConstraint, \
     ExternalConstraint, ExtDynConstraint
 from ...general.optimisation.elements import Objective
@@ -42,7 +42,7 @@ from ...general.optimisation.elements import Quantity
 __docformat__ = "restructuredtext en"
 
 
-class StorageUnit(EnergyUnit):
+class StorageUnit(VariableEnergyUnit):
     """
     **Description**
 
@@ -120,10 +120,9 @@ class StorageUnit(EnergyUnit):
         :param operator: operator of the storage unit
         """
 
-        EnergyUnit.__init__(self, time, name, flow_direction='in', p=None,
-                            p_min=-pd_max, e_min=-1e+5,
-                            p_max=pc_max, energy_type=energy_type,
-                            operator=operator)
+        VariableEnergyUnit.__init__(self, time, name, flow_direction='in',
+                                    p_min=-pd_max, e_min=-1e+5, p_max=pc_max,
+                                    energy_type=energy_type, operator=operator)
 
         # --- Checking the state of charge boundaries of the storage system ---
         if isinstance(soc_min, (float, int)) and isinstance(soc_max, (float,
