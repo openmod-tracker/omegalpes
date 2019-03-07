@@ -121,8 +121,10 @@ Installation as a developer and local branch creation
 
 4. You can install the library on developing mode using the following command in command prompt
 once your are located it on the former folder.
+If you are calling OMEGAlpes library in another project, the following command enables you to 
+refer to the OMEGAlpes library you are developing 
 
-    python setup.py develop
+        python setup.py develop
 
 5. If it is not already done, install the library requirements.
     
@@ -130,6 +132,7 @@ once your are located it on the former folder.
     Command lover:
                
             pip install <library_name>
+            
     If required, the command to upgrade the library is : 
     
             pip install --upgrade <library_name>
@@ -169,8 +172,15 @@ once your are located it on the former folder.
     ---
     Pycharm lover:
     
-    To do so, click on your branch name on the bottom write of the Pycharm window
+    To do so, click on "VCS", "Git", "Fetch"
+    Then, click on your branch name on the bottom write of the Pycharm window
     select "Origin/master" and click on "Rebase current onto selected"
+    
+8. For contribution, have a look to CONTRIBUTING.md
+Once your code is ready for contribution, do a last rebase (see 7.) and then, 
+request for a merge with the master branch in OMEGAlpes gitlab
+https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git
+
 
 If you want to have access to other examples and study cases, 
 please have a look to the user's installation.
@@ -181,11 +191,11 @@ Library Installation Requirements
 ---------------------------------
 PuLP = 1.6.8
 
-Matplotlib >2.2.2, <3.1
+Matplotlib >2.2.2
 
-Numpy > 1.14.2, <1.16
+Numpy > 1.14.2
 
-Pandas > 0.22.0, <0.24
+Pandas > 0.22.0
 
 
 Main Authors: 

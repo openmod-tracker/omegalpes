@@ -20,8 +20,8 @@ Please, feel free to send feedback using the following mailing list.
 Code contribution
 =================
 
-In order to contribute to OMEGAlpes library, you must fork the project then use
-https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes
+Please, have a look to the README or the documentation if you need help for
+installing OMEGAlpes as a developer.
 Your code will be reviewed, tested and inserted into the master branch.
 
 Your code style must follow some rules, described in the following section.
@@ -30,6 +30,19 @@ Please, write unittest with your code to increase the chance and reducing the
 time of integrating your code in OMEGAlpes lib.
 
 Note that your contributions must be released under the project's license
+
+Steps Reminder:
+1. Coding & Unit tests time!
+2. Commit to keep a track of your work and do not forget to rebase the master branch 
+onto your branch
+3. Test the Unittests of OMEGAlpes and adjust your code if it does not work
+4. Do not forget to comment your code and your tests
+5. Update also the main docstring of your modules
+6. Check the PEP-8 for both your code and your tests
+(with pylint lib, on the command prompt, go to the folder of your module
+and write 'pylint file_name.py')
+7. Push on your branch
+8. If you think you're ready you can request a merge
 
 
 Code Style
@@ -44,11 +57,9 @@ checked.
 General
 -------
 
-* Your code must be compatible with Python 3.3+.
+* Your code must be compatible with Python 3.6+.
 * Remove unused imports.
 * Imports must be after module documentation and before anything else.
-* All modules must have a ``__version_info__`` tuple and a matching
-  ``__version__`` string.
 
 Formatting
 ----------
@@ -68,7 +79,6 @@ Formatting
 * Use Unix-style line endings (``\n``).
 * Use 3 double-quotes (``"""``) for documentation
 
-
 Naming
 ------
 
@@ -80,7 +90,6 @@ Naming
 
   * instance methods must be ``self``
   * class methods must be ``cls``
-
 
 Organization
 ------------
