@@ -34,9 +34,8 @@ It includes :
     limitations under the License.
 """
 
-
-from .consumption_units import ConsumptionUnit
-from .production_units import ProductionUnit
+from .consumption_units import ConsumptionUnit, VariableConsumptionUnit
+from .production_units import ProductionUnit, VariableProductionUnit
 from ...general.optimisation.elements import Quantity, DynamicConstraint
 from ...general.optimisation.units import Unit
 
@@ -161,19 +160,23 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
         :param operator : operator of the electrical to heat conversion unit
         """
 
-        self.heat_production_unit = ProductionUnit(time, name + '_heat_prod',
-                                                   p=p_out_heat,
-                                                   energy_type='Heat',
-                                                   p_min=pmin_out_heat,
-                                                   p_max=pmax_out_heat,
-                                                   operator=operator)
+        if p_out_heat is None:
+            self.heat_production_unit = VariableProductionUnit(
+                time, name + '_heat_prod', energy_type='Heat',
+                pmin=pmin_out_heat, pmax=pmax_out_heat, operator=operator)
+        else:
+            self.heat_production_unit = ProductionUnit(
+                time, name + '_heat_prod', energy_type='Heat',
+                p=p_out_heat, operator=operator)
 
-        self.elec_consumption_unit = ConsumptionUnit(time, name + '_elec_cons',
-                                                     p_min=pmin_in_elec,
-                                                     p_max=pmax_in_elec,
-                                                     p=p_in_elec,
-                                                     energy_type='Electrical',
-                                                     operator=operator)
+        if p_in_elec is None:
+            self.elec_consumption_unit = VariableConsumptionUnit(
+                time, name + '_elec_cons', pmin=pmin_in_elec,
+                pmax=pmax_in_elec, energy_type='Electrical', operator=operator)
+        else:
+            self.elec_consumption_unit = ConsumptionUnit(
+                time, name, p=p_in_elec, energy_type='Electrical',
+                operator=operator)
 
         ConversionUnit.__init__(self, time, name,
                                 prod_units=[self.heat_production_unit],
