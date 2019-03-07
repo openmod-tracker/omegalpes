@@ -35,7 +35,7 @@ It includes :
 """
 
 from pulp import LpBinary
-from .energy_units import EnergyUnit
+from .energy_units import *
 from ...general.optimisation.elements import Objective, Quantity, \
     Constraint, DynamicConstraint
 
@@ -58,92 +58,51 @@ class ConsumptionUnit(EnergyUnit):
          * operator : stakeholder how owns the consumption unit
     """
 
-    def __init__(self, time, name, p_min=1e-5, p_max=1e+5, p=None,
-                 energy_type=None, consumption_cost=None, operator=None):
-        EnergyUnit.__init__(self, time, name=name, flow_direction='in', p=p,
-                            p_min=p_min, e_min=0, p_max=p_max,
+    def __init__(self, time, name, p=None, p_min=1e-5, p_max=1e+5, e_min=0,
+                 e_max=1e6, co2_out=None, starting_cost=None,
+                 consumption_cost=None, min_time_on=None, min_time_off=None,
+                 max_ramp_up=None, max_ramp_down=None, availability_hours=None,
+                 energy_type=None, operator=None):
+
+        EnergyUnit.__init__(self, time, name, flow_direction='in', p=p,
+                            p_min=p_min, p_max=p_max, e_min=e_min, e_max=e_max,
+                            co2_out=co2_out, starting_cost=starting_cost,
+                            operating_cost=consumption_cost,
+                            min_time_on=min_time_on,
+                            min_time_off=min_time_off, max_ramp_up=max_ramp_up,
+                            max_ramp_down=max_ramp_down,
+                            availability_hours=availability_hours,
                             energy_type=energy_type, operator=operator)
-
-        # No objective when initialized
-        self.min_consumption = None
-        self.max_consumption = None
-        self.min_consumption_cost = None
-
-        self.consumption_cost = Quantity(name='consumption_cost',
-                                         description='Dynamic cost for the '
-                                                     'consumption of the '
-                                                     'ConsumptionUnit',
-                                         vlen=self.time.LEN, parent=self)
-        self.calc_consumption_cost = \
-            self._def_consumption_cost_calc(consumption_cost)
-
-    def _def_consumption_cost_calc(self, cons_cost):
-        """ Defines the consumption cost equation """
-        if cons_cost is None:
-            calc_consumption_cost = None
-            self.consumption_cost = None
-        else:
-            if isinstance(cons_cost, (int, float)):
-                calc_consumption_cost = DynamicConstraint(
-                    name='calc_consumption_cost',
-                    exp_t='{0}_consumption_cost[t] == {1} * '
-                          '{0}_p[t] * time.DT'.format(self.name,
-                                                      cons_cost),
-                    t_range='for t in time.I', parent=self)
-            elif isinstance(cons_cost, list):
-                if len(cons_cost) != self.time.LEN:
-                    raise IndexError(
-                        "Your consumption cost should be the size of the time "
-                        "period : {} but equals {}.".format(self.time.LEN,
-                                                            len(cons_cost)))
-                else:
-                    calc_consumption_cost = DynamicConstraint(
-                        name='calc_consumption_cost',
-                        exp_t='{0}_consumption_cost[t] == {1}[t] * '
-                              '{0}_p[t] * time.DT'.format(self.name,
-                                                          cons_cost),
-                        t_range='for t in time.I', parent=self)
-            else:
-                raise TypeError('Your consumption cost should be an int, '
-                                'a float or a list.')
-
-        return calc_consumption_cost
 
     # OBJECTIVES#
     def minimize_consumption(self, weight=1):
         """
         :param weight: Weight coefficient for the objective
         """
-        self.min_consumption = Objective(name='min_consumption',
-                                         exp='lpSum({0}_p[t] for t in time.I)'
-                                         .format(self.name), weight=weight,
-                                         parent=self)
+        self.minimize_energy(weight=weight)
+        self.min_energy.name = 'min_consumption'
 
     def maximize_consumption(self, weight=1):
         """
         :param weight: Weight coefficient for the objective
         """
-        self.max_consumption = Objective(name='max_consumption',
-                                         exp='-lpSum({0}_p[t] for t in time.I)'
-                                         .format(self.name), weight=weight,
-                                         parent=self)
+        self.minimize_energy(weight=-1 * weight)
+        self.min_energy.name = 'max_consumption'
 
     def minimize_consumption_cost(self, weight=1):
         """
 
         :param weight: Weight coefficient for the objective
         """
-        self.min_consumption_cost = Objective(
-            exp='lpSum({}_consumption_cost[t] for t in '
-                'time.I)'.format(self.name),
-            name='min_consumption_cost', weight=weight, parent=self)
+        self.minimize_operating_cost(weight)
+        self.min_operating_cost.name = 'min_consumption_cost'
 
 
-class FixedConsumptionUnit(ConsumptionUnit):
+class FixedConsumptionUnit(FixedEnergyUnit, ConsumptionUnit):
     """
     **Description**
 
-        Consumption with a fixed load profile.
+        Consumption unit with a fixed consumption profile.
 
     **Attributes**
 
@@ -154,139 +113,185 @@ class FixedConsumptionUnit(ConsumptionUnit):
 
     """
 
-    def __init__(self, time, name='FCU1', p=None, energy_type=None,
-                 consumption_cost=None, operator=None):
-        ConsumptionUnit.__init__(self, time=time, name=name, p=p,
-                                 p_min=min(p), p_max=max(p),
-                                 energy_type=energy_type,
-                                 consumption_cost=consumption_cost,
-                                 operator=operator)
-
-        if p is None:
-            raise ValueError("You have to define the load profile (p) for the "
-                             "FixedConsumptionUnit !")
+    def __init__(self, time, name: str = 'FPU1', p: list = None, co2_out=None,
+                 starting_cost=None, operating_cost=None, energy_type=None,
+                 operator=None):
+        ConsumptionUnit.__init__(self, time=time, name=name)
+        FixedEnergyUnit.__init__(self, time, name=name, p=p,
+                                 flow_direction='in',
+                                 starting_cost=starting_cost,
+                                 operating_cost=operating_cost, co2_out=co2_out,
+                                 energy_type=energy_type, operator=operator)
 
 
-class VariableConsumptionUnit(ConsumptionUnit):
+class VariableConsumptionUnit(VariableEnergyUnit, ConsumptionUnit):
     """
     **Description**
 
         Consumption unit with a variation of power between pmin et pmax.
 
-    **Attributes**
+    **Attributs**
 
-        * pmax : maximal instantaneous power demand (kW)
-        * pmin : minimal instantaneous power demand (kW)
+        * pmax : maximal instantaneous power consumption (kW)
+        * pmin : minimal instantaneous power consumption (kW)
+        * energy_type : type of energy ('Electrical', 'Heat', ...)
+        * operator : stakeholder how owns the consumption unit
+
+    """
+
+    def __init__(self, time, name='VPU1', pmin=1e-5, pmax=1e+5, e_min=0,
+                 e_max=1e6, co2_out=None, starting_cost=None,
+                 operating_cost=None, min_time_on=None, min_time_off=None,
+                 max_ramp_up=None, max_ramp_down=None, energy_type=None,
+                 operator=None):
+        ConsumptionUnit.__init__(self, time=time, name=name)
+        VariableEnergyUnit.__init__(self, time, name=name,
+                                    flow_direction='in', p_min=pmin,
+                                    p_max=pmax, e_min=e_min, e_max=e_max,
+                                    starting_cost=starting_cost,
+                                    operating_cost=operating_cost,
+                                    min_time_on=min_time_on,
+                                    min_time_off=min_time_off,
+                                    max_ramp_up=max_ramp_up,
+                                    max_ramp_down=max_ramp_down,
+                                    co2_out=co2_out, energy_type=energy_type,
+                                    operator=operator)
+
+
+class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
+    """
+    **Description**
+
+        Consumption unit based on a fixed consumption curve enabling to multiply
+        several times (nb_unit) the same consumption curve
+
+    **Attributs**
+
+        * fixed_cons : fixed consumption curve
+
+    """
+
+    def __init__(self, time, name, fixed_cons, pmin=1e-5, pmax=1e+5, e_min=0,
+                 e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
+                 starting_cost=None, operating_cost=None, max_ramp_up=None,
+                 max_ramp_down=None, energy_type=None, operator=None):
+        VariableConsumptionUnit.__init__(self, time=time, name=name)
+        SeveralEnergyUnit.__init__(self, time, name=name,
+                                   fixed_power=fixed_cons, pmin=pmin,
+                                   pmax=pmax, imaginary=False, e_min=e_min,
+                                   e_max=e_max, nb_unit_min=nb_unit_min,
+                                   nb_unit_max=nb_unit_max,
+                                   flow_direction='in',
+                                   starting_cost=starting_cost,
+                                   operating_cost=operating_cost,
+                                   max_ramp_up=max_ramp_up,
+                                   max_ramp_down=max_ramp_down,
+                                   co2_out=co2_out, energy_type=energy_type,
+                                   operator=operator)
+
+
+class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
+                                      SeveralEnergyUnit):
+    """
+    **Description**
+
+        Consumption unit based on a fixed consumption curve enabling to multiply
+        several times (nb_unit) the same consumption curve.
+        Be careful, the solution may be imaginary as nb_unit can be
+        continuous. The accurate number of the consumption unit should be
+        calculated later
+
+    **Attributs**
+        * fixed_cons : fixed consumption curve
+
+    """
+
+    def __init__(self, time, name, fixed_cons, pmin=1e-5, pmax=1e+5, e_min=0,
+                 e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
+                 starting_cost=None, operating_cost=None, max_ramp_up=None,
+                 max_ramp_down=None, energy_type=None, operator=None):
+        VariableConsumptionUnit.__init__(self, time=time, name=name)
+        SeveralEnergyUnit.__init__(self, time, name=name,
+                                   fixed_power=fixed_cons, pmin=pmin,
+                                   pmax=pmax, imaginary=True, e_min=e_min,
+                                   e_max=e_max, nb_unit_min=nb_unit_min,
+                                   nb_unit_max=nb_unit_max,
+                                   flow_direction='in',
+                                   starting_cost=starting_cost,
+                                   operating_cost=operating_cost,
+                                   max_ramp_up=max_ramp_up,
+                                   max_ramp_down=max_ramp_down,
+                                   co2_out=co2_out, energy_type=energy_type,
+                                   operator=operator)
+
+
+class SquareConsumptionUnit(SquareEnergyUnit, VariableConsumptionUnit):
+    """
+    **Description**
+
+        Consumption unit with a fixed value and fixed duration.
+            >> Only the time of beginning can be modified
+            >> Operation can be mandatory or not
+
+    **Attributs**
+
+        * p : instantaneous power consumption (kW)
+        * duration : duration of the power delivery (hours)
+        * mandatory : indicates if the power delivery is mandatory or not
         * energy_type : type of energy ('Electrical', 'Heat', ...)
         * consumption_cost : cost associated to the energy consumption
         * operator : stakeholder how owns the consumption unit
 
     """
 
-    def __init__(self, time, name='VCU1', pmin=1e-5, pmax=1e+5,
-                 energy_type=None, consumption_cost=None, operator=None):
-        ConsumptionUnit.__init__(self, time=time, name=name, p_min=pmin,
-                                 p_max=pmax, energy_type=energy_type,
-                                 consumption_cost=consumption_cost,
-                                 operator=operator)
+    def __init__(self, time, name, p_square, duration, n_square,
+                 t_between_sq, co2_out=None, starting_cost=None,
+                 operating_cost=None, energy_type=None, operator=None):
+        duration /= time.DT
+        if duration < 1:
+            raise ValueError('The duration of operation of the '
+                             'SquareConsumptionUnit should be longer than the '
+                             'time step.')
+        VariableConsumptionUnit.__init__(self, time=time, name=name)
+        SquareEnergyUnit.__init__(self, time, name=name, p_square=p_square,
+                                  n_square=n_square, t_square=duration,
+                                  t_between_sq=t_between_sq,
+                                  flow_direction='in',
+                                  starting_cost=starting_cost,
+                                  operating_cost=operating_cost,
+                                  co2_out=co2_out, energy_type=energy_type,
+                                  operator=operator)
 
 
-class ShiftableConsumptionUnit(VariableConsumptionUnit):
+class ShiftableConsumptionUnit(ShiftableEnergyUnit, VariableConsumptionUnit):
     """
     **Description**
 
-        Consumption unit with shiftable production profile.
+        Consumption unit with shiftable consumption profile.
 
     **Attributs**
 
-        * power_values : production profile to shift (kW)
-        * mandatory : indicates if the production is mandatory : True or
-          not: False
-        * starting_cost : cost of the starting of the production
+        * power_values : consumption profile to shift (kW)
+        * mandatory : indicates if the consumption is mandatory : True
+                      or not : False
+        * starting_cost : cost of the starting of the consumption
         * operating_cost : cost of the operation (€/kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
-        * owner : stakeholder how owns the production unit
+        * operator : stakeholder how owns the consumption unit
 
     """
 
     def __init__(self, time, name: str, power_values, mandatory=True,
+                 co2_out=None, starting_cost=None, operating_cost=None,
                  energy_type=None, operator=None):
 
-        VariableConsumptionUnit.__init__(self, time=time, name=name,
-                                         pmin=1e-5, pmax=max(power_values),
-                                         energy_type=energy_type,
-                                         operator=operator)
-        # Add a variable for start/switch off
-        self.start_up = Quantity(name='start_up',
-                                 description='The ProductionUnit is '
-                                             'starting :1 or not :0',
-                                 vtype=LpBinary, vlen=time.LEN, parent=self)
+        VariableConsumptionUnit.__init__(self, time=time, name=name)
+        ShiftableEnergyUnit.__init__(self, time, name=name,
+                                     flow_direction='in',
+                                     power_values=power_values,
+                                     mandatory=mandatory, co2_out=co2_out,
+                                     starting_cost=starting_cost,
+                                     operating_cost=operating_cost,
+                                     energy_type=energy_type, operator=operator)
 
-        self.switch_off = Quantity(name='switch_off',
-                                   description='The ProductionUnit is '
-                                               'switching off :1 or not :0',
-                                   vtype=LpBinary, vlen=time.LEN,
-                                   parent=self)
 
-        # When u[t] = 0 and u[t+1] = 1, start_up[t+1] = 1
-        self.def_start_up = DynamicConstraint(
-            exp_t='{0}_u[t+1] - {0}_u[t] <= '
-                  '{0}_start_up[t+1]'.format(self.name),
-            t_range='for t in time.I[:-1]', name='def_start_up')
-
-        # Else start_up[t+1] = 0
-        self.def_no_start_up = DynamicConstraint(
-            exp_t='{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t]'
-                  ' + 1)/2'.format(self.name),
-            t_range='for t in time.I[:-1]',
-            name='def_no_start_up')
-
-        # When u[t} = 1 and u[t+1] = 0, switch_off[t+1] = 0
-        self.def_switch_off = DynamicConstraint(
-            exp_t='{0}_switch_off[t+1] == {0}_start_up[t+1] '
-                  '+ {0}_u[t] - {0}_u[t+1]'.format(self.name),
-            t_range='for t in time.I[:-1]',
-            name='def_switch_off')
-
-        # Def initial start_up
-        self.def_init_start_up = Constraint(
-            exp='{0}_start_up[0] == {0}_u[0]'.format(self.name),
-            name='def_init_start_up', parent=self)
-
-        # Set initial switch_off to 0
-        self.def_init_switch_off = Constraint(
-            exp='{0}_switch_off[0] == 0'.format(self.name),
-            name='def_init_switch_off', parent=self)
-
-        e_max = sum(power_values) * time.DT
-
-        if mandatory:
-            self.duration = Constraint(exp='lpSum({0}_u[t] for t in time.I) '
-                                           '== {1}'.format(self.name,
-                                                           len(power_values)),
-                                       name='duration', parent=self)
-            e_min = e_max
-
-        else:
-            self.duration = Constraint(exp='lpSum({0}_u[t] for t in time.I) '
-                                           '<= {1}'.format(self.name,
-                                                           len(power_values)),
-                                       name='duration', parent=self)
-            e_min = 0
-
-        self.set_energy_limits_on_time_period(e_min=e_min, e_max=e_max)
-
-        self.power_values = Quantity(name='power_values', opt=False,
-                                     value=power_values,
-                                     parent=self)
-
-        for i, _ in enumerate(power_values):
-            cst_name = 'def_{}_power_value'.format(i)
-
-            exp_t = "{0}_p[t] >= {0}_power_values[{1}] * " \
-                    "{0}_start_up[t-{1}]".format(self.name, i)
-
-            cst = DynamicConstraint(name=cst_name, exp_t=exp_t,
-                                    t_range="for t in time.I[{}:-1]".format(i),
-                                    parent=self)
-            setattr(self, cst_name, cst)
