@@ -4,19 +4,21 @@
 """
 ** This module defines the consumption units**
 
-The consumption_units module defines various classes of consumption units,
-from generic to specific ones.
+ The consumption_units module defines various classes of consumption units,
+ from generic to specific ones.
 
-It includes :
- - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit,
-   its power flow direction is always 'in'.
-   3 objectives are also available : minimize consumption, maximize
-   consumption and minimize consumption costs.
- - FixedConsumptionUnit :  consumption with a fixed load profile. It
-   inherits from ConsumptionUnit.
- - VariableConsumptionUnit : consumption unit allowing for a variation of
-   power between pmin et pmax. It inherits from ConsumptionUnit.
+ It includes :
+    - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit,
+      its power flow direction is always 'in'.
+        3 Objectives are also available :
+            * minimize consumption, maximize consumption and minimize
+            consumption costs.
 
+    - FixedConsumptionUnit :  consumption with a fixed load profile. It
+      inherits from ConsumptionUnit.
+
+    - VariableConsumptionUnit : consumption unit allowing for a variation of
+      power between pmin et pmax. It inherits from ConsumptionUnit.
 ..
 
     Copyright 2018 G2Elab / MAGE
