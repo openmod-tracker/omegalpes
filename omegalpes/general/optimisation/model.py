@@ -395,11 +395,14 @@ def check_if_unit_could_have_parent(unit):
                                   'which was not declared as '
                                   'parent.'.format(unit.name, parent_name))
                 else:
-                    if (parent in unit.prod_units) or (parent in
-                                                       unit.cons_units):
+                    prod_names = [prod.name for prod in unit.prod_units]
+                    cons_name = [cons.name for cons in unit.cons_units]
+                    if (parent_name in prod_names) or (parent_name in
+                                                       cons_name):
                         pass
                     else:
-                        warnings.warn('The unit {} seems to have as parent {} '
+                        warnings.warn('The unit {} seems to have as '
+                                      'parent {} '
                                       'which was not declared as '
                                       'parent.'.format(unit.name, parent_name))
         except (TypeError, KeyError):
