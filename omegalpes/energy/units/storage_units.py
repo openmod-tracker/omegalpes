@@ -64,7 +64,7 @@ class StorageUnit(VariableEnergyUnit):
        relation power/energy
      * calc_p (DynamicConstraint) : power calculation at time t ; power
        flow equals charging power minus discharging power
-     * on_off_stock (DynamicConstraint) : making u[t] matching with
+     * on_off_stor (DynamicConstraint) : making u[t] matching with
        storage modes (on/off)
      * def_max_charging (DynamicConstraint) : defining the max charging
        power, avoiding charging and discharging at the same time
@@ -206,11 +206,11 @@ class StorageUnit(VariableEnergyUnit):
 
         # For storage, as the power can be both positive and negative,
         # an other constraint is needed to make u[t] match with on/off
-        self.on_off_stock = DynamicConstraint(
+        self.on_off_stor = DynamicConstraint(
             exp_t='{0}_pc[t] + {0}_pd[t] - {0}_u[t] * {eps}'
                   ' >= 0'.format(self.name, eps=0.001),
             t_range='for t in time.I',
-            name='on_off_stock', parent=self)
+            name='on_off_stor', parent=self)
 
         # Limits to avoid charging and discharging at the same time
         self.def_max_charging = DynamicConstraint(
