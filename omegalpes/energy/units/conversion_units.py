@@ -286,24 +286,32 @@ class HeatPump(ConversionUnit):
         :param operator: operator of the heat pump
         """
 
-        self.heat_production_unit = ProductionUnit(time, name + '_heat_prod',
-                                                   p=p_out_heat,
-                                                   energy_type='Heat',
-                                                   p_min=pmin_out_heat,
-                                                   p_max=pmax_out_heat,
-                                                   operator=operator)
-        self.heat_consumption_unit = ConsumptionUnit(time, name + '_heat_cons',
-                                                     p_min=pmin_in_heat,
-                                                     p_max=pmax_in_heat,
-                                                     p=p_in_heat,
-                                                     energy_type='Heat',
-                                                     operator=operator)
-        self.elec_consumption_unit = ConsumptionUnit(time, name + '_elec_cons',
-                                                     p_min=pmin_in_elec,
-                                                     p_max=pmax_in_elec,
-                                                     p=p_in_elec,
-                                                     energy_type='Electrical',
-                                                     operator=operator)
+        if p_out_heat is None:
+            self.heat_production_unit = VariableProductionUnit(
+                time, name + '_heat_prod', energy_type='Heat',
+                pmin=pmin_out_heat, pmax=pmax_out_heat, operator=operator)
+        else:
+            self.heat_production_unit = ProductionUnit(
+                time, name + '_heat_prod', energy_type='Heat',
+                p=p_out_heat, operator=operator)
+
+        if p_in_heat is None:
+            self.heat_consumption_unit = VariableConsumptionUnit(
+                time, name + '_heat_cons', energy_type='Heat',
+                pmin=pmin_in_heat, pmax=pmax_in_heat, operator=operator)
+        else:
+            self.heat_consumption_unit = ConsumptionUnit(
+                time, name + '_heat_cons', energy_type='Heat',
+                p=p_in_heat, operator=operator)
+
+        if p_in_elec is None:
+            self.elec_consumption_unit = VariableConsumptionUnit(
+                time, name + '_elec_cons', pmin=pmin_in_elec,
+                pmax=pmax_in_elec, energy_type='Electrical', operator=operator)
+        else:
+            self.elec_consumption_unit = ConsumptionUnit(
+                time, name, p=p_in_elec, energy_type='Electrical',
+                operator=operator)
 
         self.COP = Quantity(name='COP', opt=False, value=cop, parent=self)
 
