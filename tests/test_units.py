@@ -151,7 +151,7 @@ class TestLists(unittest.TestCase):
 
     def setUp(self):
         self.time = TimeUnit(periods=1, dt=1)
-        self.model = OptimisationModel(name='model')
+        self.model = OptimisationModel(name='model', time=self.time)
         self.unit0 = VariableEnergyUnit(time=self.time, name='unit0')
         self.node = EnergyNode(name='node', time=self.time)
 

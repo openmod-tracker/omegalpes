@@ -61,8 +61,8 @@ def main(work_path, load_profile, production_pmax, storage_pcharge_max,
     """
 
     # Create an empty model
-    model = OptimisationModel(name='example')  # Optimisation model
     time = TimeUnit(periods=24, dt=1)  # Study on a day (24h), delta_t = 1h
+    model = OptimisationModel(time=time, name='example')  # Optimisation model
 
     # Create the load - The load profile is known
     load = FixedConsumptionUnit(time, 'load', p=load_profile)

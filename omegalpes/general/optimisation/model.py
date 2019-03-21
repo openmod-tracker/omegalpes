@@ -30,6 +30,7 @@ from pulp.solvers import LpSolver, COIN_CMD
 from ..optimisation.units import Unit
 from ..time import TimeUnit
 from ...energy.energy_nodes import EnergyNode
+from ...actor.actor import Actor
 from ...energy.units.conversion_units import ConversionUnit
 from ..optimisation.elements import Constraint, DynamicConstraint
 from ..optimisation.elements import Objective
@@ -47,14 +48,14 @@ class OptimisationModel(LpProblem):
 
     """
 
-    def __init__(self, name='optimisation_model'):
+    def __init__(self, time, name='optimisation_model'):
         """
         :param name: Name of your optimisation model (str)
         """
         LpProblem.__init__(self, name)
         self.verbose = 1
         self.noOverlap = False
-
+        self.time = time
         self.units_list = []
         self.quantities_list = []
         self.constraints_list = []
@@ -63,21 +64,37 @@ class OptimisationModel(LpProblem):
     def add_nodes(self, *nodes):
         """
         Add nodes and all connected units to the model
+        Check that the time is the same for the model and all the units
 
         :param nodes: EnergyNode
         """
         for node in nodes:
             if not isinstance(node, EnergyNode):
                 raise TypeError('You have to add nodes from type "EnergyNode".')
-            self.units_list.append(node)
-            node.set_power_balance()
+            if node not in self.units_list:
+                self.units_list.append(node)
+                node.set_power_balance()
 
             for unit in node.get_connected_energy_units:
                 if unit not in self.units_list:
                     self.units_list.append(unit)
-            self._get_all_units()
 
             for unit in self.units_list:
+                if hasattr(unit, 'time'):
+                    if len(self.time.DATES) == len(unit.time.DATES):
+                        for i in range(len(self.time.DATES)):
+                            if not self.time.DATES[i] == unit.time.DATES[i]:
+                                raise ValueError(
+                                    'The unit {} does not operate on the '
+                                    'same time of the model'.format(
+                                        unit.name))
+                    else:
+                        raise ValueError('The unit {} does not operate on the '
+                                         'same time of the model'.format(
+                            unit.name))
+
+                self._add_unit_parent(unit)
+                self._add_unit_attributes(unit)
                 unit.add_unit_attributes_in_lists()
 
         self._add_quantities()

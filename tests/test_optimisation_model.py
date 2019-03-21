@@ -36,7 +36,8 @@ from omegalpes.energy.units.energy_units import EnergyUnit, VariableEnergyUnit
 class TestAddUnitParent(unittest.TestCase):
 
     def setUp(self):
-        self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(time=self.time)
         self.unit_1 = Unit('U1')
         self.unit_2 = Unit('U2')
 
@@ -72,7 +73,8 @@ class TestAddUnitParent(unittest.TestCase):
 class TestAddQuantity(unittest.TestCase):
 
     def setUp(self):
-        self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(time=self.time)
         self.parent = Unit(name='unit_parent')
         self.q_name = 'ex_name'
         self.q_type = random.choice([LpContinuous, LpInteger, LpBinary])
@@ -234,7 +236,8 @@ class TestAddQuantity(unittest.TestCase):
 class TestAddQuantities(unittest.TestCase):
 
     def setUp(self):
-        self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(self.time)
 
     def test_no_parent_for_quantity(self):
         """ Check that ValueError is raised when there is a try to add a
@@ -250,7 +253,8 @@ class TestAddQuantities(unittest.TestCase):
 class TestAddUnitAttributes(unittest.TestCase):
 
     def setUp(self):
-        self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(self.time)
         self.unit = Unit()
 
     def test_add_all_children(self):
@@ -346,7 +350,8 @@ class TestAddUnitAttributes(unittest.TestCase):
 
 class TestGetAllUnits(unittest.TestCase):
     def setUp(self):
-        self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(self.time)
 
         self.unit_1 = Unit('U1')
         self.unit_2 = Unit('U2')
@@ -377,7 +382,9 @@ class TestGetAllUnits(unittest.TestCase):
         # Initialize the units list with the higher unit in possession : unit4
         self.model.units_list = [self.unit_4]
 
-        self.model._get_all_units()
+        for unit in self.model.units_list:
+            self.model._add_unit_parent(unit)
+            self.model._add_unit_attributes(unit)
 
         for unit in self.all_units:
             self.assertIn(unit, self.model.units_list)
@@ -400,7 +407,10 @@ class TestGetAllUnits(unittest.TestCase):
 
         # Initialize the units list with any unit
         self.model.units_list = [random.choice(self.all_units)]
-        self.model._get_all_units()
+
+        for unit in self.model.units_list:
+            self.model._add_unit_parent(unit)
+            self.model._add_unit_attributes(unit)
 
         for unit in self.all_units:
             self.assertIn(unit, self.model.units_list)
@@ -431,9 +441,9 @@ class TestCheckIfUnitCouldHaveParent(unittest.TestCase):
 
 class TestAddConstraints(unittest.TestCase):
     def setUp(self):
-        self.model = OptimisationModel()
         self.periods = random.randint(1, 6000)
         self.time = TimeUnit(periods=self.periods)
+        self.model = OptimisationModel(self.time)
 
         self.unit = Unit(name='unit')
 
@@ -466,9 +476,9 @@ class TestAddConstraints(unittest.TestCase):
 
 class TestAddObjectives(unittest.TestCase):
     def setUp(self):
-        self.model = OptimisationModel()
         periods = random.randint(1, 6000)
         self.time = TimeUnit(periods=periods)
+        self.model = OptimisationModel(self.time)
 
         self.unit = Unit(name='unit')
 
@@ -494,7 +504,7 @@ class TestGetLists(unittest.TestCase):
 
     def setUp(self):
         self.time = TimeUnit(periods=1, dt=1)
-        self.model = OptimisationModel(name='model')
+        self.model = OptimisationModel(name='model', time=self.time)
         self.unit0 = EnergyUnit(time=self.time, name='unit0')
         self.unit1 = VariableEnergyUnit(time=self.time, name='unit1')
         self.node = EnergyNode(name='node', time=self.time)

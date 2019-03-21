@@ -55,13 +55,13 @@ def main(work_path, op_cost_a, op_cost_b, consumption_file):
     :type consumption_file: string
 
     """
+    # Creating the unit dedicated to time management
+    time = TimeUnit(periods=24, dt=1)
 
     # Creating an empty model
-    model = OptimisationModel(name='elec_prod_simple_example')
+    model = OptimisationModel(time=time, name='elec_prod_simple_example')
 
-    # Creating the unit dedicated to time management, and importing
-    # time-dependent data
-    time = TimeUnit(periods=24, dt=1)
+    # Importing time-dependent data
     building_cons_file = open(consumption_file, "r")
 
     # Creating the dwelling consumption - the load profile is known
