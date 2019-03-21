@@ -540,3 +540,93 @@ class TestGetLists(unittest.TestCase):
         self.model.solve()
         self.assertEqual(self.model.get_quantities_name_list(),
                          ['p', 'e_tot', 'u', 'quantity_test'])
+
+
+class TestAddNode(unittest.TestCase):
+
+    def setUp(self):
+        self.model_time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(time=self.model_time)
+        self.other_time = TimeUnit(periods=4, dt=1)
+
+    def test_adding_unit_instead_of_node(self):
+        """
+        Check that it raises an error if an energyunit is added instead of a
+        node
+
+        """
+        self.unit = EnergyUnit(time=self.model_time, name='U')
+        self.node = EnergyNode(time=self.model_time, name='N')
+        self.node.connect_units(self.unit)
+
+        with self.assertRaises(TypeError):
+            self.model.add_nodes(self.unit)
+
+    def test_node_with_different_model_time(self):
+        """
+        Check that it raises an error if the time of a node is different of
+        the model time
+
+        """
+        self.node = EnergyNode(time=self.other_time, name='N')
+
+        with self.assertRaises(ValueError):
+            self.model.add_nodes(self.node)
+
+    def test_unit_with_different_model_time(self):
+        """
+        Check that it raises an error if the time of a unit is different of
+        the model time
+
+        """
+        self.unit = EnergyUnit(time=self.other_time, name='U')
+        self.node = EnergyNode(time=self.model_time, name='N')
+        self.node.connect_units(self.unit)
+
+        with self.assertRaises(ValueError):
+            self.model.add_nodes(self.node)
+
+
+class TestAddNodeAndActors(unittest.TestCase):
+
+    def setUp(self):
+        self.model_time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(time=self.model_time)
+        self.other_time = TimeUnit(periods=4, dt=1)
+
+    def test_adding_unit_instead_of_node(self):
+        """
+        Check that it raises an error if an energyunit is added instead of a
+        node
+
+        """
+        self.unit = EnergyUnit(time=self.model_time, name='U')
+        self.node = EnergyNode(time=self.model_time, name='N')
+        self.node.connect_units(self.unit)
+
+        with self.assertRaises(TypeError):
+            self.model.add_nodes(self.unit)
+
+    def test_node_with_different_model_time(self):
+        """
+        Check that it raises an error if the time of a node is different of
+        the model time
+
+        """
+        self.node = EnergyNode(time=self.other_time, name='N')
+
+        with self.assertRaises(ValueError):
+            self.model.add_nodes(self.node)
+
+    def test_unit_with_different_model_time(self):
+        """
+        Check that it raises an error if the time of a unit is different of
+        the model time
+
+        """
+        self.unit = EnergyUnit(time=self.other_time, name='U')
+        self.node = EnergyNode(time=self.model_time, name='N')
+        self.node.connect_units(self.unit)
+
+        with self.assertRaises(ValueError):
+            self.model.add_nodes(self.node)

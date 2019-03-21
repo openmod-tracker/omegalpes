@@ -101,14 +101,53 @@ class OptimisationModel(LpProblem):
         self._add_objectives(nodes[0].time)
         self._add_constraints(nodes[0].time)
 
-    def _get_all_units(self) -> None:
+    def add_nodes_and_actors(self, *nodes_or_actors):
         """
-        Gets all units linked to the units directly
-        connected to the units in self.units_list
+        Add nodes, actors and all connected units to the model
+        Check that the time is the same for the model and all the units
+
+        :param nodes_or_actors: EnergyNode or Actor type
         """
-        for unit in self.units_list:
-            self._add_unit_parent(unit)
-            self._add_unit_attributes(unit)
+
+        for node_or_actor in nodes_or_actors:
+            if isinstance(node_or_actor, Actor):
+                if node_or_actor not in self.units_list:
+                    self.units_list.append(node_or_actor)
+
+            elif isinstance(node_or_actor, EnergyNode):
+                if node_or_actor not in self.units_list:
+                    self.units_list.append(node_or_actor)
+                    node_or_actor.set_power_balance()
+
+                for unit in node_or_actor.get_connected_energy_units:
+                    if unit not in self.units_list:
+                        self.units_list.append(unit)
+
+            else:
+                raise TypeError('You have to add actors or nodes from type '
+                                '"Actor" or "EnergyNode".')
+
+            for unit in self.units_list:
+                if hasattr(unit, 'time'):
+                    if len(self.time.DATES) == len(unit.time.DATES):
+                        for i in range(len(self.time.DATES)):
+                            if not self.time.DATES[i] == unit.time.DATES[i]:
+                                raise ValueError(
+                                    'The unit {} does not operate on the '
+                                    'same time of the model'.format(
+                                        unit.name))
+                    else:
+                        raise ValueError('The unit {} does not operate on the '
+                                         'same time of the model'.format(
+                            unit.name))
+
+                self._add_unit_parent(unit)
+                self._add_unit_attributes(unit)
+                unit.add_unit_attributes_in_lists()
+
+        self._add_quantities()
+        self._add_objectives(self.time)
+        self._add_constraints(self.time)
 
     def _add_unit_parent(self, unit: Unit) -> None:
         """
