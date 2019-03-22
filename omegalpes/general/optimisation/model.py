@@ -399,37 +399,40 @@ class OptimisationModel(LpProblem):
                       'source of infeasibility, please refer to the method '
                       '"compute_gurobi_IIS()" in general\optimation\model.')
 
-    def get_constraints_list(self):
+    def get_model_constraints_list(self):
         """ Get constraints of the model """
         return self.constraints_list
 
-    def get_constraints_name_list(self):
+    def get_model_constraints_name_list(self):
         """ Get the names of the constraints of the model """
         constraints_name_list = []
         for constraint in self.constraints_list:
-            constraints_name_list.append(constraint.name)
+            new_objective_name = constraint.parent.name + '_' + constraint.name
+            constraints_name_list.append(new_objective_name)
         return constraints_name_list
 
-    def get_quantities_list(self):
+    def get_model_quantities_list(self):
         """ Get quantities of the model """
         return self.quantities_list
 
-    def get_quantities_name_list(self):
+    def get_model_quantities_name_list(self):
         """ Get the names of the quantities of the model """
         quantities_name_list = []
         for quantity in self.quantities_list:
-            quantities_name_list.append(quantity.name)
+            new_objective_name = quantity.parent.name + '_' + quantity.name
+            quantities_name_list.append(new_objective_name)
         return quantities_name_list
 
-    def get_objectives_list(self):
+    def get_model_objectives_list(self):
         """ Get objectives of the model """
         return self.objectives_list
 
-    def get_objectives_name_list(self):
+    def get_model_objectives_name_list(self):
         """ Get the names of the objectives of the model """
         objectives_name_list = []
         for objective in self.objectives_list:
-            objectives_name_list.append(objective.name)
+            new_objective_name = objective.parent.name + '_' + objective.name
+            objectives_name_list.append(new_objective_name)
         return objectives_name_list
 
 
