@@ -4,6 +4,11 @@
 """
 ** This modules define the basic Actor object **
 
+ Few methods are available:
+    - add_external_constraint
+    - add_external_dynamic_constraint
+    - add_objective
+
 ..
 
     Copyright 2018 G2Elab / MAGE
@@ -68,27 +73,27 @@ class Actor(Unit):
                                                  name=cst_name,
                                                  t_range=t_range))
 
-    def remove_external_constraints(self, external_cst):
-        """
-        Enable to add an external constraint linked with an actor
-
-        :param external_cst: external constraint
-        """
-        if isinstance(external_cst, list):
-            for constraint in external_cst:
-                if isinstance(constraint, ExternalConstraint or \
-                                          ExtDynConstraint):
-                    constraint.deactivate_constraint()
-                else:
-                    raise TypeError('The constraint {} should be an external '
-                                    'constraint'.format(constraint.name))
-        elif isinstance(external_cst, ExternalConstraint or \
-                                      ExtDynConstraint):
-            external_cst.deactivate_constraint()
-        else:
-            raise TypeError('The methods remove_external_constraint '
-                            'requires a constraint or a list of '
-                            'constraint')
+    # def remove_external_constraints_post_solving(self, external_cst):
+    #     """
+    #     Enable to add an external constraint linked with an actor
+    #
+    #     :param external_cst: external constraint
+    #     """
+    #     if isinstance(external_cst, list):
+    #         for constraint in external_cst:
+    #             if isinstance(constraint, ExternalConstraint or \
+    #                                       ExtDynConstraint):
+    #                 constraint.deactivate_constraint()
+    #             else:
+    #                 raise TypeError('The constraint {} should be an external '
+    #                                 'constraint'.format(constraint.name))
+    #     elif isinstance(external_cst, ExternalConstraint or \
+    #                                   ExtDynConstraint):
+    #         external_cst.deactivate_constraint()
+    #     else:
+    #         raise TypeError('The methods remove_external_constraint '
+    #                         'requires a constraint or a list of '
+    #                         'constraint')
 
     def add_objective(self, obj_name, exp):
         """
