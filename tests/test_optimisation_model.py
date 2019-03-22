@@ -475,6 +475,8 @@ class TestAddConstraints(unittest.TestCase):
 
 
 class TestAddObjectives(unittest.TestCase):
+    """ Test add_objectives method"""
+
     def setUp(self):
         periods = random.randint(1, 6000)
         self.time = TimeUnit(periods=periods)
@@ -517,9 +519,9 @@ class TestGetLists(unittest.TestCase):
         self.node.connect_units(self.unit1)
         self.model.add_nodes(self.node)
         self.model.solve()
-        self.assertEqual(self.model.get_constraints_name_list(), [
-            'power_balance', 'calc_e_tot', 'on_off_max', 'on_off_min',
-            'cst_test'])
+        self.assertEqual(self.model.get_model_constraints_name_list(), [
+            'node_power_balance', 'unit1_calc_e_tot', 'unit1_on_off_max',
+            'unit1_on_off_min', 'unit1_cst_test'])
 
     def test_add_and_get_objectives(self):
         """ Test if the objective is added into the model is available with
@@ -529,7 +531,8 @@ class TestGetLists(unittest.TestCase):
         self.node.connect_units(self.unit0)
         self.model.add_nodes(self.node)
         self.model.solve()
-        self.assertEqual(self.model.get_objectives_name_list(), ['obj_test'])
+        self.assertEqual(self.model.get_model_objectives_name_list(),
+                         ['unit0_obj_test'])
 
     def test_add_and_get_quantities(self):
         """ Test if the quantity is added into the model is available with
@@ -538,11 +541,13 @@ class TestGetLists(unittest.TestCase):
         self.node.connect_units(self.unit1)
         self.model.add_nodes(self.node)
         self.model.solve()
-        self.assertEqual(self.model.get_quantities_name_list(),
-                         ['p', 'e_tot', 'u', 'quantity_test'])
+        self.assertEqual(self.model.get_model_quantities_name_list(),
+                         ['unit1_p', 'unit1_e_tot', 'unit1_u',
+                          'unit1_quantity_test'])
 
 
 class TestAddNode(unittest.TestCase):
+    """ Test add_nodes method"""
 
     def setUp(self):
         self.model_time = TimeUnit(periods=2, dt=1)
@@ -588,6 +593,7 @@ class TestAddNode(unittest.TestCase):
 
 
 class TestAddNodeAndActors(unittest.TestCase):
+    """ Test add_nodes_and_actors method"""
 
     def setUp(self):
         self.model_time = TimeUnit(periods=2, dt=1)
