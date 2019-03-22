@@ -3,6 +3,8 @@
 
 """
 ** This module defines the operator_actor and its scope of responsibility **
+ One constraint is available :
+    - co2_emission_maximum
 
 ..
 
@@ -23,6 +25,7 @@
 from ..actor import Actor
 from ...general.optimisation.elements import ExternalConstraint, \
     ExtDynConstraint
+from ...energy.units.production_units import ProductionUnit
 
 
 class RegulatorActor(Actor):
@@ -43,7 +46,7 @@ class RegulatorActor(Actor):
 
         self.description = 'Regulator Actor Unit'
 
-    def co2_emission_maximum(self, max_co2, time, cst_unit_list):
+    def co2_emission_maximum(self, max_co2, time, cst_production_list):
         """
         To create the actor constraint of a maximum of CO2 emission.
 
@@ -54,19 +57,26 @@ class RegulatorActor(Actor):
             will be applied.
 
         """
+        for production_unit in cst_production_list:
+            if isinstance(production_unit, ProductionUnit):
+                pass
+            else:
+                raise TypeError('Should be ProductionUnit type for '
+                                'co2_emission_maximum constraint')
 
         production_name_string = ''
-        for production_unit in cst_unit_list:
+        for production_unit in cst_production_list:
             production_name_string += '_{}'.format(
                 production_unit.name)
 
         production_p_string = ''
-        for production_unit in cst_unit_list[:-1]:
-            production_p_string += '{}_p[t] + '.format(production_unit.name)
-        production_p_string += '{}_p[t] '.format(
-            cst_unit_list[-1].name)
+        for production_unit in cst_production_list[:-1]:
+            production_p_string += '{}_co2_emissions[t] + '.format(
+                production_unit.name)
+        production_p_string += '{}_co2_emissions[t]'.format(
+            cst_production_list[-1].name)
 
-        cst_name = 'max_co2_emission_{}'.format(production_name_string)
+        cst_name = 'max_co2_emission{}'.format(production_name_string)
 
         if isinstance(max_co2, (int, float)):
             exp = '{0} <= {1}'.format(production_p_string, max_co2)
