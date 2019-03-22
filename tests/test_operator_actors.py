@@ -2,7 +2,7 @@
 #  -*- coding: utf-8 -*-
 
 """
-Unit tests for operator_actor module
+Unit tests for the module operator_actors.py, defining an operator actor.
 
 ..
 
@@ -21,20 +21,26 @@ Unit tests for operator_actor module
     limitations under the License.
 """
 
-
 import unittest
 from omegalpes.general.time import TimeUnit
 from omegalpes.actor.operator_actors.operator_actors import OperatorActor
 from omegalpes.energy.units.production_units import ProductionUnit
+from omegalpes.energy.units.consumption_units import ConsumptionUnit
+from omegalpes.energy.energy_nodes import EnergyNode
 
 
 class TestOperatorActor(unittest.TestCase):
     """ Test OperatorActor class """
 
     def setUp(self):
-        self.opa0 = OperatorActor(name='OPA0')
         self.pu0 = ProductionUnit(time=TimeUnit(periods=24, dt=1), name='PU0')
+        self.opa0 = OperatorActor(name='OPA0',
+                                  operated_unit_type_tuple=(ProductionUnit,
+                                                            EnergyNode))
         self.opa_op_list = OperatorActor(name='OPA0',
+                                         operated_unit_type_tuple=(
+                                             ProductionUnit,
+                                             EnergyNode),
                                          operated_unit_list=[self.pu0])
 
     def test_name_description(self):
@@ -58,10 +64,15 @@ class TestCheckOperatedUnitList(unittest.TestCase):
     """ Test the _check_operated_unit_list method"""
 
     def setUp(self):
-        self.opa0 = OperatorActor(name='OPA0')
         self.pu0 = ProductionUnit(time=TimeUnit(periods=24, dt=1), name='PU1')
         self.pu1 = ProductionUnit(time=TimeUnit(periods=24, dt=1), name='PU1')
+        self.opa0 = OperatorActor(name='OPA0',
+                                  operated_unit_type_tuple=(ProductionUnit,
+                                                            EnergyNode))
         self.opa_op_list = OperatorActor(name='OPA0',
+                                         operated_unit_type_tuple=(
+                                             ProductionUnit,
+                                             EnergyNode),
                                          operated_unit_list=[self.pu0])
 
     def test_obj_operated_unit_list_none(self):
@@ -95,3 +106,20 @@ class TestCheckOperatedUnitList(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.opa_op_list._check_operated_unit_list(
                 obj_operated_unit_list=self.pu0)
+
+
+class TestCheckOperatedUnitType(unittest.TestCase):
+    """ Test the _check_unit_type method"""
+
+    def setUp(self):
+        self.pu0 = ProductionUnit(time=TimeUnit(periods=24, dt=1), name='PU1')
+        self.pu1 = ProductionUnit(time=TimeUnit(periods=24, dt=1), name='PU1')
+
+    def test_error_if_wrong_unit_type(self):
+        """ Test _check_unit_type raise an error if the operator operates a
+        unit from another type """
+        with self.assertRaises(TypeError):
+            OperatorActor(name='OPA0',
+                          operated_unit_type_tuple=(ConsumptionUnit,
+                                                    EnergyNode),
+                          operated_unit_list=[self.pu0])
