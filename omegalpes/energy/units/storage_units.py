@@ -35,7 +35,7 @@ from pulp import LpBinary
 
 from .energy_units import VariableEnergyUnit
 from ...general.optimisation.elements import DynamicConstraint, \
-    ExternalConstraint, ExtDynConstraint
+    ExternalConstraint, ExtDynConstraint, Constraint
 from ...general.optimisation.elements import Objective
 from ...general.optimisation.elements import Quantity
 
@@ -77,13 +77,13 @@ class StorageUnit(VariableEnergyUnit):
      * set_e_0 (ExternalConstraint) : set the energy state for t=0
      * e_f (Quantity) : energy in the storage at the end of the time
        horizon, i.e. after the last time step
-     * e_f_min (ExternalConstraint) : e_f value is constrained above
+     * e_f_min (Constraint) : e_f value is constrained above
        soc_min*capacity
-     * e_f_max (ExternalConstraint) : e_f value is constrained below
+     * e_f_max (Constraint) : e_f value is constrained below
        soc_max*capacity
-     * set_e_f (ExternalConstraint) : when e_f is given, it is set in the
+     * set_e_f (Constraint) : when e_f is given, it is set in the
        same way the energy is, but after the last time step
-     * calc_e_f (ExternalConstraint) : when e_f is not given,
+     * calc_e_f (Constraint) : when e_f is not given,
        it is calculated in the same way the energy is, but after the last
        time step
      * ef_is_e0 (ExternalConstraint) : Imposing ef=e0 on the time period.
@@ -126,7 +126,7 @@ class StorageUnit(VariableEnergyUnit):
 
         # --- Checking the state of charge boundaries of the storage system ---
         if isinstance(soc_min, (float, int)) and isinstance(soc_max, (float,
-                                                            int)):
+                                                                      int)):
             if soc_min > soc_max:
                 raise ValueError('You cannot have soc_min > soc_max')
             elif soc_min > 1 or soc_min < 0 or soc_max > 1 or soc_max < 0:
@@ -234,7 +234,7 @@ class StorageUnit(VariableEnergyUnit):
                   '>= 0'.format(self.name, pd_min), t_range='for t in time.I',
             name='def_min_discharging', parent=self)
 
-        # --- External constraints for initial and final states of charge ---
+        # --- Constraints for initial and final states of charge ---
         # Setting the state of charge for t=0
         if e_0 is not None:
             self.set_e_0 = ExternalConstraint(name='set_e_0',
@@ -256,30 +256,30 @@ class StorageUnit(VariableEnergyUnit):
                                 parent=self)
 
             if isinstance(soc_min, (int, float)):
-                self.e_f_min = ExternalConstraint(
+                self.e_f_min = Constraint(
                     exp='{0}_e_f >= {1} * {0}_capacity'.format(self.name,
                                                                soc_min),
                     name='e_f_min', parent=self)
 
             elif isinstance(soc_min, list):
-                self.e_f_min = ExternalConstraint(
+                self.e_f_min = Constraint(
                     exp='{0}_e_f >= {1}[{2}] * {0}_capacity'.format(
                         self.name, soc_min, time.I[-1]),
                     name='set_soc_min', parent=self)
 
             if isinstance(soc_max, (int, float)):
-                self.e_f_max = ExternalConstraint(
+                self.e_f_max = Constraint(
                     exp='{0}_e_f <= {1} * {0}_capacity'.format(self.name,
                                                                soc_max),
                     name='e_f_max', parent=self)
 
             elif isinstance(soc_max, list):
-                self.e_f_max = ExternalConstraint(
+                self.e_f_max = Constraint(
                     exp='{0}_e_f <= {1}[{2}] * {0}_capacity'.format(
                         self.name, soc_max, time.I[-1]),
                     name='set_soc_max', parent=self)
 
-            self.set_e_f = ExternalConstraint \
+            self.set_e_f = Constraint \
                 (name='set_e_f',
                  exp='{0}_e_f-{0}_e[{1}] == {2}*({0}_pc[{1}]*{3}-'
                      '{0}_pd[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
@@ -292,31 +292,31 @@ class StorageUnit(VariableEnergyUnit):
                                             'the last time step', unit='kWh',
                                 vlen=1, lb=0, ub=capacity, parent=self)
             if isinstance(soc_min, (int, float)):
-                self.e_f_min = ExternalConstraint(
+                self.e_f_min = Constraint(
                     exp='{0}_e_f >= {1} * {0}_capacity'.format(self.name,
                                                                soc_min),
                     name='e_f_min', parent=self)
 
             elif isinstance(soc_min, list):
-                self.e_f_min = ExternalConstraint(
+                self.e_f_min = Constraint(
                     exp='{0}_e_f >= {1}[{2}] * {0}_capacity'.format(
                         self.name, soc_min, time.I[-1]),
                     name='set_soc_min', parent=self)
 
             if isinstance(soc_max, (int, float)):
-                self.e_f_max = ExternalConstraint(
+                self.e_f_max = Constraint(
                     exp='{0}_e_f <= {1} * {0}_capacity'.format(self.name,
                                                                soc_max),
                     name='e_f_max', parent=self)
 
             elif isinstance(soc_max, list):
-                self.e_f_max = ExternalConstraint(
+                self.e_f_max = Constraint(
                     exp='{0}_e_f <= {1}[{2}] * {0}_capacity'.format(
                         self.name, soc_max, time.I[-1]),
                     name='set_soc_max', parent=self)
 
             # e_f calculation
-            self.calc_e_f = ExternalConstraint \
+            self.calc_e_f = Constraint \
                 (name='calc_e_f',
                  exp='{0}_e_f-{0}_e[{1}] == {2}*({0}_pc[{1}]*{3}-'
                      '{0}_pd[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
