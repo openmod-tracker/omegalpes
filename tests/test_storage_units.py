@@ -27,7 +27,7 @@ from omegalpes.energy.units.storage_units import *
 from omegalpes.general.time import TimeUnit
 from pulp import LpBinary
 from omegalpes.general.optimisation.elements import DynamicConstraint, \
-    ExternalConstraint
+    ExternalConstraint, Constraint
 from omegalpes.general.optimisation.elements import Objective
 
 
@@ -329,7 +329,7 @@ class Teste0eF(unittest.TestCase):
 
     def test_ef(self):
         """Checking set_e_f is properly set"""
-        self.assertIsInstance(self.sue.set_e_f, ExternalConstraint)
+        self.assertIsInstance(self.sue.set_e_f, Constraint)
         self.assertEqual(self.sue.set_e_f.name, 'set_e_f')
         self.assertEqual(self.sue.set_e_f.exp, '{0}_e_f-{0}_e[{1}] == {3}*('
                                                '{0}_pc[{1}]*{4}-{0}_pd[{1}]*'
