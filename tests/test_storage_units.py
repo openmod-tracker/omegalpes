@@ -35,12 +35,13 @@ class TestStorageUnitInit(unittest.TestCase):
     """Checking the initialisation of the StorageUnit class"""
 
     def setUp(self):
-        self.su0 = StorageUnit(time=TimeUnit(periods=4, dt=1), capacity=10)
+        self.su0 = StorageUnit(time=TimeUnit(periods=4, dt=1), name='STU',
+                               capacity=10)
 
     def test_SOC_error(self):
         """Asserting an error is raised when SOCmin > SOCmax"""
         with self.assertRaises(ValueError):
-            suErr = StorageUnit(time=TimeUnit(periods=24, dt=1),
+            suErr = StorageUnit(time=TimeUnit(periods=24, dt=1), name='STU',
                                 soc_min=1e+3, soc_max=5e+2)
 
     def test_default_values_capacity(self):
@@ -138,6 +139,7 @@ class TestSelfDisch(unittest.TestCase):
         """Asserting an error is raised when the self_disch value is over 1"""
         with self.assertRaises(ValueError):
             suWrongSelf = StorageUnit(time=TimeUnit(periods=4, dt=1),
+                                      name='STU',
                                       capacity=10, self_disch=1e+2)
 
     def test_wrong_self_disch_t_value(self):
@@ -145,6 +147,7 @@ class TestSelfDisch(unittest.TestCase):
         1"""
         with self.assertRaises(ValueError):
             suWrongSelf = StorageUnit(time=TimeUnit(periods=4, dt=1),
+                                      name='STU',
                                       capacity=10, self_disch_t=1e+2)
 
 
