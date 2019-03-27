@@ -115,7 +115,7 @@ class FixedConsumptionUnit(FixedEnergyUnit, ConsumptionUnit):
 
     """
 
-    def __init__(self, time, name: str = 'FPU1', p: list = None, co2_out=None,
+    def __init__(self, time, name, p: list = None, co2_out=None,
                  starting_cost=None, operating_cost=None, energy_type=None,
                  operator=None):
         ConsumptionUnit.__init__(self, time=time, name=name)
@@ -141,7 +141,7 @@ class VariableConsumptionUnit(VariableEnergyUnit, ConsumptionUnit):
 
     """
 
-    def __init__(self, time, name='VPU1', pmin=1e-5, pmax=1e+5, e_min=0,
+    def __init__(self, time, name, pmin=1e-5, pmax=1e+5, e_min=0,
                  e_max=1e6, co2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, energy_type=None,
