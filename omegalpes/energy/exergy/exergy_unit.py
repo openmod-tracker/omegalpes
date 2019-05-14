@@ -43,37 +43,38 @@ __docformat__ = "restructuredtext en"
 class ExergyUnit(Unit):
 
     def __init__(self, time, name, p=None, energy_type=None, t0=20,
-                 t_unit=None, exergy_dest=None):
-
+                 t_heat=None, exergy_dest_f=None):
         Unit.__init__(self, name=name, description='Exergy unit')
 
         self.time = time
         self.name = name
         self.p = p
         self.energy_type = energy_type
+        self.t_heat = t_heat
+        self.exergy_dest_f = exergy_dest_f
         self.exergy = Quantity(name='exergy', description='Exergy content of'
                                'the energy flow interacting with this unit',
                                lb=0, parent=self)
 
-        """ Defines the exergy calculation equation """
-        if exergy_dest is None:
+        """ Calculates the exergy of the energy flow """
+        if exergy_dest_f is None:
             self.exergy = None
         else:
             if energy_type == 'Heat':
-                if t_unit is None:
+                if t_heat is None:
                     raise TypeError('You have to provide a temperature value'
                                     'to calculate exergy of a Heat flow.')
                 else:
-                    if isinstance(t_unit, (int, float)):
+                    if isinstance(t_heat, (int, float)):
                         self.calc_exergy = DynamicConstraint(
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_p[t] * '
                                       '(1 -({1}+273.15)/({2}+273.15)) * '
-                                      'time.DT'.format(self.name, t0, t_unit),
+                                      'time.DT'.format(self.name, t0, t_heat),
                                 t_range='for t in time.I',
                                 parent=self)
-                    elif isinstance(t_unit, list):
-                        if len(t_unit) != self.time.LEN:
+                    elif isinstance(t_heat, list):
+                        if len(t_heat) != self.time.LEN:
                             raise IndexError('The temperature vector should be'
                                              'the same size of the time vector.'
                                              )
@@ -82,7 +83,7 @@ class ExergyUnit(Unit):
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_p[t] * '
                                       '(1 -({1}+273.15)/({2}[t]+273.15)) * '
-                                      'time.DT'.format(self.name, t0, t_unit),
+                                      'time.DT'.format(self.name, t0, t_heat),
                                 t_range='for t in time.I',
                                 parent=self)
                     else:
@@ -112,6 +113,3 @@ class ExergyUnit(Unit):
                 raise TypeError('The type of energy is {0} but it should be '
                                 'either Heat or Electrical.'.format(
                                                              self.energy_type))
-
-
-
