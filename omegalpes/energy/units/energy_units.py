@@ -61,7 +61,8 @@ class EnergyUnit(OptObject):
                  p_max=1e+4, e_min=-1e6, e_max=1e6, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
-                 availability_hours=None, energy_type=None, operator=None):
+                 availability_hours=None, energy_type=None, operator=None,
+                 verbose=False):
 
         OptObject.__init__(self, name=name, description='Energy unit')
 
@@ -100,11 +101,13 @@ class EnergyUnit(OptObject):
                                          ' for t in time.I)'.format(self.name))
 
         if isinstance(self, VariableEnergyUnit):
- #           if max_e > e_max and not isinstance(self, ShiftableEnergyUnit):
-  #              warnings.warn("Your EnergyUnit {0} won't be able to operate "
-   #                           "every time steps at its maximal power "
-    #                          "{1}.".format(name, max_e / (time.DT * time.LEN)),
-     #                         UserWarning)
+            if max_e > e_max and not isinstance(self, ShiftableEnergyUnit):
+                if verbose:
+                    warnings.warn("Your EnergyUnit {0} won't be able to "
+                                  "operate every time steps at its maximal "
+                                  "power {1}.".format(name, max_e /
+                                                      (time.DT * time.LEN)),
+                                  UserWarning)
 
         # CONSTRAINTS
             self.u = Quantity(name='u',
@@ -451,11 +454,15 @@ class EnergyUnit(OptObject):
 
         :param weight: Weight coefficient for the objective
         """
-        self.min_operating_cost = Objective(name='min_operating_cost',
-                                            exp='lpSum({0}_operating_cost[t] '
-                                                'for t in time.I)'
-                                            .format(self.name), weight=weight,
-                                            parent=self)
+        if self.operating_cost is not None:
+            self.min_operating_cost = Objective(name='min_operating_cost',
+                                                exp='lpSum({0}_operating_cost[t] '
+                                                    'for t in time.I)'
+                                                .format(self.name),
+                                                weight=weight, parent=self)
+        else:
+            raise ValueError("You should add an operating cost before trying "
+                             "to minimize_operating_cost.")
 
     def minimize_costs(self, weight=1):
         """
