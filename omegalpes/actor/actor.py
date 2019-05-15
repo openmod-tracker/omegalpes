@@ -20,12 +20,12 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 """
-from ..general.optimisation.units import Unit
+from ..general.optimisation.core import OptObject
 from ..general.optimisation.elements import ExternalConstraint, \
     ExtDynConstraint, Objective
 
 
-class Actor(Unit):
+class Actor(OptObject):
     """
     **Description**
 
@@ -35,13 +35,13 @@ class Actor(Unit):
 
     **Attributes**
 
-     - description : description as an Actor Unit
+     - description : description as an Actor OptObject
     """
 
     def __init__(self, name):
-        Unit.__init__(self, name=name)
+        OptObject.__init__(self, name=name)
 
-        self.description = 'Actor Unit'
+        self.description = 'Actor OptObject'
 
     def add_external_constraint(self, cst_name, exp):
         """
