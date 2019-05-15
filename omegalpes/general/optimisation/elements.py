@@ -54,7 +54,7 @@ class Quantity:
             * False: this is a constant - a parameter
      - value (float, list, dict) : value (unused if opt=True)
      - ub, lb : upper and lower bounds
-     - parent (Unit) : the quantity belongs to this unit
+     - parent (OptObject) : the quantity belongs to this unit
 
     .. note::
         Make sure that all the modifications on Quantity are made before
@@ -75,7 +75,7 @@ class Quantity:
         :param vtype: (type) the variable type according to PuLP
         :param lb: (float or int) : lower bound of the value of the quantity
         :param ub: (float or int) : upper bound of the value of the quantity
-        :param parent: (Unit) parent unit
+        :param parent: (OptObject) parent unit
         """
 
         self.name = name
@@ -249,7 +249,7 @@ class Constraint:
         :param name: (str) name of the constraint
         :param description: (str) description of the constrain
         :param active: (bool) is the constraint active or not
-        :param parent: (Unit) parent unit
+        :param parent: (OptObject) parent unit
         """
         self.name = name
         self.description = description
@@ -350,7 +350,7 @@ class HourlyDynamicConstraint(DynamicConstraint):
      - final_h (int) : hour of end of the constraint [1-24]
      - description (str) : description of the constraint
      - active (bool) : defines if the constraint is active or not
-     - parent (Unit) : parent of the constraint
+     - parent (OptObject) : parent of the constraint
     """
 
     def __init__(self, exp_t, time, init_h: int = 0, final_h: int = 24,
