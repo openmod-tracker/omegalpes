@@ -19,10 +19,10 @@
 """
 
 
-from omegalpes.general.optimisation.units import Unit
+from omegalpes.general.optimisation.core import OptObject
 
 
-class TURPE5(Unit):
+class TURPE5(OptObject):
     def __init__(self, time, subscribed_power=[0, 0, 0, 0, 0],
                  voltage_level='HTB2', use='CU', peak='fixed'):
         """
@@ -42,7 +42,7 @@ class TURPE5(Unit):
             fixed :
             movable :
         """
-        Unit.__init__(self, name='TURPE5')
+        OptObject.__init__(self, name='TURPE5')
         non_sorted_power = subscribed_power
         subscribed_power.sort()
         if non_sorted_power != subscribed_power:
