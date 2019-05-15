@@ -27,7 +27,7 @@ import time as pytime
 from pulp import LpProblem, LpStatus, LpVariable, lpSum, LpVariableDict
 from pulp.solvers import LpSolver, COIN_CMD
 
-from ..optimisation.units import Unit
+from ..optimisation.core import OptObject
 from ..time import TimeUnit
 from ...energy.energy_nodes import EnergyNode
 from ...energy.units.conversion_units import ConversionUnit
@@ -93,27 +93,27 @@ class OptimisationModel(LpProblem):
             self._add_unit_parent(unit)
             self._add_unit_attributes(unit)
 
-    def _add_unit_parent(self, unit: Unit) -> None:
+    def _add_unit_parent(self, unit: OptObject) -> None:
         """
-        If the parent of the unit is a Unit, the method adds it to the
+        If the parent of the unit is a OptObject, the method adds it to the
         list of units : self.units_list
         Else : nothing happens
 
-        :param unit: Unit whose parent will be added to the list of units
-        if also a Unit
+        :param unit: OptObject whose parent will be added to the list of units
+        if also a OptObject
         """
 
         try:
             parent = getattr(unit, 'parent')
-            if isinstance(parent, Unit) and parent not in self.units_list:
+            if isinstance(parent, OptObject) and parent not in self.units_list:
                 self.units_list.append(parent)
         except AttributeError:
             check_if_unit_could_have_parent(unit)
 
-    def _add_unit_attributes(self, unit: Unit) -> None:
+    def _add_unit_attributes(self, unit: OptObject) -> None:
         """
         Adds :
-            - The Unit elements contained in the unit to the list of units
+            - The OptObject elements contained in the unit to the list of units
                 self.units_list
             - The Quantity elements contained in the unit to the list of
                 quantities self.quantities_list
@@ -122,13 +122,13 @@ class OptimisationModel(LpProblem):
             - The Objective elements contained in the unit to the list of
                 objectives self.objectives_list
 
-        :param unit: Unit whose attributes (Unit, Quantity, Constraint
+        :param unit: OptObject whose attributes (OptObject, Quantity, Constraint
         and Objective) will be added to the respective lists
         """
         try:
             for key in list(unit.__dict__.keys()):
                 child = getattr(unit, key)
-                if isinstance(child, Unit) and child not in self.units_list:
+                if isinstance(child, OptObject) and child not in self.units_list:
                     self.units_list.append(child)
                 elif isinstance(child, Quantity) and child not in \
                         self.quantities_list:
