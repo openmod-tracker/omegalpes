@@ -28,7 +28,7 @@ better demarcation of the energy system.
 """
 
 from pulp import LpBinary
-from ..general.optimisation.units import Unit
+from ..general.optimisation.core import OptObject
 from ..energy.io.poles import FlowPole, Epole
 from .units.energy_units import EnergyUnit
 from ..general.optimisation.elements import Quantity, DynamicConstraint
@@ -36,13 +36,13 @@ from ..general.optimisation.elements import Quantity, DynamicConstraint
 __docformat__ = "restructuredtext en"
 
 
-class EnergyNode(Unit):
+class EnergyNode(OptObject):
     """
     This class defines an energy node.
     """
 
     def __init__(self, time, name, energy_type=None, operator=None):
-        Unit.__init__(self, name=name, description='Energy Node')
+        OptObject.__init__(self, name=name, description='Energy Node')
 
         self.time = time
         self.energy_type = energy_type
@@ -182,8 +182,9 @@ class EnergyNode(Unit):
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,
                                                            export_min),
-                name='set_export_min')
-            setattr(self, 'set_export_min', set_export_min)
+                name='set_export_min_{0}_min'.format(node.name))
+            setattr(self, 'set_export_to_{0}_min'.format(node.name),
+                    set_export_min)
 
         if isinstance(export_max, (int, float)):
             set_export_max = DynamicConstraint(
@@ -199,8 +200,9 @@ class EnergyNode(Unit):
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,
                                                            export_max),
-                name='set_export_max')
-            setattr(self, 'set_export_max', set_export_max)
+                name='set_export_to_{0}_max'.format(node.name))
+            setattr(self, 'set_export_to_{0}_max'.format(node.name),
+                    set_export_max)
 
         self._exports.append(energy_export)
         node._imports.append(energy_export)
