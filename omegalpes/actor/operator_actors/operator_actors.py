@@ -45,7 +45,7 @@ class OperatorActor(Actor):
                  operated_unit_list=None, operated_node_list=None):
         Actor.__init__(self, name=name)
 
-        self.description = 'Operator Actor Unit'
+        self.description = 'Operator Actor OptObject'
         self.operated_unit_list = operated_unit_list or []
         self.operated_node_list = operated_node_list or []
 
