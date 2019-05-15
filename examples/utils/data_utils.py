@@ -17,7 +17,6 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 """
-import os
 import pandas as pd
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.units.production_units import VariableProductionUnit, FixedProductionUnit
