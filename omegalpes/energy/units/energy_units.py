@@ -42,12 +42,12 @@ from pulp import LpBinary, LpInteger, LpContinuous
 from ..io.poles import Epole
 from ...general.optimisation.elements import Quantity, Constraint, \
     DynamicConstraint, ExtDynConstraint, Objective
-from ...general.optimisation.units import Unit
+from ...general.optimisation.core import OptObject
 
 __docformat__ = "restructuredtext en"
 
 
-class EnergyUnit(Unit):
+class EnergyUnit(OptObject):
     """
         ** Description **
 
@@ -63,7 +63,7 @@ class EnergyUnit(Unit):
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
                  availability_hours=None, energy_type=None, operator=None):
 
-        Unit.__init__(self, name=name, description='Energy unit')
+        OptObject.__init__(self, name=name, description='Energy unit')
 
         self.parent = None
         self.time = time  # Time unit
@@ -100,10 +100,11 @@ class EnergyUnit(Unit):
                                          ' for t in time.I)'.format(self.name))
 
         if isinstance(self, VariableEnergyUnit):
-            if max_e > e_max:
-                warnings.warn("Your EnergyUnit {0} won't be able to operate "
-                              "every time steps at its maximal power "
-                              "{1}.".format(name, p_ub), UserWarning)
+ #           if max_e > e_max and not isinstance(self, ShiftableEnergyUnit):
+  #              warnings.warn("Your EnergyUnit {0} won't be able to operate "
+   #                           "every time steps at its maximal power "
+    #                          "{1}.".format(name, max_e / (time.DT * time.LEN)),
+     #                         UserWarning)
 
         # CONSTRAINTS
             self.u = Quantity(name='u',
@@ -589,9 +590,11 @@ class SquareEnergyUnit(VariableEnergyUnit):
         if n_square == 1:
             min_time_on = None
             min_time_off = None
+            av_h = t_square
         else:
             min_time_on = t_square
             min_time_off = t_between_sq
+            av_h = None
 
         VariableEnergyUnit.__init__(self, time, name,
                                     flow_direction=flow_direction,
@@ -601,7 +604,7 @@ class SquareEnergyUnit(VariableEnergyUnit):
                                     min_time_on=min_time_on,
                                     min_time_off=min_time_off, max_ramp_up=None,
                                     max_ramp_down=None, co2_out=co2_out,
-                                    availability_hours=None,
+                                    availability_hours=av_h,
                                     energy_type=energy_type, operator=operator)
 
 
@@ -704,6 +707,8 @@ class TriangleEnergyUnit(ShiftableEnergyUnit):
                         + ramp_2 * (t + 1 - t_triangle) * (t + 1 - t_peak)
                         + p_peak) / 2,
              lambda t: ramp_2 * (2 * t + 1 - 2 * t_triangle) / 2])
+
+        triangle_profile = [float(p) for p in triangle_profile]
 
         ShiftableEnergyUnit.__init__(self, time, name,
                                      flow_direction=flow_direction,
