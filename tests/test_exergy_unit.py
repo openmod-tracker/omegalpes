@@ -78,19 +78,26 @@ class TestExergyUnit(unittest.TestCase):
 
     def test_elect_no_power(self):
         """Asserting TypeError whenever the power consumption is not provided
-        or provided in a wrong format"""
+        """
         with self.assertRaises(TypeError):
             self.elect_no_power = ExergyUnit(time=TimeUnit(periods=24, dt=1),
                                              name='EU0', exergy_dest_f=1,
                                              energy_type='Electrical')
 
-    def test_elect_power_wrong_format(self):
-        """Asserting TypeError whenever the power consumption is not provided
-        or provided in a wrong format"""
+    def test_elect_power_string(self):
+        """Asserting TypeError whenever the power consumption is provided as a
+         string"""
         with self.assertRaises(TypeError):
-            self.elect_no_power = ExergyUnit(time=TimeUnit(periods=24, dt=1),
+            self.elect_p_string = ExergyUnit(time=TimeUnit(periods=24, dt=1),
                                              name='EU0', exergy_dest_f=1,
                                              energy_type='Electrical', p='No')
+
+    # def test_elect_power_negative(self):
+    #     """Asserting TypeError whenever the power consumption is negative"""
+    #     with self.assertRaises(TypeError):
+    #         self.elect_p_neg = ExergyUnit(time=TimeUnit(periods=1, dt=1),
+    #                                       name='EU0', exergy_dest_f=1,
+    #                                       energy_type='Electrical', p=-5)
 
     def test_elect_power_too_long(self):
         """Asserting IndexError whenever energy type is Electrical and power
@@ -109,6 +116,17 @@ class TestExergyUnit(unittest.TestCase):
                                                 name='EU0', exergy_dest_f=1,
                                                 energy_type='Electrical',
                                                 p=[1, 2, 3])
+
+    # def test_thermal_calculation(self):
+    #     """Asserting proper calculation of thermal exergy"""
+    #     self.th_ex = ExergyUnit(time=TimeUnit(periods=2, dt=1), name='EU0',
+    #                             exergy_dest_f=1, energy_type='Heat',
+    #                             p=100, t0=50, t_heat=100)
+    #     # self.assertAlmostEqual(self.th_ex.exergy, 13.4)
+    #
+    #     print('Exergy = ', self.th_ex.exergy)
+    #     print('Power = ', self.th_ex.p)
+    #     print('Balance = ', self.th_ex.calc_exergy)
 
 
 if __name__ == "__main__":
