@@ -23,7 +23,7 @@
 import unittest
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.units.consumption_units import ConsumptionUnit, \
-    FixedConsumptionUnit
+    FixedConsumptionUnit, VariableConsumptionUnit
 
 
 class TestInitConsumptionUnit(unittest.TestCase):
@@ -127,7 +127,9 @@ class TestMinimizeConsumptionCost(unittest.TestCase):
     """ Check the minimize_consumption_cost method """
 
     def setUp(self):
-        self.cu0 = ConsumptionUnit(TimeUnit(periods=24, dt=1), name='CU0')
+        self.cu0 = VariableConsumptionUnit(TimeUnit(periods=24, dt=1),
+                                           name='CU0')
+        self.cu0.add_operating_cost(3)
         self.cu0.minimize_consumption_cost()
 
     def test_minimize_consumption_name(self):

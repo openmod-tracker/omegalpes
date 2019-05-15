@@ -36,8 +36,8 @@ class TestProducerActorObjectives(unittest.TestCase):
 
     def setUp(self):
         self.time = TimeUnit(periods=2, dt=1)
-        self.prod0 = ProductionUnit(time=self.time, name='prod0')
-        self.prod1 = ProductionUnit(time=self.time, name='prod1')
+        self.prod0 = VariableProductionUnit(time=self.time, name='prod0')
+        self.prod1 = VariableProductionUnit(time=self.time, name='prod1')
         self.pa = Producer(name='pa', operated_unit_list=[self.prod0,
                                                           self.prod1])
         self.node = EnergyNode(time=self.time, name='node')

@@ -47,7 +47,7 @@ class TestActor(unittest.TestCase):
         """ Test the name and the description """
 
         self.assertEqual(self.actor.name, 'ACT0')
-        self.assertEqual(self.actor.description, 'Actor Unit')
+        self.assertEqual(self.actor.description, 'Actor OptObject')
 
     def test_add_external_constraint_operator(self):
         """ Test the add_external_constraint method associated to an

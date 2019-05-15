@@ -58,7 +58,7 @@ class Teststr(unittest.TestCase):
                                           'Optimization '
                                           'variables:\n\nConstants:'
                                           '\n\nConstraints:\n\nObjective:\n'
-                         .format('U0', 'General unit'))
+                         .format('U0', 'Optimization object'))
 
     def test_return(self):
         """ Test the return considering the name and the description """

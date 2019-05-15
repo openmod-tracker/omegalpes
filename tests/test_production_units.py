@@ -429,6 +429,7 @@ class TestObjectives(unittest.TestCase):
 
     def test_minimize_operating_cost(self):
         """ Check the min_operating_cost objective  """
+        self.pu0.add_operating_cost(5)
         self.pu0.minimize_operating_cost(weight=2)
         self.assertIs(self.pu0.min_operating_cost.name, 'min_operating_cost')
         self.assertIs(self.pu0.min_operating_cost.__class__, Objective)
