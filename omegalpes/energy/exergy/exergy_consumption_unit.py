@@ -1,0 +1,68 @@
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
+
+from .exergy_unit import ExergyUnit
+from ...general.optimisation.elements import Quantity, DynamicConstraint, \
+    Objective
+
+__docformat__ = "restructuredtext en"
+
+
+class ExergyConsumptionUnit(ExergyUnit):
+    def __init__(self, time, name, p=None, energy_type=None, t0=20,
+                 t_heat=None, exergy_dest_f=None):
+        ExergyUnit.__init__(self, time=time, name=name, p=p,
+                            energy_type=energy_type, t0=t0, t_heat=t_heat,
+                            exergy_dest_f=exergy_dest_f)
+
+        self.time = time
+        self.name = name
+        self.p = p
+        self.energy_type = energy_type
+        self.t0 = t0
+        self.t_heat = t_heat
+        self.exergy_dest_f = exergy_dest_f
+        self.exergy_dest = Quantity(name='exergy_dest', description=
+                                    'Exergy destruction within this unit',
+                                    lb=0, vlen=self.time.LEN, parent=self)
+        self.calc_exergy_dest = self.calc_exergy_destruction(exergy_dest_f)
+
+    def calc_exergy_destruction(self, exergy_dest_f):
+
+        """ Calculate exergy destruction within this unit """
+        if exergy_dest_f is None:
+            self.exergy_dest = None
+        else:
+            if isinstance(exergy_dest_f, (int, float)):
+                self.calc_exergy_dest = DynamicConstraint(
+                    name='calc_exergy_dest',
+                    exp_t='{0}_exergy_dest[t] == {0}_exergy_dest_f * '
+                          '{0}_exergy[t]*time.DT'.format(self.name),
+                    t_range='for t in time.I', parent=self)
+            elif isinstance(exergy_dest_f, list):
+                if len(exergy_dest_f) != self.time.LEN:
+                    raise IndexError('The exergy destruction factor vector'
+                                     'should be the same size of the time'
+                                     'vector.')
+                else:
+                    self.calc_exergy_dest = DynamicConstraint(
+                        name='calc_exergy_dest',
+                        exp_t='{0}_exergy_dest[t] == {0}_exergy_dest_f[t] * '
+                              '{0}_exergy[t]*time.DT'.format(self.name),
+                        t_range='for t in time.I', parent=self)
+            else:
+                raise TypeError('The exergy destruction factor is a {0} but it'
+                                'should be an int, a float or a list.'.format(
+                                    type(exergy_dest_f)))
+
+    def minimize_exergy_destruction(self, weight=1):
+        """ This is the main objective of any exergetic optimization."""
+        if self.exergy_dest_f is not None:
+            self.min_exergy_dest = Objective(name='min_exergy_destruction',
+                                             exp='lpSum({0}_exergy_dest[t] for'
+                                                 't in time.I)'.
+                                             format(self.name), weight=weight,
+                                             parent=self)
+        else:
+            raise ValueError("You should specify a factor of exergy destruction"
+                             "before trying to minimize exergy destruction.")
