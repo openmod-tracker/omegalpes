@@ -254,6 +254,7 @@ class SquareConsumptionUnit(SquareEnergyUnit, VariableConsumptionUnit):
             raise ValueError('The duration of operation of the '
                              'SquareConsumptionUnit should be longer than the '
                              'time step.')
+        duration = int(round(duration))
         VariableConsumptionUnit.__init__(self, time=time, name=name)
         SquareEnergyUnit.__init__(self, time, name=name, p_square=p_square,
                                   n_square=n_square, t_square=duration,
