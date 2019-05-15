@@ -22,17 +22,17 @@ from .elements import Quantity, Constraint, Objective
 __docformat__ = "restructuredtext en"
 
 
-class Unit:
+class OptObject:
     """
     **Description**
 
-            Unit class is used as an "abstract class", i.e. it defines some
+            OptObject class is used as an "abstract class", i.e. it defines some
             general attributes and methods but doesn't contain variable,
             constraint nor objective. In the OMEGAlpes package, all the
             subsystem models are represented by a unit. A model is then
-            generated adding Unit to it.
+            generated adding OptObject to it.
             Variable, objective and constraints declarations are usually done
-            using the __init__ method of the Unit class.
+            using the __init__ method of the OptObject class.
 
     **Attributes**
 
@@ -53,13 +53,13 @@ class Unit:
 
 
     .. note::
-        The Unit class shouldn't be instantiated in a python script,
+        The OptObject class shouldn't be instantiated in a python script,
         except if you want to create your own model from the beginning.
         In this case, one should consider creating a new class
-        NewModel(Unit).
+        NewModel(OptObject).
     """
 
-    def __init__(self, name='U0', description="General unit"):
+    def __init__(self, name='U0', description="Optimization object"):
         self.name = name
         self.description = description
         self.units_list = []
@@ -81,7 +81,7 @@ class Unit:
         cst = {}
         cstr = {}
         obj = {}
-        exp = '<OMEGALPES.general.units.Unit: \nname: {0} \ndescription: {1}' \
+        exp = '<OMEGALPES.general.units.OptObject: \nname: {0} \ndescription: {1}' \
               '\n'.format(self.name, self.description)
         for u_key in list(self.__dict__.keys()):
             key: (Quantity, Constraint, Objective) = getattr(self, u_key)
@@ -125,7 +125,7 @@ class Unit:
 
         :return: string
         """
-        return "<OMEGALPES.general.optimisation.units.Unit: name:\'{0}\'>" \
+        return "<OMEGALPES.general.optimisation.units.OptObject: name:\'{0}\'>" \
             .format(self.name)
 
     def add_unit_attributes_in_lists(self) -> None:
