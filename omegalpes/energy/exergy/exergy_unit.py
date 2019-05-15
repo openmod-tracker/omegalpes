@@ -50,6 +50,7 @@ class ExergyUnit(Unit):
         self.name = name
         self.p = p
         self.energy_type = energy_type
+        self.t0 = t0
         self.t_heat = t_heat
         self.exergy_dest_f = exergy_dest_f
         self.exergy = Quantity(name='exergy', description='Exergy content of'
