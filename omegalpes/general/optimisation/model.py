@@ -30,6 +30,7 @@ from pulp.solvers import LpSolver, COIN_CMD
 from ..optimisation.core import OptObject
 from ..time import TimeUnit
 from ...energy.energy_nodes import EnergyNode
+from ...actor.actor import Actor
 from ...energy.units.conversion_units import ConversionUnit
 from ..optimisation.elements import Constraint, DynamicConstraint
 from ..optimisation.elements import Objective
@@ -47,14 +48,14 @@ class OptimisationModel(LpProblem):
 
     """
 
-    def __init__(self, name='optimisation_model'):
+    def __init__(self, time, name='optimisation_model'):
         """
         :param name: Name of your optimisation model (str)
         """
         LpProblem.__init__(self, name)
         self.verbose = 1
         self.noOverlap = False
-
+        self.time = time
         self.units_list = []
         self.quantities_list = []
         self.constraints_list = []
@@ -63,35 +64,90 @@ class OptimisationModel(LpProblem):
     def add_nodes(self, *nodes):
         """
         Add nodes and all connected units to the model
+        Check that the time is the same for the model and all the units
 
         :param nodes: EnergyNode
         """
         for node in nodes:
             if not isinstance(node, EnergyNode):
                 raise TypeError('You have to add nodes from type "EnergyNode".')
-            self.units_list.append(node)
-            node.set_power_balance()
+            if node not in self.units_list:
+                self.units_list.append(node)
+                node.set_power_balance()
 
             for unit in node.get_connected_energy_units:
                 if unit not in self.units_list:
                     self.units_list.append(unit)
-            self._get_all_units()
 
             for unit in self.units_list:
+                if hasattr(unit, 'time'):
+                    if len(self.time.DATES) == len(unit.time.DATES):
+                        for i in range(len(self.time.DATES)):
+                            if not self.time.DATES[i] == unit.time.DATES[i]:
+                                raise ValueError(
+                                    'The unit {} does not operate on the '
+                                    'same time of the model'.format(
+                                        unit.name))
+                    else:
+                        raise ValueError('The unit {} does not operate on the '
+                                         'same time of the model'.format(
+                            unit.name))
+
+                self._add_unit_parent(unit)
+                self._add_unit_attributes(unit)
                 unit.add_unit_attributes_in_lists()
 
         self._add_quantities()
         self._add_objectives(nodes[0].time)
         self._add_constraints(nodes[0].time)
 
-    def _get_all_units(self) -> None:
+    def add_nodes_and_actors(self, *nodes_or_actors):
         """
-        Gets all units linked to the units directly
-        connected to the units in self.units_list
+        Add nodes, actors and all connected units to the model
+        Check that the time is the same for the model and all the units
+
+        :param nodes_or_actors: EnergyNode or Actor type
         """
-        for unit in self.units_list:
-            self._add_unit_parent(unit)
-            self._add_unit_attributes(unit)
+
+        for node_or_actor in nodes_or_actors:
+            if isinstance(node_or_actor, Actor):
+                if node_or_actor not in self.units_list:
+                    self.units_list.append(node_or_actor)
+
+            elif isinstance(node_or_actor, EnergyNode):
+                if node_or_actor not in self.units_list:
+                    self.units_list.append(node_or_actor)
+                    node_or_actor.set_power_balance()
+
+                for unit in node_or_actor.get_connected_energy_units:
+                    if unit not in self.units_list:
+                        self.units_list.append(unit)
+
+            else:
+                raise TypeError('You have to add actors or nodes from type '
+                                '"Actor" or "EnergyNode".')
+
+            for unit in self.units_list:
+                if hasattr(unit, 'time'):
+                    if len(self.time.DATES) == len(unit.time.DATES):
+                        for i in range(len(self.time.DATES)):
+                            if not self.time.DATES[i] == unit.time.DATES[i]:
+                                raise ValueError(
+                                    'The unit {} does not operate on the '
+                                    'same time of the model'.format(
+                                        unit.name))
+                    else:
+                        raise ValueError('The unit {} does not operate on the '
+                                         'same time of the model'.format(
+                            unit.name))
+
+                self._add_unit_parent(unit)
+                self._add_unit_attributes(unit)
+                unit.add_unit_attributes_in_lists()
+
+        self._add_quantities()
+        self._add_objectives(self.time)
+        self._add_constraints(self.time)
 
     def _add_unit_parent(self, unit: OptObject) -> None:
         """
@@ -343,37 +399,40 @@ class OptimisationModel(LpProblem):
                       'source of infeasibility, please refer to the method '
                       '"compute_gurobi_IIS()" in general\optimation\model.')
 
-    def get_constraints_list(self):
+    def get_model_constraints_list(self):
         """ Get constraints of the model """
         return self.constraints_list
 
-    def get_constraints_name_list(self):
+    def get_model_constraints_name_list(self):
         """ Get the names of the constraints of the model """
         constraints_name_list = []
         for constraint in self.constraints_list:
-            constraints_name_list.append(constraint.name)
+            new_objective_name = constraint.parent.name + '_' + constraint.name
+            constraints_name_list.append(new_objective_name)
         return constraints_name_list
 
-    def get_quantities_list(self):
+    def get_model_quantities_list(self):
         """ Get quantities of the model """
         return self.quantities_list
 
-    def get_quantities_name_list(self):
+    def get_model_quantities_name_list(self):
         """ Get the names of the quantities of the model """
         quantities_name_list = []
         for quantity in self.quantities_list:
-            quantities_name_list.append(quantity.name)
+            new_objective_name = quantity.parent.name + '_' + quantity.name
+            quantities_name_list.append(new_objective_name)
         return quantities_name_list
 
-    def get_objectives_list(self):
+    def get_model_objectives_list(self):
         """ Get objectives of the model """
         return self.objectives_list
 
-    def get_objectives_name_list(self):
+    def get_model_objectives_name_list(self):
         """ Get the names of the objectives of the model """
         objectives_name_list = []
         for objective in self.objectives_list:
-            objectives_name_list.append(objective.name)
+            new_objective_name = objective.parent.name + '_' + objective.name
+            objectives_name_list.append(new_objective_name)
         return objectives_name_list
 
 

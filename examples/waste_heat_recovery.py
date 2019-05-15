@@ -57,12 +57,13 @@ __docformat__ = "restructuredtext en"
 def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
          pd_min=1000, e_max=20000, cop_hp=3, pmax_elec_hp=1000,
          storage_soc_0=0.2):
-    # OPTIMIZATION MODEL
-    # Creating an empty model
-    model = OptimisationModel(name='waste_e_recovery_model')
 
+    # OPTIMIZATION MODEL
     # Creating the unit dedicated to time management
     time = TimeUnit(periods=24 * 7, dt=1)
+
+    # Creating an empty model
+    model = OptimisationModel(time=time, name='waste_e_recovery_model')
 
     # Importing time-dependent data from files
     indus_cons_file = open(work_path + "/data/indus_cons_week.txt", "r")

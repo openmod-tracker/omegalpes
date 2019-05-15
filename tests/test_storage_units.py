@@ -27,7 +27,7 @@ from omegalpes.energy.units.storage_units import *
 from omegalpes.general.time import TimeUnit
 from pulp import LpBinary
 from omegalpes.general.optimisation.elements import DynamicConstraint, \
-    ExternalConstraint
+    ExternalConstraint, Constraint
 from omegalpes.general.optimisation.elements import Objective
 
 
@@ -35,12 +35,13 @@ class TestStorageUnitInit(unittest.TestCase):
     """Checking the initialisation of the StorageUnit class"""
 
     def setUp(self):
-        self.su0 = StorageUnit(time=TimeUnit(periods=4, dt=1), capacity=10)
+        self.su0 = StorageUnit(time=TimeUnit(periods=4, dt=1), name='STU',
+                               capacity=10)
 
     def test_SOC_error(self):
         """Asserting an error is raised when SOCmin > SOCmax"""
         with self.assertRaises(ValueError):
-            suErr = StorageUnit(time=TimeUnit(periods=24, dt=1),
+            suErr = StorageUnit(time=TimeUnit(periods=24, dt=1), name='STU',
                                 soc_min=1e+3, soc_max=5e+2)
 
     def test_default_values_capacity(self):
@@ -138,6 +139,7 @@ class TestSelfDisch(unittest.TestCase):
         """Asserting an error is raised when the self_disch value is over 1"""
         with self.assertRaises(ValueError):
             suWrongSelf = StorageUnit(time=TimeUnit(periods=4, dt=1),
+                                      name='STU',
                                       capacity=10, self_disch=1e+2)
 
     def test_wrong_self_disch_t_value(self):
@@ -145,6 +147,7 @@ class TestSelfDisch(unittest.TestCase):
         1"""
         with self.assertRaises(ValueError):
             suWrongSelf = StorageUnit(time=TimeUnit(periods=4, dt=1),
+                                      name='STU',
                                       capacity=10, self_disch_t=1e+2)
 
 
@@ -162,15 +165,15 @@ class TestCalcP(unittest.TestCase):
         self.assertEqual(self.suCalcP.calc_p.t_range, 'for t in time.I')
 
 
-class TestOnOffStock(unittest.TestCase):
+class TestOnOffStor(unittest.TestCase):
     def setUp(self):
         self.suoos = StorageUnit(name='su_oos', time=TimeUnit(periods=4, dt=1))
 
-    def test_on_off_stock(self):
-        """Checking the on_off_stock is properly set"""
-        self.assertEqual(self.suoos.on_off_stock.name, 'on_off_stock')
-        self.assertEqual(self.suoos.on_off_stock.t_range, 'for t in time.I')
-        self.assertEqual(self.suoos.on_off_stock.exp_t, '{0}_pc[t] + {0}_pd['
+    def test_on_off_stor(self):
+        """Checking the on_off_stor is properly set"""
+        self.assertEqual(self.suoos.on_off_stor.name, 'on_off_stor')
+        self.assertEqual(self.suoos.on_off_stor.t_range, 'for t in time.I')
+        self.assertEqual(self.suoos.on_off_stor.exp_t, '{0}_pc[t] + {0}_pd['
                                                         't] - {0}_u[t] * {1}'
                                                         ' >= 0'
                          .format('su_oos', 0.001))
@@ -329,7 +332,7 @@ class Teste0eF(unittest.TestCase):
 
     def test_ef(self):
         """Checking set_e_f is properly set"""
-        self.assertIsInstance(self.sue.set_e_f, ExternalConstraint)
+        self.assertIsInstance(self.sue.set_e_f, Constraint)
         self.assertEqual(self.sue.set_e_f.name, 'set_e_f')
         self.assertEqual(self.sue.set_e_f.exp, '{0}_e_f-{0}_e[{1}] == {3}*('
                                                '{0}_pc[{1}]*{4}-{0}_pd[{1}]*'

@@ -178,6 +178,15 @@ class EnergyNode(OptObject):
             setattr(self, 'set_export_to_{0}_min'.format(node.name),
                     set_export_min)
 
+        elif isinstance(export_min, list):
+            set_export_min = DynamicConstraint(
+                exp_t='{0}_is_exporting_to_{1}[t] * {2}[t] <= '
+                      '{0}_energy_export_to_{1}[t]'.format(self.name,
+                                                           node.name,
+                                                           export_min),
+                name='set_export_min')
+            setattr(self, 'set_export_min', set_export_min)
+
         if isinstance(export_max, (int, float)):
             set_export_max = DynamicConstraint(
                 exp_t='{0}_is_exporting_to_{1}[t] * {2} >= '
@@ -187,6 +196,14 @@ class EnergyNode(OptObject):
                 name='set_export_to_{0}_max'.format(node.name))
             setattr(self, 'set_export_to_{0}_max'.format(node.name),
                     set_export_max)
+        elif isinstance(export_max, list):
+            set_export_max = DynamicConstraint(
+                exp_t='{0}_is_exporting_to_{1}[t] * {2}[t] >= '
+                      '{0}_energy_export_to_{1}[t]'.format(self.name,
+                                                           node.name,
+                                                           export_max),
+                name='set_export_max')
+            setattr(self, 'set_export_max', set_export_max)
 
         self._exports.append(energy_export)
         node._imports.append(energy_export)

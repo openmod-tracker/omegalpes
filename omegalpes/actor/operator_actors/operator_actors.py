@@ -96,5 +96,5 @@ class OperatorActor(Actor):
         """
         if not issubclass(operated_unit.__class__, operated_unit_type_tuple):
             raise TypeError("The operated unit type {0} does not correspond "
-                            "to the actor energy unit type {1}".format(
+                            "to the actor energy unit type {1} ".format(
                 operated_unit.__class__, operated_unit_type_tuple))

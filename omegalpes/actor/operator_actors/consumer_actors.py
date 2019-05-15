@@ -4,6 +4,18 @@
 """
 ** This module describes the Consumer actor **
 
+ Few objectives and constraints are available.
+ Objectives :
+    - maximize_consumption
+    - minimize_consumption
+    - minimize_co2_consumption
+    - minimize_consumption_costs
+
+ Constraints :
+    - energy_consumption_minimum
+    - energy_consumption_maximum
+    - power_consumption_minimum
+    - power_consumption_maximum
 ..
 
     Copyright 2018 G2Elab / MAGE
@@ -22,8 +34,8 @@
 """
 
 from .operator_actors import OperatorActor
-from ...general.optimisation.elements import Objective, \
-    ExternalConstraint, ExtDynConstraint
+from ...general.optimisation.elements import ExternalConstraint, \
+    ExtDynConstraint
 from ...energy.units.consumption_units import ConsumptionUnit
 from ...energy.energy_nodes import EnergyNode
 
@@ -108,14 +120,7 @@ class Consumer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            self.min_co2_consumption = Objective(name='min_co2_consumption{}'
-                                                 .format(operated_unit.name),
-                                                 exp='lpSum('
-                                                     '{}_consumption_co2[t] '
-                                                     'for t in time.I)'
-                                                 .format(operated_unit.name),
-                                                 weight=weight,
-                                                 parent=self)
+            operated_unit.minimize_CO2_emissions(weight=weight)
 
     # CONSTRAINTS #
     # Energy constraints
@@ -130,25 +135,31 @@ class Consumer(OperatorActor):
             will be applied. Might be empty.
 
         """
-        final_operated_unit_list = self._check_operated_unit_list(
-            cst_operated_unit_list)
+        if isinstance(min_e_tot, (int, float)):
+            final_operated_unit_list = self._check_operated_unit_list(
+                cst_operated_unit_list)
 
-        consumption_name_string = ''
-        for consumption_unit in final_operated_unit_list:
-            consumption_name_string += '_{}'.format(
-                consumption_unit.name)
+            consumption_name_string = ''
+            for consumption_unit in final_operated_unit_list:
+                consumption_name_string += '_{}'.format(
+                    consumption_unit.name)
 
-        consumption_p_string = ''
-        for consumption_unit in final_operated_unit_list[:-1]:
-            consumption_p_string += '{}_p[t] + '.format(consumption_unit.name)
-        consumption_p_string += '{}_p[t] '.format(
-            final_operated_unit_list[-1].name)
+            consumption_p_string = ''
+            for consumption_unit in final_operated_unit_list[:-1]:
+                consumption_p_string += '{}_p[t] + '.format(
+                    consumption_unit.name)
+            consumption_p_string += '{}_p[t] '.format(
+                final_operated_unit_list[-1].name)
 
-        cst_name = 'min_energy_conso{}'.format(consumption_name_string)
-        exp = 'lpSum({0}) >= {1}'.format(consumption_p_string, min_e_tot)
+            cst_name = 'min_energy_conso{}'.format(consumption_name_string)
+            exp = 'lpSum({0}) >= {1}'.format(consumption_p_string, min_e_tot)
 
-        setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                   name=cst_name))
+            setattr(self, cst_name, ExternalConstraint(exp=exp,
+                                                       name=cst_name))
+
+        else:
+            raise TypeError('min_e_tot in energy_consumption_minimum '
+                            'constraint should be an int or a float')
 
     def energy_consumption_maximum(self, max_e_tot,
                                    cst_operated_unit_list=None):
@@ -161,25 +172,30 @@ class Consumer(OperatorActor):
             will be applied. Might be empty.
 
         """
-        final_operated_unit_list = self._check_operated_unit_list(
-            cst_operated_unit_list)
+        if isinstance(max_e_tot, (int, float)):
+            final_operated_unit_list = self._check_operated_unit_list(
+                cst_operated_unit_list)
 
-        consumption_name_string = ''
-        for consumption_unit in final_operated_unit_list:
-            consumption_name_string += '_{}'.format(
-                consumption_unit.name)
+            consumption_name_string = ''
+            for consumption_unit in final_operated_unit_list:
+                consumption_name_string += '_{}'.format(
+                    consumption_unit.name)
 
-        consumption_p_string = ''
-        for consumption_unit in final_operated_unit_list[:-1]:
-            consumption_p_string += '{}_p[t] + '.format(consumption_unit.name)
-        consumption_p_string += '{}_p[t] '.format(
-            final_operated_unit_list[-1].name)
+            consumption_p_string = ''
+            for consumption_unit in final_operated_unit_list[:-1]:
+                consumption_p_string += '{}_p[t] + '.format(
+                    consumption_unit.name)
+            consumption_p_string += '{}_p[t] '.format(
+                final_operated_unit_list[-1].name)
 
-        cst_name = 'max_energy_conso{}'.format(consumption_name_string)
-        exp = 'lpSum({0}) <= {1}'.format(consumption_p_string, max_e_tot)
+            cst_name = 'max_energy_conso{}'.format(consumption_name_string)
+            exp = 'lpSum({0}) <= {1}'.format(consumption_p_string, max_e_tot)
 
-        setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                   name=cst_name))
+            setattr(self, cst_name, ExternalConstraint(exp=exp,
+                                                       name=cst_name))
+        else:
+            raise TypeError('min_e_tot in energy_consumption_minimum '
+                            'constraint should be an int or a float')
 
     def power_consumption_minimum(self, min_p, time,
                                   cst_operated_unit_list=None):
@@ -204,10 +220,10 @@ class Consumer(OperatorActor):
         consumption_p_string = ''
         for consumption_unit in final_operated_unit_list[:-1]:
             consumption_p_string += '{}_p[t] + '.format(consumption_unit.name)
-        consumption_p_string += '{}_p[t] '.format(
+        consumption_p_string += '{}_p[t]'.format(
             final_operated_unit_list[-1].name)
 
-        cst_name = 'min_power_conso_{}'.format(consumption_name_string)
+        cst_name = 'min_power_conso{}'.format(consumption_name_string)
 
         if isinstance(min_p, (int, float)):
             exp = '{0} >= {1}'.format(consumption_p_string, min_p)
@@ -253,10 +269,10 @@ class Consumer(OperatorActor):
         consumption_p_string = ''
         for consumption_unit in final_operated_unit_list[:-1]:
             consumption_p_string += '{}_p[t] + '.format(consumption_unit.name)
-        consumption_p_string += '{}_p[t] '.format(
+        consumption_p_string += '{}_p[t]'.format(
             final_operated_unit_list[-1].name)
 
-        cst_name = 'max_power_conso_{}'.format(consumption_name_string)
+        cst_name = 'max_power_conso{}'.format(consumption_name_string)
 
         if isinstance(max_p, (int, float)):
             exp = '{0} <= {1}'.format(consumption_p_string, max_p)

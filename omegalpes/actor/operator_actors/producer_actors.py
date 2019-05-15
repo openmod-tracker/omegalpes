@@ -3,6 +3,22 @@
 """
 ** This module describes the Producer actor **
 
+ Few objectives and constraints are available.
+ Objectives :
+    - maximize_production
+    - minimize_production
+    - minimize_time_of_use
+    - minimize_co2_emissions
+    - minimize_costs
+    - minimize_operating_cost
+    - minimize_starting_cost
+
+ Constraints :
+    - energy_production_minimum
+    - energy_production_maximum
+    - power_production_minimum
+    - power_production_maximum
+
 ..
 
     Copyright 2018 G2Elab / MAGE
@@ -21,8 +37,8 @@
 """
 
 from ..operator_actors.operator_actors import OperatorActor
-from ...general.optimisation.elements import Objective, \
-    ExternalConstraint, ExtDynConstraint
+from ...general.optimisation.elements import ExternalConstraint, \
+    ExtDynConstraint
 from ...energy.units.production_units import ProductionUnit
 from ...energy.energy_nodes import EnergyNode
 
@@ -101,7 +117,7 @@ class Producer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_co2_emissions(weight=weight)
+            operated_unit.minimize_CO2_emissions(weight=weight)
 
     # Economic objectives
     def minimize_costs(self, obj_operated_unit_list=None, weight=1):
@@ -130,7 +146,7 @@ class Producer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_operating_costs(weight=weight)
+            operated_unit.minimize_operating_cost(weight=weight)
 
     def minimize_starting_cost(self, obj_operated_unit_list=None, weight=1):
         """
@@ -144,7 +160,7 @@ class Producer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_starting_costs(weight=weight)
+            operated_unit.minimize_starting_cost(weight=weight)
 
     # CONSTRAINTS #
     # Energy constraints
@@ -159,25 +175,30 @@ class Producer(OperatorActor):
             will be applied. Might be empty.
 
         """
-        final_operated_unit_list = self._check_operated_unit_list(
-            cst_operated_unit_list)
+        if isinstance(min_e_tot, (int, float)):
+            final_operated_unit_list = self._check_operated_unit_list(
+                cst_operated_unit_list)
 
-        production_name_string = ''
-        for production_unit in final_operated_unit_list:
-            production_name_string += '_{}'.format(
-                production_unit.name)
+            production_name_string = ''
+            for production_unit in final_operated_unit_list:
+                production_name_string += '_{}'.format(
+                    production_unit.name)
 
-            production_p_string = ''
-        for production_unit in final_operated_unit_list[:-1]:
-            production_p_string += '{}_p[t] + '.format(production_unit.name)
-        production_p_string += '{}_p[t] '.format(
-            final_operated_unit_list[-1].name)
+                production_p_string = ''
+            for production_unit in final_operated_unit_list[:-1]:
+                production_p_string += '{}_p[t] + '.format(production_unit.name)
+            production_p_string += '{}_p[t]'.format(
+                final_operated_unit_list[-1].name)
 
-        cst_name = 'min_energy_conso{}'.format(production_name_string)
-        exp = 'lpSum({0}) >= {1}'.format(production_p_string, min_e_tot)
+            cst_name = 'min_energy_prod{}'.format(production_name_string)
+            exp = 'lpSum({0}) >= {1}'.format(production_p_string, min_e_tot)
 
-        setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                   name=cst_name))
+            setattr(self, cst_name, ExternalConstraint(exp=exp,
+                                                       name=cst_name))
+
+        else:
+            raise TypeError('min_e_tot in energy_production_minimum should be '
+                            'an int or a float')
 
     def energy_production_maximum(self, max_e_tot,
                                   cst_operated_unit_list=None):
@@ -190,25 +211,30 @@ class Producer(OperatorActor):
             will be applied. Might be empty.
 
         """
-        final_operated_unit_list = self._check_operated_unit_list(
-            cst_operated_unit_list)
+        if isinstance(max_e_tot, (int, float)):
+            final_operated_unit_list = self._check_operated_unit_list(
+                cst_operated_unit_list)
 
-        production_name_string = ''
-        for production_unit in final_operated_unit_list:
-            production_name_string += '_{}'.format(
-                production_unit.name)
+            production_name_string = ''
+            for production_unit in final_operated_unit_list:
+                production_name_string += '_{}'.format(
+                    production_unit.name)
 
-        production_p_string = ''
-        for production_unit in final_operated_unit_list[:-1]:
-            production_p_string += '{}_p[t] + '.format(production_unit.name)
-        production_p_string += '{}_p[t] '.format(
-            final_operated_unit_list[-1].name)
+            production_p_string = ''
+            for production_unit in final_operated_unit_list[:-1]:
+                production_p_string += '{}_p[t] + '.format(production_unit.name)
+            production_p_string += '{}_p[t] '.format(
+                final_operated_unit_list[-1].name)
 
-        cst_name = 'max_energy_conso{}'.format(production_name_string)
-        exp = 'lpSum({0}) <= {1}'.format(production_p_string, max_e_tot)
+            cst_name = 'max_energy_prod{}'.format(production_name_string)
+            exp = 'lpSum({0}) <= {1}'.format(production_p_string, max_e_tot)
 
-        setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                   name=cst_name))
+            setattr(self, cst_name, ExternalConstraint(exp=exp,
+                                                       name=cst_name))
+
+        else:
+            raise TypeError('max_e_tot in energy_production_maximum should be '
+                            'an int or a float')
 
     def power_production_minimum(self, min_p, time,
                                  cst_operated_unit_list=None):
@@ -233,10 +259,10 @@ class Producer(OperatorActor):
         production_p_string = ''
         for production_unit in final_operated_unit_list[:-1]:
             production_p_string += '{}_p[t] + '.format(production_unit.name)
-        production_p_string += '{}_p[t] '.format(
+        production_p_string += '{}_p[t]'.format(
             final_operated_unit_list[-1].name)
 
-        cst_name = 'min_power_conso_{}'.format(production_name_string)
+        cst_name = 'min_power_prod{}'.format(production_name_string)
 
         if isinstance(min_p, (int, float)):
             exp = '{0} >= {1}'.format(production_p_string, min_p)
@@ -281,10 +307,10 @@ class Producer(OperatorActor):
         production_p_string = ''
         for production_unit in final_operated_unit_list[:-1]:
             production_p_string += '{}_p[t] + '.format(production_unit.name)
-        production_p_string += '{}_p[t] '.format(
+        production_p_string += '{}_p[t]'.format(
             final_operated_unit_list[-1].name)
 
-        cst_name = 'max_power_conso_{}'.format(production_name_string)
+        cst_name = 'max_power_prod{}'.format(production_name_string)
 
         if isinstance(max_p, (int, float)):
             exp = '{0} <= {1}'.format(production_p_string, max_p)

@@ -37,6 +37,8 @@ class TestAddUnitParent(unittest.TestCase):
 
     def setUp(self):
         self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(time=self.time)
         self.unit_1 = OptObject('U1')
         self.unit_2 = OptObject('U2')
 
@@ -72,7 +74,8 @@ class TestAddUnitParent(unittest.TestCase):
 class TestAddQuantity(unittest.TestCase):
 
     def setUp(self):
-        self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(time=self.time)
         self.parent = OptObject(name='unit_parent')
         self.q_name = 'ex_name'
         self.q_type = random.choice([LpContinuous, LpInteger, LpBinary])
@@ -234,7 +237,8 @@ class TestAddQuantity(unittest.TestCase):
 class TestAddQuantities(unittest.TestCase):
 
     def setUp(self):
-        self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(self.time)
 
     def test_no_parent_for_quantity(self):
         """ Check that ValueError is raised when there is a try to add a
@@ -250,7 +254,8 @@ class TestAddQuantities(unittest.TestCase):
 class TestAddUnitAttributes(unittest.TestCase):
 
     def setUp(self):
-        self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(self.time)
         self.unit = OptObject()
 
     def test_add_all_children(self):
@@ -346,7 +351,8 @@ class TestAddUnitAttributes(unittest.TestCase):
 
 class TestGetAllUnits(unittest.TestCase):
     def setUp(self):
-        self.model = OptimisationModel()
+        self.time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(self.time)
 
         self.unit_1 = OptObject('U1')
         self.unit_2 = OptObject('U2')
@@ -377,7 +383,9 @@ class TestGetAllUnits(unittest.TestCase):
         # Initialize the units list with the higher unit in possession : unit4
         self.model.units_list = [self.unit_4]
 
-        self.model._get_all_units()
+        for unit in self.model.units_list:
+            self.model._add_unit_parent(unit)
+            self.model._add_unit_attributes(unit)
 
         for unit in self.all_units:
             self.assertIn(unit, self.model.units_list)
@@ -400,7 +408,10 @@ class TestGetAllUnits(unittest.TestCase):
 
         # Initialize the units list with any unit
         self.model.units_list = [random.choice(self.all_units)]
-        self.model._get_all_units()
+
+        for unit in self.model.units_list:
+            self.model._add_unit_parent(unit)
+            self.model._add_unit_attributes(unit)
 
         for unit in self.all_units:
             self.assertIn(unit, self.model.units_list)
@@ -431,9 +442,9 @@ class TestCheckIfUnitCouldHaveParent(unittest.TestCase):
 
 class TestAddConstraints(unittest.TestCase):
     def setUp(self):
-        self.model = OptimisationModel()
         self.periods = random.randint(1, 6000)
         self.time = TimeUnit(periods=self.periods)
+        self.model = OptimisationModel(self.time)
 
         self.unit = OptObject(name='unit')
 
@@ -465,10 +476,12 @@ class TestAddConstraints(unittest.TestCase):
 
 
 class TestAddObjectives(unittest.TestCase):
+    """ Test add_objectives method"""
+
     def setUp(self):
-        self.model = OptimisationModel()
         periods = random.randint(1, 6000)
         self.time = TimeUnit(periods=periods)
+        self.model = OptimisationModel(self.time)
 
         self.unit = OptObject(name='unit')
 
@@ -494,7 +507,7 @@ class TestGetLists(unittest.TestCase):
 
     def setUp(self):
         self.time = TimeUnit(periods=1, dt=1)
-        self.model = OptimisationModel(name='model')
+        self.model = OptimisationModel(name='model', time=self.time)
         self.unit0 = EnergyUnit(time=self.time, name='unit0')
         self.unit1 = VariableEnergyUnit(time=self.time, name='unit1')
         self.node = EnergyNode(name='node', time=self.time)
@@ -507,9 +520,9 @@ class TestGetLists(unittest.TestCase):
         self.node.connect_units(self.unit1)
         self.model.add_nodes(self.node)
         self.model.solve()
-        self.assertEqual(self.model.get_constraints_name_list(), [
-            'power_balance', 'calc_e_tot', 'on_off_max', 'on_off_min',
-            'cst_test'])
+        self.assertEqual(self.model.get_model_constraints_name_list(), [
+            'node_power_balance', 'unit1_calc_e_tot', 'unit1_on_off_max',
+            'unit1_on_off_min', 'unit1_cst_test'])
 
     def test_add_and_get_objectives(self):
         """ Test if the objective is added into the model is available with
@@ -519,7 +532,8 @@ class TestGetLists(unittest.TestCase):
         self.node.connect_units(self.unit0)
         self.model.add_nodes(self.node)
         self.model.solve()
-        self.assertEqual(self.model.get_objectives_name_list(), ['obj_test'])
+        self.assertEqual(self.model.get_model_objectives_name_list(),
+                         ['unit0_obj_test'])
 
     def test_add_and_get_quantities(self):
         """ Test if the quantity is added into the model is available with
@@ -528,5 +542,98 @@ class TestGetLists(unittest.TestCase):
         self.node.connect_units(self.unit1)
         self.model.add_nodes(self.node)
         self.model.solve()
-        self.assertEqual(self.model.get_quantities_name_list(),
-                         ['p', 'e_tot', 'u', 'quantity_test'])
+        self.assertEqual(self.model.get_model_quantities_name_list(),
+                         ['unit1_p', 'unit1_e_tot', 'unit1_u',
+                          'unit1_quantity_test'])
+
+
+class TestAddNode(unittest.TestCase):
+    """ Test add_nodes method"""
+
+    def setUp(self):
+        self.model_time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(time=self.model_time)
+        self.other_time = TimeUnit(periods=4, dt=1)
+
+    def test_adding_unit_instead_of_node(self):
+        """
+        Check that it raises an error if an energyunit is added instead of a
+        node
+
+        """
+        self.unit = EnergyUnit(time=self.model_time, name='U')
+        self.node = EnergyNode(time=self.model_time, name='N')
+        self.node.connect_units(self.unit)
+
+        with self.assertRaises(TypeError):
+            self.model.add_nodes(self.unit)
+
+    def test_node_with_different_model_time(self):
+        """
+        Check that it raises an error if the time of a node is different of
+        the model time
+
+        """
+        self.node = EnergyNode(time=self.other_time, name='N')
+
+        with self.assertRaises(ValueError):
+            self.model.add_nodes(self.node)
+
+    def test_unit_with_different_model_time(self):
+        """
+        Check that it raises an error if the time of a unit is different of
+        the model time
+
+        """
+        self.unit = EnergyUnit(time=self.other_time, name='U')
+        self.node = EnergyNode(time=self.model_time, name='N')
+        self.node.connect_units(self.unit)
+
+        with self.assertRaises(ValueError):
+            self.model.add_nodes(self.node)
+
+
+class TestAddNodeAndActors(unittest.TestCase):
+    """ Test add_nodes_and_actors method"""
+
+    def setUp(self):
+        self.model_time = TimeUnit(periods=2, dt=1)
+        self.model = OptimisationModel(time=self.model_time)
+        self.other_time = TimeUnit(periods=4, dt=1)
+
+    def test_adding_unit_instead_of_node(self):
+        """
+        Check that it raises an error if an energyunit is added instead of a
+        node
+
+        """
+        self.unit = EnergyUnit(time=self.model_time, name='U')
+        self.node = EnergyNode(time=self.model_time, name='N')
+        self.node.connect_units(self.unit)
+
+        with self.assertRaises(TypeError):
+            self.model.add_nodes(self.unit)
+
+    def test_node_with_different_model_time(self):
+        """
+        Check that it raises an error if the time of a node is different of
+        the model time
+
+        """
+        self.node = EnergyNode(time=self.other_time, name='N')
+
+        with self.assertRaises(ValueError):
+            self.model.add_nodes(self.node)
+
+    def test_unit_with_different_model_time(self):
+        """
+        Check that it raises an error if the time of a unit is different of
+        the model time
+
+        """
+        self.unit = EnergyUnit(time=self.other_time, name='U')
+        self.node = EnergyNode(time=self.model_time, name='N')
+        self.node.connect_units(self.unit)
+
+        with self.assertRaises(ValueError):
+            self.model.add_nodes(self.node)
