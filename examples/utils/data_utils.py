@@ -18,6 +18,7 @@
     limitations under the License.
 """
 import pandas as pd
+import os
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.units.production_units import VariableProductionUnit, FixedProductionUnit
 from omegalpes.energy.units.consumption_units import VariableConsumptionUnit,\
