@@ -47,7 +47,7 @@ class TestOperatorActor(unittest.TestCase):
         """ Test the name and the description associated to an operator_actor
         object """
         self.assertIs(self.opa0.name, 'OPA0')
-        self.assertEqual(self.opa0.description, 'Operator Actor Unit')
+        self.assertEqual(self.opa0.description, 'Operator Actor OptObject')
 
     def test_operated_unit_list_none(self):
         """ Test the operated unit list associated to an
