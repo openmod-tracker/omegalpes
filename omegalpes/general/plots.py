@@ -161,7 +161,7 @@ def plot_energy_mix(node):
     _, ax = plt.subplots()
     plt.axis('equal')  # Should be a circle
 
-    flows = node.get_flows()
+    flows = node.get_flows
     for flow in flows:
         if isinstance(flow.parent, ProductionUnit):
             energy_prod = sum(flow.value.values())
