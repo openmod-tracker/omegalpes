@@ -28,19 +28,19 @@ from pulp import LpContinuous, LpBinary
 from ...energy.units.consumption_units import VariableConsumptionUnit
 from ...general.optimisation.elements import Quantity, Constraint, \
     DynamicConstraint, Objective
-from ...general.optimisation.units import Unit
+from ...general.optimisation.core import OptObject
 from ...general.utils import def_abs_value
 
 __docformat__ = "restructuredtext en"
 
 # Stefan-boltzmann constant
-BOLTZMANN = 0.000000056697  # W/m2K4
+BOLTZMANN = 0.000000056697   # W/m2K4
 
 # Thermal resistance of external surfaces according to ISO 6946
 RSE = 0.04
 
 
-class RCNetwork_1(Unit):
+class RCNetwork_1(OptObject):
     """
                       H_EA
                       ____
@@ -75,7 +75,7 @@ class RCNetwork_1(Unit):
                  a_wall=0.6, a_roof=0.6, A_wall=None, A_win=None, A_roof=None,
                  owner=None):
 
-        Unit.__init__(self, name, 'Thermal_zone')
+        OptObject.__init__(self, name, 'Thermal_zone')
 
         self.time = time
         self.owner = owner
@@ -188,7 +188,7 @@ class ZEA_RCNetwork_1(RCNetwork_1):
         else:
             m_v_sys = 0
             m_v_w = 0
-            m_v_inf = 0.5
+            m_v_inf = 1.23 * 0.1 ** (2/3) * A_f * 0.000277778 * 3
             Warning("You didn't enter any HVAC property for the thermal"
                     " zone properties {}.".format(name))
 
@@ -239,11 +239,11 @@ class ZEA_RCNetwork_1(RCNetwork_1):
                              A_roof=A_roof, owner=owner)
 
 
-class ThermalZone(Unit):
+class ThermalZone(OptObject):
 
     def __init__(self, rc_network, phi_i_a, phi_i_l, phi_i_p, I_sol_av, Fsh_win,
-                 T_mean, T_dew, sky_cover=1, hvac_prop=None):
-        Unit.__init__(self, rc_network.name, 'Thermal zone with power flows')
+                 T_mean, T_dew, sky_cover=1, T_ext=None, hvac_prop=None):
+        OptObject.__init__(self, rc_network.name, 'Thermal zone with power flows')
 
         self.time = rc_network.time
         self.owner = rc_network.owner
@@ -288,7 +288,7 @@ class ThermalZone(Unit):
 
         self.I_sol = Quantity(name='I_sol', value=I_sol,
                               vlen=self.time.LEN, vtype=LpContinuous,
-                              parent=self)
+                              parent=self, unit='kW')
 
         # Re-irradiated flows
         self.I_rad = Quantity(name='I_rad', vlen=self.time.LEN,
@@ -303,7 +303,7 @@ class ThermalZone(Unit):
                                   vtype=LpContinuous, parent=self)
         self.phi_hc_r = Quantity(name='phi_hc_r', vlen=self.time.LEN,
                                  vtype=LpContinuous, parent=self)
-        self.phi_hc = Quantity(name='phi_hc', lb=-10e+12, ub=10e+12,
+        self.phi_hc = Quantity(name='phi_hc', lb=-10e+8, ub=10e+8,
                                vlen=self.time.LEN, vtype=LpContinuous,
                                parent=self)
 
@@ -434,7 +434,7 @@ class ThermalZone(Unit):
                                        name=self.name)
 
         self.calc_I_rad = DynamicConstraint(name='calc_I_rad',
-                                            t_range='for t in time.I[1:]',
+                                            t_range='for t in time.I[72:]',
                                             exp_t=exp_t)
 
         self.calc_phi_hc_cv = DynamicConstraint(name='calc_phi_hc_cv',
@@ -458,7 +458,7 @@ class ThermalZone(Unit):
                                           m_v_w, m_v_inf):
         # Calculation of nodes' temperatures
         self.calc_T_int = DynamicConstraint(name='calc_T_int',
-                                            t_range='for t in time.I',
+                                            t_range='for t in time.I[72:]',
                                             exp_t='{0}_T_int[t] == ({h_ac} * '
                                                   '{0}_theta_c[t] + '
                                                   '{h_ea} * {0}_theta_ea[t] + '
@@ -468,7 +468,7 @@ class ThermalZone(Unit):
                                                     h_ea=h_ea))
 
         self.calc_theta_c = DynamicConstraint(name='calc_theta_c',
-                                              t_range='for t in time.I[1:]',
+                                              t_range='for t in time.I[72:]',
                                               exp_t='{0}_theta_c[t] == ({'
                                                     'h_mc} * '
                                                     '({0}_theta_m[t] + {'
@@ -485,7 +485,7 @@ class ThermalZone(Unit):
                                                       h_ea=h_ea))
 
         self.calc_theta_m = DynamicConstraint(name='calc_theta_m',
-                                              t_range='for t in time.I[1:]',
+                                              t_range='for t in time.I[72:]',
                                               exp_t='{0}_theta_m[t] == ({'
                                                     '0}_theta_m[t-1] * '
                                                     '({c_m} - 0.5 * ({h_3} + '
@@ -500,9 +500,17 @@ class ThermalZone(Unit):
                                          exp='{0}_theta_m[0] == {0}_T_ext[0]'
                                          .format(self.name), parent=self)
 
+        # Time for dynamics to appear
+        # self.calc_operative_temp = DynamicConstraint(
+        #     t_range='for t in time.I[144:]',
+        #     name='calc_operative_temp', exp_t='2 * {0}_T_op[t] == '
+        #                                       '{0}_theta_m[t] + {0}_T_int[t]'
+        #         .format(self.name), parent=self)
         self.calc_operative_temp = DynamicConstraint(
-            name='calc_operative_temp', exp_t='2 * {0}_T_op[t] == '
-                                              '{0}_theta_m[t] + {0}_T_int[t]'
+            t_range='for t in time.I[144:]',
+            name='calc_operative_temp',
+            exp_t='100 * {0}_T_op[t] == 31 * {0}_T_int[t] + 69 * {'
+                  '0}_theta_c[t]'
                 .format(self.name), parent=self)
 
         if m_v_sys != 0 and theta_v_sys is not None:
@@ -513,16 +521,11 @@ class ThermalZone(Unit):
                                         vlen=self.time.LEN, vtype=LpContinuous,
                                         parent=self)
 
-            self.calc_theta_ea = DynamicConstraint(name='calc_theta_ea',
-                                                   t_range='for t in time.I',
-                                                   exp_t='{0}_theta_ea[t] == '
-                                                         '({m_v_sys} * '
-                                                         '{0}_theta_v_sys[t] '
-                                                         '+ ({m_v_w} + '
-                                                         '{m_v_inf}) * {'
-                                                         '0}_T_ext[t]) * 1 / '
-                                                         '({m_v_sys} + {'
-                                                         'm_v_w} + {m_v_inf})'
+            self.calc_theta_ea = DynamicConstraint(
+                name='calc_theta_ea', t_range='for t in time.I[72:]',
+                exp_t='{0}_theta_ea[t] == ({m_v_sys} * {0}_theta_v_sys[t] '
+                      '+ ({m_v_w} + {m_v_inf}) * {0}_T_ext[t]) '
+                      '* 1 / ({m_v_sys} + {m_v_w} + {m_v_inf})'
                                                    .format(self.name,
                                                            m_v_sys=m_v_sys,
                                                            m_v_w=m_v_w,
@@ -569,7 +572,8 @@ class HeatingLoad(VariableConsumptionUnit):
 
     """
 
-    def __init__(self, time, name, tz, p_max=10e+12, T_set=19, temp_margin=1):
+    def __init__(self, time, name, tz, p_max=10e+12, T_set=19, temp_margin=1,
+                 no_cooling=True):
         self.tz = tz
         self.T_set = T_set
         self.temp_margin = temp_margin
@@ -583,17 +587,23 @@ class HeatingLoad(VariableConsumptionUnit):
         self.tz.prop.T_op.lb = T_set - temp_margin
         self.tz.prop.T_op.ub = T_set + temp_margin
 
-        self.tz.split_heating_and_cooling(p_max_heating=p_max)
+        if no_cooling:
+            p_max_cooling = 1e5
+        else:
+            p_max_cooling = 1e9
+        self.tz.split_heating_and_cooling(p_max_heating=1e9,   # p_max
+                                          p_max_cooling=p_max_cooling)   # kW
 
         VariableConsumptionUnit.__init__(self, time, name, energy_type='Heat',
-                                         owner=tz.owner, pmax=p_max)
+                                         operator=tz.owner, pmax=p_max,
+                                         e_max=10e9)
         self.calc_e_tot = None
         self.e_tot = None
 
         self.def_heat_cons = DynamicConstraint(
-            exp_t='{0}_p[t] == {1}_phi_heating[t]'
+            exp_t='{0}_p[t] * 1000 == {1}_phi_heating[t]'   # kW / 1000
                 .format(self.name, self.tz.name), name='def_heat_cons',
-            parent=self)
+            t_range='for t in time.I[144:]', parent=self)
 
     def maximize_thermal_comfort(self, T_op=None, weight=1):
         """
@@ -746,7 +756,7 @@ def calc_I_sol(I_sol_average, Aop_sup, Aroof, Awin, a_wall, a_roof, U_wall,
     :param U_wall:
     :param U_roof:
     :param Fsh_win: Shading factor for windows
-    :return:
+    :return: I_sol [kW]
     """
 
     from cea.demand.constants import RSE, F_F
@@ -760,7 +770,7 @@ def calc_I_sol(I_sol_average, Aop_sup, Aroof, Awin, a_wall, a_roof, U_wall,
             I_sol = [I_sol_av * (Asol_wall + Asol_roof + Asol_w) for
                      I_sol_av, Asol_w in zip(I_sol_average, Asol_win)]
         elif isinstance(Fsh_win, (int, float)):
-            Asol_win = [Fsh_win * Awin * (1 - F_F)]
+            Asol_win = Fsh_win * Awin * (1 - F_F)
             I_sol = [I_sol_av * (Asol_wall + Asol_roof + Asol_win) for
                      I_sol_av in I_sol_average]
         else:
@@ -769,8 +779,8 @@ def calc_I_sol(I_sol_average, Aop_sup, Aroof, Awin, a_wall, a_roof, U_wall,
     elif isinstance(I_sol_average, (int, float)):
         if isinstance(Fsh_win, list):
             Asol_win = [Fsh_w * Awin * (1 - F_F) for Fsh_w in Fsh_win]
-            I_sol = [I_sol_average * (Asol_wall + Asol_roof + Asol_w) for \
-                    Asol_w in Asol_win]
+            I_sol = [I_sol_average * (Asol_wall + Asol_roof + Asol_w)
+                     for Asol_w in Asol_win]
         elif isinstance(Fsh_win, (int, float)):
             Asol_win = [Fsh_win * Awin * (1 - F_F)]
             I_sol = I_sol_average * (Asol_wall + Asol_roof + Asol_win)
@@ -825,8 +835,6 @@ def write_linerazation_exp(T_dry, T_dew, sky_cover, Tlin, U_win, U_wall,
     A, B = calc_I_rad_linearization_coef(Tdry=T_dry, Tdew=T_dew, Tlin=Tlin,
                                          sky_cover=sky_cover)
 
-    exp_t = '{A}[t] + {B}[t] * ({0}_theta_c[t-1] + 273)'.format(name, A=A, B=B)
-
     alpha = RSE * BOLTZMANN / 2
 
     win_coef = 0.5 * U_win * A_win * e_win
@@ -835,7 +843,12 @@ def write_linerazation_exp(T_dry, T_dew, sky_cover, Tlin, U_win, U_wall,
 
     coef_tot = alpha * (win_coef + wall_coef + roof_coef)
 
-    exp_tot = '{0}_I_rad[t] ==  {1} * ('.format(name, coef_tot) + exp_t + ')'
+    A = [a * coef_tot for a in A]
+    B = [b * coef_tot for b in B]
+
+    exp_t = '{A}[t] + {B}[t] * ({0}_theta_c[t-1] + 273)'.format(name, A=A, B=B)
+
+    exp_tot = '{0}_I_rad[t] == '.format(name) + exp_t
 
     return exp_tot
 
