@@ -41,7 +41,7 @@ class RegulatorActor(Actor):
     def __init__(self, name):
         Actor.__init__(self, name=name)
 
-        self.description = 'Regulator Actor Unit'
+        self.description = 'Regulator Actor OptObject'
 
     def co2_emission_maximum(self, max_co2, time, cst_unit_list):
         """
