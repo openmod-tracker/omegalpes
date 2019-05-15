@@ -35,4 +35,4 @@ class TestActor(unittest.TestCase):
         act0 = Actor(name='ACT0')
 
         self.assertEqual(act0.name, 'ACT0')
-        self.assertEqual(act0.description, 'Actor Unit')
+        self.assertEqual(act0.description, 'Actor OptObject')

@@ -21,7 +21,6 @@
 
 import unittest
 import random
-from omegalpes.general.optimisation.units import Unit
 from omegalpes.general.optimisation.elements import Quantity
 from omegalpes.energy.units.energy_units import EnergyUnit
 from omegalpes.general.time import TimeUnit

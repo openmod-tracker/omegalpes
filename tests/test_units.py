@@ -20,7 +20,7 @@
 """
 
 import unittest
-from omegalpes.general.optimisation.units import Unit
+from omegalpes.general.optimisation.core import OptObject
 from omegalpes.general.optimisation.elements import Quantity, Constraint, \
     Objective
 from omegalpes.general.optimisation.model import OptimisationModel
@@ -30,13 +30,13 @@ from omegalpes.general.time import TimeUnit
 
 
 class TestUnit(unittest.TestCase):
-    """ Test the Unit class"""
+    """ Test the OptObject class"""
     def test_init(self):
         """ Test the initialisation with empty quantities, constraints and
         objectives """
-        unit0 = Unit('test_name', 'test_description')
+        unit0 = OptObject('test_name', 'test_description')
 
-        self.assertIsInstance(unit0, Unit)
+        self.assertIsInstance(unit0, OptObject)
 
         self.assertIs('test_name', unit0.name)
         self.assertIs('test_description', unit0.description)
@@ -52,8 +52,8 @@ class Teststr(unittest.TestCase):
     def test_return_empty_name(self):
         """ Test the return considering a unit with empty name and
         description """
-        unit0 = Unit()
-        self.assertEqual(unit0.__str__(), '<OMEGALPES.general.units.Unit: '
+        unit0 = OptObject()
+        self.assertEqual(unit0.__str__(), '<OMEGALPES.general.units.OptObject: '
                                           '\nname: {0} \ndescription: {1}\n\n'
                                           'Optimization '
                                           'variables:\n\nConstants:'
@@ -62,8 +62,8 @@ class Teststr(unittest.TestCase):
 
     def test_return(self):
         """ Test the return considering the name and the description """
-        unit0 = Unit('test_name', 'test_description')
-        self.assertEqual(unit0.__str__(), '<OMEGALPES.general.units.Unit: '
+        unit0 = OptObject('test_name', 'test_description')
+        self.assertEqual(unit0.__str__(), '<OMEGALPES.general.units.OptObject: '
                                           '\nname: {0} \ndescription: {1}\n\n'
                                           'Optimization '
                                           'variables:\n\nConstants:'
@@ -73,9 +73,9 @@ class Teststr(unittest.TestCase):
     def test_optimised_quantity(self):
         """ Test the return considering a unit with a quantity which can be
         optimised """
-        unit0 = Unit('N', 'D')
+        unit0 = OptObject('N', 'D')
         unit0.optimised_quantity = Quantity(name="var0", opt=True)
-        self.assertEqual(unit0.__str__(), '<OMEGALPES.general.units.Unit: '
+        self.assertEqual(unit0.__str__(), '<OMEGALPES.general.units.OptObject: '
                                           '\nname: N \ndescription: D\n\n'
                                           'Optimization variables:\nname: '
                                           'var0\n\nConstants:\n\n'
@@ -84,10 +84,10 @@ class Teststr(unittest.TestCase):
     def test_constant_quantity(self):
         """ Test the return considering a unit with a quantity which is
         constant """
-        unit0 = Unit('N', 'D')
+        unit0 = OptObject('N', 'D')
         unit0.constant_quantity = Quantity(name="cst0", value=1)
         self.assertEqual(unit0.__str__(),
-                         '<OMEGALPES.general.units.Unit: \nname: N '
+                         '<OMEGALPES.general.units.OptObject: \nname: N '
                          '\ndescription: D\n\nOptimization '
                          'variables:\n\nConstants:\nname: cst0,'
                          '  value: 1\n\nConstraints:'
@@ -96,10 +96,10 @@ class Teststr(unittest.TestCase):
     def test_dict_quantity(self):
         """ Test the return considering a unit with a quantity which is a
         dictionary """
-        unit0 = Unit('N', 'D')
+        unit0 = OptObject('N', 'D')
         unit0.constant_quantity = Quantity(name="cst0", value={1: 2})
         self.assertEqual(unit0.__str__(),
-                         '<OMEGALPES.general.units.Unit: \nname: N '
+                         '<OMEGALPES.general.units.OptObject: \nname: N '
                          '\ndescription: D\n\nOptimization '
                          'variables:\n\nConstants:\nname: cst0,'
                          '  value: {1: 2}\n\nConstraints:'
@@ -107,10 +107,10 @@ class Teststr(unittest.TestCase):
 
     def test_constraint(self):
         """ Test the return considering a unit with a constraint """
-        unit0 = Unit('N', 'D')
+        unit0 = OptObject('N', 'D')
         unit0.constraint = Constraint(exp='p=1')
         self.assertEqual(unit0.__str__(),
-                         '<OMEGALPES.general.units.Unit: \nname: N '
+                         '<OMEGALPES.general.units.OptObject: \nname: N '
                          '\ndescription: D\n\nOptimization '
                          'variables:\n\nConstants:\n\nConstraints:\n[True] '
                          'name: CST0 exp: p=1'
@@ -118,10 +118,10 @@ class Teststr(unittest.TestCase):
 
     def test_objective(self):
         """ Test the return considering a unit with an objective """
-        unit0 = Unit('N', 'D')
+        unit0 = OptObject('N', 'D')
         unit0.objective = Objective(exp='p')
         self.assertEqual(unit0.__str__(),
-                         '<OMEGALPES.general.units.Unit: \nname: N '
+                         '<OMEGALPES.general.units.OptObject: \nname: N '
                          '\ndescription: D\n\nOptimization '
                          'variables:\n\nConstants:\n\nConstraints:'
                          '\n\nObjective:\n[True]name: OBJ0 exp: p\n')
@@ -132,16 +132,16 @@ class Testrepr(unittest.TestCase):
 
     def test_return(self):
         """ Test the return for a unit with a name """
-        unit0 = Unit('test_name')
+        unit0 = OptObject('test_name')
         self.assertEqual(unit0.__repr__(),
-                         "<OMEGALPES.general.optimisation.units.Unit: "
+                         "<OMEGALPES.general.optimisation.units.OptObject: "
                          "name:\'test_name\'>")
 
     def test_return_empty_name(self):
         """ Test the return for a unit without name """
-        unit0 = Unit()
+        unit0 = OptObject()
         self.assertEqual(unit0.__repr__(),
-                         "<OMEGALPES.general.optimisation.units.Unit: "
+                         "<OMEGALPES.general.optimisation.units.OptObject: "
                          "name:\'U0\'>")
 
 

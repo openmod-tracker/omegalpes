@@ -27,7 +27,7 @@ from omegalpes.general.optimisation.model import OptimisationModel
 from omegalpes.general.optimisation.model import check_if_unit_could_have_parent
 from omegalpes.general.optimisation.elements import Constraint, \
     DynamicConstraint, Quantity, Objective
-from omegalpes.general.optimisation.units import Unit
+from omegalpes.general.optimisation.core import OptObject
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.energy.units.energy_units import EnergyUnit, VariableEnergyUnit
@@ -37,13 +37,13 @@ class TestAddUnitParent(unittest.TestCase):
 
     def setUp(self):
         self.model = OptimisationModel()
-        self.unit_1 = Unit('U1')
-        self.unit_2 = Unit('U2')
+        self.unit_1 = OptObject('U1')
+        self.unit_2 = OptObject('U2')
 
     def test_parent_unit_added(self):
         """
         Check if the parent of the unit is added to the units_list when the
-        parent of the unit is a Unit.
+        parent of the unit is a OptObject.
         """
 
         setattr(self.unit_1, 'parent', self.unit_2)
@@ -60,7 +60,7 @@ class TestAddUnitParent(unittest.TestCase):
 
     def test_parent_not_added_if_not_unit(self):
         """ Check if the parent is not added to the units_list when the
-        parent is not a Unit. """
+        parent is not a OptObject. """
 
         parent = object()
         setattr(self.unit_1, 'parent', parent)
@@ -73,7 +73,7 @@ class TestAddQuantity(unittest.TestCase):
 
     def setUp(self):
         self.model = OptimisationModel()
-        self.parent = Unit(name='unit_parent')
+        self.parent = OptObject(name='unit_parent')
         self.q_name = 'ex_name'
         self.q_type = random.choice([LpContinuous, LpInteger, LpBinary])
 
@@ -89,7 +89,7 @@ class TestAddQuantity(unittest.TestCase):
             q_opt = [False, False]
         else:
             q_opt = {0: False}
-        parent = Unit(name='unit_parent')
+        parent = OptObject(name='unit_parent')
 
         self.model._add_quantity(q_name=self.q_name, q_val=q_val,
                                  q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
@@ -109,7 +109,7 @@ class TestAddQuantity(unittest.TestCase):
             q_opt = [False, False]
         else:
             q_opt = {0: False}
-        parent = Unit(name='unit_parent')
+        parent = OptObject(name='unit_parent')
 
         self.model._add_quantity(q_name=self.q_name, q_val=q_val,
                                  q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
@@ -251,15 +251,15 @@ class TestAddUnitAttributes(unittest.TestCase):
 
     def setUp(self):
         self.model = OptimisationModel()
-        self.unit = Unit()
+        self.unit = OptObject()
 
     def test_add_all_children(self):
-        """ Check if all Unit objects contained as attributes in a Unit are
+        """ Check if all OptObject objects contained as attributes in a OptObject are
         added to the units_list of the model """
 
-        unit_1 = Unit('U1')
-        unit_2 = Unit('U2')
-        unit_3 = Unit('U3')
+        unit_1 = OptObject('U1')
+        unit_2 = OptObject('U2')
+        unit_3 = OptObject('U3')
         setattr(unit_1, 'U2', unit_2)
         setattr(unit_1, 'U3', unit_3)
 
@@ -268,10 +268,10 @@ class TestAddUnitAttributes(unittest.TestCase):
         self.assertListEqual([unit_2, unit_3], self.model.units_list)
 
     def test_add_all_quantities(self):
-        """ Check if all Quantity objects contained as attributes in a Unit
+        """ Check if all Quantity objects contained as attributes in a OptObject
         are added to the quantities_list of the model """
 
-        unit = Unit()
+        unit = OptObject()
         quantity_1 = Quantity('Q1')
         quantity_2 = Quantity('Q2')
         setattr(unit, 'Q1', quantity_1)
@@ -283,7 +283,7 @@ class TestAddUnitAttributes(unittest.TestCase):
                              self.model.quantities_list)
 
     def test_add_all_constraints(self):
-        """ Check if all Constraint objects contained as attributes in a Unit
+        """ Check if all Constraint objects contained as attributes in a OptObject
         are added to the cosntraints_list of the model """
 
         constraint_1 = Constraint(exp='exp1')
@@ -297,7 +297,7 @@ class TestAddUnitAttributes(unittest.TestCase):
                              self.model.constraints_list)
 
     def test_add_all_objectives(self):
-        """ Check if all Objective objects contained as attributes in a Unit
+        """ Check if all Objective objects contained as attributes in a OptObject
         are added to the objective_list of the model """
 
         objective_1 = Objective('O1')
@@ -312,7 +312,7 @@ class TestAddUnitAttributes(unittest.TestCase):
 
     def test_quantity_parent(self):
         """ Check if the parent of the Quantity object contained as attribute
-        in a Unit is this Unit """
+        in a OptObject is this OptObject """
 
         quantity = Quantity('Q')
         setattr(self.unit, 'Q', quantity)
@@ -323,7 +323,7 @@ class TestAddUnitAttributes(unittest.TestCase):
 
     def test_constraint_parent(self):
         """ Check if the parent of the Constraint object contained as
-        attribute in a Unit is this Unit """
+        attribute in a OptObject is this OptObject """
 
         constraint = Constraint(exp='exp')
         setattr(self.unit, 'Cst', constraint)
@@ -334,7 +334,7 @@ class TestAddUnitAttributes(unittest.TestCase):
 
     def test_objective_parent(self):
         """ Check if the parent of the Objective object contained as attribute
-        in a Unit is this Unit """
+        in a OptObject is this OptObject """
 
         objective = Objective(exp='exp')
         setattr(self.unit, 'Obj', objective)
@@ -348,13 +348,13 @@ class TestGetAllUnits(unittest.TestCase):
     def setUp(self):
         self.model = OptimisationModel()
 
-        self.unit_1 = Unit('U1')
-        self.unit_2 = Unit('U2')
-        self.unit_3 = Unit('U3')
-        self.unit_4 = Unit('U4')
-        self.unit_5 = Unit('U5')
-        self.unit_6 = Unit('U6')
-        self.unit_7 = Unit('U7')
+        self.unit_1 = OptObject('U1')
+        self.unit_2 = OptObject('U2')
+        self.unit_3 = OptObject('U3')
+        self.unit_4 = OptObject('U4')
+        self.unit_5 = OptObject('U5')
+        self.unit_6 = OptObject('U6')
+        self.unit_7 = OptObject('U7')
 
         self.all_units = [self.unit_1, self.unit_2, self.unit_3, self.unit_4,
                           self.unit_5, self.unit_6, self.unit_7]
@@ -409,22 +409,22 @@ class TestGetAllUnits(unittest.TestCase):
 class TestCheckIfUnitCouldHaveParent(unittest.TestCase):
 
     def setUp(self):
-        self.unit_1 = Unit('U1')
-        self.unit_2 = Unit('U2')
+        self.unit_1 = OptObject('U1')
+        self.unit_2 = OptObject('U2')
 
         # The unit 1 is the child of the unit 2
         setattr(self.unit_2, 'U1', self.unit_1)
 
     def test_warning(self):
         """ Check if a Warning is raised when there is a suspicion that a
-        Unit with no parent as attribute is contained in an other Unit """
+        OptObject with no parent as attribute is contained in an other OptObject """
 
         with self.assertWarns(Warning):
             check_if_unit_could_have_parent(self.unit_1)
 
     def test_no_warning(self):
         """ Check if no Warning is raised when there is no suspicion that a
-        Unit with no parent as attribute is contained in an other Unit """
+        OptObject with no parent as attribute is contained in an other OptObject """
 
         check_if_unit_could_have_parent(self.unit_1)
 
@@ -435,7 +435,7 @@ class TestAddConstraints(unittest.TestCase):
         self.periods = random.randint(1, 6000)
         self.time = TimeUnit(periods=self.periods)
 
-        self.unit = Unit(name='unit')
+        self.unit = OptObject(name='unit')
 
     def test_add_constraint(self):
         """ Check if the Constraint is added to the dictionary of
@@ -470,7 +470,7 @@ class TestAddObjectives(unittest.TestCase):
         periods = random.randint(1, 6000)
         self.time = TimeUnit(periods=periods)
 
-        self.unit = Unit(name='unit')
+        self.unit = OptObject(name='unit')
 
     def test_add_objective(self):
         """ Check that all objective are added to the model with their
