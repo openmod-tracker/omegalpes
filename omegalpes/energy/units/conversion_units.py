@@ -9,7 +9,7 @@ The conversion_units module defines various classes of conversion units,
 from generic to specific ones.
 
 It includes :
- - ConversionUnit : simple conversion unit. It inherits from Unit.
+ - ConversionUnit : simple conversion unit. It inherits from OptObject.
  - ElectricalToHeatConversionUnit : Electrical to heat Conversion unit with
    an electricity consumption and a heat production linked by and electrical
    to heat ratio. It inherits from ConversionUnit
@@ -37,12 +37,12 @@ It includes :
 from .consumption_units import ConsumptionUnit, VariableConsumptionUnit
 from .production_units import ProductionUnit, VariableProductionUnit
 from ...general.optimisation.elements import Quantity, DynamicConstraint
-from ...general.optimisation.units import Unit
+from ...general.optimisation.core import OptObject
 
 __docformat__ = "restructuredtext en"
 
 
-class ConversionUnit(Unit):
+class ConversionUnit(OptObject):
     """
     **Description**
 
@@ -60,7 +60,7 @@ class ConversionUnit(Unit):
 
     def __init__(self, time, name, prod_units=None, cons_units=None,
                  operator=None):
-        Unit.__init__(self, name=name, description='Conversion unit')
+        OptObject.__init__(self, name=name, description='Conversion unit')
 
         self.time = time
         self.operator = operator  # Operator of the conversion unit
@@ -313,7 +313,7 @@ class HeatPump(ConversionUnit):
                 time, name, p=p_in_elec, energy_type='Electrical',
                 operator=operator)
 
-        self.COP = Quantity(name='COP', opt=False, value=cop, parent=self)
+        self.COP = Quantity(name='COP', value=cop, parent=self)
 
         ConversionUnit.__init__(self, time, name,
                                 prod_units=[self.heat_production_unit],
