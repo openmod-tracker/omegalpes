@@ -36,7 +36,6 @@ from omegalpes.energy.units.energy_units import EnergyUnit, VariableEnergyUnit
 class TestAddUnitParent(unittest.TestCase):
 
     def setUp(self):
-        self.model = OptimisationModel()
         self.time = TimeUnit(periods=2, dt=1)
         self.model = OptimisationModel(time=self.time)
         self.unit_1 = OptObject('U1')

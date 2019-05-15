@@ -252,7 +252,7 @@ class TestCreateExport(unittest.TestCase):
                                        self.export_min, self.export_max)
         energy_node_attr = self.energy_node.__dict__.keys()
 
-        self.assertIn("set_export_min", energy_node_attr)
+        self.assertIn("set_export_to_energy_node_2_min", energy_node_attr)
 
     def test_set_export_max_to_node_is_added(self):
         """
@@ -263,7 +263,7 @@ class TestCreateExport(unittest.TestCase):
                                        self.export_min, self.export_max)
         energy_node_attr = self.energy_node.__dict__.keys()
 
-        self.assertIn("set_export_max", energy_node_attr)
+        self.assertIn("set_export_to_energy_node_2_max", energy_node_attr)
 
     def test_add_to_export_list(self):
         """
