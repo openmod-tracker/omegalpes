@@ -21,13 +21,9 @@ class ExergyConsumptionUnit(ExergyUnit):
         self.energy_type = energy_type
         self.t0 = t0
         self.t_heat = t_heat
-        self.exergy_dest_f = exergy_dest_f
         self.exergy_dest = Quantity(name='exergy_dest', description=
                                     'Exergy destruction within this unit',
                                     lb=0, vlen=self.time.LEN, parent=self)
-        self.calc_exergy_dest = self.calc_exergy_destruction(exergy_dest_f)
-
-    def calc_exergy_destruction(self, exergy_dest_f):
 
         """ Calculate exergy destruction within this unit """
         if exergy_dest_f is None:
@@ -36,8 +32,8 @@ class ExergyConsumptionUnit(ExergyUnit):
             if isinstance(exergy_dest_f, (int, float)):
                 self.calc_exergy_dest = DynamicConstraint(
                     name='calc_exergy_dest',
-                    exp_t='{0}_exergy_dest[t] == {0}_exergy_dest_f * '
-                          '{0}_exergy[t]*time.DT'.format(self.name),
+                    exp_t='{0}_exergy_dest[t] == {1} * {0}_exergy[t]'
+                          .format(self.name, exergy_dest_f),
                     t_range='for t in time.I', parent=self)
             elif isinstance(exergy_dest_f, list):
                 if len(exergy_dest_f) != self.time.LEN:
@@ -47,8 +43,8 @@ class ExergyConsumptionUnit(ExergyUnit):
                 else:
                     self.calc_exergy_dest = DynamicConstraint(
                         name='calc_exergy_dest',
-                        exp_t='{0}_exergy_dest[t] == {0}_exergy_dest_f[t] * '
-                              '{0}_exergy[t]*time.DT'.format(self.name),
+                        exp_t='{0}_exergy_dest[t] == {1}[t] * {0}_exergy[t]'
+                              .format(self.name, exergy_dest_f),
                         t_range='for t in time.I', parent=self)
             else:
                 raise TypeError('The exergy destruction factor is a {0} but it'
