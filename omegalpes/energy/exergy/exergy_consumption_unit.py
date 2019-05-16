@@ -55,8 +55,8 @@ class ExergyConsumptionUnit(ExergyUnit):
         """ This is the main objective of any exergetic optimization."""
         if self.exergy_dest_f is not None:
             self.min_exergy_dest = Objective(name='min_exergy_destruction',
-                                             exp='lpSum({0}_exergy_dest[t] for'
-                                                 't in time.I)'.
+                                             exp='lpSum({0}_exergy_dest[t] '
+                                                 'for t in time.I)'.
                                              format(self.name), weight=weight,
                                              parent=self)
         else:
