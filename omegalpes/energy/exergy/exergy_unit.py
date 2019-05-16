@@ -55,13 +55,19 @@ class ExergyUnit(Unit):
         self.exergy_dest_f = exergy_dest_f
         self.exergy = Quantity(name='exergy', description='Exergy content of'
                                'the energy flow interacting with this unit',
-                               lb=0, parent=self)
+                               vlen=time.LEN, unit='kW', parent=self)
 
-        """ Calculates the exergy of the energy flow """
+        """ Calculate the exergy of the energy flow """
         if exergy_dest_f is None:
             self.exergy = None
         else:
-            if energy_type == 'Heat':
+            if energy_type == 'Electrical':
+                self.calc_exergy = DynamicConstraint(
+                    name='calc_exergy',
+                    exp_t='{0}_exergy[t] == {0}_p[t]'
+                          .format(self.name),
+                    t_range='for t in time.I', parent=self)
+            elif energy_type == 'Heat':
                 if t_heat is None:
                     raise TypeError('You have to provide a temperature value'
                                     'to calculate exergy of a Heat flow.')
@@ -70,8 +76,8 @@ class ExergyUnit(Unit):
                         self.calc_exergy = DynamicConstraint(
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_p[t] * '
-                                      '(1 -({1}+273.15)/({2}+273.15)) * '
-                                      'time.DT'.format(self.name, t0, t_heat),
+                                      '(1 -({1}+273.15)/({2}+273.15))'
+                                      .format(self.name, t0, t_heat),
                                 t_range='for t in time.I',
                                 parent=self)
                     elif isinstance(t_heat, list):
@@ -83,33 +89,14 @@ class ExergyUnit(Unit):
                             self.calc_exergy = DynamicConstraint(
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_p[t] * '
-                                      '(1 -({1}+273.15)/({2}[t]+273.15)) * '
-                                      'time.DT'.format(self.name, t0, t_heat),
+                                      '(1 -({1}+273.15)/({2}[t]+273.15))'
+                                      .format(self.name, t0, t_heat),
                                 t_range='for t in time.I',
                                 parent=self)
                     else:
                         raise TypeError('Temperature should be an int, a float'
                                         ' or a list.')
-            elif energy_type == 'Electrical':
-                if isinstance(self.p, (int, float)):
-                    self.calc_exergy = DynamicConstraint(
-                            name='calc_exergy',
-                            exp_t='{0}_exergy[t] == {0}_p * '
-                                  'time.DT'.format(self.name),
-                            t_range='for t in time.I', parent=self)
-                elif isinstance(self.p, list):
-                    if len(self.p) != self.time.LEN:
-                        raise IndexError("The power vector should be the same "
-                                         "size of the time vector.")
-                    else:
-                        self.calc_exergy = DynamicConstraint(
-                                name='calc_exergy',
-                                exp_t='{0}_exergy[t] == {0}_p[t] * '
-                                      'time.DT'.format(self.name),
-                                t_range='for t in time.I', parent=self)
-                else:
-                    raise TypeError('Power consumption should be an int, a '
-                                    'float or a list.')
+
             else:
                 raise TypeError('The type of energy is {0} but it should be '
                                 'either Heat or Electrical.'.format(
