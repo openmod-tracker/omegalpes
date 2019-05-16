@@ -25,10 +25,10 @@ If you are admin on Linux:
     sudo pip install omegalpes
 
 Then, you can download (or clone) the OMEGAlpes Examples folder (repository) at :
-https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes-examples
+https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes_examples
 
 Launch the examples (with Pycharm for instance) to understand how the OMEGAlpes Lib works.
-Remember that the examples are detailed at : https://omegalpes-examples.readthedocs.io/en/latest/
+Remember that the examples are detailed at : https://omegalpes_examples.readthedocs.io/en/latest/
 
 Enjoy your time using OMEGAlpes !
 
