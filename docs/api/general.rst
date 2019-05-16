@@ -27,7 +27,7 @@ Model module
 Units module
 ------------
 
-.. automodule:: omegalpes.general.optimisation.units
+.. automodule:: omegalpes.general.optimisation.core
     :members:
     :undoc-members:
     :show-inheritance:
