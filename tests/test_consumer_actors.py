@@ -127,7 +127,8 @@ class TestConsumerActorConstraints(unittest.TestCase):
                           'conso1_calc_e_tot',
                           'ca_min_energy_conso_conso0_conso1'])
         self.assertEqual(self.model.constraints_list[3].exp,
-                         'lpSum(conso0_p[t] + conso1_p[t] ) >= 10')
+                         'lpSum(conso0_p[t] + conso1_p[t]  for t in time.I) >= '
+                         '10')
 
     def test_energy_consumption_minimum_without_int_or_float(self):
         """ Test it raises an error if min_e_tot is a list"""
@@ -146,7 +147,8 @@ class TestConsumerActorConstraints(unittest.TestCase):
                           'conso1_calc_e_tot',
                           'ca_max_energy_conso_conso0_conso1'])
         self.assertEqual(self.model.constraints_list[3].exp,
-                         'lpSum(conso0_p[t] + conso1_p[t] ) <= 10')
+                         'lpSum(conso0_p[t] + conso1_p[t]  for t in time.I) '
+                         '<= 10')
 
     def test_energy_consumption_maximum_without_int_or_float(self):
         """ Test it raises an error if max_e_tot is a list"""

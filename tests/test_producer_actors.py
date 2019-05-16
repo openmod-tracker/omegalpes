@@ -183,7 +183,8 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod1_on_off_min',
                           'pa_min_energy_prod_prod0_prod1'])
         self.assertEqual(self.model.constraints_list[7].exp,
-                         'lpSum(prod0_p[t] + prod1_p[t]) >= 10')
+                         'lpSum(prod0_p[t] + prod1_p[t] for t in time.I) >= '
+                         '10')
 
     def test_energy_production_minimum_without_int_or_float(self):
         """ Test it raises an error if min_e_tot is a list"""
@@ -204,7 +205,8 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod1_on_off_min',
                           'pa_max_energy_prod_prod0_prod1'])
         self.assertEqual(self.model.constraints_list[7].exp,
-                         'lpSum(prod0_p[t] + prod1_p[t] ) <= 10')
+                         'lpSum(prod0_p[t] + prod1_p[t]  for t in time.I) <= '
+                         '10')
 
     def test_energy_production_maximum_without_int_or_float(self):
         """ Test it raises an error if max_e_tot is a list"""

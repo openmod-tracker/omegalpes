@@ -191,7 +191,8 @@ class Producer(OperatorActor):
                 final_operated_unit_list[-1].name)
 
             cst_name = 'min_energy_prod{}'.format(production_name_string)
-            exp = 'lpSum({0}) >= {1}'.format(production_p_string, min_e_tot)
+            exp = 'lpSum({0} for t in time.I) >= {1}'.format(
+                production_p_string, min_e_tot)
 
             setattr(self, cst_name, ExternalConstraint(exp=exp,
                                                        name=cst_name))
@@ -227,7 +228,8 @@ class Producer(OperatorActor):
                 final_operated_unit_list[-1].name)
 
             cst_name = 'max_energy_prod{}'.format(production_name_string)
-            exp = 'lpSum({0}) <= {1}'.format(production_p_string, max_e_tot)
+            exp = 'lpSum({0} for t in time.I) <= {1}'.format(
+                production_p_string, max_e_tot)
 
             setattr(self, cst_name, ExternalConstraint(exp=exp,
                                                        name=cst_name))
