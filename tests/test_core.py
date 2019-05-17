@@ -159,7 +159,8 @@ class TestLists(unittest.TestCase):
         """ Test if the constraint is added into the constraints_list and that
         the list of constraints is available with get_constraints_name_list()
         """
-        self.unit0.constraint = Constraint(exp="unit0_p==1", name='cst_test')
+        self.unit0.constraint = Constraint(exp="unit0_p==1", name='cst_test',
+                                           parent=self.unit0)
         self.node.connect_units(self.unit0)
         self.model.add_nodes(self.node)
         self.model.solve()
@@ -172,7 +173,7 @@ class TestLists(unittest.TestCase):
         """ Test if the objective is added into the objectives_list and that
         the list of objective is available with get_objectives_name_list() """
         self.unit0.objectives = Objective(exp="lpSum(unit0_p)",
-                                          name='obj_test')
+                                          name='obj_test', parent=self.unit0)
         self.node.connect_units(self.unit0)
         self.model.add_nodes(self.node)
         self.model.solve()
@@ -181,7 +182,7 @@ class TestLists(unittest.TestCase):
     def test_add_and_get_quantities(self):
         """ Test if the quantity is added into the quantities_list and that
         the list of quantities is available with get_quantities_name_list() """
-        self.unit0.quantity = Quantity(name='quantity_test')
+        self.unit0.quantity = Quantity(name='quantity_test', parent=self.unit0)
         self.node.connect_units(self.unit0)
         self.model.add_nodes(self.node)
         self.model.solve()
