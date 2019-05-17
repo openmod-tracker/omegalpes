@@ -41,9 +41,9 @@ class TestUnit(unittest.TestCase):
         self.assertIs('test_name', unit0.name)
         self.assertIs('test_description', unit0.description)
 
-        self.assertListEqual(unit0.quantities_list, [])
-        self.assertListEqual(unit0.constraints_list, [])
-        self.assertListEqual(unit0.objectives_list, [])
+        self.assertListEqual(unit0._quantities_list, [])
+        self.assertListEqual(unit0._constraints_list, [])
+        self.assertListEqual(unit0._objectives_list, [])
 
 
 class Teststr(unittest.TestCase):
