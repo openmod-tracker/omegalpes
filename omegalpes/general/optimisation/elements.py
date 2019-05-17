@@ -187,6 +187,7 @@ class Quantity:
             raise TypeError('Unknown type for argument \'opt\'')
 
         self.parent = parent
+        self._add_quantity_list()
 
     def __str__(self):
         # String special method
@@ -217,6 +218,15 @@ class Quantity:
         # Special method float (only works for int and float values,
         # not list and dict ones)
         return float(self.value)
+
+    def _add_quantity_list(self):
+        if self.parent:
+            if self not in self.parent._quantities_list:
+                self.parent._quantities_list.append(self)
+        else:
+            Warning("the quantity {} should have a parent otherwise "
+                    "the quantity won't be added to the parent "
+                    "_quantities_list".format(self.name))
 
 
 class Constraint:
@@ -256,6 +266,16 @@ class Constraint:
         self.exp = exp
         self.active = active
         self.parent = parent
+        self._add_cst_list()
+
+    def _add_cst_list(self):
+        if self.parent:
+            if self not in self.parent._constraints_list:
+                self.parent._constraints_list.append(self)
+        else:
+            Warning("the constraint {} should have a parent otherwise "
+                    "the constraint won't be added to the parent "
+                    "_constraints_list".format(self.name))
 
 
 class DynamicConstraint(Constraint):
@@ -324,7 +344,7 @@ class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
                  parent=None):
         ExternalConstraint.__init__(self, exp='', name=name,
                                     description=description,
-                                    active=active, parent=None)
+                                    active=active, parent=parent)
         DynamicConstraint.__init__(self, exp_t=exp_t, t_range=t_range,
                                    name=name,
                                    description=description, active=active,
@@ -425,3 +445,13 @@ class Objective:
         self.weight = weight
         self.parent = parent
         self.unit = unit
+        self._add_objective_list()
+
+    def _add_objective_list(self):
+        if self.parent:
+            if self not in self.parent._objectives_list:
+                self.parent._objectives_list.append(self)
+        else:
+            Warning("the objective {} should have a parent otherwise "
+                    "the objective won't be added to the parent "
+                    "_objectives_list".format(self.name))
