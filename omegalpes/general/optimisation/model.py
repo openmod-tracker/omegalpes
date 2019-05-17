@@ -56,10 +56,10 @@ class OptimisationModel(LpProblem):
         self.verbose = 1
         self.noOverlap = False
         self.time = time
-        self.units_list = []
-        self.quantities_list = []
-        self.constraints_list = []
-        self.objectives_list = []
+        self._model_units_list = []
+        self._model_quantities_list = []
+        self._model_constraints_list = []
+        self._model_objectives_list = []
 
     def add_nodes(self, *nodes):
         """
@@ -71,15 +71,15 @@ class OptimisationModel(LpProblem):
         for node in nodes:
             if not isinstance(node, EnergyNode):
                 raise TypeError('You have to add nodes from type "EnergyNode".')
-            if node not in self.units_list:
-                self.units_list.append(node)
+            if node not in self._model_units_list:
+                self._model_units_list.append(node)
                 node.set_power_balance()
 
             for unit in node.get_connected_energy_units:
-                if unit not in self.units_list:
-                    self.units_list.append(unit)
+                if unit not in self._model_units_list:
+                    self._model_units_list.append(unit)
 
-            for unit in self.units_list:
+            for unit in self._model_units_list:
                 if hasattr(unit, 'time'):
                     if len(self.time.DATES) == len(unit.time.DATES):
                         for i in range(len(self.time.DATES)):
@@ -95,7 +95,6 @@ class OptimisationModel(LpProblem):
 
                 self._add_unit_parent(unit)
                 self._add_unit_attributes(unit)
-                unit.add_unit_attributes_in_lists()
 
         self._add_quantities()
         self._add_objectives(nodes[0].time)
@@ -111,23 +110,23 @@ class OptimisationModel(LpProblem):
 
         for node_or_actor in nodes_or_actors:
             if isinstance(node_or_actor, Actor):
-                if node_or_actor not in self.units_list:
-                    self.units_list.append(node_or_actor)
+                if node_or_actor not in self._model_units_list:
+                    self._model_units_list.append(node_or_actor)
 
             elif isinstance(node_or_actor, EnergyNode):
-                if node_or_actor not in self.units_list:
-                    self.units_list.append(node_or_actor)
+                if node_or_actor not in self._model_units_list:
+                    self._model_units_list.append(node_or_actor)
                     node_or_actor.set_power_balance()
 
                 for unit in node_or_actor.get_connected_energy_units:
-                    if unit not in self.units_list:
-                        self.units_list.append(unit)
+                    if unit not in self._model_units_list:
+                        self._model_units_list.append(unit)
 
             else:
                 raise TypeError('You have to add actors or nodes from type '
                                 '"Actor" or "EnergyNode".')
 
-            for unit in self.units_list:
+            for unit in self._model_units_list:
                 if hasattr(unit, 'time'):
                     if len(self.time.DATES) == len(unit.time.DATES):
                         for i in range(len(self.time.DATES)):
@@ -143,7 +142,6 @@ class OptimisationModel(LpProblem):
 
                 self._add_unit_parent(unit)
                 self._add_unit_attributes(unit)
-                unit.add_unit_attributes_in_lists()
 
         self._add_quantities()
         self._add_objectives(self.time)
@@ -152,7 +150,7 @@ class OptimisationModel(LpProblem):
     def _add_unit_parent(self, unit: OptObject) -> None:
         """
         If the parent of the unit is a OptObject, the method adds it to the
-        list of units : self.units_list
+        list of units : self._model_units_list
         Else : nothing happens
 
         :param unit: OptObject whose parent will be added to the list of units
@@ -161,8 +159,9 @@ class OptimisationModel(LpProblem):
 
         try:
             parent = getattr(unit, 'parent')
-            if isinstance(parent, OptObject) and parent not in self.units_list:
-                self.units_list.append(parent)
+            if isinstance(parent,
+                          OptObject) and parent not in self._model_units_list:
+                self._model_units_list.append(parent)
         except AttributeError:
             check_if_unit_could_have_parent(unit)
 
@@ -170,13 +169,13 @@ class OptimisationModel(LpProblem):
         """
         Adds :
             - The OptObject elements contained in the unit to the list of units
-                self.units_list
+                self._model_units_list
             - The Quantity elements contained in the unit to the list of
-                quantities self.quantities_list
+                quantities self._model_quantities_list
             - The Constraint elements contained in the unit to the list of
-                constraints self.constraints_list
+                constraints self._model_constraints_list
             - The Objective elements contained in the unit to the list of
-                objectives self.objectives_list
+                objectives self._model_objectives_list
 
         :param unit: OptObject whose attributes (OptObject, Quantity, Constraint
         and Objective) will be added to the respective lists
@@ -184,20 +183,22 @@ class OptimisationModel(LpProblem):
         try:
             for key in list(unit.__dict__.keys()):
                 child = getattr(unit, key)
-                if isinstance(child, OptObject) and child not in self.units_list:
-                    self.units_list.append(child)
+                if isinstance(child,
+                              OptObject) and child not in \
+                        self._model_units_list:
+                    self._model_units_list.append(child)
                 elif isinstance(child, Quantity) and child not in \
-                        self.quantities_list:
+                        self._model_quantities_list:
                     child.parent = unit
-                    self.quantities_list.append(child)
+                    self._model_quantities_list.append(child)
                 elif isinstance(child, Constraint) and child.active and child \
-                        not in self.constraints_list:
+                        not in self._model_constraints_list:
                     child.parent = unit
-                    self.constraints_list.append(child)
+                    self._model_constraints_list.append(child)
                 elif isinstance(child, Objective) and child not in \
-                        self.objectives_list:
+                        self._model_objectives_list:
                     child.parent = unit
-                    self.objectives_list.append(child)
+                    self._model_objectives_list.append(child)
 
         except AttributeError:
             pass
@@ -208,7 +209,7 @@ class OptimisationModel(LpProblem):
         """
 
         print('\n--- Adding all variables to the model ---')
-        for quantity in self.quantities_list:
+        for quantity in self._model_quantities_list:
             q_name = getattr(quantity, 'name')
             val = getattr(quantity, 'value')
             opt = getattr(quantity, 'opt')
@@ -291,7 +292,7 @@ class OptimisationModel(LpProblem):
         :param time: TimeUnit
         """
         print('\n--- Adding all constraints to the model ---')
-        for cst in self.constraints_list:
+        for cst in self._model_constraints_list:
             cst_name = cst.parent.name + '_' + cst.name
             cst_exp = cst.exp
 
@@ -326,7 +327,7 @@ class OptimisationModel(LpProblem):
         """
         print('\n--- Adding all objectives to the model ---')
         objective = 0
-        for obj in self.objectives_list:
+        for obj in self._model_objectives_list:
             obj_name = obj.parent.name + '_' + obj.name
             obj_exp = obj.exp
             obj_weight = str(obj.weight)
@@ -341,7 +342,7 @@ class OptimisationModel(LpProblem):
         Updates all units values with optimization results
         """
         var_dict = self.variablesDict()
-        for unit in self.units_list:
+        for unit in self._model_units_list:
             print("Updating unit : {0}".format(unit.name))
             for key in list(unit.__dict__.keys()):
                 quantity = getattr(unit, key)
@@ -401,36 +402,36 @@ class OptimisationModel(LpProblem):
 
     def get_model_constraints_list(self):
         """ Get constraints of the model """
-        return self.constraints_list
+        return self._model_constraints_list
 
     def get_model_constraints_name_list(self):
         """ Get the names of the constraints of the model """
         constraints_name_list = []
-        for constraint in self.constraints_list:
+        for constraint in self._model_constraints_list:
             new_objective_name = constraint.parent.name + '_' + constraint.name
             constraints_name_list.append(new_objective_name)
         return constraints_name_list
 
     def get_model_quantities_list(self):
         """ Get quantities of the model """
-        return self.quantities_list
+        return self._model_quantities_list
 
     def get_model_quantities_name_list(self):
         """ Get the names of the quantities of the model """
         quantities_name_list = []
-        for quantity in self.quantities_list:
+        for quantity in self._model_quantities_list:
             new_objective_name = quantity.parent.name + '_' + quantity.name
             quantities_name_list.append(new_objective_name)
         return quantities_name_list
 
     def get_model_objectives_list(self):
         """ Get objectives of the model """
-        return self.objectives_list
+        return self._model_objectives_list
 
     def get_model_objectives_name_list(self):
         """ Get the names of the objectives of the model """
         objectives_name_list = []
-        for objective in self.objectives_list:
+        for objective in self._model_objectives_list:
             new_objective_name = objective.parent.name + '_' + objective.name
             objectives_name_list.append(new_objective_name)
         return objectives_name_list

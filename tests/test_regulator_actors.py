@@ -57,7 +57,7 @@ class TestRegulatorActor(unittest.TestCase):
                           'prod0_calc_co2_emissions', 'prod1_calc_e_tot',
                           'prod1_calc_co2_emissions',
                           'ra_max_co2_emission_prod0_prod1'])
-        self.assertEqual(self.model.constraints_list[5].exp,
+        self.assertEqual(self.model._model_constraints_list[5].exp,
                          'prod0_co2_emissions[t] + prod1_co2_emissions[t] <= '
                          '10')
 
@@ -75,7 +75,7 @@ class TestRegulatorActor(unittest.TestCase):
                           'prod0_calc_co2_emissions', 'prod1_calc_e_tot',
                           'prod1_calc_co2_emissions',
                           'ra_max_co2_emission_prod0_prod1'])
-        self.assertEqual(self.model.constraints_list[5].exp,
+        self.assertEqual(self.model._model_constraints_list[5].exp,
                          'prod0_co2_emissions[t] + prod1_co2_emissions[t] <= '
                          '[10, 10][t] '
                          'for t in '

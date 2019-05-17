@@ -182,7 +182,7 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
                           'pa_min_energy_prod_prod0_prod1'])
-        self.assertEqual(self.model.constraints_list[7].exp,
+        self.assertEqual(self.model._model_constraints_list[7].exp,
                          'lpSum(prod0_p[t] + prod1_p[t] for t in time.I) >= '
                          '10')
 
@@ -204,7 +204,7 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
                           'pa_max_energy_prod_prod0_prod1'])
-        self.assertEqual(self.model.constraints_list[7].exp,
+        self.assertEqual(self.model._model_constraints_list[7].exp,
                          'lpSum(prod0_p[t] + prod1_p[t]  for t in time.I) <= '
                          '10')
 
@@ -226,7 +226,7 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
                           'pa_min_power_prod_prod0_prod1'])
-        self.assertEqual(self.model.constraints_list[7].exp,
+        self.assertEqual(self.model._model_constraints_list[7].exp,
                          'prod0_p[t] + prod1_p[t] >= 10')
 
     def test_power_production_minimum_with_list(self):
@@ -242,7 +242,7 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
                           'pa_min_power_prod_prod0_prod1'])
-        self.assertEqual(self.model.constraints_list[7].exp,
+        self.assertEqual(self.model._model_constraints_list[7].exp,
                          'prod0_p[t] + prod1_p[t] >= [10, 10][t] for t in '
                          'time.I')
 
@@ -270,7 +270,7 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
                           'pa_max_power_prod_prod0_prod1'])
-        self.assertEqual(self.model.constraints_list[7].exp,
+        self.assertEqual(self.model._model_constraints_list[7].exp,
                          'prod0_p[t] + prod1_p[t] <= 10')
 
     def test_power_production_maximum_with_list(self):
@@ -286,7 +286,7 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
                           'pa_max_power_prod_prod0_prod1'])
-        self.assertEqual(self.model.constraints_list[7].exp,
+        self.assertEqual(self.model._model_constraints_list[7].exp,
                          'prod0_p[t] + prod1_p[t] <= [10, 11][t] for t in '
                          'time.I')
 

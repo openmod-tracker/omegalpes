@@ -126,7 +126,7 @@ class TestConsumerActorConstraints(unittest.TestCase):
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
                           'ca_min_energy_conso_conso0_conso1'])
-        self.assertEqual(self.model.constraints_list[3].exp,
+        self.assertEqual(self.model._model_constraints_list[3].exp,
                          'lpSum(conso0_p[t] + conso1_p[t]  for t in time.I) >= '
                          '10')
 
@@ -146,7 +146,7 @@ class TestConsumerActorConstraints(unittest.TestCase):
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
                           'ca_max_energy_conso_conso0_conso1'])
-        self.assertEqual(self.model.constraints_list[3].exp,
+        self.assertEqual(self.model._model_constraints_list[3].exp,
                          'lpSum(conso0_p[t] + conso1_p[t]  for t in time.I) '
                          '<= 10')
 
@@ -166,7 +166,7 @@ class TestConsumerActorConstraints(unittest.TestCase):
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
                           'ca_min_power_conso_conso0_conso1'])
-        self.assertEqual(self.model.constraints_list[3].exp,
+        self.assertEqual(self.model._model_constraints_list[3].exp,
                          'conso0_p[t] + conso1_p[t] >= 10')
 
     def test_power_consumption_minimum_with_list(self):
@@ -180,7 +180,7 @@ class TestConsumerActorConstraints(unittest.TestCase):
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
                           'ca_min_power_conso_conso0_conso1'])
-        self.assertEqual(self.model.constraints_list[3].exp,
+        self.assertEqual(self.model._model_constraints_list[3].exp,
                          'conso0_p[t] + conso1_p[t] >= [10, 10][t] for t in '
                          'time.I')
 
@@ -206,7 +206,7 @@ class TestConsumerActorConstraints(unittest.TestCase):
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
                           'ca_max_power_conso_conso0_conso1'])
-        self.assertEqual(self.model.constraints_list[3].exp,
+        self.assertEqual(self.model._model_constraints_list[3].exp,
                          'conso0_p[t] + conso1_p[t] <= 10')
 
     def test_power_consumption_maximum_with_list(self):
@@ -220,7 +220,7 @@ class TestConsumerActorConstraints(unittest.TestCase):
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
                           'ca_max_power_conso_conso0_conso1'])
-        self.assertEqual(self.model.constraints_list[3].exp,
+        self.assertEqual(self.model._model_constraints_list[3].exp,
                          'conso0_p[t] + conso1_p[t] <= [10, 11][t] for t in '
                          'time.I')
 
