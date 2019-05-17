@@ -195,7 +195,8 @@ class Producer(OperatorActor):
                 production_p_string, min_e_tot)
 
             setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                       name=cst_name))
+                                                       name=cst_name,
+                                                       parent=self))
 
         else:
             raise TypeError('min_e_tot in energy_production_minimum should be '
@@ -232,7 +233,8 @@ class Producer(OperatorActor):
                 production_p_string, max_e_tot)
 
             setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                       name=cst_name))
+                                                       name=cst_name,
+                                                       parent=self))
 
         else:
             raise TypeError('max_e_tot in energy_production_maximum should be '
@@ -269,7 +271,8 @@ class Producer(OperatorActor):
         if isinstance(min_p, (int, float)):
             exp = '{0} >= {1}'.format(production_p_string, min_p)
             setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                       name=cst_name))
+                                                       name=cst_name,
+                                                       parent=self))
         elif isinstance(min_p, list):
             if len(min_p) != time.LEN:
                 raise IndexError(
@@ -281,7 +284,8 @@ class Producer(OperatorActor):
                 setattr(self, cst_name, ExtDynConstraint(exp_t=exp_t,
                                                          name=cst_name,
                                                          t_range='for t in '
-                                                                 'time.I'))
+                                                                 'time.I',
+                                                         parent=self))
         else:
             raise TypeError('Your minimal power should be an int, '
                             'a float or a list.')
@@ -317,7 +321,8 @@ class Producer(OperatorActor):
         if isinstance(max_p, (int, float)):
             exp = '{0} <= {1}'.format(production_p_string, max_p)
             setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                       name=cst_name))
+                                                       name=cst_name,
+                                                       parent=self))
 
         elif isinstance(max_p, list):
             if len(max_p) != time.LEN:
@@ -330,7 +335,8 @@ class Producer(OperatorActor):
                 setattr(self, cst_name, ExtDynConstraint(exp_t=exp_t,
                                                          name=cst_name,
                                                          t_range='for t in '
-                                                                 'time.I'))
+                                                                 'time.I',
+                                                         parent=self))
         else:
             raise TypeError('Your maximal power should be an int, '
                             'a float or a list.')
