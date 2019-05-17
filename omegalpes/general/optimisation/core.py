@@ -17,7 +17,8 @@
     limitations under the License.
 """
 
-from .elements import Quantity, Constraint, Objective
+from .elements import Quantity, Constraint, Objective, \
+    ExternalConstraint, ExtDynConstraint
 
 __docformat__ = "restructuredtext en"
 
@@ -204,3 +205,56 @@ class OptObject:
         for quantity in self._quantities_list:
             quantities_name_list.append(quantity.name)
         return quantities_name_list
+
+    def remove_optobject_external_constraints(self, ext_cst_name_list=None):
+        """
+        Enable to remove an external constraint linked with an OptObject
+
+        :param ext_cst_name_list: list of external constraint that would be
+        removed
+        """
+        if not ext_cst_name_list:
+            cst_dict = self.get_constraints_list()
+            for key in cst_dict:
+                if isinstance(cst_dict[key],
+                              ExternalConstraint or ExtDynConstraint):
+                    cst_dict[key].deactivate_constraint()
+                else:
+                    Warning('Only external constraints can be removed')
+        else:
+            cst_dict = self.get_constraints_list()
+            for cst_name in ext_cst_name_list:
+                for key in cst_dict:
+                    if cst_name == key:
+                        if isinstance(cst_dict[key],
+                                      ExternalConstraint or ExtDynConstraint):
+                            cst_dict[key].deactivate_constraint()
+                        else:
+                            Warning('Only external constraints can be removed')
+                    else:
+                        pass
+
+    def remove_all_optobject_constraints(self, cst_name_list=None):
+        """
+        /!\ Should only be used for debug
+        Enable to remove all kind of constraints (internal and external) linked
+        with an OptObject.
+        The constraint can be selected if cst_name_list is filled
+        Warning, up and low limits are not constraints
+
+        :param cst_name_list: list of external constraint that would be
+        removed
+        """
+        if not cst_name_list:
+            cst_dict = self.get_constraints_list()
+            for key in cst_dict:
+                cst_dict[key]._deactivate_constraint()
+
+        else:
+            cst_dict = self.get_constraints_list()
+            for cst_name in cst_name_list:
+                for key in cst_dict:
+                    if cst_name == key:
+                        cst_dict[key]._deactivate_constraint()
+                    else:
+                        pass
