@@ -144,7 +144,8 @@ class EnergyNode(OptObject):
             exp_t = exp_t[1:]
 
         setattr(self, 'power_balance', DynamicConstraint(exp_t=exp_t,
-                                                         name='power_balance'))
+                                                         name='power_balance',
+                                                         parent=self))
 
     def create_export(self, node, export_min, export_max):
         """Create the export from the EnergyNode (self)
@@ -174,7 +175,7 @@ class EnergyNode(OptObject):
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,
                                                            export_min),
-                name='set_export_min_{0}_min'.format(node.name))
+                name='set_export_min_{0}_min'.format(node.name), parent=self)
             setattr(self, 'set_export_to_{0}_min'.format(node.name),
                     set_export_min)
 
@@ -184,7 +185,7 @@ class EnergyNode(OptObject):
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,
                                                            export_min),
-                name='set_export_min')
+                name='set_export_min', parent=self)
             setattr(self, 'set_export_min', set_export_min)
 
         if isinstance(export_max, (int, float)):
@@ -193,7 +194,7 @@ class EnergyNode(OptObject):
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,
                                                            export_max),
-                name='set_export_to_{0}_max'.format(node.name))
+                name='set_export_to_{0}_max'.format(node.name), parent=self)
             setattr(self, 'set_export_to_{0}_max'.format(node.name),
                     set_export_max)
         elif isinstance(export_max, list):
@@ -202,7 +203,7 @@ class EnergyNode(OptObject):
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,
                                                            export_max),
-                name='set_export_max')
+                name='set_export_max', parent=self)
             setattr(self, 'set_export_max', set_export_max)
 
         self._exports.append(energy_export)
