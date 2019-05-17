@@ -816,17 +816,20 @@ class SeveralEnergyUnit(VariableEnergyUnit):
                                     energy_type=energy_type, operator=operator)
 
         self.power_curve = Quantity(name='power_curve', opt=False,
-                                    value=fixed_power, vlen=time.LEN)
+                                    value=fixed_power, vlen=time.LEN,
+                                    parent=self)
 
         if imaginary:
             self.nb_unit = Quantity(name='nb_unit', opt=True,
                                     vtype=LpContinuous,
-                                    lb=nb_unit_min, ub=nb_unit_max, vlen=1)
+                                    lb=nb_unit_min, ub=nb_unit_max, vlen=1,
+                                    parent=self)
             warnings.warn(
                 'The solution may be imaginary as nb_unit is continuous')
         else:
             self.nb_unit = Quantity(name='nb_unit', opt=True, vtype=LpInteger,
-                                    lb=nb_unit_min, ub=nb_unit_max, vlen=1)
+                                    lb=nb_unit_min, ub=nb_unit_max, vlen=1,
+                                    parent=self)
 
         self.calc_power_with_nb_unit_cst = DynamicConstraint(
             exp_t='{0}_p[t] == {0}_nb_unit * {0}_power_curve[t]'.format(
