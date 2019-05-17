@@ -48,12 +48,12 @@ class ExergyUnit(Unit):
 
         self.time = time
         self.name = name
-        self.p = p
+        self.p = Quantity(name='p', vlen=time.LEN, unit='kW', parent=self)
         self.energy_type = energy_type
         self.t0 = t0
         self.t_heat = t_heat
         self.exergy_dest_f = exergy_dest_f
-        self.exergy = Quantity(name='exergy', description='Exergy content of'
+        self.exergy = Quantity(name='exergy', description='Exergy content of '
                                'the energy flow interacting with this unit',
                                vlen=time.LEN, unit='kW', parent=self)
 
@@ -64,13 +64,14 @@ class ExergyUnit(Unit):
             if energy_type == 'Electrical':
                 self.calc_exergy = DynamicConstraint(
                     name='calc_exergy',
-                    exp_t='{0}_exergy[t] == {0}_p[t]'
-                          .format(self.name),
-                    t_range='for t in time.I', parent=self)
+                    exp_t='{0}_exergy[t] == {0}_p[t]'.format(self.name),
+                    t_range='for t in time.I',
+                    parent=self)
             elif energy_type == 'Heat':
                 if t_heat is None:
-                    raise TypeError('You have to provide a temperature value'
-                                    'to calculate exergy of a Heat flow.')
+                    raise TypeError('You have to provide a temperature value '
+                                    'to calculate exergy of the Heat flow in '
+                                    '{0}.'.format(self.name))
                 else:
                     if isinstance(t_heat, (int, float)):
                         self.calc_exergy = DynamicConstraint(
@@ -83,8 +84,8 @@ class ExergyUnit(Unit):
                     elif isinstance(t_heat, list):
                         if len(t_heat) != self.time.LEN:
                             raise IndexError('The temperature vector should be'
-                                             'the same size of the time vector.'
-                                             )
+                                             ' the same size of the time '
+                                             'vector.')
                         else:
                             self.calc_exergy = DynamicConstraint(
                                 name='calc_exergy',
