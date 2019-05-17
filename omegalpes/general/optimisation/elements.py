@@ -277,6 +277,11 @@ class Constraint:
                     "the constraint won't be added to the parent "
                     "_constraints_list".format(self.name))
 
+    def _deactivate_constraint(self):
+        """ An constraint can be deactivated in order to debug (only!)
+        """
+        self.active = False
+
 
 class DynamicConstraint(Constraint):
     """
