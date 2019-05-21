@@ -64,7 +64,7 @@ class ConsumptionUnit(EnergyUnit):
                  e_max=1e6, co2_out=None, starting_cost=None,
                  consumption_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, availability_hours=None,
-                 energy_type=None, operator=None):
+                 energy_type=None, operator=None, verbose=True):
 
         EnergyUnit.__init__(self, time, name, flow_direction='in', p=p,
                             p_min=p_min, p_max=p_max, e_min=e_min, e_max=e_max,
@@ -74,7 +74,8 @@ class ConsumptionUnit(EnergyUnit):
                             min_time_off=min_time_off, max_ramp_up=max_ramp_up,
                             max_ramp_down=max_ramp_down,
                             availability_hours=availability_hours,
-                            energy_type=energy_type, operator=operator)
+                            energy_type=energy_type, operator=operator,
+                            verbose=verbose)
 
     # OBJECTIVES#
     def minimize_consumption(self, weight=1):
@@ -117,13 +118,14 @@ class FixedConsumptionUnit(FixedEnergyUnit, ConsumptionUnit):
 
     def __init__(self, time, name, p: list = None, co2_out=None,
                  starting_cost=None, operating_cost=None, energy_type=None,
-                 operator=None):
-        ConsumptionUnit.__init__(self, time=time, name=name)
+                 operator=None, verbose=True):
+        ConsumptionUnit.__init__(self, time=time, name=name, verbose=verbose)
         FixedEnergyUnit.__init__(self, time, name=name, p=p,
                                  flow_direction='in',
                                  starting_cost=starting_cost,
                                  operating_cost=operating_cost, co2_out=co2_out,
-                                 energy_type=energy_type, operator=operator)
+                                 energy_type=energy_type, operator=operator,
+                                 verbose=False)
 
 
 class VariableConsumptionUnit(VariableEnergyUnit, ConsumptionUnit):
@@ -145,8 +147,8 @@ class VariableConsumptionUnit(VariableEnergyUnit, ConsumptionUnit):
                  e_max=1e6, co2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, energy_type=None,
-                 operator=None):
-        ConsumptionUnit.__init__(self, time=time, name=name)
+                 operator=None, verbose=True, no_warn=True):
+        ConsumptionUnit.__init__(self, time=time, name=name, verbose=verbose)
         VariableEnergyUnit.__init__(self, time, name=name,
                                     flow_direction='in', p_min=pmin,
                                     p_max=pmax, e_min=e_min, e_max=e_max,
@@ -157,7 +159,8 @@ class VariableConsumptionUnit(VariableEnergyUnit, ConsumptionUnit):
                                     max_ramp_up=max_ramp_up,
                                     max_ramp_down=max_ramp_down,
                                     co2_out=co2_out, energy_type=energy_type,
-                                    operator=operator)
+                                    operator=operator,
+                                    verbose=False, no_warn=no_warn)
 
 
 class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
@@ -176,8 +179,10 @@ class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
     def __init__(self, time, name, fixed_cons, pmin=1e-5, pmax=1e+5, e_min=0,
                  e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
-                 max_ramp_down=None, energy_type=None, operator=None):
-        VariableConsumptionUnit.__init__(self, time=time, name=name)
+                 max_ramp_down=None, energy_type=None, operator=None,
+                 verbose=True, no_warn=True):
+        VariableConsumptionUnit.__init__(self, time=time, name=name,
+                                         verbose=verbose)
         SeveralEnergyUnit.__init__(self, time, name=name,
                                    fixed_power=fixed_cons, pmin=pmin,
                                    pmax=pmax, imaginary=False, e_min=e_min,
@@ -189,7 +194,8 @@ class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
                                    max_ramp_up=max_ramp_up,
                                    max_ramp_down=max_ramp_down,
                                    co2_out=co2_out, energy_type=energy_type,
-                                   operator=operator)
+                                   operator=operator, verbose=False,
+                                   no_warn=no_warn)
 
 
 class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
@@ -211,8 +217,10 @@ class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
     def __init__(self, time, name, fixed_cons, pmin=1e-5, pmax=1e+5, e_min=0,
                  e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
-                 max_ramp_down=None, energy_type=None, operator=None):
-        VariableConsumptionUnit.__init__(self, time=time, name=name)
+                 max_ramp_down=None, energy_type=None, operator=None,
+                 verbose=True, no_warn=True):
+        VariableConsumptionUnit.__init__(self, time=time, name=name,
+                                         verbose=verbose)
         SeveralEnergyUnit.__init__(self, time, name=name,
                                    fixed_power=fixed_cons, pmin=pmin,
                                    pmax=pmax, imaginary=True, e_min=e_min,
@@ -224,7 +232,8 @@ class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
                                    max_ramp_up=max_ramp_up,
                                    max_ramp_down=max_ramp_down,
                                    co2_out=co2_out, energy_type=energy_type,
-                                   operator=operator)
+                                   operator=operator, verbose=False,
+                                   no_warn=no_warn)
 
 
 class SquareConsumptionUnit(SquareEnergyUnit, VariableConsumptionUnit):
@@ -248,14 +257,16 @@ class SquareConsumptionUnit(SquareEnergyUnit, VariableConsumptionUnit):
 
     def __init__(self, time, name, p_square, duration, n_square,
                  t_between_sq, co2_out=None, starting_cost=None,
-                 operating_cost=None, energy_type=None, operator=None):
+                 operating_cost=None, energy_type=None, operator=None,
+                 verbose=True, no_warn=False):
         duration /= time.DT
         if duration < 1:
             raise ValueError('The duration of operation of the '
                              'SquareConsumptionUnit should be longer than the '
                              'time step.')
         duration = int(round(duration))
-        VariableConsumptionUnit.__init__(self, time=time, name=name)
+        VariableConsumptionUnit.__init__(self, time=time, name=name,
+                                         verbose=verbose)
         SquareEnergyUnit.__init__(self, time, name=name, p_square=p_square,
                                   n_square=n_square, t_square=duration,
                                   t_between_sq=t_between_sq,
@@ -263,7 +274,8 @@ class SquareConsumptionUnit(SquareEnergyUnit, VariableConsumptionUnit):
                                   starting_cost=starting_cost,
                                   operating_cost=operating_cost,
                                   co2_out=co2_out, energy_type=energy_type,
-                                  operator=operator)
+                                  operator=operator, verbose=False,
+                                  no_warn=no_warn)
 
 
 class ShiftableConsumptionUnit(ShiftableEnergyUnit, VariableConsumptionUnit):
@@ -286,15 +298,17 @@ class ShiftableConsumptionUnit(ShiftableEnergyUnit, VariableConsumptionUnit):
 
     def __init__(self, time, name: str, power_values, mandatory=True,
                  co2_out=None, starting_cost=None, operating_cost=None,
-                 energy_type=None, operator=None):
+                 energy_type=None, operator=None, verbose=True):
 
-        VariableConsumptionUnit.__init__(self, time=time, name=name)
+        VariableConsumptionUnit.__init__(self, time=time, name=name,
+                                         verbose=verbose)
         ShiftableEnergyUnit.__init__(self, time, name=name,
                                      flow_direction='in',
                                      power_values=power_values,
                                      mandatory=mandatory, co2_out=co2_out,
                                      starting_cost=starting_cost,
                                      operating_cost=operating_cost,
-                                     energy_type=energy_type, operator=operator)
+                                     energy_type=energy_type,
+                                     operator=operator, verbose=False)
 
 
