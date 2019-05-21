@@ -179,14 +179,14 @@ class EnergyUnit(OptObject):
         self.def_start_up = DynamicConstraint(
             exp_t='{0}_u[t+1] - {0}_u[t] <= '
                   '{0}_start_up[t+1]'.format(self.name),
-            t_range='for t in time.I[:-1]', name='def_start_up')
+            t_range='for t in time.I[:-1]', name='def_start_up', parent=self)
 
         # Else start_up[t+1] = 0
         self.def_no_start_up = DynamicConstraint(
             exp_t='{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t]'
                   ' + 1)/2'.format(self.name),
             t_range='for t in time.I[:-1]',
-            name='def_no_start_up')
+            name='def_no_start_up', parent=self)
 
         # Def initial start_up
         self.def_init_start_up = Constraint(
@@ -210,7 +210,7 @@ class EnergyUnit(OptObject):
             exp_t='{0}_switch_off[t+1] == {0}_start_up[t+1] '
                   '+ {0}_u[t] - {0}_u[t+1]'.format(self.name),
             t_range='for t in time.I[:-1]',
-            name='def_switch_off')
+            name='def_switch_off', parent=self)
 
         # Set initial switch_off to 0
         self.def_init_switch_off = Constraint(
@@ -232,7 +232,8 @@ class EnergyUnit(OptObject):
             self.calc_start_cost = DynamicConstraint(
                 exp_t='{0}_starting_cost[t] == {1} * {0}_start_up[t]'.format(
                     self.name, start_cost),
-                t_range='for t in time.I[:-1]', name='calc_start_cost')
+                t_range='for t in time.I[:-1]', name='calc_start_cost',
+                parent=self)
 
         else:
             raise ValueError("The EnergyUnit {} already has a "
@@ -338,7 +339,8 @@ class EnergyUnit(OptObject):
             self.set_max_ramp_up = ExtDynConstraint(
                 exp_t='{0}_p[t+1] - {0}_p[t] <= {1}'.format(self.name,
                                                             max_ramp_up),
-                t_range='for t in time.I[:-1]', name='set_max_ramp_up')
+                t_range='for t in time.I[:-1]', name='set_max_ramp_up',
+                parent=self)
         else:
             raise ValueError("The EnergyUnit {} already has a maximal "
                              "ramp up defined.".format(self.name))
@@ -348,7 +350,8 @@ class EnergyUnit(OptObject):
             self.set_max_ramp_down = ExtDynConstraint(
                 exp_t='{0}_p[t] - {0}_p[t+1] <= {1}'.format(self.name,
                                                             max_ramp_down),
-                t_range='for t in time.I[:-1]', name='set_max_ramp_down')
+                t_range='for t in time.I[:-1]', name='set_max_ramp_down',
+                parent=self)
         else:
             raise ValueError("The EnergyUnit {} already has a maximal "
                              "ramp down".format(self.name))
@@ -362,7 +365,7 @@ class EnergyUnit(OptObject):
             self.set_min_up_time = ExtDynConstraint(
                 exp_t='{0}_u[t] >= lpSum({0}_start_up[i] for i in range('
                       'max(t - {1} + 1, 0), t))'.format(self.name, min_time_on),
-                t_range='for t in time.I', name='set_min_up_time')
+                t_range='for t in time.I', name='set_min_up_time', parent=self)
         else:
             raise ValueError("The EnergyUnit {} already has a "
                              "minimum time on.".format(self.name))
@@ -376,7 +379,8 @@ class EnergyUnit(OptObject):
                 exp_t='1 - {0}_u[t] >= lpSum({0}_switch_off[i] for i in range('
                       'max(t - {1} + 1, 0), t))'.format(self.name,
                                                         min_time_off),
-                t_range='for t in time.I', name='set_min_down_time')
+                t_range='for t in time.I', name='set_min_down_time',
+                parent=self)
 
         else:
             raise ValueError("The EnergyUnit {} already has a "
@@ -423,7 +427,7 @@ class EnergyUnit(OptObject):
             self.set_e_min = Constraint(
                 exp='time.DT * lpSum({0}_p[t] for t in {1}) '
                     '>= {2}'.format(self.name, period_index, e_min),
-                name='set_e_min')
+                name='set_e_min', parent=self)
 
         if e_max is not None:
             if e_max > self.e_tot.ub:
@@ -432,7 +436,7 @@ class EnergyUnit(OptObject):
             self.set_e_max = Constraint(
                 exp='time.DT * lpSum({0}_p[t] for t in {1}) '
                     '<= {2}'.format(self.name, period_index, e_max),
-                name='set_e_max')
+                name='set_e_max', parent=self)
 
     # OBJECTIVES #
     def minimize_starting_cost(self, weight=1):
@@ -828,17 +832,20 @@ class SeveralEnergyUnit(VariableEnergyUnit):
                                     no_warn=no_warn)
 
         self.power_curve = Quantity(name='power_curve', opt=False,
-                                    value=fixed_power, vlen=time.LEN)
+                                    value=fixed_power, vlen=time.LEN,
+                                    parent=self)
 
         if imaginary:
             self.nb_unit = Quantity(name='nb_unit', opt=True,
                                     vtype=LpContinuous,
-                                    lb=nb_unit_min, ub=nb_unit_max, vlen=1)
+                                    lb=nb_unit_min, ub=nb_unit_max, vlen=1,
+                                    parent=self)
             warnings.warn(
                 'The solution may be imaginary as nb_unit is continuous')
         else:
             self.nb_unit = Quantity(name='nb_unit', opt=True, vtype=LpInteger,
-                                    lb=nb_unit_min, ub=nb_unit_max, vlen=1)
+                                    lb=nb_unit_min, ub=nb_unit_max, vlen=1,
+                                    parent=self)
 
         self.calc_power_with_nb_unit_cst = DynamicConstraint(
             exp_t='{0}_p[t] == {0}_nb_unit * {0}_power_curve[t]'.format(

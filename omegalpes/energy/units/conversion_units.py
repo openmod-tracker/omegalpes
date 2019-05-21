@@ -317,13 +317,13 @@ class HeatPump(ConversionUnit):
                 time, name, p=p_in_elec, energy_type='Electrical',
                 operator=operator)
 
-        self.COP = Quantity(name='COP', value=cop, parent=self)
-
         ConversionUnit.__init__(self, time, name,
                                 prod_units=[self.heat_production_unit],
                                 cons_units=[self.heat_consumption_unit,
                                             self.elec_consumption_unit],
                                 operator=operator)
+
+        self.COP = Quantity(name='COP', value=cop, parent=self)
 
         if isinstance(self.COP.value, (int, float)):  # The cop has a single
             #  value

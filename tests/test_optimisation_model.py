@@ -43,31 +43,32 @@ class TestAddUnitParent(unittest.TestCase):
 
     def test_parent_unit_added(self):
         """
-        Check if the parent of the unit is added to the units_list when the
+        Check if the parent of the unit is added to the _model_units_list
+        when the
         parent of the unit is a OptObject.
         """
 
         setattr(self.unit_1, 'parent', self.unit_2)
         self.model._add_unit_parent(self.unit_1)
 
-        self.assertIn(self.unit_2, self.model.units_list)
+        self.assertIn(self.unit_2, self.model._model_units_list)
 
     def test_if_no_parent(self):
         """ Check if the list is still empty when the unit gets no parent """
 
         self.model._add_unit_parent(self.unit_1)
 
-        self.assertListEqual(self.model.units_list, [])
+        self.assertListEqual(self.model._model_units_list, [])
 
     def test_parent_not_added_if_not_unit(self):
-        """ Check if the parent is not added to the units_list when the
+        """ Check if the parent is not added to the _model_units_list when the
         parent is not a OptObject. """
 
         parent = object()
         setattr(self.unit_1, 'parent', parent)
         self.model._add_unit_parent(self.unit_1)
 
-        self.assertNotIn(parent, self.model.units_list)
+        self.assertNotIn(parent, self.model._model_units_list)
 
 
 class TestAddQuantity(unittest.TestCase):
@@ -241,10 +242,10 @@ class TestAddQuantities(unittest.TestCase):
 
     def test_no_parent_for_quantity(self):
         """ Check that ValueError is raised when there is a try to add a
-        quantity with parent=None to the quantities_list through
+        quantity with parent=None to the _model_quantities_list through
         model._add_quantities() """
 
-        self.model.quantities_list = [Quantity(parent=None)]
+        self.model._model_quantities_list = [Quantity(parent=None)]
 
         with self.assertRaises(ValueError):
             self.model._add_quantities()
@@ -259,7 +260,7 @@ class TestAddUnitAttributes(unittest.TestCase):
 
     def test_add_all_children(self):
         """ Check if all OptObject objects contained as attributes in a OptObject are
-        added to the units_list of the model """
+        added to the _model_units_list of the model """
 
         unit_1 = OptObject('U1')
         unit_2 = OptObject('U2')
@@ -269,11 +270,11 @@ class TestAddUnitAttributes(unittest.TestCase):
 
         self.model._add_unit_attributes(unit_1)
 
-        self.assertListEqual([unit_2, unit_3], self.model.units_list)
+        self.assertListEqual([unit_2, unit_3], self.model._model_units_list)
 
     def test_add_all_quantities(self):
         """ Check if all Quantity objects contained as attributes in a OptObject
-        are added to the quantities_list of the model """
+        are added to the _model_quantities_list of the model """
 
         unit = OptObject()
         quantity_1 = Quantity('Q1')
@@ -284,21 +285,21 @@ class TestAddUnitAttributes(unittest.TestCase):
         self.model._add_unit_attributes(unit)
 
         self.assertListEqual([quantity_1, quantity_2],
-                             self.model.quantities_list)
+                             self.model._model_quantities_list)
 
     def test_add_all_constraints(self):
         """ Check if all Constraint objects contained as attributes in a OptObject
         are added to the cosntraints_list of the model """
 
-        constraint_1 = Constraint(exp='exp1')
-        constraint_2 = Constraint(exp='exp2')
+        constraint_1 = Constraint(exp='exp1', parent=None)
+        constraint_2 = Constraint(exp='exp2', parent=None)
         setattr(self.unit, 'C1', constraint_1)
         setattr(self.unit, 'C2', constraint_2)
 
         self.model._add_unit_attributes(self.unit)
 
         self.assertListEqual([constraint_1, constraint_2],
-                             self.model.constraints_list)
+                             self.model._model_constraints_list)
 
     def test_add_all_objectives(self):
         """ Check if all Objective objects contained as attributes in a OptObject
@@ -312,7 +313,7 @@ class TestAddUnitAttributes(unittest.TestCase):
         self.model._add_unit_attributes(self.unit)
 
         self.assertListEqual([objective_1, objective_2],
-                             self.model.objectives_list)
+                             self.model._model_objectives_list)
 
     def test_quantity_parent(self):
         """ Check if the parent of the Quantity object contained as attribute
@@ -329,7 +330,7 @@ class TestAddUnitAttributes(unittest.TestCase):
         """ Check if the parent of the Constraint object contained as
         attribute in a OptObject is this OptObject """
 
-        constraint = Constraint(exp='exp')
+        constraint = Constraint(exp='exp', parent=None)
         setattr(self.unit, 'Cst', constraint)
 
         self.model._add_unit_attributes(self.unit)
@@ -377,20 +378,20 @@ class TestGetAllUnits(unittest.TestCase):
         setattr(self.unit_2, 'U6', self.unit_6)
 
     def test_all_units_in_list_no_parent(self):
-        """ Check if all units are in self.units_list when the unit with no
+        """ Check if all units are in self._model_units_list when the unit with no
         parent is added first when parent are not explicitly defined """
         # Initialize the units list with the higher unit in possession : unit4
-        self.model.units_list = [self.unit_4]
+        self.model._model_units_list = [self.unit_4]
 
-        for unit in self.model.units_list:
+        for unit in self.model._model_units_list:
             self.model._add_unit_parent(unit)
             self.model._add_unit_attributes(unit)
 
         for unit in self.all_units:
-            self.assertIn(unit, self.model.units_list)
+            self.assertIn(unit, self.model._model_units_list)
 
     def test_all_units_in_list_with_parents(self):
-        """ Check if all units are in self.units_list when the unit when the
+        """ Check if all units are in self._model_units_list when the unit when the
         parents are correctly defined for each unit """
 
         # The unit 4 is the parent of units 1, 2 and 3
@@ -406,14 +407,14 @@ class TestGetAllUnits(unittest.TestCase):
         setattr(self.unit_6, 'parent', self.unit_2)
 
         # Initialize the units list with any unit
-        self.model.units_list = [random.choice(self.all_units)]
+        self.model._model_units_list = [random.choice(self.all_units)]
 
-        for unit in self.model.units_list:
+        for unit in self.model._model_units_list:
             self.model._add_unit_parent(unit)
             self.model._add_unit_attributes(unit)
 
         for unit in self.all_units:
-            self.assertIn(unit, self.model.units_list)
+            self.assertIn(unit, self.model._model_units_list)
 
 
 class TestCheckIfUnitCouldHaveParent(unittest.TestCase):
@@ -462,7 +463,7 @@ class TestAddConstraints(unittest.TestCase):
                                  q_lb=None, q_ub=None, q_opt=True,
                                  parent=self.unit)
 
-        self.model.constraints_list = [constraint]
+        self.model._model_constraints_list = [constraint]
         self.model._add_constraints(self.time)
 
         if isinstance(constraint, DynamicConstraint):
@@ -495,7 +496,7 @@ class TestAddObjectives(unittest.TestCase):
                                  q_lb=None, q_ub=None, q_opt=True,
                                  parent=self.unit)
 
-        self.model.objectives_list = [obj_1, obj_2]
+        self.model._model_objectives_list = [obj_1, obj_2]
         self.model._add_objectives(self.time)
 
         self.assertEqual('13.5*x - 10.0', str(self.model.objective))

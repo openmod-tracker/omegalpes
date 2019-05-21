@@ -59,6 +59,14 @@ Energy_nodes module
     :undoc-members:
     :show-inheritance:
 
+Thermal Building module
+-----------------------
+
+.. automodule:: omegalpes.energy.buildings.thermal
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 Poles module
 ------------
 

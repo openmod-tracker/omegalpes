@@ -54,7 +54,7 @@ class TestActor(unittest.TestCase):
         actor operating energy unit"""
         self.act_operator.add_external_constraint(
             cst_name="add_ext_cst_test_1", exp="{}_p <= 10 ".format(
-                self.unit0.name))
+                self.unit0.name, parent=self.act_operator))
         self.node.connect_units(self.unit0)
         self.model.add_nodes_and_actors(self.node, self.act_operator)
         self.model.solve()
@@ -64,7 +64,7 @@ class TestActor(unittest.TestCase):
         actor non operating energy unit"""
         self.act_regulator.add_external_constraint(
             cst_name="add_ext_cst_test_2", exp="{}_p <= 10 ".format(
-                self.unit1.name))
+                self.unit1.name, parent=self.act_operator))
         self.node.connect_units(self.unit1)
         self.model.add_nodes_and_actors(self.node, self.act_regulator)
         self.model.solve()

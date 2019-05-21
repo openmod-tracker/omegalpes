@@ -17,7 +17,8 @@
     limitations under the License.
 """
 
-from .elements import Quantity, Constraint, Objective
+from .elements import Quantity, Constraint, Objective, \
+    ExternalConstraint, ExtDynConstraint
 
 __docformat__ = "restructuredtext en"
 
@@ -38,6 +39,15 @@ class OptObject:
 
      - name
      - description
+     - _quantities_list : list of the quanitities of the OptObject (active or
+     not)
+     - _constraints_list : list of the constraints of the OptObject (active
+     or not)
+     - _external_constraints_list : list of the constraints of the OptObject (
+     active or not)
+     - _objectives_list : list of the objectives of the OptObject (active or
+     not)
+
 
     **Methods**
 
@@ -46,6 +56,8 @@ class OptObject:
      - add_unit_attributes_in_lists
      - get_constraints_list
      - get_constraints_name_list
+     - get_external_constraints_list
+     - get_external_constraints_name_list
      - get_objectives_list
      - get_objectives_name_list
      - get_quantities_list
@@ -64,9 +76,10 @@ class OptObject:
         self.name = name
         self.description = description
         self.units_list = []
-        self.quantities_list = []
-        self.constraints_list = []
-        self.objectives_list = []
+        self._quantities_list = []
+        self._constraints_list = []
+        self._external_constraints_list = []
+        self._objectives_list = []
 
         if verbose:
             print(("Creating the {0}.".format(name)))
@@ -130,62 +143,120 @@ class OptObject:
         return "<OMEGALPES.general.optimisation.units.OptObject: name:\'{0}\'>" \
             .format(self.name)
 
-    def add_unit_attributes_in_lists(self) -> None:
-        """
-        Adds :
-         - The name of the Quantity elements contained in the unit to
-           the list of quantities self.quantities_list
-         - The name of the Constraint elements contained in the unit to
-           the list of constraints self.constraints_list
-         - The name of the Objective elements contained in the unit to
-           the list of objectives self.objectives_list
-
-        """
-        try:
-            for key in list(self.__dict__.keys()):
-                child = getattr(self, key)
-                if isinstance(child, Quantity) and child not in \
-                        self.quantities_list:
-                    self.quantities_list.append(child)
-                elif isinstance(child, Constraint) and child.active and \
-                        child not in self.constraints_list:
-                    self.constraints_list.append(child)
-                elif isinstance(child, Objective) and child not in \
-                        self.objectives_list:
-                    self.objectives_list.append(child)
-
-        except AttributeError:
-            pass
-
     def get_constraints_list(self):
-        """ Get the constraints associated with the unit """
-        return self.constraints_list
+        """ Get the constraints associated with the unit
+        as a dictionary shape ['constraint_name' , constraint]
+        """
+        cst_dict = {}
+        for cst in self._constraints_list:
+            cst_dict[cst.name] = cst
+        return cst_dict
 
     def get_constraints_name_list(self):
         """ Get the names of the constraints associated with the unit """
         constraints_name_list = []
-        for constraint in self.constraints_list:
+        for constraint in self._constraints_list:
             constraints_name_list.append(constraint.name)
         return constraints_name_list
 
+    def get_external_constraints_list(self):
+        """ Get the external constraints associated with the unit
+        as a dictionary shape ['constraint_name' , constraint]
+        """
+        ext_cst_dict = {}
+        for ext_cst in self._external_constraints_list:
+            ext_cst_dict[ext_cst.name] = ext_cst
+        return ext_cst_dict
+
+    def get_external_constraints_name_list(self):
+        """ Get the names of the external constraints associated with the
+        unit """
+        ext_csts_name_list = []
+        for ext_cst in self._external_constraints_list:
+            ext_csts_name_list.append(ext_cst.name)
+        return ext_csts_name_list
+
     def get_objectives_list(self):
-        """ Get objectives associated with the unit """
-        return self.objectives_list
+        """ Get objectives associated with the unit
+        as a dictionary shape ['objective_name' , objective]
+        """
+        obj_dict = {}
+        for obj in self._objectives_list:
+            obj_dict[obj.name] = obj
+        return obj_dict
 
     def get_objectives_name_list(self):
         """ Get the names of the objectives associated with the unit """
         objectives_name_list = []
-        for objective in self.objectives_list:
+        for objective in self._objectives_list:
             objectives_name_list.append(objective.name)
         return objectives_name_list
 
     def get_quantities_list(self):
-        """ Get the quantities associated with the unit """
-        return self.quantities_list
+        """ Get the quantities associated with the unit
+        as a dictionary shape ['quantity_name' , quantity]
+        """
+        quantity_dict = {}
+        for quantity in self._quantities_list:
+            quantity_dict[quantity.name] = quantity
+        return quantity_dict
 
     def get_quantities_name_list(self):
         """ Get the names of the quantities associated with the unit """
         quantities_name_list = []
-        for quantity in self.quantities_list:
+        for quantity in self._quantities_list:
             quantities_name_list.append(quantity.name)
         return quantities_name_list
+
+    def remove_optobject_external_constraints(self, ext_cst_name_list=None):
+        """
+        Enable to remove an external constraint linked with an OptObject
+
+        :param ext_cst_name_list: list of external constraint that would be
+        removed
+        """
+        if not ext_cst_name_list:
+            cst_dict = self.get_constraints_list()
+            for key in cst_dict:
+                if isinstance(cst_dict[key],
+                              ExternalConstraint or ExtDynConstraint):
+                    cst_dict[key].deactivate_constraint()
+                else:
+                    Warning('Only external constraints can be removed')
+        else:
+            cst_dict = self.get_constraints_list()
+            for cst_name in ext_cst_name_list:
+                for key in cst_dict:
+                    if cst_name == key:
+                        if isinstance(cst_dict[key],
+                                      ExternalConstraint or ExtDynConstraint):
+                            cst_dict[key].deactivate_constraint()
+                        else:
+                            Warning('Only external constraints can be removed')
+                    else:
+                        pass
+
+    def remove_all_optobject_constraints(self, cst_name_list=None):
+        """
+        /!\ Should only be used for debug
+        Enable to remove all kind of constraints (internal and external) linked
+        with an OptObject.
+        The constraint can be selected if cst_name_list is filled
+        Warning, up and low limits are not constraints
+
+        :param cst_name_list: list of external constraint that would be
+        removed
+        """
+        if not cst_name_list:
+            cst_dict = self.get_constraints_list()
+            for key in cst_dict:
+                cst_dict[key]._deactivate_constraint()
+
+        else:
+            cst_dict = self.get_constraints_list()
+            for cst_name in cst_name_list:
+                for key in cst_dict:
+                    if cst_name == key:
+                        cst_dict[key]._deactivate_constraint()
+                    else:
+                        pass

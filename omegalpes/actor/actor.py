@@ -57,7 +57,7 @@ class Actor(OptObject):
 
         """
         setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                   name=cst_name))
+                                                   name=cst_name, parent=self))
 
     def add_external_dynamic_constraint(self, cst_name, exp_t,
                                         t_range='for t in time.I'):
@@ -71,29 +71,35 @@ class Actor(OptObject):
         """
         setattr(self, cst_name, ExtDynConstraint(exp_t=exp_t,
                                                  name=cst_name,
-                                                 t_range=t_range))
+                                                 t_range=t_range, parent=self))
 
-    # def remove_external_constraints_post_solving(self, external_cst):
-    #     """
-    #     Enable to add an external constraint linked with an actor
-    #
-    #     :param external_cst: external constraint
-    #     """
-    #     if isinstance(external_cst, list):
-    #         for constraint in external_cst:
-    #             if isinstance(constraint, ExternalConstraint or \
-    #                                       ExtDynConstraint):
-    #                 constraint.deactivate_constraint()
-    #             else:
-    #                 raise TypeError('The constraint {} should be an external '
-    #                                 'constraint'.format(constraint.name))
-    #     elif isinstance(external_cst, ExternalConstraint or \
-    #                                   ExtDynConstraint):
-    #         external_cst.deactivate_constraint()
-    #     else:
-    #         raise TypeError('The methods remove_external_constraint '
-    #                         'requires a constraint or a list of '
-    #                         'constraint')
+    def remove_external_constraints(self, ext_cst_name_list=None):
+        """
+        Enable to remove an external constraint linked with an actor
+
+        :param ext_cst_name_list: list of external constraint that would be
+        removed
+        """
+        if not ext_cst_name_list:
+            cst_dict = self.get_constraints_list()
+            for key in cst_dict:
+                if isinstance(cst_dict[key],
+                              ExternalConstraint or ExtDynConstraint):
+                    cst_dict[key].deactivate_constraint()
+                else:
+                    Warning('Only external constraints can be removed')
+        else:
+            cst_dict = self.get_constraints_list()
+            for cst_name in ext_cst_name_list:
+                for key in cst_dict:
+                    if cst_name == key:
+                        if isinstance(cst_dict[key],
+                                      ExternalConstraint or ExtDynConstraint):
+                            cst_dict[key].deactivate_constraint()
+                        else:
+                            Warning('Only external constraints can be removed')
+                    else:
+                        pass
 
     def add_objective(self, obj_name, exp):
         """
@@ -102,4 +108,4 @@ class Actor(OptObject):
         :param obj_name: name of the objective
         :param exp: expression of the objective
         """
-        setattr(self, obj_name, Objective(exp=exp, name=obj_name))
+        setattr(self, obj_name, Objective(exp=exp, name=obj_name, parent=self))

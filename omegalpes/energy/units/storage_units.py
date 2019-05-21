@@ -202,7 +202,7 @@ class StorageUnit(VariableEnergyUnit):
         # Power flow equals charging power minus discharging power
         self.calc_p = DynamicConstraint(
             exp_t='{0}_p[t] == {0}_pc[t] - {0}_pd[t]'.format(self.name),
-            t_range='for t in time.I', name='calc_p')
+            t_range='for t in time.I', name='calc_p', parent=self)
 
         # For storage, as the power can be both positive and negative,
         # an other constraint is needed to make u[t] match with on/off
