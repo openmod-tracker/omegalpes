@@ -59,8 +59,9 @@ class ConversionUnit(OptObject):
     """
 
     def __init__(self, time, name, prod_units=None, cons_units=None,
-                 operator=None):
-        OptObject.__init__(self, name=name, description='Conversion unit')
+                 operator=None, verbose=True):
+        OptObject.__init__(self, name=name, description='Conversion unit',
+                           verbose=verbose)
 
         self.time = time
         self.operator = operator  # Operator of the conversion unit
@@ -146,7 +147,8 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
 
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
                  p_in_elec=None, pmin_out_heat=1e-5, pmax_out_heat=1e+5,
-                 p_out_heat=None, elec_to_heat_ratio=1, operator=None):
+                 p_out_heat=None, elec_to_heat_ratio=1, operator=None,
+                 verbose=True):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the electrical to heat conversion unit
@@ -163,20 +165,22 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
         if p_out_heat is None:
             self.heat_production_unit = VariableProductionUnit(
                 time, name + '_heat_prod', energy_type='Heat',
-                pmin=pmin_out_heat, pmax=pmax_out_heat, operator=operator)
+                pmin=pmin_out_heat, pmax=pmax_out_heat, operator=operator,
+                verbose=verbose)
         else:
             self.heat_production_unit = ProductionUnit(
                 time, name + '_heat_prod', energy_type='Heat',
-                p=p_out_heat, operator=operator)
+                p=p_out_heat, operator=operator, verbose=verbose)
 
         if p_in_elec is None:
             self.elec_consumption_unit = VariableConsumptionUnit(
                 time, name + '_elec_cons', pmin=pmin_in_elec,
-                pmax=pmax_in_elec, energy_type='Electrical', operator=operator)
+                pmax=pmax_in_elec, energy_type='Electrical',
+                operator=operator, verbose=verbose)
         else:
             self.elec_consumption_unit = ConsumptionUnit(
-                time, name, p=p_in_elec, energy_type='Electrical',
-                operator=operator)
+                time, name + '_elec_cons', p=p_in_elec,
+                energy_type='Electrical', operator=operator, verbose=verbose)
 
         ConversionUnit.__init__(self, time, name,
                                 prod_units=[self.heat_production_unit],

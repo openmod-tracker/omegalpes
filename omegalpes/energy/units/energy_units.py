@@ -62,9 +62,10 @@ class EnergyUnit(OptObject):
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
                  availability_hours=None, energy_type=None, operator=None,
-                 verbose=False):
+                 no_warn=True, verbose=True):
 
-        OptObject.__init__(self, name=name, description='Energy unit')
+        OptObject.__init__(self, name=name, description='Energy unit',
+                           verbose=verbose)
 
         self.parent = None
         self.time = time  # Time unit
@@ -102,7 +103,7 @@ class EnergyUnit(OptObject):
 
         if isinstance(self, VariableEnergyUnit):
             if max_e > e_max and not isinstance(self, ShiftableEnergyUnit):
-                if verbose:
+                if not no_warn:
                     warnings.warn("Your EnergyUnit {0} won't be able to "
                                   "operate every time steps at its maximal "
                                   "power {1}.".format(name, max_e /
@@ -524,7 +525,7 @@ class FixedEnergyUnit(EnergyUnit):
 
     def __init__(self, time, name: str,  p: list, flow_direction='in',
                  starting_cost=None, operating_cost=None, co2_out=None,
-                 energy_type=None, operator=None):
+                 energy_type=None, operator=None, verbose=True):
 
         if p is None:
             raise TypeError(
@@ -541,7 +542,7 @@ class FixedEnergyUnit(EnergyUnit):
                             min_time_off=None, max_ramp_up=None,
                             max_ramp_down=None, co2_out=co2_out,
                             availability_hours=None, energy_type=energy_type,
-                            operator=operator)
+                            operator=operator, verbose=verbose, no_warn=True)
 
 
 class VariableEnergyUnit(EnergyUnit):
@@ -549,7 +550,8 @@ class VariableEnergyUnit(EnergyUnit):
                  p_max=1e+4, e_min=-1e6, e_max=1e6, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
-                 availability_hours=None, energy_type=None, operator=None):
+                 availability_hours=None, energy_type=None, operator=None,
+                 verbose=True, no_warn=True):
 
         EnergyUnit.__init__(self, time, name, flow_direction=flow_direction,
                             p=None, p_min=p_min, p_max=p_max, e_min=e_min,
@@ -559,13 +561,15 @@ class VariableEnergyUnit(EnergyUnit):
                             min_time_off=min_time_off, max_ramp_up=max_ramp_up,
                             max_ramp_down=max_ramp_down, co2_out=co2_out,
                             availability_hours=availability_hours,
-                            energy_type=energy_type, operator=operator)
+                            energy_type=energy_type, operator=operator,
+                            verbose=verbose, no_warn=no_warn)
 
 
 class SquareEnergyUnit(VariableEnergyUnit):
     def __init__(self, time, name, p_square, n_square, t_between_sq, t_square=1,
                  flow_direction='in', starting_cost=None, operating_cost=None,
-                 co2_out=None, energy_type=None, operator=None):
+                 co2_out=None, energy_type=None, operator=None,
+                 verbose=True, no_warn=True):
         """
 
         :param time:
@@ -612,7 +616,9 @@ class SquareEnergyUnit(VariableEnergyUnit):
                                     min_time_off=min_time_off, max_ramp_up=None,
                                     max_ramp_down=None, co2_out=co2_out,
                                     availability_hours=av_h,
-                                    energy_type=energy_type, operator=operator)
+                                    energy_type=energy_type,
+                                    operator=operator, verbose=verbose,
+                                    no_warn=no_warn)
 
 
 class ShiftableEnergyUnit(VariableEnergyUnit):
@@ -635,7 +641,8 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
 
     def __init__(self, time, name: str, flow_direction, power_values,
                  mandatory=True, co2_out=None, starting_cost=None,
-                 operating_cost=None, energy_type=None, operator=None):
+                 operating_cost=None, energy_type=None, operator=None,
+                 verbose=True):
         # Crop the power profile
         while power_values[0] == 0:
             power_values = power_values[1:]
@@ -664,7 +671,9 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
                                     min_time_on=None, min_time_off=None,
                                     max_ramp_up=None, max_ramp_down=None,
                                     co2_out=co2_out, availability_hours=None,
-                                    energy_type=energy_type, operator=operator)
+                                    energy_type=energy_type,
+                                    operator=operator, verbose=verbose,
+                                    no_warn=True)
 
         self._add_start_up()
 
@@ -687,7 +696,7 @@ class TriangleEnergyUnit(ShiftableEnergyUnit):
     def __init__(self, time, name, flow_direction, p_peak, alpha_peak,
                  t_triangle, mandatory=True, starting_cost=None,
                  operating_cost=None, co2_out=None, energy_type=None,
-                 operator=None):
+                 operator=None, verbose=True):
 
         if not isinstance(t_triangle, int):
             raise TypeError('t_triangle should be an integer, but is '
@@ -723,14 +732,16 @@ class TriangleEnergyUnit(ShiftableEnergyUnit):
                                      mandatory=mandatory, co2_out=co2_out,
                                      starting_cost=starting_cost,
                                      operating_cost=operating_cost,
-                                     energy_type=energy_type, operator=operator)
+                                     energy_type=energy_type,
+                                     operator=operator, verbose=verbose,
+                                     no_warn=True)
 
 
 class SawtoothEnergyUnit(ShiftableEnergyUnit):
     def __init__(self, time, name, flow_direction, p_peak, p_low, alpha_peak,
                  t_triangle, t_sawtooth, mandatory=True, starting_cost=None,
                  operating_cost=None, co2_out=None, energy_type=None,
-                 operator=None):
+                 operator=None, verbose=True):
         if not isinstance(t_triangle, int):
             raise TypeError('t_triangle should be an integer, but is '
                             'a {}'.format(type(t_triangle)))
@@ -775,7 +786,9 @@ class SawtoothEnergyUnit(ShiftableEnergyUnit):
                                      mandatory=mandatory, co2_out=co2_out,
                                      starting_cost=starting_cost,
                                      operating_cost=operating_cost,
-                                     energy_type=energy_type, operator=operator)
+                                     energy_type=energy_type,
+                                     operator=operator, verbose=verbose,
+                                     no_warn=True)
 
 
 class SeveralEnergyUnit(VariableEnergyUnit):
@@ -799,7 +812,8 @@ class SeveralEnergyUnit(VariableEnergyUnit):
                  imaginary=False, e_min=0, e_max=1e6, nb_unit_min=0,
                  nb_unit_max=None, flow_direction='in', starting_cost=None,
                  operating_cost=None, max_ramp_up=None, max_ramp_down=None,
-                 co2_out=None, energy_type=None, operator=None):
+                 co2_out=None, energy_type=None, operator=None,
+                 verbose=True, no_warn=True):
         VariableEnergyUnit.__init__(self, time=time, name=name,
                                     flow_direction=flow_direction,
                                     p_min=pmin, p_max=pmax, e_min=e_min,
@@ -809,7 +823,9 @@ class SeveralEnergyUnit(VariableEnergyUnit):
                                     max_ramp_up=max_ramp_up,
                                     max_ramp_down=max_ramp_down,
                                     co2_out=co2_out, availability_hours=None,
-                                    energy_type=energy_type, operator=operator)
+                                    energy_type=energy_type,
+                                    operator=operator, verbose=verbose,
+                                    no_warn=no_warn)
 
         self.power_curve = Quantity(name='power_curve', opt=False,
                                     value=fixed_power, vlen=time.LEN)

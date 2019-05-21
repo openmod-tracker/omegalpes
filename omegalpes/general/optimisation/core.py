@@ -59,7 +59,8 @@ class OptObject:
         NewModel(OptObject).
     """
 
-    def __init__(self, name='U0', description="Optimization object"):
+    def __init__(self, name='U0', description="Optimization object",
+                 verbose=True):
         self.name = name
         self.description = description
         self.units_list = []
@@ -67,7 +68,8 @@ class OptObject:
         self.constraints_list = []
         self.objectives_list = []
 
-        print(("Creating the {0}.".format(name)))
+        if verbose:
+            print(("Creating the {0}.".format(name)))
 
     def __str__(self):
         """"
