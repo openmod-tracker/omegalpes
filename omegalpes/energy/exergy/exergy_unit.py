@@ -35,20 +35,23 @@ efficiency of the energetic unit.
 """
 
 from ...general.optimisation.elements import Quantity, DynamicConstraint
-from ...general.optimisation.units import Unit
 
 __docformat__ = "restructuredtext en"
 
 
-class ExergyUnit(Unit):
+class ExergyUnit:
 
-    def __init__(self, time, name, p=None, energy_type=None, t0=20,
+    def __init__(self, time, name, p=None, energy_type=None, t0=8,
                  t_heat=None, exergy_dest_f=None):
-        Unit.__init__(self, name=name, description='Exergy unit')
 
         self.time = time
         self.name = name
-        self.p = Quantity(name='p', vlen=time.LEN, unit='kW', parent=self)
+        if p is None:
+            self.p = Quantity(name='p', vlen=time.LEN, unit='kW', parent=self)
+        else:
+            self.p = Quantity(name='p', value=p, vlen=time.LEN, unit='kW',
+                              parent=self)
+
         self.energy_type = energy_type
         self.t0 = t0
         self.t_heat = t_heat
@@ -64,7 +67,8 @@ class ExergyUnit(Unit):
             if energy_type == 'Electrical':
                 self.calc_exergy = DynamicConstraint(
                     name='calc_exergy',
-                    exp_t='{0}_exergy[t] == {0}_p[t]'.format(self.name),
+                    exp_t='{0}_exergy[t] == {0}_p[t]*time.DT'.
+                    format(self.name),
                     t_range='for t in time.I',
                     parent=self)
             elif energy_type == 'Heat':
@@ -77,7 +81,7 @@ class ExergyUnit(Unit):
                         self.calc_exergy = DynamicConstraint(
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_p[t] * '
-                                      '(1 -({1}+273.15)/({2}+273.15))'
+                                      '(1 -({1}+273.15)/({2}+273.15))*time.DT'
                                       .format(self.name, t0, t_heat),
                                 t_range='for t in time.I',
                                 parent=self)
@@ -91,7 +95,8 @@ class ExergyUnit(Unit):
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_p[t] * '
                                       '(1 -({1}+273.15)/({2}[t]+273.15))'
-                                      .format(self.name, t0, t_heat),
+                                      '*time.DT'
+                                    .format(self.name, t0, t_heat),
                                 t_range='for t in time.I',
                                 parent=self)
                     else:
