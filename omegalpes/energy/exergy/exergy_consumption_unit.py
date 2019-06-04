@@ -3,13 +3,13 @@
 
 from .exergy_unit import ExergyUnit
 from ...general.optimisation.elements import Quantity, DynamicConstraint, \
-    Objective
+    Objective, Constraint
 
 __docformat__ = "restructuredtext en"
 
 
 class ExergyConsumptionUnit(ExergyUnit):
-    def __init__(self, time, name, p=None, energy_type=None, t0=20,
+    def __init__(self, time, name, p=None, energy_type=None, t0=8,
                  t_heat=None, exergy_dest_f=None):
         ExergyUnit.__init__(self, time=time, name=name, p=p,
                             energy_type=energy_type, t0=t0, t_heat=t_heat,
@@ -24,6 +24,13 @@ class ExergyConsumptionUnit(ExergyUnit):
         self.exergy_dest = Quantity(name='exergy_dest', description=
                                     'Exergy destruction within this unit',
                                     lb=0, vlen=self.time.LEN, parent=self)
+        self.exd_tot = Quantity(name='exd_tot', unit='kWh', parent=self,
+                                description='total exergy destruction',
+                                vlen=1)
+        self.calc_exd_tot = Constraint(name='calc_exd_tot', parent=self,
+                                       exp='{0}_exd_tot == time.DT * lpSum({0}_'
+                                           'exergy_dest[t] for t in time.I)'
+                                           .format(self.name))
 
         """ Calculate exergy destruction within this unit """
         if exergy_dest_f is None:
