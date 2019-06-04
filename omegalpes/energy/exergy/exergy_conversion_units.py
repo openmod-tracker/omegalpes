@@ -7,7 +7,7 @@ for exergy evaluation of conversion units.
 """
 
 from ...general.optimisation.elements import Quantity, DynamicConstraint, \
-    Objective
+    Objective, Constraint
 
 __docformat__ = "restructuredtext en"
 
@@ -22,6 +22,13 @@ class ExergyHeatPump:
         self.exergy_dest = Quantity(name='exergy_dest', description=
                                     'Exergy destruction within this unit',
                                     lb=0, vlen=self.time.LEN, parent=self)
+        self.exd_tot = Quantity(name='exd_tot', unit='kWh', parent=self,
+                                description='total exergy destruction',
+                                vlen=1)
+        self.calc_exd_tot = Constraint(name='calc_exd_tot', parent=self,
+                                       exp='{0}_exd_tot == time.DT * lpSum({0}_'
+                                           'exergy_dest[t] for t in time.I)'
+                                       .format(self.name))
 
         if exergy_dest_f is not None:
             self.calc_exergy_dest = DynamicConstraint(
