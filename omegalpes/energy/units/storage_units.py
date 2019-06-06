@@ -91,8 +91,8 @@ class StorageUnit(VariableEnergyUnit):
 
     """
 
-    def __init__(self, time, name, pc_min=1e-5, pc_max=1e+5,
-                 pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
+    def __init__(self, time, name, pc_min=1e-5, pc_max=1,
+                 pd_min=1e-5, pd_max=1, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=1, eff_c=1, eff_d=1,
                  self_disch=0, self_disch_t=0, ef_is_e0=False, cycles=None,
                  energy_type=None, e_min=-1e+6, e_max=1e+6):

@@ -9,7 +9,7 @@ __docformat__ = "restructuredtext en"
 
 
 class ExergyProductionUnit(ExergyUnit):
-    def __init__(self, time, name, p=None, energy_type=None, t0=20,
+    def __init__(self, time, name, p=None, energy_type=None, t0=8,
                  t_heat=None, exergy_dest_f=None):
         ExergyUnit.__init__(self, time=time, name=name, p=p,
                             energy_type=energy_type, t0=t0, t_heat=t_heat,
@@ -17,10 +17,11 @@ class ExergyProductionUnit(ExergyUnit):
 
         self.time = time
         self.name = name
-        self.p = p
+        # self.p = p
+        # self.p = Quantity(name='p', vlen=time.LEN, unit='kW', parent=self)
         self.energy_type = energy_type
         self.t0 = t0
-        self.t_heat = t_heat
+        # self.t_heat = t_heat
         #  self.exergy_dest_f = exergy_dest_f
         self.exergy_dest = Quantity(name='exergy_dest', description=
                                     'Exergy destruction within this unit',
