@@ -34,7 +34,8 @@ efficiency of the energetic unit.
     limitations under the License.
 """
 
-from ...general.optimisation.elements import Quantity, DynamicConstraint
+from ...general.optimisation.elements import Quantity, DynamicConstraint, \
+    Objective
 
 __docformat__ = "restructuredtext en"
 
@@ -43,6 +44,7 @@ class ExergyUnit:
 
     def __init__(self, time, name, energy_type=None, exergy_dest_f=None, t0=8,
                  t_heat=None):
+        self.name = name
         self.exergy_dest_f = exergy_dest_f
         self.exergy = Quantity(name='exergy', description='Exergy content of '
                                'the energy flow interacting with this unit',
@@ -103,3 +105,27 @@ class ExergyUnit:
         else:
             raise TypeError('The type of energy is {0} but it should be '
                             'either Heat or Electrical.'.format(energy_type))
+
+    def minimize_exergy(self, weight=1):
+        """ This is the main objective of any exergetic optimization."""
+        if self.exergy_dest_f is not None:
+            self.min_exergy = Objective(name='min_exergy',
+                                             exp='lpSum({0}_exergy[t] '
+                                                 'for t in time.I)'.
+                                             format(self.name), weight=weight,
+                                             parent=self)
+        else:
+            raise ValueError("You should specify a factor of exergy destruction"
+                             "before trying to minimize exergy destruction.")
+
+    def minimize_exergy_destruction(self, weight=1):
+        """ This is the main objective of any exergetic optimization."""
+        if self.exergy_dest_f is not None:
+            self.min_exergy_dest = Objective(name='min_exergy_destruction',
+                                             exp='lpSum({0}_exergy_dest[t] '
+                                                 'for t in time.I)'.
+                                             format(self.name), weight=weight,
+                                             parent=self)
+        else:
+            raise ValueError("You should specify a factor of exergy destruction"
+                             "before trying to minimize exergy destruction.")
