@@ -215,7 +215,7 @@ class EnergyNode(OptObject):
 
         return energy_export
 
-    def export_to_node(self, node, export_min=1e-5, export_max=1e+5):
+    def export_to_node(self, node, export_min=1e-5, export_max=2e+5):
         """ Add an export of power from the node to another node
 
         :param node: EnergyNode to whom power can be exported

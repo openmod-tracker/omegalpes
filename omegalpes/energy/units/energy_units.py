@@ -87,7 +87,7 @@ class EnergyUnit(OptObject):
     """
 
     def __init__(self, time, name, flow_direction='in', p=None, p_min=-1e+4,
-                 p_max=1, e_min=-1e6, e_max=1, starting_cost=None,
+                 p_max=1, e_min=-1e6, e_max=5e7, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
                  availability_hours=None, energy_type=None,
@@ -915,7 +915,7 @@ class FixedEnergyUnit(EnergyUnit):
 
 class VariableEnergyUnit(EnergyUnit):
     def __init__(self, time, name, flow_direction='in', p_min=-1e+4,
-                 p_max=1, e_min=-1e6, e_max=1, starting_cost=None,
+                 p_max=1, e_min=-1e6, e_max=5e7, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
                  availability_hours=None, energy_type=None,
