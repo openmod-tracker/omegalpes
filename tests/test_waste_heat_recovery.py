@@ -62,7 +62,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                    pd_max=self.pd_max_sto,
                                                    pc_min=self.pc_min_sto,
                                                    pd_min=self.pd_min_sto,
-                                                   e_max=self.capa_sto,
+                                                   capa=self.capa_sto,
                                                    cop_hp=self.cop,
                                                    pmax_elec_hp=self.p_max_hp,
                                                    storage_soc_0=self.soc_0)
@@ -82,7 +82,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
                                                  pd_min=self.pd_min_sto,
-                                                 e_max=self.capa_sto,
+                                                 capa=self.capa_sto,
                                                  cop_hp=self.cop,
                                                  pmax_elec_hp=self.p_max_hp,
                                                  storage_soc_0=self.soc_0)
@@ -99,7 +99,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     #                                              pd_max=self.pd_max_sto,
     #                                              pc_min=storage_p_min,
     #                                              pd_min=storage_p_min,
-    #                                              e_max=self.capa_sto,
+    #                                              capa=self.capa_sto,
     #                                              cop_hp=self.cop,
     #                                              pmax_elec_hp=self.p_max_hp,
     #                                              storage_soc_0=self.soc_0)
@@ -121,7 +121,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                  pd_max=storage_p_max,
                                                  pc_min=self.pc_min_sto,
                                                  pd_min=self.pd_min_sto,
-                                                 e_max=self.capa_sto,
+                                                 capa=self.capa_sto,
                                                  cop_hp=self.cop,
                                                  pmax_elec_hp=self.p_max_hp,
                                                  storage_soc_0=self.soc_0)
@@ -140,7 +140,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                 pd_max=self.pd_max_sto,
                                                 pc_min=self.pc_min_sto,
                                                 pd_min=self.pd_min_sto,
-                                                e_max=self.capa_sto,
+                                                capa=self.capa_sto,
                                                 cop_hp=self.cop,
                                                 pmax_elec_hp=hp_p_max,
                                                 storage_soc_0=self.soc_0)
@@ -157,7 +157,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                     pd_max=self.pd_max_sto,
                                                     pc_min=self.pc_min_sto,
                                                     pd_min=self.pd_min_sto,
-                                                    e_max=self.capa_sto,
+                                                    capa=self.capa_sto,
                                                     cop_hp=self.cop,
                                                     pmax_elec_hp=self.p_max_hp,
                                                     storage_soc_0=self.soc_0)
@@ -171,7 +171,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
                                                  pd_min=self.pd_min_sto,
-                                                 e_max=self.capa_sto,
+                                                 capa=self.capa_sto,
                                                  cop_hp=self.cop,
                                                  pmax_elec_hp=self.p_max_hp,
                                                  storage_soc_0=self.soc_0)
@@ -186,7 +186,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                   pd_max=self.pd_max_sto,
                                                   pc_min=self.pc_min_sto,
                                                   pd_min=self.pd_min_sto,
-                                                  e_max=self.capa_sto,
+                                                  capa=self.capa_sto,
                                                   cop_hp=self.cop,
                                                   pmax_elec_hp=self.p_max_hp,
                                                   storage_soc_0=self.soc_0)
@@ -200,7 +200,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                    pd_max=self.pd_max_sto,
                                                    pc_min=self.pc_min_sto,
                                                    pd_min=self.pd_min_sto,
-                                                   e_max=self.capa_sto,
+                                                   capa=self.capa_sto,
                                                    cop_hp=self.cop,
                                                    pmax_elec_hp=self.p_max_hp,
                                                    storage_soc_0=self.soc_0)
@@ -215,7 +215,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
                                                  pd_min=self.pd_min_sto,
-                                                 e_max=self.capa_sto,
+                                                 capa=self.capa_sto,
                                                  cop_hp=self.cop,
                                                  pmax_elec_hp=self.p_max_hp,
                                                  storage_soc_0=self.soc_0)
@@ -230,7 +230,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                 pd_max=self.pd_max_sto,
                                                 pc_min=self.pc_min_sto,
                                                 pd_min=self.pd_min_sto,
-                                                e_max=self.capa_sto,
+                                                capa=self.capa_sto,
                                                 cop_hp=self.cop,
                                                 pmax_elec_hp=self.p_max_hp,
                                                 storage_soc_0=self.soc_0)
@@ -245,7 +245,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                     pd_max=self.pd_max_sto,
                                                     pc_min=self.pc_min_sto,
                                                     pd_min=self.pd_min_sto,
-                                                    e_max=self.capa_sto,
+                                                    capa=self.capa_sto,
                                                     cop_hp=self.cop,
                                                     pmax_elec_hp=self.p_max_hp,
                                                     storage_soc_0=self.soc_0)
@@ -260,7 +260,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                     pd_max=self.pd_max_sto,
                                                     pc_min=self.pc_min_sto,
                                                     pd_min=self.pd_min_sto,
-                                                    e_max=self.capa_sto,
+                                                    capa=self.capa_sto,
                                                     cop_hp=self.cop,
                                                     pmax_elec_hp=self.p_max_hp,
                                                     storage_soc_0=self.soc_0)
@@ -275,7 +275,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
                                                  pd_min=self.pd_min_sto,
-                                                 e_max=self.capa_sto,
+                                                 capa=self.capa_sto,
                                                  cop_hp=self.cop,
                                                  pmax_elec_hp=self.p_max_hp,
                                                  storage_soc_0=self.soc_0)
@@ -290,7 +290,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
                                                  pd_min=self.pd_min_sto,
-                                                 e_max=self.capa_sto,
+                                                 capa=self.capa_sto,
                                                  cop_hp=self.cop,
                                                  pmax_elec_hp=self.p_max_hp,
                                                  storage_soc_0=self.soc_0)
@@ -305,7 +305,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
                                                  pd_min=self.pd_min_sto,
-                                                 e_max=self.capa_sto,
+                                                 capa=self.capa_sto,
                                                  cop_hp=self.cop,
                                                  pmax_elec_hp=self.p_max_hp,
                                                  storage_soc_0=self.soc_0)
@@ -320,7 +320,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                     pd_max=self.pd_max_sto,
                                                     pc_min=self.pc_min_sto,
                                                     pd_min=self.pd_min_sto,
-                                                    e_max=self.capa_sto,
+                                                    capa=self.capa_sto,
                                                     cop_hp=self.cop,
                                                     pmax_elec_hp=self.p_max_hp,
                                                     storage_soc_0=self.soc_0)

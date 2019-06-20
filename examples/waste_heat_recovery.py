@@ -55,7 +55,7 @@ __docformat__ = "restructuredtext en"
 
 
 def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
-         pd_min=1000, e_max=20000, cop_hp=3, pmax_elec_hp=1000,
+         pd_min=1000, capa=20000, cop_hp=3, pmax_elec_hp=1000,
          storage_soc_0=0.2):
 
     # OPTIMIZATION MODEL
@@ -83,7 +83,7 @@ def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
     # Creating the thermal storage
     thermal_storage = StorageUnit(time, 'thermal_storage', pc_max=pc_max,
                                   pd_max=pd_max, pc_min=pc_min, pd_min=pd_min,
-                                  capacity=e_max, e_0=storage_soc_0 * e_max)
+                                  capacity=capa, e_0=storage_soc_0 * capa)
 
     # Creating the heat pump
     heat_pump = HeatPump(time, 'heat_pump', cop=cop_hp,
@@ -229,7 +229,7 @@ if __name__ == "__main__":
         work_path=WORK_PATH, elec2heat_ratio=ELEC_TO_HEAT_RATIO,
         pc_max=PC_MAX_STORAGE,
         pd_max=PD_MAX_STORAGE, pc_min=PC_MIN_STORAGE,
-        pd_min=PD_MIN_STORAGE, e_max=CAPA_STORAGE, cop_hp=COP,
+        pd_min=PD_MIN_STORAGE, capa=CAPA_STORAGE, cop_hp=COP,
         pmax_elec_hp=P_MAX_HP, storage_soc_0=SOC_0_STORAGE)
 
     # *** SHOW THE RESULTS ***
