@@ -42,23 +42,23 @@ if not already installed:
     :local:
     :backlinks: top
 
-PuLP >= 1.6.8
--------------
+PuLP >= 1.6.10
+--------------
 PuLP is an LP modeler written in python. PuLP can generate MPS or LP files and call GLPK, COIN CLP/CBC, CPLEX, and GUROBI to solve linear problems.
 https://github.com/coin-or/pulp
 
-Matplotlib >= 2.2.2, <3.1
--------------------------
+Matplotlib >= 2.2.2
+-------------------
 Matplotlib is a Python 2D plotting library.
 https://matplotlib.org/
 
-Numpy >= 1.14.2, <1.16
-----------------------
+Numpy >= 1.14.2
+---------------
 NumPy is the fundamental package needed for scientific computing with Python.
 https://github.com/numpy/numpy
 
-Pandas >= 0.22.0, <0.24
------------------------
+Pandas >= 0.22.0
+----------------
 pandas is a Python package providing fast, flexible, and expressive data structures designed to make working with "relational" or "labeled" data both easy and intuitive.
 https://pandas.pydata.org/pandas-docs/version/0.23.1/index.html
 

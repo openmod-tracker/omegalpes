@@ -189,9 +189,9 @@ Enjoy your time developing OMEGAlpes!
 
 Library Installation Requirements
 ---------------------------------
-PuLP = 1.6.8
+PuLP > 1.6.10
 
-Matplotlib >2.2.2
+Matplotlib > 2.2.2
 
 Numpy > 1.14.2
 
