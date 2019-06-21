@@ -2,7 +2,10 @@
 #  -*- coding: utf-8 -*-
 
 """
-This  module includes the display tools
+**Description**
+    This  module includes the following display utils:
+        - plot_node_energetic_flows() : allows to plot the energy flows through
+         an EnergyNode
 
 ..
 
@@ -24,10 +27,10 @@ This  module includes the display tools
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
-from ..energy.energy_nodes import EnergyNode
-from ..energy.units.production_units import ProductionUnit
-from ..energy.units.storage_units import StorageUnit
-from ..energy.units.consumption_units import ConsumptionUnit
+from ...energy.energy_nodes import EnergyNode
+from ...energy.units.production_units import ProductionUnit
+from ...energy.units.storage_units import StorageUnit
+from ...energy.units.consumption_units import ConsumptionUnit
 
 __docformat__ = "restructuredtext en"
 

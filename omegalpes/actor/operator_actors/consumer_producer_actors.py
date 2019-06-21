@@ -25,7 +25,7 @@ from omegalpes.actor.operator_actors.consumer_actors import Consumer
 from omegalpes.actor.operator_actors.producer_actors import Producer
 from omegalpes.general.optimisation.elements import Constraint, \
     DynamicConstraint, Objective, Quantity
-from omegalpes.general.utils import def_abs_value
+from omegalpes.general.utils.maths import def_abs_value
 
 __docformat__ = "restructuredtext en"
 
