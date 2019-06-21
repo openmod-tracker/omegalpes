@@ -77,8 +77,8 @@ class OptObject:
         self.description = description
         self.units_list = []
         self._quantities_list = []
-        self._constraints_list = []
-        self._external_constraints_list = []
+        self._constraints_list = []  # all constraints are in this list
+        self._external_constraints_list = []  # only for external constraints
         self._objectives_list = []
 
         if verbose:
