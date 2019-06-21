@@ -450,11 +450,11 @@ def check_if_unit_could_have_parent(unit):
         try:
             parent_name = parent['name']
             if parent_name not in attributes:
-                if not isinstance(unit, ConversionUnit):
+                if not isinstance(unit, (ConversionUnit, Actor)):
                     warnings.warn('The unit {} seems to have as parent {} '
                                   'which was not declared as '
                                   'parent.'.format(unit.name, parent_name))
-                else:
+                elif isinstance(unit, ConversionUnit):
                     prod_names = [prod.name for prod in unit.prod_units]
                     cons_name = [cons.name for cons in unit.cons_units]
                     if (parent_name in prod_names) or (parent_name in
