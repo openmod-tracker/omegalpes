@@ -42,8 +42,9 @@ class OperatorActor(Actor):
     """
 
     def __init__(self, name, operated_unit_type_tuple,
-                 operated_unit_list=None, operated_node_list=None):
-        Actor.__init__(self, name=name)
+                 operated_unit_list=None, operated_node_list=None,
+                 verbose=True):
+        Actor.__init__(self, name=name, verbose=verbose)
 
         self.description = 'Operator Actor OptObject'
         self.operated_unit_list = operated_unit_list or []

@@ -43,8 +43,8 @@ class Actor(OptObject):
      - description : description as an Actor OptObject
     """
 
-    def __init__(self, name):
-        OptObject.__init__(self, name=name)
+    def __init__(self, name, no_warn=True, verbose=True):
+        OptObject.__init__(self, name=name, verbose=verbose)
 
         self.description = 'Actor OptObject'
 

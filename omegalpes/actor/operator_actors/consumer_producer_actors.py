@@ -39,13 +39,16 @@ class Prosumer(Consumer, Producer):
     """
 
     def __init__(self, name, operated_consumption_unit_list,
-                 operated_production_unit_list, operated_node_list=None):
+                 operated_production_unit_list, operated_node_list=None,
+                 verbose=True):
         Consumer.__init__(self, name=name,
                           operated_unit_list=operated_consumption_unit_list,
-                          operated_node_list=operated_node_list)
+                          operated_node_list=operated_node_list,
+                          verbose=verbose)
         Producer.__init__(self, name=name,
                           operated_unit_list=operated_production_unit_list,
-                          operated_node_list=operated_node_list)
+                          operated_node_list=operated_node_list,
+                          verbose=False)
         self.operated_consumption_unit_list = operated_consumption_unit_list
         self.operated_production_unit_list = operated_production_unit_list
         self.operated_unit_list = operated_consumption_unit_list + \
@@ -352,11 +355,13 @@ class Supplier(Consumer, Producer):
     """
 
     def __init__(self, name, operated_consumption_unit_list,
-                 operated_production_unit_list):
+                 operated_production_unit_list, verbose=True):
         Consumer.__init__(self, name=name,
-                          operated_unit_list=operated_consumption_unit_list)
+                          operated_unit_list=operated_consumption_unit_list,
+                          verbose=verbose)
         Producer.__init__(self, name=name,
-                          operated_unit_list=operated_production_unit_list)
+                          operated_unit_list=operated_production_unit_list,
+                          verbose=False)
         self.operated_consumption_unit_list = operated_consumption_unit_list
         self.operated_production_unit_list = operated_production_unit_list
         self.operated_unit_list = operated_consumption_unit_list + \
