@@ -49,7 +49,7 @@ from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
 from omegalpes.general.time import TimeUnit
-from omegalpes.general.plots import plt, plot_node_energetic_flows
+from omegalpes.general.utils.plots import plt, plot_node_energetic_flows
 
 __docformat__ = "restructuredtext en"
 

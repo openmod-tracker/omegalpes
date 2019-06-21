@@ -40,7 +40,7 @@ from omegalpes.energy.units.production_units import VariableProductionUnit
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit
 from omegalpes.general.optimisation.model import OptimisationModel
 from omegalpes.general.time import TimeUnit
-from omegalpes.general.plots import plot_quantity, plt
+from omegalpes.general.utils.plots import plot_quantity, plt
 
 __docformat__ = "restructuredtext en"
 

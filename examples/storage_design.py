@@ -36,9 +36,9 @@ from omegalpes.energy.units.consumption_units import FixedConsumptionUnit
 from omegalpes.energy.units.production_units import VariableProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
-from omegalpes.general.plots import plt, plot_quantity, \
+from omegalpes.general.utils.plots import plt, plot_quantity, \
     plot_node_energetic_flows
-from omegalpes.general.utils import save_energy_flows
+from omegalpes.general.utils.output_data import save_energy_flows
 from omegalpes.general.time import TimeUnit
 
 __docformat__ = "restructuredtext en"
