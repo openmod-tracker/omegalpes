@@ -208,7 +208,7 @@ class OptObject:
             quantities_name_list.append(quantity.name)
         return quantities_name_list
 
-    def remove_optobject_external_constraints(self, ext_cst_name_list=None):
+    def deactivate_optobject_external_constraints(self, ext_cst_name_list=None):
         """
         Enable to remove an external constraint linked with an OptObject
 
@@ -236,7 +236,7 @@ class OptObject:
                     else:
                         pass
 
-    def remove_all_optobject_constraints(self, cst_name_list=None):
+    def _deactivate_optobject_constraints(self, cst_name_list=None):
         """
         /!\ Should only be used for debug
         Enable to remove all kind of constraints (internal and external) linked
