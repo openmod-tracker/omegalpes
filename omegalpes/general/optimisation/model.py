@@ -395,10 +395,12 @@ class OptimisationModel(LpProblem):
         else:
             warnings.warn("Your optimization failed with status : {}.".format(
                 LpStatus[self.status]))
-            if LpStatus[self.status] == 'Not Solved':
+            if LpStatus[self.status] == 'Infeasible':
                 print('If you are a Gurobi user and you want to catch the '
                       'source of infeasibility, please refer to the method '
                       '"compute_gurobi_IIS()" in general\optimation\model.')
+            if LpStatus[self.status] == 'Not Solved':
+                print('You can maybe try with another solver')
 
     def get_model_constraints_list(self):
         """ Get constraints of the model """
