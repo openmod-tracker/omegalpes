@@ -52,12 +52,14 @@ class Producer(OperatorActor):
         one to model an energy producer actor.
     """
 
-    def __init__(self, name, operated_unit_list, operated_node_list=None):
+    def __init__(self, name, operated_unit_list, operated_node_list=None,
+                 verbose=True):
         OperatorActor.__init__(self, name=name,
                                operated_unit_type_tuple=(ProductionUnit,
                                                          EnergyNode),
                                operated_unit_list=operated_unit_list,
-                               operated_node_list=operated_node_list)
+                               operated_node_list=operated_node_list,
+                               verbose=verbose)
 
     # OBJECTIVES #
     # Energy objectives

@@ -41,8 +41,8 @@ class RegulatorActor(Actor):
      - name : name of the actor
     """
 
-    def __init__(self, name):
-        Actor.__init__(self, name=name)
+    def __init__(self, name, verbose=True):
+        Actor.__init__(self, name=name, verbose=verbose)
 
         self.description = 'Regulator Actor OptObject'
 
