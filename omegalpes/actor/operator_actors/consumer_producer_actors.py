@@ -51,6 +51,46 @@ class Prosumer(Consumer, Producer):
         self.operated_unit_list = operated_consumption_unit_list + \
                                   operated_production_unit_list
 
+    def _check_operated_consumption_list(self, obj_operated_unit_list):
+        """
+        Check if the objective must be applied to the whole energy units
+        under the scope of responsibility (if obj_operated_unit_list is
+        empty); or to selected units and in this case, if the units are under
+        the scope of responsibility. Only for consumption units
+
+        :param obj_operated_unit_list: List of units on which the
+            objective will be applied. Might be empty.
+        :return: the list of the operated energy unit in order to apply
+            the objective on these units
+        """
+        final_operated_unit_list = []
+        if not obj_operated_unit_list:
+            final_operated_unit_list = self.operated_consumption_unit_list
+        else:
+            final_operated_unit_list = self._check_operated_unit_list(
+                obj_operated_unit_list)
+        return final_operated_unit_list
+
+    def _check_operated_production_list(self, obj_operated_unit_list):
+        """
+        Check if the objective must be applied to the whole energy units
+        under the scope of responsibility (if obj_operated_unit_list is
+        empty); or to selected units and in this case, if the units are under
+        the scope of responsibility. Only for production units
+
+        :param obj_operated_unit_list: List of units on which the
+            objective will be applied. Might be empty.
+        :return: the list of the operated energy unit in order to apply
+            the objective on these units
+        """
+        final_operated_unit_list = []
+        if not obj_operated_unit_list:
+            final_operated_unit_list = self.operated_production_unit_list
+        else:
+            final_operated_unit_list = self._check_operated_unit_list(
+                obj_operated_unit_list)
+        return final_operated_unit_list
+
     # OBJECTIVE #
     def maximize_conso_prod_match(self,
                                   time,
@@ -67,25 +107,29 @@ class Prosumer(Consumer, Producer):
             which the objective will be applied. Might be empty.
         :param weight: Weight coefficient for the objective
         """
-        final_operated_consumption_unit_list = self._check_operated_unit_list(
-            obj_operated_consumption_unit_list)
-        final_operated_production_unit_list = self._check_operated_unit_list(
-            obj_operated_production_unit_list)
+        final_operated_consumption_unit_list = \
+            self._check_operated_consumption_list(
+                obj_operated_consumption_unit_list)
+        final_operated_production_unit_list = \
+            self._check_operated_production_list(
+                obj_operated_production_unit_list)
 
         consumption_p_string = ''
         production_p_string = ''
         for consumption_unit in final_operated_consumption_unit_list[:-1]:
             consumption_p_string += '{}_p[t] + '.format(consumption_unit.name)
-        consumption_p_string += '{}_p[t] '.format(
+        consumption_p_string += '{}_p[t]'.format(
             final_operated_consumption_unit_list[-1].name)
         for production_unit in final_operated_production_unit_list[:-1]:
             production_p_string += '{}_p[t] + '.format(production_unit.name)
-        production_p_string += '{}_p[t] '.format(
+        production_p_string += '{}_p[t]'.format(
             final_operated_production_unit_list[-1].name)
+        print(production_p_string)
+        print(consumption_p_string)
 
         self.conso_prod_match = Quantity(name='conso_prod_match',
                                          description='conso_prod_match '
-                                                     'for ojective',
+                                                     'for objective',
                                          vlen=time.LEN, parent=self)
 
         self.calc_conso_prod_match = DynamicConstraint(
@@ -93,7 +137,6 @@ class Prosumer(Consumer, Producer):
             exp_t='{0}_conso_prod_match[t] == ({1} - ( {2} ))'.format(
                 self.name, production_p_string, consumption_p_string),
             t_range='for t in time.I', parent=self)
-        print(self.calc_conso_prod_match.exp)
 
         self.conso_prod_match_abs = def_abs_value(
             self.conso_prod_match, q_min=-1e+5, q_max=1e+5)
@@ -140,8 +183,9 @@ class Prosumer(Consumer, Producer):
                                        obj_operated_production_unit_list=
                                        obj_operated_production_unit_list)
 
-        final_operated_production_unit_list = self._check_operated_unit_list(
-            obj_operated_production_unit_list)
+        final_operated_production_unit_list = \
+            self._check_operated_production_list(
+                obj_operated_production_unit_list)
         if obj_operated_selfconsummed_production_export_list:
             final_operated_selfconsummed_production_export_list = \
                 self._check_operated_unit_list(
@@ -156,14 +200,14 @@ class Prosumer(Consumer, Producer):
         sc_production_export_p_string = ''
         for production_unit in final_operated_production_unit_list[:-1]:
             production_p_string += '{}_p[t] + '.format(production_unit.name)
-        production_p_string += '{}_p[t] '.format(
+        production_p_string += '{}_p[t]'.format(
             final_operated_production_unit_list[-1].name)
         if obj_operated_selfconsummed_production_export_list:
             for sc_production_export in \
                     final_operated_selfconsummed_production_export_list[:-1]:
                 sc_production_export_p_string += '{0}_{1}[t] + '.format(
                     sc_production_export.parent.name, sc_production_export.name)
-            sc_production_export_p_string += '{0}_{1}[t] '.format(
+            sc_production_export_p_string += '{0}_{1}[t]'.format(
                 final_operated_selfconsummed_production_export_list[
                     -1].parent.name,
                 final_operated_selfconsummed_production_export_list[-1].name)
@@ -172,7 +216,7 @@ class Prosumer(Consumer, Producer):
                     final_operated_selfconsummed_production_unit_list[:-1]:
                 sc_production_unit_p_string += '{}_p[t] + '.format(
                     sc_production_unit.name)
-            sc_production_unit_p_string += '{}_p[t] '.format(
+            sc_production_unit_p_string += '{}_p[t]'.format(
                 final_operated_selfconsummed_production_unit_list[-1].name)
 
         self.selfconsumption_rate = Quantity(
@@ -233,8 +277,9 @@ class Prosumer(Consumer, Producer):
                                        obj_operated_production_unit_list=
                                        obj_operated_production_unit_list)
 
-        final_operated_consumption_unit_list = self._check_operated_unit_list(
-            obj_operated_consumption_unit_list)
+        final_operated_consumption_unit_list = \
+            self._check_operated_consumption_list(
+                obj_operated_consumption_unit_list)
         if obj_operated_selfproduced_consumption_export_list:
             final_operated_sp_consumption_export_list = \
                 self._check_operated_unit_list(
@@ -249,7 +294,7 @@ class Prosumer(Consumer, Producer):
         sp_consumption_unit_p_string = ''
         for consumption_unit in final_operated_consumption_unit_list[:-1]:
             consumption_p_string += '{}_p[t] + '.format(consumption_unit.name)
-        consumption_p_string += '{}_p[t] '.format(
+        consumption_p_string += '{}_p[t]'.format(
             final_operated_consumption_unit_list[-1].name)
         if obj_operated_selfproduced_consumption_export_list:
             for sp_consumption_export in \
@@ -257,7 +302,7 @@ class Prosumer(Consumer, Producer):
                 sp_consumption_export_p_string += '{0}_{1}[t] + '.format(
                     sp_consumption_export.parent.name,
                     sp_consumption_export.name)
-            sp_consumption_export_p_string += '{0}_{1}[t] '.format(
+            sp_consumption_export_p_string += '{0}_{1}[t]'.format(
                 final_operated_sp_consumption_export_list[-1].parent.name,
                 final_operated_sp_consumption_export_list[
                     -1].name)
@@ -266,7 +311,7 @@ class Prosumer(Consumer, Producer):
                     final_operated_sp_consumption_unit_list[:-1]:
                 sp_consumption_unit_p_string += '{}_p[t] + '.format(
                     sp_consumption_unit.name)
-                sp_consumption_unit_p_string += '{}_p[t] '.format(
+                sp_consumption_unit_p_string += '{}_p[t]'.format(
                     final_operated_sp_consumption_unit_list[-1].name)
 
         self.selfproduction_rate = Quantity(
@@ -312,5 +357,7 @@ class Supplier(Consumer, Producer):
                           operated_unit_list=operated_consumption_unit_list)
         Producer.__init__(self, name=name,
                           operated_unit_list=operated_production_unit_list)
+        self.operated_consumption_unit_list = operated_consumption_unit_list
+        self.operated_production_unit_list = operated_production_unit_list
         self.operated_unit_list = operated_consumption_unit_list + \
                                   operated_production_unit_list
