@@ -322,5 +322,4 @@ class ShiftableProductionUnit(ShiftableEnergyUnit, VariableProductionUnit):
                                      starting_cost=starting_cost,
                                      operating_cost=operating_cost,
                                      energy_type=energy_type,
-                                     operator=operator, verbose=False,
-                                     no_warn=True)
+                                     operator=operator, verbose=False)
