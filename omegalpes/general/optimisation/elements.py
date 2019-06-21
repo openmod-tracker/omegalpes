@@ -327,6 +327,16 @@ class ExternalConstraint(Constraint):
     def __init__(self, exp, name='ExCST0', description='', active=True,
                  parent=None):
         Constraint.__init__(self, exp, name, description, active, parent)
+        self._add_ext_cst_list()
+
+    def _add_ext_cst_list(self):
+        if self.parent:
+            if self not in self.parent._external_constraints_list:
+                self.parent._external_constraints_list.append(self)
+            else:
+                Warning("the external constraint {} should have a parent "
+                        "otherwise the constraint won't be added to the parent "
+                        "_external_constraints_list".format(self.name))
 
     def deactivate_constraint(self):
         """ An external constraint can be deactivated :
