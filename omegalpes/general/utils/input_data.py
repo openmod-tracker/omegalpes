@@ -90,6 +90,8 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
     # read the cvs file and collect the data as DD MM YYYY HH:00 ; a ; b
     df_enedis = pd.read_csv(file_path, sep=';', usecols=[0, 1, 2],
                             names=['date', 'value', 'value_last_30min'])
+    df_enedis.loc[:, 'date'] = pd.to_datetime(
+        df_enedis.loc[:, 'date'], dayfirst=True)
 
     # Create a DataFrame with the data corresponding to the first 30 minutes
     df_first_30_min = df_enedis[['date', 'value']]
@@ -103,8 +105,9 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
     df = pd.concat([df_first_30_min, df_last_30_min])
     # Ensure that the 'date' column is at the format datetime
     df.loc[:, 'date'] = pd.to_datetime(df.loc[:, 'date'], dayfirst=True)
+    df = df.set_index(['date'])
     df = df.sort_index()
-
+    
     if start and end:
         # Convert start and end into the format datetime
         start = pd.to_datetime(start, dayfirst=True)
@@ -112,5 +115,9 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
 
         # Select from start to end
         df = df.loc[start: end]
+
+    # TODO: enable to check the time
+    # start = df.head(1).index.values[0]
+    # end = df.tail(1).index.values[0]
 
     return df['value']
