@@ -31,6 +31,7 @@ from ...energy.energy_nodes import EnergyNode
 from ...energy.units.production_units import ProductionUnit
 from ...energy.units.storage_units import StorageUnit
 from ...energy.units.consumption_units import ConsumptionUnit
+from ..optimisation.elements import Quantity
 
 __docformat__ = "restructuredtext en"
 
@@ -82,16 +83,16 @@ def plot_node_energetic_flows(node):
         # If production or import
         if isinstance(parent, ProductionUnit) or node.is_import_flow(flow):
             try:
-                plt.bar(node.time.I*node.time.DT, energy_flow,
-                        width=0.8*node.time.DT,
+                plt.bar(node.time.I * node.time.DT, energy_flow,
+                        width=0.8 * node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
                         label=label, color=prod_colors[color_nb])
                 color_nb += 1
 
             except IndexError:
-                plt.bar(node.time.I*node.time.DT, energy_flow,
-                        width=0.8*node.time.DT,
+                plt.bar(node.time.I * node.time.DT, energy_flow,
+                        width=0.8 * node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
                         label=label)
@@ -101,7 +102,7 @@ def plot_node_energetic_flows(node):
 
         # If consumption or export
         elif isinstance(parent, ConsumptionUnit) or node.is_export_flow(flow):
-            cons.plot(node.time.I*node.time.DT, energy_flow, marker='.',
+            cons.plot(node.time.I * node.time.DT, energy_flow, marker='.',
                       label=label,
                       linewidth=0.8, color=prod_colors[color_nb],
                       linestyle='--')
@@ -114,16 +115,16 @@ def plot_node_energetic_flows(node):
 
             # Plot the discharge
             try:
-                plt.bar(node.time.I*node.time.DT, energy_discharge,
-                        width=0.8*node.time.DT,
+                plt.bar(node.time.I * node.time.DT, energy_discharge,
+                        width=0.8 * node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
                         label=label + 'discharge', color=prod_colors[color_nb])
                 color_nb += 1
 
             except IndexError:
-                plt.bar(node.time.I*node.time.DT, energy_discharge,
-                        width=0.8*node.time.DT,
+                plt.bar(node.time.I * node.time.DT, energy_discharge,
+                        width=0.8 * node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
                         label=label)
@@ -132,8 +133,8 @@ def plot_node_energetic_flows(node):
                 previous_energy_production[t] += energy_discharge[t]
 
             # Plot the charge
-            plt.bar(node.time.I*node.time.DT, energy_charge,
-                    width=0.8*node.time.DT,
+            plt.bar(node.time.I * node.time.DT, energy_charge,
+                    width=0.8 * node.time.DT,
                     label=label + ' charge',
                     color=prod_colors[color_nb])
             color_nb += 1
@@ -211,7 +212,7 @@ def plot_quantity(time, q, fig=None, ax=None, color=None):
 
     if isinstance(v, (list, np.ndarray)):
         try:
-            ld = ax.plot(time.I*time.DT, v, 'x-', color=color)
+            ld = ax.plot(time.I * time.DT, v, 'x-', color=color)
             fig.canvas.draw()
 
         except ValueError:
@@ -234,3 +235,45 @@ def plot_quantity(time, q, fig=None, ax=None, color=None):
                 type(v)))
 
     return ld, ax, fig
+
+
+def sum_quantities_in_quantity(quantities_list=[],
+                               tot_quantity_name='sum_quantity'):
+    """
+    **Description**
+
+        Function that creates a new quantity gathering several values of
+        quantities
+        Should be used in order to plot several quantities in one once the
+        optimisation is done
+
+    **Attributes**
+
+        * quantities : a list of Quantities
+        * tot_quantity_name : string : name of the new quantity
+
+    **Returns**
+
+        - tot_quantity : the new quantity created and filled
+    """
+    tot_q_value = [0] * quantities_list[0].vlen
+    qunit = quantities_list[0].unit
+
+    for q in quantities_list:
+        if isinstance(q, Quantity):
+            if q.unit == qunit:
+                for i in range(q.vlen):
+                    tot_q_value[i] = tot_q_value[i] + q.value[i]
+            else:
+                TypeError("The unit {0} of the quantity {1} is not the same "
+                          "as the first quantity {2} which unit is {3}"
+                          "".format(q.unit, q.name, quantities_list[0].name,
+                                    qunit))
+        else:
+            TypeError("{0} should be a Quantity and is a {1}".format(q.name,
+                                                                     q.__class__))
+
+    tot_quantity = Quantity(value=tot_q_value, name=tot_quantity_name,
+                            description='create a new quantity gathering '
+                                        'various quantities')
+    return tot_quantity
