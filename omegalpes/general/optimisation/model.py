@@ -25,7 +25,7 @@ import glob
 import time as pytime
 
 from pulp import LpProblem, LpStatus, LpVariable, lpSum, LpVariableDict
-from pulp.solvers import LpSolver, COIN_CMD
+from pulp.solvers import LpSolver
 
 from ..optimisation.core import OptObject
 from ..time import TimeUnit
@@ -403,11 +403,11 @@ class OptimisationModel(LpProblem):
                 print('You can maybe try with another solver')
 
     def get_model_constraints_list(self):
-        """ Get constraints of the model """
+        """ Gets constraints of the model """
         return self._model_constraints_list
 
     def get_model_constraints_name_list(self):
-        """ Get the names of the constraints of the model """
+        """ Gets the names of the constraints of the model """
         constraints_name_list = []
         for constraint in self._model_constraints_list:
             new_objective_name = constraint.parent.name + '_' + constraint.name
@@ -415,11 +415,11 @@ class OptimisationModel(LpProblem):
         return constraints_name_list
 
     def get_model_quantities_list(self):
-        """ Get quantities of the model """
+        """ Gets quantities of the model """
         return self._model_quantities_list
 
     def get_model_quantities_name_list(self):
-        """ Get the names of the quantities of the model """
+        """ Gets the names of the quantities of the model """
         quantities_name_list = []
         for quantity in self._model_quantities_list:
             new_objective_name = quantity.parent.name + '_' + quantity.name
@@ -427,11 +427,11 @@ class OptimisationModel(LpProblem):
         return quantities_name_list
 
     def get_model_objectives_list(self):
-        """ Get objectives of the model """
+        """ Gets objectives of the model """
         return self._model_objectives_list
 
     def get_model_objectives_name_list(self):
-        """ Get the names of the objectives of the model """
+        """ Gets the names of the objectives of the model """
         objectives_name_list = []
         for objective in self._model_objectives_list:
             new_objective_name = objective.parent.name + '_' + objective.name
@@ -440,7 +440,7 @@ class OptimisationModel(LpProblem):
 
 
 def check_if_unit_could_have_parent(unit):
-    """ Check if the unit has an associated parent
+    """ Checks if the unit has an associated parent
 
     :param : unit
     """
@@ -474,6 +474,7 @@ def check_if_unit_could_have_parent(unit):
 def compute_gurobi_IIS(gurobi_exe_path=r'C:\gurobi800\win64\bin',
                        opt_model=None, MPS_model=None):
     """
+    Identifies the constraints in a .ilp file
 
     :param gurobi_exe_path: Path to the gurobi solver "gurobi_cl.exe"
     :param opt_model: OptimisationModel to whom compute IIS
