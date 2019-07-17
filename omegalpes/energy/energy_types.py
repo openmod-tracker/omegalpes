@@ -23,5 +23,5 @@ In order to simplify their use in the definition of the energy units
 """
 
 elec = "Electrical"
-heat = "Heat"
+thermal = "Thermal"
 gas = "Gas"

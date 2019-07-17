@@ -27,7 +27,7 @@ from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, \
     VariableConsumptionUnit
 from omegalpes.energy.units.conversion_units import \
-    ElectricalToHeatConversionUnit, HeatPump
+    ElectricalToThermalConversionUnit, HeatPump
 from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
@@ -39,7 +39,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     """ Unittests for the example waste_heat_recovery.py """
 
     def setUp(self):
-        self.elec_to_heat_ratio = 0.9
+        self.elec_to_therm_ratio = 0.9
         self.pc_max_sto = self.pd_max_sto = 5000
         self.pc_min_sto = self.pd_min_sto = 0.15 * self.pc_max_sto
         self.capa_sto = 20000
@@ -56,8 +56,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
         indus_cons = [c for c in map(float, indus_cons_file)]
 
         _, _, indus, _, _, _, _, _, _, _, _ = main(work_path=self.work_path,
-                                                   elec2heat_ratio=
-                                                   self.elec_to_heat_ratio,
+                                                   elec2therm_ratio=
+                                                   self.elec_to_therm_ratio,
                                                    pc_max=self.pc_max_sto,
                                                    pd_max=self.pd_max_sto,
                                                    pc_min=self.pc_min_sto,
@@ -76,8 +76,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                               "/data/District_heat_load_consumption.txt", "r")
         heat_load = [c for c in map(float, heat_load_file)]
         _, _, _, dhl, _, _, _, _, _, _, _ = main(work_path=self.work_path,
-                                                 elec2heat_ratio=
-                                                 self.elec_to_heat_ratio,
+                                                 elec2therm_ratio=
+                                                 self.elec_to_therm_ratio,
                                                  pc_max=self.pc_max_sto,
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
@@ -94,7 +94,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     #
     #     _, _, _, _, _, _, _, sto, _, _, _ = main(work_path=self.work_path,
     #                                              elec2heat_ratio=
-    #                                              self.elec_to_heat_ratio,
+    #                                              self.elec_to_therm_ratio,
     #                                              pc_max=self.pc_max_sto,
     #                                              pd_max=self.pd_max_sto,
     #                                              pc_min=storage_p_min,
@@ -115,8 +115,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
         storage_p_max = random.randrange(self.pc_min_sto, self.pd_max_sto)
 
         _, _, _, _, _, _, _, sto, _, _, _ = main(work_path=self.work_path,
-                                                 elec2heat_ratio=
-                                                 self.elec_to_heat_ratio,
+                                                 elec2therm_ratio=
+                                                 self.elec_to_therm_ratio,
                                                  pc_max=storage_p_max,
                                                  pd_max=storage_p_max,
                                                  pc_min=self.pc_min_sto,
@@ -134,8 +134,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
         hp_p_max = random.randrange(0, self.p_max_hp)
 
         _, _, _, _, hp, _, _, _, _, _, _ = main(work_path=self.work_path,
-                                                elec2heat_ratio=
-                                                self.elec_to_heat_ratio,
+                                                elec2therm_ratio=
+                                                self.elec_to_therm_ratio,
                                                 pc_max=self.pc_max_sto,
                                                 pd_max=self.pd_max_sto,
                                                 pc_min=self.pc_min_sto,
@@ -151,8 +151,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_minimise_heat_prod(self):
         """Checking the optimisation result"""
         _, _, _, _, _, h_prod, _, _, _, _, _ = main(work_path=self.work_path,
-                                                    elec2heat_ratio=
-                                                    self.elec_to_heat_ratio,
+                                                    elec2therm_ratio=
+                                                    self.elec_to_therm_ratio,
                                                     pc_max=self.pc_max_sto,
                                                     pd_max=self.pd_max_sto,
                                                     pc_min=self.pc_min_sto,
@@ -166,7 +166,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_first_model(self):
         """Checking the first return is a model"""
         mod, _, _, _, _, _, _, _, _, _, _ = main(work_path=self.work_path,
-                                                 elec2heat_ratio=self.elec_to_heat_ratio,
+                                                 elec2therm_ratio=self.elec_to_therm_ratio,
                                                  pc_max=self.pc_max_sto,
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
@@ -180,8 +180,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_second_time(self):
         """Checking the second return is a time unit"""
         _, time, _, _, _, _, _, _, _, _, _ = main(work_path=self.work_path,
-                                                  elec2heat_ratio=
-                                                  self.elec_to_heat_ratio,
+                                                  elec2therm_ratio=
+                                                  self.elec_to_therm_ratio,
                                                   pc_max=self.pc_max_sto,
                                                   pd_max=self.pd_max_sto,
                                                   pc_min=self.pc_min_sto,
@@ -195,7 +195,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_third_convers(self):
         """Checking the 3rd return is a conversion unit"""
         _, _, indus, _, _, _, _, _, _, _, _ = main(work_path=self.work_path,
-                                                   elec2heat_ratio=self.elec_to_heat_ratio,
+                                                   elec2therm_ratio=self.elec_to_therm_ratio,
                                                    pc_max=self.pc_max_sto,
                                                    pd_max=self.pd_max_sto,
                                                    pc_min=self.pc_min_sto,
@@ -204,13 +204,13 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                    cop_hp=self.cop,
                                                    pmax_elec_hp=self.p_max_hp,
                                                    storage_soc_0=self.soc_0)
-        self.assertIsInstance(indus, ElectricalToHeatConversionUnit)
+        self.assertIsInstance(indus, ElectricalToThermalConversionUnit)
 
     def test_fourth_cons(self):
         """Checking the 4th return is a consumption unit"""
         _, _, _, dhl, _, _, _, _, _, _, _ = main(work_path=self.work_path,
-                                                 elec2heat_ratio=
-                                                 self.elec_to_heat_ratio,
+                                                 elec2therm_ratio=
+                                                 self.elec_to_therm_ratio,
                                                  pc_max=self.pc_max_sto,
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
@@ -224,8 +224,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_fifth_hp(self):
         """Checking the 5th return is a heat pump"""
         _, _, _, _, hp, _, _, _, _, _, _ = main(work_path=self.work_path,
-                                                elec2heat_ratio=
-                                                self.elec_to_heat_ratio,
+                                                elec2therm_ratio=
+                                                self.elec_to_therm_ratio,
                                                 pc_max=self.pc_max_sto,
                                                 pd_max=self.pd_max_sto,
                                                 pc_min=self.pc_min_sto,
@@ -239,8 +239,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_sixth_heat_prod(self):
         """Checking the 6th return is a heat prod"""
         _, _, _, _, _, h_prod, _, _, _, _, _ = main(work_path=self.work_path,
-                                                    elec2heat_ratio=
-                                                    self.elec_to_heat_ratio,
+                                                    elec2therm_ratio=
+                                                    self.elec_to_therm_ratio,
                                                     pc_max=self.pc_max_sto,
                                                     pd_max=self.pd_max_sto,
                                                     pc_min=self.pc_min_sto,
@@ -254,8 +254,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_seventh_dissip(self):
         """Checking the 7th return is a consumption unit"""
         _, _, _, _, _, _, dissip, _, _, _, _ = main(work_path=self.work_path,
-                                                    elec2heat_ratio=
-                                                    self.elec_to_heat_ratio,
+                                                    elec2therm_ratio=
+                                                    self.elec_to_therm_ratio,
                                                     pc_max=self.pc_max_sto,
                                                     pd_max=self.pd_max_sto,
                                                     pc_min=self.pc_min_sto,
@@ -269,8 +269,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_eighth_sto(self):
         """Checking the 8th return is a consumption unit"""
         _, _, _, _, _, _, _, sto, _, _, _ = main(work_path=self.work_path,
-                                                 elec2heat_ratio=
-                                                 self.elec_to_heat_ratio,
+                                                 elec2therm_ratio=
+                                                 self.elec_to_therm_ratio,
                                                  pc_max=self.pc_max_sto,
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
@@ -284,8 +284,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_ninth_node(self):
         """Checking the 9th return is a node"""
         _, _, _, _, _, _, _, _, hnb, _, _ = main(work_path=self.work_path,
-                                                 elec2heat_ratio=
-                                                 self.elec_to_heat_ratio,
+                                                 elec2therm_ratio=
+                                                 self.elec_to_therm_ratio,
                                                  pc_max=self.pc_max_sto,
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
@@ -299,8 +299,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_tenth_node(self):
         """Checking the 10th return is a node"""
         _, _, _, _, _, _, _, _, _, hna, _ = main(work_path=self.work_path,
-                                                 elec2heat_ratio=
-                                                 self.elec_to_heat_ratio,
+                                                 elec2therm_ratio=
+                                                 self.elec_to_therm_ratio,
                                                  pc_max=self.pc_max_sto,
                                                  pd_max=self.pd_max_sto,
                                                  pc_min=self.pc_min_sto,
@@ -314,8 +314,8 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
     def test_eleventh_node(self):
         """Checking the 11th return is a node"""
         _, _, _, _, _, _, _, _, _, _, hna_hp = main(work_path=self.work_path,
-                                                    elec2heat_ratio=
-                                                    self.elec_to_heat_ratio,
+                                                    elec2therm_ratio=
+                                                    self.elec_to_therm_ratio,
                                                     pc_max=self.pc_max_sto,
                                                     pd_max=self.pd_max_sto,
                                                     pc_min=self.pc_min_sto,

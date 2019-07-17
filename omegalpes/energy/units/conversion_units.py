@@ -10,9 +10,9 @@ from generic to specific ones.
 
 It includes :
  - ConversionUnit : simple conversion unit. It inherits from OptObject.
- - ElectricalToHeatConversionUnit : Electrical to heat Conversion unit with
-   an electricity consumption and a heat production linked by and electrical
-   to heat ratio. It inherits from ConversionUnit
+ - ElectricalToThermalConversionUnit : Electrical to thermal Conversion unit
+   with an electricity consumption and a thermal production linked by and
+   electrical to thermal ratio. It inherits from ConversionUnit
  - HeatPump : Simple Heat Pump with an electricity consumption, a heat
    production and a heat consumption. It has a theoretical coefficient of
    performance COP and inherits from ConversionUnit.
@@ -127,49 +127,49 @@ class ConversionUnit(OptObject):
                   'list'.format(cons_unit.name))
 
 
-class ElectricalToHeatConversionUnit(ConversionUnit):
+class ElectricalToThermalConversionUnit(ConversionUnit):
     """
     **Description**
 
-        Electrical to heat Conversion unit with an electricity consumption
-        and a heat production
+        Electrical to thermal Conversion unit with an electricity consumption
+        and a thermal production
 
     **Attributes**
 
-     * heat_production_unit : heat production unit (heat output)
+     * thermal_production_unit : thermal production unit (thermal output)
      * elec_consumption_unit : electricity consumption unit (electrical
        input)
      * conversion : Dynamic Constraint linking the electrical input to
-       the heat output through the electrical to heat ratio
+       the thermal output through the electrical to thermal ratio
 
     """
 
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
-                 p_in_elec=None, pmin_out_heat=1e-5, pmax_out_heat=1e+5,
-                 p_out_heat=None, elec_to_heat_ratio=1, operator=None,
+                 p_in_elec=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
+                 p_out_therm=None, elec_to_therm_ratio=1, operator=None,
                  verbose=True):
         """
         :param time: TimeUnit describing the studied time period
-        :param name: name of the electrical to heat conversion unit
+        :param name: name of the electrical to thermal conversion unit
         :param pmin_in_elec: minimal incoming electrical power
         :param pmax_in_elec: maximal incoming electrical power
         :param p_in_elec: power input for the electrical consumption unit
-        :param pmin_out_heat: minimal power output (heat)
-        :param pmax_out_heat: maximal power output (heat)
-        :param p_out_heat: power output (heat)
-        :param elec_to_heat_ratio: electricity to heat ratio <=1
-        :param operator : operator of the electrical to heat conversion unit
+        :param pmin_out_therm: minimal power output (thermal)
+        :param pmax_out_therm: maximal power output (thermal)
+        :param p_out_therm: power output (thermal)
+        :param elec_to_therm_ratio: electricity to thermal ratio <=1
+        :param operator : operator of the electrical to thermal conversion unit
         """
 
-        if p_out_heat is None:
-            self.heat_production_unit = VariableProductionUnit(
-                time, name + '_heat_prod', energy_type='Heat',
-                pmin=pmin_out_heat, pmax=pmax_out_heat, operator=operator,
+        if p_out_therm is None:
+            self.thermal_production_unit = VariableProductionUnit(
+                time, name + '_therm_prod', energy_type='Thermal',
+                pmin=pmin_out_therm, pmax=pmax_out_therm, operator=operator,
                 verbose=verbose)
         else:
-            self.heat_production_unit = ProductionUnit(
-                time, name + '_heat_prod', energy_type='Heat',
-                p=p_out_heat, operator=operator, verbose=verbose)
+            self.thermal_production_unit = ProductionUnit(
+                time, name + '_therm_prod', energy_type='Thermal',
+                p=p_out_therm, operator=operator, verbose=verbose)
 
         if p_in_elec is None:
             self.elec_consumption_unit = VariableConsumptionUnit(
@@ -182,66 +182,66 @@ class ElectricalToHeatConversionUnit(ConversionUnit):
                 energy_type='Electrical', operator=operator, verbose=verbose)
 
         ConversionUnit.__init__(self, time, name,
-                                prod_units=[self.heat_production_unit],
+                                prod_units=[self.thermal_production_unit],
                                 cons_units=[self.elec_consumption_unit],
                                 operator=operator)
 
-        if isinstance(elec_to_heat_ratio, (int, float)):  # e2h_ratio is a
+        if isinstance(elec_to_therm_ratio, (int, float)):  # e2h_ratio is a
             # mean value
-            if elec_to_heat_ratio <= 1:
+            if elec_to_therm_ratio <= 1:
                 self.conversion = DynamicConstraint(
                     exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
-                        self.heat_production_unit.name,
-                        elec_to_heat_ratio,
+                        self.thermal_production_unit.name,
+                        elec_to_therm_ratio,
                         self.elec_consumption_unit.name),
                     t_range='for t in time.I', name='conversion', parent=self)
             else:
-                raise ValueError('The elec_to_heat_ratio should be lower '
-                                 'than 1 (heat_production<elec_consumption)')
+                raise ValueError('The elec_to_therm_ratio should be lower '
+                                 'than 1 (therm_production<elec_consumption)')
 
-        elif isinstance(elec_to_heat_ratio, list):  # e2h_ratio is a list of
+        elif isinstance(elec_to_therm_ratio, list):  # e2h_ratio is a list of
             # values
-            if len(elec_to_heat_ratio) == self.time.LEN:  # it must have the
+            if len(elec_to_therm_ratio) == self.time.LEN:  # it must have the
                 #  right size, i.e. the TimeUnit length.
-                if all(e <= 1 for e in elec_to_heat_ratio):
+                if all(e <= 1 for e in elec_to_therm_ratio):
                     self.conversion = DynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
-                            self.heat_production_unit.name,
-                            elec_to_heat_ratio,
+                            self.thermal_production_unit.name,
+                            elec_to_therm_ratio,
                             self.elec_consumption_unit.name),
                         t_range='for t in time.I', name='conversion',
                         parent=self)
                 else:
-                    raise ValueError('The elec_to_heat_ratio values should be '
-                                     'lower than 1 (heat_production<elec_'
+                    raise ValueError('The elec_to_therm_ratio values should be '
+                                     'lower than 1 (therm_production<elec_'
                                      'consumption)')
             else:
-                raise IndexError('The length of the elec_to_heat_ratio '
+                raise IndexError('The length of the elec_to_therm_ratio '
                                  'vector should be of the same length as the '
                                  'TimeUnit of the studied period')
 
-        elif isinstance(elec_to_heat_ratio, dict):  # e2h_ratio is a dict of
+        elif isinstance(elec_to_therm_ratio, dict):  # e2h_ratio is a dict of
             # values
-            if len(elec_to_heat_ratio) == self.time.LEN:
-                if all(e <= 1 for e in elec_to_heat_ratio.values()):
+            if len(elec_to_therm_ratio) == self.time.LEN:
+                if all(e <= 1 for e in elec_to_therm_ratio.values()):
                     self.conversion = DynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
-                            self.heat_production_unit.name,
-                            elec_to_heat_ratio,
+                            self.thermal_production_unit.name,
+                            elec_to_therm_ratio,
                             self.elec_consumption_unit.name),
                         t_range='for t in time.I', name='conversion',
                         parent=self)
                 else:
-                    raise ValueError('The elec_to_heat_ratio values should be '
-                                     'lower than 1 (heat_production<elec_'
+                    raise ValueError('The elec_to_therm_ratio values should be '
+                                     'lower than 1 (therm_production<elec_'
                                      'consumption)')
             else:
-                raise IndexError('The length of the elec_to_heat_ratio '
+                raise IndexError('The length of the elec_to_therm_ratio '
                                  'dictionary should be of the same length as '
                                  'the TimeUnit of the studied period')
         else:
             raise TypeError(
-                "Electricity to heat ratio should be a mean value or a "
+                "Electricity to thermal ratio should be a mean value or a "
                 "vector (list or dict) for each time period !")
 
 
@@ -249,63 +249,63 @@ class HeatPump(ConversionUnit):
     """
     **Description**
 
-        Simple Heat Pump with an electricity consumption, a heat production
-        and a heat consumption. It has a theoretical coefficient of
+        Simple Heat Pump with an electricity consumption, a thermal production
+        and a thermal consumption. It has a theoretical coefficient of
         performance COP and inherits from ConversionUnit.
 
     **Attributes**
 
-     * heat_production_unit : heat production unit (condenser)
+     * thermal_production_unit : thermal production unit (condenser)
      * elec_consumption_unit : electricity consumption unit (electrical
        input)
-     * heat_consumption_unit : heay consumption unit (evaporator)
+     * thermal_consumption_unit : heay consumption unit (evaporator)
      * COP : Quantity describing the coefficient of performance of the
        heat pump
      * conversion : Dynamic Constraint linking the electrical input to
-       the heat output through the electrical to heat ratio
-     * power_flow : Dynamic constraint linking the heat output to the
-       electrical and heat inputs in relation to the losses.
+       the thermal output through the electrical to thermal ratio
+     * power_flow : Dynamic constraint linking the thermal output to the
+       electrical and thermal inputs in relation to the losses.
 
     """
 
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
-                 p_in_elec=None, pmin_in_heat=1e-5, pmax_in_heat=1e+5,
-                 p_in_heat=None, pmin_out_heat=1e-5, pmax_out_heat=1e+5,
-                 p_out_heat=None, cop=3, losses=0, operator=None):
+                 p_in_elec=None, pmin_in_therm=1e-5, pmax_in_therm=1e+5,
+                 p_in_therm=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
+                 p_out_therm=None, cop=3, losses=0, operator=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the heat pump
         :param pmin_in_elec:  minimal incoming electrical power
         :param pmax_in_elec: maximal incoming electrical power
         :param p_in_elec: power input for the electrical consumption unit
-        :param pmin_in_heat: minimal incoming thermal power
-        :param pmax_in_heat: maximal incoming thermal power
-        :param p_in_heat: power input for the heat consumption unit
-        :param pmin_out_heat: minimal power output (heat)
-        :param pmax_out_heat: maximal power output (heat)
-        :param p_out_heat: power output (heat)
+        :param pmin_in_therm: minimal incoming thermal power
+        :param pmax_in_therm: maximal incoming thermal power
+        :param p_in_therm: power input for the thermal consumption unit
+        :param pmin_out_therm: minimal power output (thermal)
+        :param pmax_out_therm: maximal power output (thermal)
+        :param p_out_therm: power output (thermal)
         :param cop: Coefficient Of Performance of the Heat Pump (cop>1)
-        :param losses: losses as a percentage of Pheat produced (p_out)
+        :param losses: losses as a percentage of thermal energy produced (p_out)
         :param operator: operator of the heat pump
         """
 
-        if p_out_heat is None:
-            self.heat_production_unit = VariableProductionUnit(
-                time, name + '_heat_prod', energy_type='Heat',
-                pmin=pmin_out_heat, pmax=pmax_out_heat, operator=operator)
+        if p_out_therm is None:
+            self.thermal_production_unit = VariableProductionUnit(
+                time, name + '_therm_prod', energy_type='Thermal',
+                pmin=pmin_out_therm, pmax=pmax_out_therm, operator=operator)
         else:
-            self.heat_production_unit = ProductionUnit(
-                time, name + '_heat_prod', energy_type='Heat',
-                p=p_out_heat, operator=operator)
+            self.thermal_production_unit = ProductionUnit(
+                time, name + '_therm_prod', energy_type='Thermal',
+                p=p_out_therm, operator=operator)
 
-        if p_in_heat is None:
-            self.heat_consumption_unit = VariableConsumptionUnit(
-                time, name + '_heat_cons', energy_type='Heat',
-                pmin=pmin_in_heat, pmax=pmax_in_heat, operator=operator)
+        if p_in_therm is None:
+            self.thermal_consumption_unit = VariableConsumptionUnit(
+                time, name + '_therm_cons', energy_type='Thermal',
+                pmin=pmin_in_therm, pmax=pmax_in_therm, operator=operator)
         else:
-            self.heat_consumption_unit = ConsumptionUnit(
-                time, name + '_heat_cons', energy_type='Heat',
-                p=p_in_heat, operator=operator)
+            self.thermal_consumption_unit = ConsumptionUnit(
+                time, name + '_therm_cons', energy_type='Thermal',
+                p=p_in_therm, operator=operator)
 
         if p_in_elec is None:
             self.elec_consumption_unit = VariableConsumptionUnit(
@@ -317,8 +317,8 @@ class HeatPump(ConversionUnit):
                 operator=operator)
 
         ConversionUnit.__init__(self, time, name,
-                                prod_units=[self.heat_production_unit],
-                                cons_units=[self.heat_consumption_unit,
+                                prod_units=[self.thermal_production_unit],
+                                cons_units=[self.thermal_consumption_unit,
                                             self.elec_consumption_unit],
                                 operator=operator)
 
@@ -329,15 +329,15 @@ class HeatPump(ConversionUnit):
             if self.COP.value >= 1:  # The cop value should be greater than 1
                 self.conversion = DynamicConstraint(
                     exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
-                        self.heat_production_unit.name,
+                        self.thermal_production_unit.name,
                         self.COP.value,
                         self.elec_consumption_unit.name),
                     t_range='for t in time.I', name='conversion', parent=self)
 
                 self.power_flow = DynamicConstraint(
                     exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
-                        .format(self.heat_production_unit.name, losses,
-                                self.heat_consumption_unit.name,
+                        .format(self.thermal_production_unit.name, losses,
+                                self.thermal_consumption_unit.name,
                                 self.elec_consumption_unit.name),
                     t_range='for t in time.I',
                     name='power_flow', parent=self)
@@ -349,15 +349,15 @@ class HeatPump(ConversionUnit):
                 if all(c >= 1 for c in self.COP.value):
                     self.conversion = DynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
-                            self.heat_production_unit.name,
+                            self.thermal_production_unit.name,
                             self.COP.value,
                             self.elec_consumption_unit.name),
                         t_range='for t in time.I', name='conversion',
                         parent=self)
                     self.power_flow = DynamicConstraint(
                         exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
-                            .format(self.heat_production_unit.name, losses,
-                                    self.heat_consumption_unit.name,
+                            .format(self.thermal_production_unit.name, losses,
+                                    self.thermal_consumption_unit.name,
                                     self.elec_consumption_unit.name),
                         t_range='for t in time.I',
                         name='power_flow', parent=self)
@@ -373,15 +373,15 @@ class HeatPump(ConversionUnit):
                 if all(c >= 1 for c in self.COP.value.values()):
                     self.conversion = DynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
-                            self.heat_production_unit.name,
+                            self.thermal_production_unit.name,
                             self.COP.value,
                             self.elec_consumption_unit.name),
                         t_range='for t in time.I', name='conversion',
                         parent=self)
                     self.power_flow = DynamicConstraint(
                         exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
-                            .format(self.heat_production_unit.name, losses,
-                                    self.heat_consumption_unit.name,
+                            .format(self.thermal_production_unit.name, losses,
+                                    self.thermal_consumption_unit.name,
                                     self.elec_consumption_unit.name),
                         t_range='for t in time.I',
                         name='power_flow', parent=self)
