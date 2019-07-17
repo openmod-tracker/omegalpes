@@ -2,11 +2,11 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This module defines the energy units of OMEGALPES. The production,
-consumption and storage unit will inherit from it. **
+**This module defines the energy units of OMEGAlpes. The production,
+consumption and storage unit will inherit from it.**
 
  The energy_units module defines the basic attributes and methods of an
- energy unit in OMEGALPES.
+ energy unit in OMEGAlpes.
 
  It includes the following attributes and quantities:
     - p : instantaneous power of the energy unit (kW)
@@ -19,7 +19,6 @@ consumption and storage unit will inherit from it. **
       consuming P)
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -49,9 +48,10 @@ __docformat__ = "restructuredtext en"
 
 class EnergyUnit(OptObject):
     """
-        ** Description **
+        **Description**
 
         Module dedicated to the parent class (EnergyUnit) of :
+
          - production units
          - consumption units
          - storage units
@@ -500,13 +500,12 @@ class EnergyUnit(OptObject):
                                          .format(self.name), weight=weight,
                                          parent=self)
 
-    def minimize_CO2_emissions(self, weight=1):
+    def minimize_co2_emissions(self, weight=1):
         """
 
         :param weight: Weight coefficient for the objective
-        :return:
         """
-        self.min_CO2_emissions = Objective(name='min_CO2_emissions',
+        self.min_co2_emissions = Objective(name='min_CO2_emissions',
                                            exp='lpSum({0}_co2_emissions[t] '
                                                'for t in time.I)'.format(
                                                self.name),
@@ -634,8 +633,7 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
     **Attributs**
 
         * power_values : power profile to shift (kW)
-        * mandatory : indicates if the power is mandatory : True
-                      or not : False
+        * mandatory : indicates if the power is mandatory (True) or not (False)
         * starting_cost : cost of the starting of the EnergyUnit
         * operating_cost : cost of the operation (€/kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
@@ -800,7 +798,7 @@ class SeveralEnergyUnit(VariableEnergyUnit):
     **Description**
 
         Energy unit based on a fixed power curve enabling to multiply
-        several times (nb_unit) the same power curve
+        several times (nb_unit) the same power curve.
 
         Be careful, if imaginary == True, the solution may be imaginary as
         nb_unit can be continuous. The accurate number of the power unit

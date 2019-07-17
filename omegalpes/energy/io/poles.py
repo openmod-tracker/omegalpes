@@ -2,14 +2,13 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This module defines inputs and outputs of as poles**
+**This module defines inputs and outputs of as poles**
 
 The poles module includes :
  - FlowPole :  this class defines a pole with a directed flow (in or out)
  - EPole : this class define an energy pole
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -30,7 +29,9 @@ __docformat__ = "restructuredtext en"
 
 class FlowPole(dict):
     """
-    Interface for basics flux poles
+    **Description**
+
+        Interface for basics flux poles
     """
 
     def __init__(self, flow='flow', direction='in'):
@@ -49,7 +50,7 @@ class FlowPole(dict):
 
 class Epole(FlowPole):
     """
-    ** Description **
+    **Description**
 
         Definition of an energetic pole, power and power
         flow direction convention 'in' or 'out'

@@ -2,10 +2,9 @@
 #  -*- coding: utf-8 -*-
 
 """
-**
+**This module enables to model buildings as thermal loads**
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -29,7 +28,7 @@ from ...energy.units.consumption_units import VariableConsumptionUnit
 from ...general.optimisation.elements import Quantity, Constraint, \
     DynamicConstraint, Objective
 from ...general.optimisation.core import OptObject
-from ...general.utils import def_abs_value
+from ...general.utils.maths import def_abs_value
 
 __docformat__ = "restructuredtext en"
 
@@ -41,30 +40,27 @@ RSE = 0.04
 
 
 class RCNetwork_1(OptObject):
-    """
-                      H_EA
-                      ____
-    theta_ea     o---|____|----o    T_int
-                               |
-                               _
-                              | |   H_AC
-                              |_|
-                      H_EC     |
-                      ____     |
-    theta_ec     o---|____|----o    theta_c
-                               |
-                               _
-                              | |   H_MC
-                              |_|
-                      H_EM     |
-                      ____     |
-    theta_em     o---|____|----o    theta_m
-                               |
-                              ___
-                              ___   C_M
-                               |
-
-    """
+    #                   H_EA
+    #                   ____
+    # theta_ea     o---|____|----o    T_int
+    #                            |
+    #                            _
+    #                           | |   H_AC
+    #                           |_|
+    #                   H_EC     |
+    #                   ____     |
+    # theta_ec     o---|____|----o    theta_c
+    #                            |
+    #                            _
+    #                           | |   H_MC
+    #                           |_|
+    #                   H_EM     |
+    #                   ____     |
+    # theta_em     o---|____|----o    theta_m
+    #                            |
+    #                           ___
+    #                           ___   C_M
+    #                            |
 
     def __init__(self, time, name, T_ext, theta_ec, theta_em,
                  T_int_min=0, T_int_max=50, theta_ea=None, theta_c=None,
@@ -609,9 +605,8 @@ class HeatingLoad(VariableConsumptionUnit):
         """
 
         :param T_op: Operative temperature wished for the maximal thermal
-        comfort
+            comfort
         :param weight: Weight of the objective
-        :return:
         """
         if T_op is None:
             T_op = self.T_set
@@ -700,6 +695,7 @@ def get_Cm_Af(construction):
         Light construction	T1	    110000
         Medium construction	T2	    165000
         Heavy construction	T3	    300000
+
     ..
         Copyright 2015, Architecture and Building Systems - ETH Zurich
     """
@@ -728,7 +724,7 @@ def lookup_effective_mass_area_factor(cm):
         :param: cm: The internal heat capacity per unit of area [J/m2].
 
         :return: Effective mass area factor (0, 2.5 or 3.2 depending on cm
-        value).
+            value).
 
     ..
         Copyright 2015, Architecture and Building Systems - ETH Zurich
@@ -748,7 +744,7 @@ def calc_I_sol(I_sol_average, Aop_sup, Aroof, Awin, a_wall, a_roof, U_wall,
 
     :param I_sol_average: W/m2
     :param Aop_sup: Opaque wall areas above ground (excluding voids and
-    windows) [m2]
+        windows) [m2]
     :param Aroof: Roof area [m2]
     :param Awin: Windows area [m2]
     :param a_wall: Absorption coefficient of the walls [0..1]
@@ -798,7 +794,6 @@ def calc_T_sky(T_dry, T_dew, sky_cover=1):
     :param T_dry: Dry bulb temperature in Celsius
     :param T_dew: Dew point temperature in Celsius
     :param sky_cover: Sky cover
-    :return:
     """
     sky_T = np.vectorize(calc_skytemp)(T_dry, T_dew, 1)
 
@@ -811,7 +806,7 @@ def calc_I_rad_linearization_coef(Tdry, Tdew, Tlin, sky_cover=1):
     :param T_dry: Dry bulb temperature in Celsius
     :param T_dew: Dew point temperature in Celsius
     :param sky_cover:
-    :return:
+    :return: list(A), list(B):
     """
     temp_df = pd.DataFrame()
     temp_df['T_sky (C)'] = calc_T_sky(T_dry=Tdry, T_dew=Tdew,

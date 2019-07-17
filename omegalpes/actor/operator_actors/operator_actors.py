@@ -1,11 +1,11 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
+
 """
-** This module defines the operator_actor and its scope of responsibility **
+**This module defines the operator_actor and its scope of responsibility**
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");

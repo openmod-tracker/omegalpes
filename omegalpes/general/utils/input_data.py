@@ -2,16 +2,16 @@
 #  -*- coding: utf-8 -*-
 
 """
-**Description**
-    This module includes the following utils for input data management :
-        - select_csv_file_between_dates() : select data in a .csv file
-        between two dates
-        - read_enedis_data_csv_file() : select and rearrange the data in a .csv
-        file of Enedis (the French Distribion System Operator company),
-        possibly between two dates
+**This module includes the following utils for input data management**
+
+ It contains the following methods:
+    - select_csv_file_between_dates() : select data in a .csv file
+      between two dates
+    - read_enedis_data_csv_file() : select and rearrange the data in a .csv
+      file of Enedis (the French Distribion System Operator company),
+      possibly between two dates
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -76,7 +76,8 @@ def select_csv_file_between_dates(file_path=None, start='DD/MM/YYYY HH:MM',
 def read_enedis_data_csv_file(file_path=None, start=None, end=None):
     """
     Rearrange the Enedis data in cvs file in oder to have a Dataframe of the
-    following form:
+    following form
+
     DD MM YYYY HH:00 ; a
     DD MM YYYY HH:30 ; b
     ...

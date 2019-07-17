@@ -2,12 +2,12 @@
 #  -*- coding: utf-8 -*-
 
 """
-**Description**
-    This module includes the following utils for output data management :
-        - save_energy_flows() : Save the optimisation results in a .csv file
+**This module includes the following utils for output data management**
+
+ It contains the following methods:
+    - save_energy_flows() : Save the optimisation results in a .csv file
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");

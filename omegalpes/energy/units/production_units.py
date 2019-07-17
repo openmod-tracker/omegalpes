@@ -2,7 +2,7 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This module defines the production units**
+**This module defines the production units**
 
 The production_units module defines various kinds of production units with
 associated attributes and methods.
@@ -15,6 +15,7 @@ It includes :
    filled.
 
    Objectives are also available :
+
     * minimize starting cost, operating cost, total cost
     * minimize production, co2_emissions, time of use
     * maximize production
@@ -37,7 +38,6 @@ And also :
    profile.
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -182,8 +182,8 @@ class SeveralProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
     **Description**
 
         Production unit based on a fixed production curve enabling to multiply
-        several times (nb_unit) the same production curve
-        nb_unit is an integer variable
+        several times (nb_unit) the same production curve.
+        nb_unit is an integer variable.
 
     **Attributes**
 
@@ -221,7 +221,7 @@ class SeveralImaginaryProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
         several times (nb_unit) the same production curve.
         Be careful, the solution may be imaginary as nb_unit can be
         continuous. The accurate number of the production unit should be
-        calculated later
+        calculated later.
 
     **Attributes**
 
@@ -255,9 +255,9 @@ class SquareProductionUnit(SquareEnergyUnit, VariableProductionUnit):
     """
     **Description**
 
-        Production unit with a fixed value and fixed duration.
-        Only the time of beginning can be modified
-        Operation can be mandatory or not
+        | Production unit with a fixed value and fixed duration.
+        | Only the time of beginning can be modified.
+        | Operation can be mandatory or not.
 
     **Attributes**
 

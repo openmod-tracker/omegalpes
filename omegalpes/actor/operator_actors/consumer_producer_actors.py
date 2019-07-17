@@ -2,10 +2,9 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This module describes the Prosumer (producer and consumer) actor **
+**This module describes the Prosumer (producer and consumer) actor**
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,6 +32,7 @@ __docformat__ = "restructuredtext en"
 class Prosumer(Consumer, Producer):
     """
     **Description**
+
         Prosumer class inherits from the the class OperatorActor, Consumer
         and Producer. It enables one to model an actor which is at the same
         time an energy producer and consumer
@@ -350,6 +350,7 @@ class Prosumer(Consumer, Producer):
 class Supplier(Consumer, Producer):
     """
     **Description**
+
         Supplier class inherits from the the class OperatorActor, Consumer
         and Producer. It enables one to model a supplier.
     """

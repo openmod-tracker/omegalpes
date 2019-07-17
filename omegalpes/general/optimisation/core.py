@@ -1,7 +1,11 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
-""""
+"""
+**This module define the main Core object on which the energy units and actors
+will be based**
+
+..
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,33 +31,32 @@ class OptObject:
     """
     **Description**
 
-            OptObject class is used as an "abstract class", i.e. it defines some
-            general attributes and methods but doesn't contain variable,
-            constraint nor objective. In the OMEGAlpes package, all the
-            subsystem models are represented by a unit. A model is then
-            generated adding OptObject to it.
-            Variable, objective and constraints declarations are usually done
-            using the __init__ method of the OptObject class.
+        OptObject class is used as an "abstract class", i.e. it defines some
+        general attributes and methods but doesn't contain variable,
+        constraint nor objective. In the OMEGAlpes package, all the
+        subsystem models are represented by a unit. A model is then
+        generated adding OptObject to it.
+        Variable, objective and constraints declarations are usually done
+        using the __init__ method of the OptObject class.
 
     **Attributes**
 
      - name
      - description
-     - _quantities_list : list of the quanitities of the OptObject (active or
-     not)
-     - _constraints_list : list of the constraints of the OptObject (active
-     or not)
-     - _external_constraints_list : list of the constraints of the OptObject (
-     active or not)
-     - _objectives_list : list of the objectives of the OptObject (active or
-     not)
+     - _quantities_list : list of the quanitities of the OptObject
+       (active or not)
+     - _constraints_list : list of the constraints of the OptObject(active or
+       not)
+     - _external_constraints_list : list of the constraints of the OptObject
+       (active or not)
+     - _objectives_list : list of the objectives of the OptObject
+       (active or not)
 
 
     **Methods**
 
      - __str__: defines the
      - __repr__: defines the unit with its name
-     - add_unit_attributes_in_lists
      - get_constraints_list
      - get_constraints_name_list
      - get_external_constraints_list
@@ -62,6 +65,7 @@ class OptObject:
      - get_objectives_name_list
      - get_quantities_list
      - get_quantities_name_list
+     - deactivate_optobject_external_constraints
 
 
     .. note::
@@ -213,7 +217,7 @@ class OptObject:
         Enable to remove an external constraint linked with an OptObject
 
         :param ext_cst_name_list: list of external constraint that would be
-        removed
+            removed
         """
         if not ext_cst_name_list:
             cst_dict = self.get_constraints_list()
@@ -245,7 +249,7 @@ class OptObject:
         Warning, up and low limits are not constraints
 
         :param cst_name_list: list of external constraint that would be
-        removed
+            removed
         """
         if not cst_name_list:
             cst_dict = self.get_constraints_list()

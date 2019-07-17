@@ -1,9 +1,11 @@
-# -*- coding: utf-8 -*-
+#! usr/bin/env python3
+#  -*- coding: utf-8 -*-
 
 """
-** This module describes the Producer actor **
+**This module describes the Producer actor**
 
  Few objectives and constraints are available.
+
  Objectives :
     - maximize_production
     - minimize_production
@@ -20,7 +22,6 @@
     - power_production_maximum
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -48,6 +49,7 @@ __docformat__ = "restructuredtext en"
 class Producer(OperatorActor):
     """
     **Description**
+
         Producer class inherits from the the class OperatorActor. It enables
         one to model an energy producer actor.
     """
@@ -119,7 +121,7 @@ class Producer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_CO2_emissions(weight=weight)
+            operated_unit.minimize_co2_emissions(weight=weight)
 
     # Economic objectives
     def minimize_costs(self, obj_operated_unit_list=None, weight=1):

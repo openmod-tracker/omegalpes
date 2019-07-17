@@ -2,25 +2,27 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This module defines the consumption units**
+**This module defines the consumption units**
 
  The consumption_units module defines various classes of consumption units,
  from generic to specific ones.
 
  It includes :
     - ConsumptionUnit : simple consumption unit. It inherits from EnergyUnit,
-      its power flow direction is always 'in'.
-        3 Objectives are also available :
-            * minimize consumption, maximize consumption and minimize
-            consumption costs.
+      its power flow direction is always 'in'. \n
+      3 Objectives are also available :
+
+            * minimize consumption,
+            * maximize consumption,
+            * minimize consumption costs.
 
     - FixedConsumptionUnit :  consumption with a fixed load profile. It
       inherits from ConsumptionUnit.
 
     - VariableConsumptionUnit : consumption unit allowing for a variation of
       power between pmin et pmax. It inherits from ConsumptionUnit.
-..
 
+..
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -168,7 +170,7 @@ class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
     **Description**
 
         Consumption unit based on a fixed consumption curve enabling to multiply
-        several times (nb_unit) the same consumption curve
+        several times (nb_unit) the same consumption curve.
 
     **Attributs**
 
@@ -207,9 +209,10 @@ class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
         several times (nb_unit) the same consumption curve.
         Be careful, the solution may be imaginary as nb_unit can be
         continuous. The accurate number of the consumption unit should be
-        calculated later
+        calculated later.
 
     **Attributs**
+
         * fixed_cons : fixed consumption curve
 
     """
@@ -240,9 +243,9 @@ class SquareConsumptionUnit(SquareEnergyUnit, VariableConsumptionUnit):
     """
     **Description**
 
-        Consumption unit with a fixed value and fixed duration.
-            >> Only the time of beginning can be modified
-            >> Operation can be mandatory or not
+        | Consumption unit with a fixed value and fixed duration.
+        | Only the time of beginning can be modified
+        | Operation can be mandatory or not
 
     **Attributs**
 
@@ -287,8 +290,8 @@ class ShiftableConsumptionUnit(ShiftableEnergyUnit, VariableConsumptionUnit):
     **Attributs**
 
         * power_values : consumption profile to shift (kW)
-        * mandatory : indicates if the consumption is mandatory : True
-                      or not : False
+        * mandatory : indicates if the consumption is mandatory (True) or not
+        (False)
         * starting_cost : cost of the starting of the consumption
         * operating_cost : cost of the operation (€/kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
