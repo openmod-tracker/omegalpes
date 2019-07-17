@@ -155,24 +155,27 @@ class TestAddConsUnit(unittest.TestCase):
         self.assertEqual(self.cu.cons_units, [self.cons_u, self.cons_u2])
 
 
-class TestElec2HeatConvUnit(unittest.TestCase):
+class TestElec2ThermalConvUnit(unittest.TestCase):
     def setUp(self):
         self.tu = TimeUnit(periods=4, dt=1)
-        self.e2h = ElectricalToHeatConversionUnit(time=self.tu, name='e2h',
-                                                  operator='Toto')
+        self.e2h = ElectricalToThermalConversionUnit(time=self.tu, name='e2h',
+                                                     operator='Toto')
 
     def test_h_prod_unit(self):
-        """Checking the heat_production_unit is properly defined"""
-        self.assertIsInstance(self.e2h.heat_production_unit, ProductionUnit)
-        self.assertEqual(self.e2h.heat_production_unit.time.DT, self.tu.DT)
-        pd.testing.assert_index_equal(self.e2h.heat_production_unit.time.DATES,
-                                      self.tu.DATES)
-        self.assertEqual(self.e2h.heat_production_unit.name, 'e2h_heat_prod')
-        self.assertEqual(self.e2h.heat_production_unit.p.value, {0: 0,
-                                                                 1: 0, 2: 0,
-                                                                 3: 0})
-        self.assertEqual(self.e2h.heat_production_unit.energy_type, 'Heat')
-        self.assertEqual(self.e2h.heat_production_unit.operator, 'Toto')
+        """Checking the thermal_production_unit is properly defined"""
+        self.assertIsInstance(self.e2h.thermal_production_unit, ProductionUnit)
+        self.assertEqual(self.e2h.thermal_production_unit.time.DT, self.tu.DT)
+        pd.testing.assert_index_equal(
+            self.e2h.thermal_production_unit.time.DATES,
+            self.tu.DATES)
+        self.assertEqual(self.e2h.thermal_production_unit.name,
+                         'e2h_therm_prod')
+        self.assertEqual(self.e2h.thermal_production_unit.p.value, {0: 0,
+                                                                    1: 0, 2: 0,
+                                                                    3: 0})
+        self.assertEqual(self.e2h.thermal_production_unit.energy_type,
+                         'Thermal')
+        self.assertEqual(self.e2h.thermal_production_unit.operator, 'Toto')
 
     def test_e_cons_unit(self):
         """Checking the elec_consumption_unit is properly defined"""
@@ -192,11 +195,11 @@ class TestElec2HeatConvUnit(unittest.TestCase):
 
 class TestE2HRatioFloat(unittest.TestCase):
     def setUp(self):
-        self.e2h = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                dt=1),
-                                                  name='e2h_inf',
-                                                  elec_to_heat_ratio=0.5,
-                                                  operator='Toto')
+        self.e2h = ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
+                                                                   dt=1),
+                                                     name='e2h_inf',
+                                                     elec_to_therm_ratio=0.5,
+                                                     operator='Toto')
 
     def test_conversion_constraint(self):
         """Checking the conversion constraint"""
@@ -205,83 +208,83 @@ class TestE2HRatioFloat(unittest.TestCase):
         self.assertEqual(self.e2h.conversion.t_range, 'for t in time.I')
         self.assertEqual(self.e2h.conversion.exp_t,
                          '{0}_p[t] == {1} * {2}_p[t]'
-                         .format('e2h_inf_heat_prod', 0.5,
+                         .format('e2h_inf_therm_prod', 0.5,
                                  'e2h_inf_elec_cons'))
 
     def test_e2hr_sup(self):
-        """Asserting an error is raised when the elec_to_heat ratio value is
+        """Asserting an error is raised when the elec_to_therm ratio value is
         over 1"""
         with self.assertRaises(ValueError):
-            e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                   dt=1),
-                                                     name='e2h_sup',
-                                                     elec_to_heat_ratio=4,
-                                                     operator='Toto')
+            e2h_sup = ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
+                                                                      dt=1),
+                                                        name='e2h_sup',
+                                                        elec_to_therm_ratio=4,
+                                                        operator='Toto')
 
 
 class TestE2HRatioList(unittest.TestCase):
     def setUp(self):
         self.e2hr_list = [0.8, 0.5, 0.5, 1]
-        self.e2h = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                dt=1),
-                                                  name='e2h_inf',
-                                                  elec_to_heat_ratio=
-                                                  self.e2hr_list, operator='Toto')
+        self.e2h = ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
+                                                                   dt=1),
+                                                     name='e2h_inf',
+                                                     elec_to_therm_ratio=
+                                                     self.e2hr_list,
+                                                     operator='Toto')
 
     def test_conversion_constraint(self):
-        """Checking the conversion constraint with a list elec_to_heat_ratio"""
+        """Checking the conversion constraint with a list elec_to_therm_ratio"""
         self.assertIsInstance(self.e2h.conversion, DynamicConstraint)
         self.assertEqual(self.e2h.conversion.name, 'conversion')
         self.assertEqual(self.e2h.conversion.t_range, 'for t in time.I')
         self.assertEqual(self.e2h.conversion.exp_t,
                          '{0}_p[t] == {1}[t] * {2}_p[t]'
-                         .format('e2h_inf_heat_prod', self.e2hr_list,
+                         .format('e2h_inf_therm_prod', self.e2hr_list,
                                  'e2h_inf_elec_cons'))
 
     def test_e2hr_sup(self):
         """Asserting an error is raised when at least one element of the
-        elec_to_heat_ratio list is over 1"""
+        elec_to_therm_ratio list is over 1"""
         with self.assertRaises(ValueError):
-            e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                   dt=1),
-                                                     name='e2h_sup',
-                                                     elec_to_heat_ratio=[
-                                                         0.5, 0.8, 1.2, 1],
-                                                     operator='Toto')
+            e2h_sup = ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
+                                                                      dt=1),
+                                                        name='e2h_sup',
+                                                        elec_to_therm_ratio=[
+                                                            0.5, 0.8, 1.2, 1],
+                                                        operator='Toto')
 
     def test_e2hr_sup_dict(self):
         """Asserting an error is raised when at least one element of the
-        elec_to_heat_ratio dict is over 1"""
+        elec_to_therm_ratio dict is over 1"""
         with self.assertRaises(ValueError):
-            e2h_sup = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                   dt=1),
-                                                     name='e2h_sup',
-                                                     elec_to_heat_ratio=
-                                                     {1: 0.5, 2: 0.8, 3: 1.2,
-                                                      4: 1},
-                                                     operator='Toto')
+            e2h_sup = ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
+                                                                      dt=1),
+                                                        name='e2h_sup',
+                                                        elec_to_therm_ratio=
+                                                        {1: 0.5, 2: 0.8, 3: 1.2,
+                                                         4: 1},
+                                                        operator='Toto')
 
     def test_e2hr_too_long(self):
-        """Asserting an error is raised when the elec_to_heat_ratio list is
+        """Asserting an error is raised when the elec_to_therm_ratio list is
         longer than the studied time period"""
         with self.assertRaises(IndexError):
-            e2h_long = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                    dt=1),
-                                                      name='e2h_long',
-                                                      elec_to_heat_ratio=[
-                                                          0.5, 0.8, 1, 0.2, 1],
-                                                      operator='Toto')
+            e2h_long = ElectricalToThermalConversionUnit(time=TimeUnit(
+                periods=4, dt=1), name='e2h_long',
+                elec_to_therm_ratio=[0.5, 0.8, 1, 0.2, 1],
+                operator='Toto')
 
     def test_e2hr_wrong_type(self):
-        """Asserting an error is raised when the elec_to_heat_ratio is a
+        """Asserting an error is raised when the elec_to_therm_ratio is a
         string"""
         with self.assertRaises(TypeError):
-            e2h_wrong = ElectricalToHeatConversionUnit(time=TimeUnit(periods=4,
-                                                                     dt=1),
-                                                       name='e2h_wrong',
-                                                       elec_to_heat_ratio=
+            e2h_wrong = ElectricalToThermalConversionUnit(
+                time=TimeUnit(periods=4,
+                              dt=1),
+                name='e2h_wrong',
+                elec_to_therm_ratio=
                                                        'lala',
-                                                       operator='Toto')
+                operator='Toto')
 
 
 class TestHeatPump(unittest.TestCase):
@@ -290,33 +293,36 @@ class TestHeatPump(unittest.TestCase):
         self.hp = HeatPump(time=self.tu, name='hp', operator='Toto')
 
     def test_h_prod_unit(self):
-        """Checking the heat_production_unit of the heat pump is properly
+        """Checking the thermal_production_unit of the heat pump is properly
         set"""
-        self.assertIsInstance(self.hp.heat_production_unit, ProductionUnit)
-        self.assertEqual(self.hp.heat_production_unit.time.DT, self.tu.DT)
-        pd.testing.assert_index_equal(self.hp.heat_production_unit.time.DATES,
-                                      self.tu.DATES)
-        self.assertEqual(self.hp.heat_production_unit.name, 'hp_heat_prod')
-        self.assertEqual(self.hp.heat_production_unit.p.value, {0: 0,
-                                                                1: 0, 2: 0,
-                                                                3: 0})
-        self.assertEqual(self.hp.heat_production_unit.energy_type, 'Heat')
-        self.assertEqual(self.hp.heat_production_unit.operator, 'Toto')
+        self.assertIsInstance(self.hp.thermal_production_unit, ProductionUnit)
+        self.assertEqual(self.hp.thermal_production_unit.time.DT, self.tu.DT)
+        pd.testing.assert_index_equal(
+            self.hp.thermal_production_unit.time.DATES,
+            self.tu.DATES)
+        self.assertEqual(self.hp.thermal_production_unit.name,
+                         'hp_therm_prod')
+        self.assertEqual(self.hp.thermal_production_unit.p.value, {0: 0,
+                                                                   1: 0, 2: 0,
+                                                                   3: 0})
+        self.assertEqual(self.hp.thermal_production_unit.energy_type, 'Thermal')
+        self.assertEqual(self.hp.thermal_production_unit.operator, 'Toto')
 
     def test_h_cons_unit(self):
-        """Checking the heat_consumption_unit of the heat pump is properly
+        """Checking the thermal_consumption_unit of the heat pump is properly
         set"""
-        self.assertIsInstance(self.hp.heat_consumption_unit, ConsumptionUnit)
-        self.assertEqual(self.hp.heat_consumption_unit.time.DT, self.tu.DT)
+        self.assertIsInstance(self.hp.thermal_consumption_unit, ConsumptionUnit)
+        self.assertEqual(self.hp.thermal_consumption_unit.time.DT, self.tu.DT)
         pd.testing.assert_index_equal(
-            self.hp.heat_consumption_unit.time.DATES,
+            self.hp.thermal_consumption_unit.time.DATES,
             self.tu.DATES)
-        self.assertEqual(self.hp.heat_consumption_unit.name, 'hp_heat_cons')
-        self.assertEqual(self.hp.heat_consumption_unit.p.value, {0: 0,
-                                                                 1: 0, 2: 0,
-                                                                 3: 0})
-        self.assertEqual(self.hp.heat_consumption_unit.energy_type, 'Heat')
-        self.assertEqual(self.hp.heat_consumption_unit.operator, 'Toto')
+        self.assertEqual(self.hp.thermal_consumption_unit.name, 'hp_therm_cons')
+        self.assertEqual(self.hp.thermal_consumption_unit.p.value, {0: 0,
+                                                                    1: 0, 2: 0,
+                                                                    3: 0})
+        self.assertEqual(self.hp.thermal_consumption_unit.energy_type,
+                         'Thermal')
+        self.assertEqual(self.hp.thermal_consumption_unit.operator, 'Toto')
 
     def test_e_cons_unit(self):
         """Checking the elec_consumption_unit of the heat pump is properly
@@ -355,7 +361,7 @@ class TestCOPFloat(unittest.TestCase):
         self.assertEqual(self.hp_sup.conversion.t_range, 'for t in time.I')
         self.assertEqual(self.hp_sup.conversion.exp_t,
                          '{0}_p[t] == {1} * {2}_p[t]'
-                         .format('hp_sup_heat_prod', 4,
+                         .format('hp_sup_therm_prod', 4,
                                  'hp_sup_elec_cons'))
 
     def test_wrong_cop_value(self):
@@ -372,7 +378,8 @@ class TestCOPFloat(unittest.TestCase):
         self.assertEqual(self.hp_sup.power_flow.t_range, 'for t in time.I')
         self.assertEqual(self.hp_sup.power_flow.exp_t, '{0}_p[t]*(1+{1}) =='
                                                        ' {2}_p[t] + {3}_p[t]'
-                         .format('hp_sup_heat_prod', 0, 'hp_sup_heat_cons',
+                         .format('hp_sup_therm_prod', 0,
+                                 'hp_sup_therm_cons',
                                  'hp_sup_elec_cons'))
 
 
@@ -390,7 +397,7 @@ class TestCOPList(unittest.TestCase):
         self.assertEqual(self.hp.conversion.t_range, 'for t in time.I')
         self.assertEqual(self.hp.conversion.exp_t,
                          '{0}_p[t] == {1}[t] * {2}_p[t]'
-                         .format('hp_heat_prod', self.cop_list,
+                         .format('hp_therm_prod', self.cop_list,
                                  'hp_elec_cons'))
 
     def test_cop_inf(self):

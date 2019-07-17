@@ -44,7 +44,7 @@ from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, \
     VariableConsumptionUnit
 from omegalpes.energy.units.conversion_units import \
-    ElectricalToHeatConversionUnit, HeatPump
+    ElectricalToThermalConversionUnit, HeatPump
 from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
@@ -54,7 +54,7 @@ from omegalpes.general.utils.plots import plt, plot_node_energetic_flows
 __docformat__ = "restructuredtext en"
 
 
-def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
+def main(work_path, elec2therm_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
          pd_min=1000, capa=20000, cop_hp=3, pmax_elec_hp=1000,
          storage_soc_0=0.2):
 
@@ -72,13 +72,13 @@ def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
 
     # Creating the electro-intensive industry unit
     indus_cons = [c for c in map(float, indus_cons_file)]
-    indus = ElectricalToHeatConversionUnit(time, 'indus',
-                                           elec_to_heat_ratio=elec2heat_ratio,
-                                           p_in_elec=indus_cons)
+    indus = ElectricalToThermalConversionUnit(time, 'indus',
+                                              elec_to_therm_ratio=elec2therm_ratio,
+                                              p_in_elec=indus_cons)
 
     # Creating unit for heat dissipation from the industrial process
     dissipation = VariableConsumptionUnit(time, 'dissipation',
-                                          energy_type='Heat')
+                                          energy_type='Thermal')
 
     # Creating the thermal storage
     thermal_storage = StorageUnit(time, 'thermal_storage', pc_max=pc_max,
@@ -92,27 +92,30 @@ def main(work_path, elec2heat_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
     # Creating the district heat load
     heat_load = [c for c in map(float, heat_load_file)]
     district_heat_load = FixedConsumptionUnit(time, 'district_heat_load',
-                                              p=heat_load, energy_type='Heat')
+                                              p=heat_load,
+                                              energy_type='Thermal')
 
     # Creating the heat production plants
     heat_production = ProductionUnit(time, name='heat_production',
-                                     energy_type='Heat')
+                                     energy_type='Thermal')
 
     # Creating the heat node for the energy flows
     heat_node_bef_valve = EnergyNode(time, 'heat_node_bef_valve',
-                                     energy_type='Heat')
+                                     energy_type='Thermal')
     heat_node_aft_valve = EnergyNode(time, 'heat_node_aft_valve',
-                                     energy_type='Heat')
-    heat_node_aft_hp = EnergyNode(time, 'heat_node_aft_hp', energy_type='Heat')
+                                     energy_type='Thermal')
+    heat_node_aft_hp = EnergyNode(time, 'heat_node_aft_hp',
+                                  energy_type='Thermal')
 
     # Connecting units to the nodes
-    heat_node_bef_valve.connect_units(indus.heat_production_unit, dissipation)
+    heat_node_bef_valve.connect_units(indus.thermal_production_unit,
+                                      dissipation)
     heat_node_bef_valve.export_to_node(
         heat_node_aft_valve)  # Export after the valve
     heat_node_aft_valve.connect_units(thermal_storage,
-                                      heat_pump.heat_consumption_unit)
+                                      heat_pump.thermal_consumption_unit)
 
-    heat_node_aft_hp.connect_units(heat_pump.heat_production_unit,
+    heat_node_aft_hp.connect_units(heat_pump.thermal_production_unit,
                                    heat_production, district_heat_load)
 
     # OBJECTIVE CREATION
@@ -203,7 +206,7 @@ def print_results():
 if __name__ == "__main__":
     # *** OPTIMIZATION PARAMETERS *** #
     WORK_PATH = os.getcwd()
-    # --- Electricity-to-Heat conversion ---
+    # --- Electricity-to-Thermal conversion ---
     # 90% of the electrical consumption is converted into heat
     ELEC_TO_HEAT_RATIO = 0.9
 
@@ -226,7 +229,7 @@ if __name__ == "__main__":
     MODEL, TIME, INDUS, DISTRICT_HEAT_LOAD, HEAT_PUMP, HEAT_PRODUCTION, \
     DISSIPATION, THERMAL_STORAGE, HEAT_NODE_BEF_VALVE, HEAT_NODE_AFT_VALVE, \
     HEAT_NODE_AFT_HP = main(
-        work_path=WORK_PATH, elec2heat_ratio=ELEC_TO_HEAT_RATIO,
+        work_path=WORK_PATH, elec2therm_ratio=ELEC_TO_HEAT_RATIO,
         pc_max=PC_MAX_STORAGE,
         pd_max=PD_MAX_STORAGE, pc_min=PC_MIN_STORAGE,
         pd_min=PD_MIN_STORAGE, capa=CAPA_STORAGE, cop_hp=COP,
