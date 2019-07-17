@@ -2,13 +2,12 @@
 #  -*- coding: utf-8 -*-
 
 """
-**Description**
-    This  module includes the following display utils:
-        - plot_node_energetic_flows() : allows to plot the energy flows through
-         an EnergyNode
+**This module includes the following display utils:**
+
+    - plot_node_energetic_flows() : allows to plot the energy flows through
+      an EnergyNode
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -38,12 +37,14 @@ __docformat__ = "restructuredtext en"
 
 def plot_node_energetic_flows(node):
     """
-    ** Description **
+    **Description**
+
     This function allows to plot the energy flows through an EnergyNode
 
     The display is realized :
-     - with histograms for production and storage flow
-     - with dashed curve for consumption flow
+
+       - with histograms for production and storage flow
+       - with dashed curve for consumption flow
 
     :param node: EnergyNode
     """
@@ -187,7 +188,7 @@ def plot_quantity(time, q, fig=None, ax=None, color=None):
 
         - q is the Quantity
         - fig could be None, a matplotlib.pyplot.Figure or Axes for multiple
-            plots
+          plots
 
     **Returns**
 

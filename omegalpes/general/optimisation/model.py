@@ -2,8 +2,10 @@
 #  -*- coding: utf-8 -*-
 
 """
-..
+**This module enables to fill the optimization model and formulate it in
+LP or MILP based on the package PuLP (LpProblem)**
 
+..
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -41,9 +43,9 @@ __docformat__ = "restructuredtext en"
 
 class OptimisationModel(LpProblem):
     """
-    ** Description **
+    **Description**
 
-        This module includes the optimization model formulated in LP or MILP
+        This class includes the optimization model formulated in LP or MILP
         based on the package PuLP (LpProblem)
 
     """
@@ -442,7 +444,7 @@ class OptimisationModel(LpProblem):
 def check_if_unit_could_have_parent(unit):
     """ Checks if the unit has an associated parent
 
-    :param : unit
+    :param unit: unit which parents will be checked
     """
     import gc
     ref = gc.get_referrers(unit)

@@ -2,8 +2,9 @@
 #  -*- coding: utf-8 -*-
 
 """
-..
+**This module creates the Time object**
 
+..
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");

@@ -2,12 +2,12 @@
 #  -*- coding: utf-8 -*-
 
 """
-**Description**
-    This module includes the following maths utils :
-        - def_abs_value() : Define easily absolute value for quantity
+**This module includes the following maths utils**
+
+ It contains the following methods:
+    - def_abs_value() : Define easily absolute value for quantity
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");

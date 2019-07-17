@@ -2,9 +2,10 @@
 # -*- coding: utf-8 -*-
 
 """
-** This module describes the Consumer actor **
+**This module describes the Consumer actor**
 
  Few objectives and constraints are available.
+
  Objectives :
     - maximize_consumption
     - minimize_consumption
@@ -16,8 +17,8 @@
     - energy_consumption_maximum
     - power_consumption_minimum
     - power_consumption_maximum
-..
 
+..
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -122,7 +123,7 @@ class Consumer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_CO2_emissions(weight=weight)
+            operated_unit.minimize_co2_emissions(weight=weight)
 
     # CONSTRAINTS #
     # Energy constraints

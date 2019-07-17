@@ -2,8 +2,8 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This module defines the energy nodes that will allow energy transmission
-between the various energy units and conversion units **
+**This module defines the energy nodes that will allow energy transmission
+between the various energy units and conversion units**
 
 The energy_node module includes the EnergyNode class for energy transmission
 between production, consumption, conversion and storage. Defining several
@@ -11,7 +11,6 @@ energy nodes and exporting/importing energy between them can also allow for a
 better demarcation of the energy system.
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");

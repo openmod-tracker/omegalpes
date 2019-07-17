@@ -2,7 +2,7 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This module defines the conversion units, with at least a production unit
+**This module defines the conversion units, with at least a production unit
 and a consumption unit and using one or several energy types**
 
 The conversion_units module defines various classes of conversion units,
@@ -18,7 +18,6 @@ It includes :
    performance COP and inherits from ConversionUnit.
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");

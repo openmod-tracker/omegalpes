@@ -2,12 +2,12 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This module defines the operator_actor and its scope of responsibility **
+**This module defines the operator_actor and its scope of responsibility**
+
  One constraint is available :
     - co2_emission_maximum
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -103,6 +103,7 @@ class RegulatorActor(Actor):
 class LocalAuthorities(RegulatorActor):
     """
     **Description**
+
         LocalAuthorities class inherits from the basic class RegulatorActor. It
         focuses on local Authorities constraints
 
@@ -115,6 +116,7 @@ class LocalAuthorities(RegulatorActor):
 class PublicAuthorities(RegulatorActor):
     """
     **Description**
+
         PublicAuthorities class inherits from the basic class RegulatorActor. It
         focuses on local Authorities constraints
 

@@ -2,15 +2,15 @@
 #  -*- coding: utf-8 -*-
 
 """
-** This modules define the basic Actor object **
+**This modules define the basic Actor object**
 
  Few methods are available:
+
     - add_external_constraint
     - add_external_dynamic_constraint
     - add_objective
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -78,7 +78,7 @@ class Actor(OptObject):
         Enable to remove an external constraint linked with an actor
 
         :param ext_cst_name_list: list of external constraint that would be
-        removed
+            removed
         """
         if not ext_cst_name_list:
             cst_dict = self.get_constraints_list()

@@ -8,6 +8,9 @@ Please, have a look to the following general modules
     :local:
     :backlinks: top
 
+**Firstly, the main modules to build an energy optimisation
+model are presented :**
+
 Elements module
 ---------------
 
@@ -16,26 +19,10 @@ Elements module
     :undoc-members:
     :show-inheritance:
 
-Model module
-------------
-
-.. automodule:: omegalpes.general.optimisation.model
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-Units module
+Core module
 ------------
 
 .. automodule:: omegalpes.general.optimisation.core
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-Plots module
-------------
-
-.. automodule:: omegalpes.general.plots
     :members:
     :undoc-members:
     :show-inheritance:
@@ -48,10 +35,46 @@ Time module
     :undoc-members:
     :show-inheritance:
 
-Utils module
+Model module
 ------------
 
-.. automodule:: omegalpes.general.utils
+.. automodule:: omegalpes.general.optimisation.model
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+**Then, utils methods are developped and are presented in the
+following module:**
+
+Input Data module
+-----------------
+
+.. automodule:: omegalpes.general.utils.input_data
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+Output Data module
+------------------
+
+.. automodule:: omegalpes.general.utils.output_data
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+Plots module
+------------
+
+.. automodule:: omegalpes.general.utils.plots
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+Maths module
+------------
+
+.. automodule:: omegalpes.general.utils.maths
     :members:
     :undoc-members:
     :show-inheritance:

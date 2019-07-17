@@ -2,7 +2,7 @@
 #  coding=utf-8 #
 
 """
-** This module defines the storage units**
+**This module defines the storage units**
 
  The storage_units module defines various kinds of storage units with
  associated attributes and methods, from simple to specific ones.
@@ -15,7 +15,6 @@
       reach SOC_max) every period of Tcycle
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");

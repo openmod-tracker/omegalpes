@@ -2,15 +2,14 @@
 #  -*- coding: utf-8 -*-
 
 """
-This module includes the optimization elements (quantities, constraints and
-objectives) formulated in LP or MILP :
+**This module includes the optimization elements (quantities, constraints and
+objectives) formulated in LP or MILP**
 
  - Quantity : related to the decision variable or parameter
  - Constraint : related to the optimization problem constraints
  - Objective : related to the objective function
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,7 +32,7 @@ __docformat__ = "restructuredtext en"
 
 
 class Quantity:
-    """"
+    """
     **Description**
 
         Class that defines what is a quantity. A quantity can wether be a
@@ -43,15 +42,17 @@ class Quantity:
 
      - name (str) : the name of the quantity
      - description (str) :  a description of the meaning of the quantity
-     - vtype (PuLP) : the variable type, depending on PuLP :
-            * LpBinary (binary variable)
-            * LpInteger (integer variable)
-            * LpContinuous (continuous variable)
+     - vtype (PuLP) : the variable type, depending on PuLP
+
+        * LpBinary (binary variable)
+        * LpInteger (integer variable)
+        * LpContinuous (continuous variable)
      - vlen (int) : size of the variable
      - unit (str) : unit of the quantity
-     - opt (binary) :
-            * True: this is an optimization variable
-            * False: this is a constant - a parameter
+     - opt (binary)
+
+        * True: this is an optimization variable
+        * False: this is a constant - a parameter
      - value (float, list, dict) : value (unused if opt=True)
      - ub, lb : upper and lower bounds
      - parent (OptObject) : the quantity belongs to this unit
@@ -285,7 +286,7 @@ class Constraint:
 
 class DynamicConstraint(Constraint):
     """
-    ** Description **
+    **Description**
 
         Defining a constraint depending on the time.
         NB : Mandatory for PuLP
@@ -315,9 +316,10 @@ class DynamicConstraint(Constraint):
 
 class ExternalConstraint(Constraint):
     """
-    ** Description **
+    **Description**
 
-        Defining a special type of constraint : the external constraint
+        Defining a special type of constraint: the external constraint
+
          - This constraint does not translate a physical constraint
          - This constraint defines an external constraint, which could be
            relaxed
@@ -340,15 +342,15 @@ class ExternalConstraint(Constraint):
 
     def deactivate_constraint(self):
         """ An external constraint can be deactivated :
-                - To compare scenarios
-                - To try a less constrained problem
+             - To compare scenarios
+             - To try a less constrained problem
         """
         self.active = False
 
 
 class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
     """
-    ** Description **
+    **Description**
 
         Defining a constraint both external and dynamic
         (see: DynamicConstraint, ExternalConstraint)
@@ -368,11 +370,11 @@ class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
 
 class HourlyDynamicConstraint(DynamicConstraint):
     """
-    ** Description **
+    **Description**
 
         Class that defines an dynamic contraint for a time range
 
-        Ex : Constraint applying between 7am and 10pm
+        Ex: Constraint applying between 7am and 10pm
 
         ex_cst = HourlyDynamicConstraint(exp_t, time, init_h=7, final_h=22,
         name='ex_cst')
