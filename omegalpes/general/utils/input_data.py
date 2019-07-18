@@ -110,12 +110,15 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
     df = df.sort_index()
     
     if start and end:
-        # Convert start and end into the format datetime
-        start = pd.to_datetime(start, dayfirst=True)
-        end = pd.to_datetime(end, dayfirst=True)
-
-        # Select from start to end
-        df = df.loc[start: end]
+        if isinstance(start, str) and isinstance(end, str):
+            # Convert start and end into the format datetime
+            start = pd.to_datetime(start, dayfirst=True)
+            end = pd.to_datetime(end, dayfirst=True)
+            # Select from start to end
+            df = df.loc[start: end]
+        else:
+            raise TypeError("start and end values should be entered as string "
+                            "'DD/MM/YYYY'")
 
     # TODO: enable to check the time
     # start = df.head(1).index.values[0]
