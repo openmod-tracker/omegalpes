@@ -85,7 +85,7 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
     :param file_path: path of the file to rearrange
     :param start: DD MM YYYY HH:00 : first date which should be considered
     :param end: DD MM YYYY HH:00 : last date which should be considered
-    :return: df: a dataframe with the accurate form
+    :return: df_list: the data as a list
     """
 
     # read the cvs file and collect the data as DD MM YYYY HH:00 ; a ; b
@@ -121,4 +121,6 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
     # start = df.head(1).index.values[0]
     # end = df.tail(1).index.values[0]
 
-    return df['value']
+    df = df['value'].values.tolist()
+
+    return df
