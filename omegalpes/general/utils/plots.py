@@ -178,7 +178,7 @@ def plot_energy_mix(node):
     plt.title('Energy mix of the node {0}'.format(node.name))
 
 
-def plot_quantity(time, q, fig=None, ax=None, color=None):
+def plot_quantity(time, q, fig=None, ax=None, color=None, label=None):
     """
     **Description**
 
@@ -213,12 +213,12 @@ def plot_quantity(time, q, fig=None, ax=None, color=None):
 
     if isinstance(v, (list, np.ndarray)):
         try:
-            ld = ax.plot(time.I * time.DT, v, 'x-', color=color)
+            ld = ax.plot(time.I * time.DT, v, 'x-', color=color, label=label)
             fig.canvas.draw()
 
         except ValueError:
             ld = ax.plot(np.arange(0, len(v) * time.DT, time.DT), v, 'x-',
-                         color=color)
+                         color=color, label=label)
 
     elif isinstance(v, dict):
         ind = list(v.keys())
@@ -228,7 +228,7 @@ def plot_quantity(time, q, fig=None, ax=None, color=None):
         lst = lst[lst[:, 0].argsort()]
         ind = lst[:, 0]
         val = lst[:, 1]
-        ld = ax.plot(ind * time.DT, val, 'x-', color=color)
+        ld = ax.plot(ind * time.DT, val, 'x-', color=color, label=label)
 
     else:
         raise TypeError(
@@ -237,6 +237,65 @@ def plot_quantity(time, q, fig=None, ax=None, color=None):
 
     return ld, ax, fig
 
+
+def plot_quantity_bar(time, q, fig=None, ax=None, color=None, label=None):
+    """
+    **Description**
+
+        Function that plots a OMEGALPES.general.optimisation.elements.Quantity
+
+    **Attributes**
+
+        - q is the Quantity
+        - fig could be None, a matplotlib.pyplot.Figure or Axes for multiple
+          plots
+
+    **Returns**
+
+        - arg1 the matplotlib.pyplot.Figure handle object
+        - arg2 the matplotlib.pyplot.Axes handle object
+        - arg3 the matplotlib.pyplot.Line2D handle object
+
+    """
+
+    v = getattr(q, 'value')
+
+    if fig is None:
+        fig = plt.figure()
+        ax = fig.add_subplot(111)
+
+    if isinstance(fig, plt.Figure):
+        if ax is None:
+            ax = fig.add_subplot(111)
+        elif not isinstance(ax, plt.Axes):
+            raise ValueError(
+                'ax should be either NoneType or matplotlib.pyplot.Axes')
+
+    if isinstance(v, (list, np.ndarray)):
+        try:
+            ld = ax.bar(time.I * time.DT, v, color=color, label=label)
+            fig.canvas.draw()
+
+        except ValueError:
+            ld = ax.bar(np.arange(0, len(v) * time.DT, time.DT), v,
+                        color=color, label=label)
+
+    elif isinstance(v, dict):
+        ind = list(v.keys())
+        val = list(v.values())
+        lst = np.array([ind, val]).transpose()
+        # lst = np.array([ind, val], ndmin=2)
+        lst = lst[lst[:, 0].argsort()]
+        ind = lst[:, 0]
+        val = lst[:, 1]
+        ld = ax.bar(ind * time.DT, val, color=color, label=label)
+
+    else:
+        raise TypeError(
+            'Type {0} is not supported for the plot'.format(
+                type(v)))
+
+    return ld, ax, fig
 
 def sum_quantities_in_quantity(quantities_list=[],
                                tot_quantity_name='sum_quantity'):
