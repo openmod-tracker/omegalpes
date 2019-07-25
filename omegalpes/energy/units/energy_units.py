@@ -110,7 +110,7 @@ class EnergyUnit(OptObject):
                                                       (time.DT * time.LEN)),
                                   UserWarning)
 
-        # CONSTRAINTS
+            # CONSTRAINTS
             self.u = Quantity(name='u',
                               description='indicates if the unit is operating '
                                           'at t',
@@ -146,6 +146,18 @@ class EnergyUnit(OptObject):
         self._add_opt_parameters(starting_cost, operating_cost, co2_out)
         self._add_ext_constraints(min_time_on, min_time_off, max_ramp_up,
                                   max_ramp_down, availability_hours)
+
+    def _set_optobject_as_attr(self, optobject: OptObject, attribute_name=None):
+        if isinstance(optobject, OptObject):
+            if attribute_name:
+                self.__setattr__(attribute_name, optobject)
+            else:
+                self.__setattr__(optobject.name, optobject)
+
+        else:
+            raise TypeError('In the add_optobject method, the object should '
+                            'be an OptObject class and {0} is a '
+                            '{1}'.format(optobject, type(optobject)))
 
     # Optional parameters
     def _add_opt_parameters(self, starting_cost, operating_cost, co2_out):
@@ -224,7 +236,8 @@ class EnergyUnit(OptObject):
 
             # Adding starting cost
             self.starting_cost = Quantity(name='starting_cost',
-                                          description='Dynamic cost for the start'
+                                          description='Dynamic cost for the '
+                                                      'start'
                                                       ' of EnergyUnit',
                                           lb=0, vlen=self.time.LEN, parent=self)
 
@@ -446,7 +459,8 @@ class EnergyUnit(OptObject):
         """
         if self.starting_cost is not None:
             self.min_start_cost = Objective(name='min_start_cost',
-                                            exp='lpSum({0}_starting_cost[t] for t '
+                                            exp='lpSum({0}_starting_cost[t] '
+                                                'for t '
                                                 'in time.I)'
                                             .format(self.name), weight=weight,
                                             parent=self)
@@ -461,7 +475,8 @@ class EnergyUnit(OptObject):
         """
         if self.operating_cost is not None:
             self.min_operating_cost = Objective(name='min_operating_cost',
-                                                exp='lpSum({0}_operating_cost[t] '
+                                                exp='lpSum({'
+                                                    '0}_operating_cost[t] '
                                                     'for t in time.I)'
                                                 .format(self.name),
                                                 weight=weight, parent=self)
@@ -526,10 +541,9 @@ class FixedEnergyUnit(EnergyUnit):
 
     """
 
-    def __init__(self, time, name: str,  p: list, flow_direction='in',
+    def __init__(self, time, name: str, p: list, flow_direction='in',
                  starting_cost=None, operating_cost=None, co2_out=None,
                  energy_type=None, operator=None, verbose=True):
-
         if p is None:
             raise TypeError(
                 "You have to define the power profile (p) for the "
@@ -555,7 +569,6 @@ class VariableEnergyUnit(EnergyUnit):
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
                  availability_hours=None, energy_type=None, operator=None,
                  verbose=True, no_warn=True):
-
         EnergyUnit.__init__(self, time, name, flow_direction=flow_direction,
                             p=None, p_min=p_min, p_max=p_max, e_min=e_min,
                             e_max=e_max, starting_cost=starting_cost,
@@ -612,7 +625,8 @@ class SquareEnergyUnit(VariableEnergyUnit):
 
         VariableEnergyUnit.__init__(self, time, name,
                                     flow_direction=flow_direction,
-                                    p_min=p_square, p_max=p_square, e_min=energy,
+                                    p_min=p_square, p_max=p_square,
+                                    e_min=energy,
                                     e_max=energy, starting_cost=starting_cost,
                                     operating_cost=operating_cost,
                                     min_time_on=min_time_on,
@@ -849,4 +863,3 @@ class SeveralEnergyUnit(VariableEnergyUnit):
             exp_t='{0}_p[t] == {0}_nb_unit * {0}_power_curve[t]'.format(
                 self.name), name='calc_power_with_nb_unit',
             t_range='for t in time.I', parent=self)
-
