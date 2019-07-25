@@ -52,18 +52,16 @@ class ConversionUnit(OptObject):
      * time : TimeUnit describing the studied time period
      * prod_units : list of the production units
      * cons_units : list of the consumption units
-     * operator : stakeholder who owns the conversion unit
      * poles : dictionary of the poles of the conversion unit
 
     """
 
     def __init__(self, time, name, prod_units=None, cons_units=None,
-                 operator=None, verbose=True):
+                 verbose=True):
         OptObject.__init__(self, name=name, description='Conversion unit',
                            verbose=verbose)
 
         self.time = time
-        self.operator = operator  # Operator of the conversion unit
         self.prod_units = []  # Initialize an empty list for the
         # production units
         self.cons_units = []  # Initialize an empty list for the consumption
@@ -146,7 +144,7 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
 
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
                  p_in_elec=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
-                 p_out_therm=None, elec_to_therm_ratio=1, operator=None,
+                 p_out_therm=None, elec_to_therm_ratio=1,
                  verbose=True):
         """
         :param time: TimeUnit describing the studied time period
@@ -158,33 +156,31 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
         :param pmax_out_therm: maximal power output (thermal)
         :param p_out_therm: power output (thermal)
         :param elec_to_therm_ratio: electricity to thermal ratio <=1
-        :param operator : operator of the electrical to thermal conversion unit
         """
 
         if p_out_therm is None:
             self.thermal_production_unit = VariableProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
-                pmin=pmin_out_therm, pmax=pmax_out_therm, operator=operator,
+                pmin=pmin_out_therm, pmax=pmax_out_therm,
                 verbose=verbose)
         else:
             self.thermal_production_unit = ProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
-                p=p_out_therm, operator=operator, verbose=verbose)
+                p=p_out_therm, verbose=verbose)
 
         if p_in_elec is None:
             self.elec_consumption_unit = VariableConsumptionUnit(
                 time, name + '_elec_cons', pmin=pmin_in_elec,
                 pmax=pmax_in_elec, energy_type='Electrical',
-                operator=operator, verbose=verbose)
+                verbose=verbose)
         else:
             self.elec_consumption_unit = ConsumptionUnit(
                 time, name + '_elec_cons', p=p_in_elec,
-                energy_type='Electrical', operator=operator, verbose=verbose)
+                energy_type='Electrical', verbose=verbose)
 
         ConversionUnit.__init__(self, time, name,
                                 prod_units=[self.thermal_production_unit],
-                                cons_units=[self.elec_consumption_unit],
-                                operator=operator)
+                                cons_units=[self.elec_consumption_unit])
 
         if isinstance(elec_to_therm_ratio, (int, float)):  # e2h_ratio is a
             # mean value
@@ -271,7 +267,7 @@ class HeatPump(ConversionUnit):
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
                  p_in_elec=None, pmin_in_therm=1e-5, pmax_in_therm=1e+5,
                  p_in_therm=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
-                 p_out_therm=None, cop=3, losses=0, operator=None):
+                 p_out_therm=None, cop=3, losses=0):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the heat pump
@@ -286,41 +282,38 @@ class HeatPump(ConversionUnit):
         :param p_out_therm: power output (thermal)
         :param cop: Coefficient Of Performance of the Heat Pump (cop>1)
         :param losses: losses as a percentage of thermal energy produced (p_out)
-        :param operator: operator of the heat pump
         """
 
         if p_out_therm is None:
             self.thermal_production_unit = VariableProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
-                pmin=pmin_out_therm, pmax=pmax_out_therm, operator=operator)
+                pmin=pmin_out_therm, pmax=pmax_out_therm)
         else:
             self.thermal_production_unit = ProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
-                p=p_out_therm, operator=operator)
+                p=p_out_therm)
 
         if p_in_therm is None:
             self.thermal_consumption_unit = VariableConsumptionUnit(
                 time, name + '_therm_cons', energy_type='Thermal',
-                pmin=pmin_in_therm, pmax=pmax_in_therm, operator=operator)
+                pmin=pmin_in_therm, pmax=pmax_in_therm)
         else:
             self.thermal_consumption_unit = ConsumptionUnit(
                 time, name + '_therm_cons', energy_type='Thermal',
-                p=p_in_therm, operator=operator)
+                p=p_in_therm)
 
         if p_in_elec is None:
             self.elec_consumption_unit = VariableConsumptionUnit(
                 time, name + '_elec_cons', pmin=pmin_in_elec,
-                pmax=pmax_in_elec, energy_type='Electrical', operator=operator)
+                pmax=pmax_in_elec, energy_type='Electrical')
         else:
             self.elec_consumption_unit = ConsumptionUnit(
-                time, name, p=p_in_elec, energy_type='Electrical',
-                operator=operator)
+                time, name, p=p_in_elec, energy_type='Electrical')
 
         ConversionUnit.__init__(self, time, name,
                                 prod_units=[self.thermal_production_unit],
                                 cons_units=[self.thermal_consumption_unit,
-                                            self.elec_consumption_unit],
-                                operator=operator)
+                                            self.elec_consumption_unit])
 
         self.COP = Quantity(name='COP', value=cop, parent=self)
 

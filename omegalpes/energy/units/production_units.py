@@ -86,7 +86,7 @@ class ProductionUnit(EnergyUnit):
                  e_max=1e6, co2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, availability_hours=None,
-                 energy_type=None, operator=None, verbose=True, no_warn=True):
+                 energy_type=None, verbose=True, no_warn=True):
 
         EnergyUnit.__init__(self, time, name, flow_direction='out', p=p,
                             p_min=p_min, p_max=p_max, e_min=e_min, e_max=e_max,
@@ -96,7 +96,7 @@ class ProductionUnit(EnergyUnit):
                             min_time_off=min_time_off, max_ramp_up=max_ramp_up,
                             max_ramp_down=max_ramp_down,
                             availability_hours=availability_hours,
-                            energy_type=energy_type, operator=operator,
+                            energy_type=energy_type,
                             verbose=verbose, no_warn=no_warn)
 
     def minimize_production(self, weight=1):
@@ -126,19 +126,19 @@ class FixedProductionUnit(FixedEnergyUnit, ProductionUnit):
 
      * p : instantaneous power production known by advance (kW)
      * energy_type : type of energy ('Electrical', 'Heat', ...)
-     * operator : stakeholder how owns the production unit
+
 
     """
 
     def __init__(self, time, name: str, p: list = None, co2_out=None,
                  starting_cost=None, operating_cost=None, energy_type=None,
-                 operator=None, verbose=True):
+                 verbose=True):
         ProductionUnit.__init__(self, time=time, name=name, verbose=verbose)
         FixedEnergyUnit.__init__(self, time, name=name, p=p,
                                  flow_direction='out',
                                  starting_cost=starting_cost,
                                  operating_cost=operating_cost, co2_out=co2_out,
-                                 energy_type=energy_type, operator=operator,
+                                 energy_type=energy_type,
                                  verbose=False)
 
 
@@ -153,7 +153,6 @@ class VariableProductionUnit(VariableEnergyUnit, ProductionUnit):
      * pmax : maximal instantaneous power production (kW)
      * pmin : minimal instantaneous power production (kW)
      * energy_type : type of energy ('Electrical', 'Heat', ...)
-     * operator : stakeholder how owns the production unit
 
     """
 
@@ -161,7 +160,7 @@ class VariableProductionUnit(VariableEnergyUnit, ProductionUnit):
                  e_max=1e6, co2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, energy_type=None,
-                 operator=None, verbose=True, no_warn=True):
+                 verbose=True, no_warn=True):
         ProductionUnit.__init__(self, time=time, name=name, verbose=verbose)
         VariableEnergyUnit.__init__(self, time, name=name,
                                     flow_direction='out', p_min=pmin,
@@ -173,7 +172,7 @@ class VariableProductionUnit(VariableEnergyUnit, ProductionUnit):
                                     max_ramp_up=max_ramp_up,
                                     max_ramp_down=max_ramp_down,
                                     co2_out=co2_out, energy_type=energy_type,
-                                    operator=operator, verbose=False,
+                                    verbose=False,
                                     no_warn=no_warn)
 
 
@@ -194,7 +193,7 @@ class SeveralProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
     def __init__(self, time, name, fixed_prod, pmin=1e-5, pmax=1e+5, e_min=0,
                  e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
-                 max_ramp_down=None, energy_type=None, operator=None,
+                 max_ramp_down=None, energy_type=None,
                  verbose=True, no_warn=True):
         VariableProductionUnit.__init__(self, time=time, name=name,
                                         verbose=verbose)
@@ -209,7 +208,7 @@ class SeveralProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
                                    max_ramp_up=max_ramp_up,
                                    max_ramp_down=max_ramp_down,
                                    co2_out=co2_out, energy_type=energy_type,
-                                   operator=operator, verbose=False,
+                                   verbose=False,
                                    no_warn=no_warn)
 
 
@@ -232,7 +231,7 @@ class SeveralImaginaryProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
     def __init__(self, time, name, fixed_prod, pmin=1e-5, pmax=1e+5, e_min=0,
                  e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
-                 max_ramp_down=None, energy_type=None, operator=None,
+                 max_ramp_down=None, energy_type=None,
                  verbose=True, no_warn=True):
         VariableProductionUnit.__init__(self, time=time, name=name,
                                         verbose=verbose)
@@ -247,7 +246,7 @@ class SeveralImaginaryProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
                                    max_ramp_up=max_ramp_up,
                                    max_ramp_down=max_ramp_down,
                                    co2_out=co2_out, energy_type=energy_type,
-                                   operator=operator, verbose=False,
+                                   verbose=False,
                                    no_warn=no_warn)
 
 
@@ -265,13 +264,12 @@ class SquareProductionUnit(SquareEnergyUnit, VariableProductionUnit):
      * duration : duration of the power delivery (hours)
      * mandatory : indicates if the power delivery is mandatory or not
      * energy_type : type of energy ('Electrical', 'Heat', ...)
-     * operator : stakeholder how owns the production unit
 
     """
 
     def __init__(self, time, name, p_square, duration, n_square,
                  t_between_sq, co2_out=None, starting_cost=None,
-                 operating_cost=None, energy_type=None, operator=None,
+                 operating_cost=None, energy_type=None,
                  verbose=True, no_warn=True):
         duration /= time.DT
         if duration < 1:
@@ -287,7 +285,7 @@ class SquareProductionUnit(SquareEnergyUnit, VariableProductionUnit):
                                   starting_cost=starting_cost,
                                   operating_cost=operating_cost,
                                   co2_out=co2_out, energy_type=energy_type,
-                                  operator=operator, verbose=False,
+                                  verbose=False,
                                   no_warn=no_warn)
 
 
@@ -305,13 +303,12 @@ class ShiftableProductionUnit(ShiftableEnergyUnit, VariableProductionUnit):
      * starting_cost : cost of the starting of the production
      * operating_cost : cost of the operation (€/kW)
      * energy_type : type of energy ('Electrical', 'Heat', ...)
-     * operator : stakeholder how owns the production unit
 
     """
 
     def __init__(self, time, name: str, power_values, mandatory=True,
                  co2_out=None, starting_cost=None, operating_cost=None,
-                 energy_type=None, operator=None, verbose=True):
+                 energy_type=None, verbose=True):
 
         VariableProductionUnit.__init__(self, time=time, name=name,
                                         verbose=verbose)
@@ -322,4 +319,4 @@ class ShiftableProductionUnit(ShiftableEnergyUnit, VariableProductionUnit):
                                      starting_cost=starting_cost,
                                      operating_cost=operating_cost,
                                      energy_type=energy_type,
-                                     operator=operator, verbose=False)
+                                     verbose=False)

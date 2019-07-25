@@ -37,8 +37,7 @@ class TestActor(unittest.TestCase):
         self.act_operator = Actor(name='operator')
         self.act_regulator = Actor(name='regulator')
         self.time = TimeUnit(periods=1, dt=1)
-        self.unit0 = EnergyUnit(time=self.time, name='unit0',
-                                operator=self.act_operator)
+        self.unit0 = EnergyUnit(time=self.time, name='unit0')
         self.unit1 = EnergyUnit(time=self.time, name='unit1')
         self.model = OptimisationModel(time=self.time, name='model')
         self.node = EnergyNode(name='node', time=self.time)

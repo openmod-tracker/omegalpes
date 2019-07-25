@@ -52,7 +52,8 @@ class OperatorActor(Actor):
 
         for unit in self.operated_unit_list:
             self._check_unit_type(unit, operated_unit_type_tuple)
-            unit.operator = self
+            unit._set_optobject_as_attr(optobject=self,
+                                        attribute_name='operator')
 
     def _check_operated_unit_list(self, obj_operated_unit_list):
         """
