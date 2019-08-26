@@ -137,7 +137,7 @@ class Prosumer(Consumer, Producer):
 
         self.calc_conso_prod_match = DynamicConstraint(
             name='calc_conso_prod_match',
-            exp_t='{0}_conso_prod_match[t] == ({1} - ( {2} ))'.format(
+            exp_t='{0}_conso_prod_match[t] == ({1} - ( {2} )) * time.DT'.format(
                 self.name, production_p_string, consumption_p_string),
             t_range='for t in time.I', parent=self)
 
@@ -231,8 +231,9 @@ class Prosumer(Consumer, Producer):
         self.calc_selfconsumption_rate = DynamicConstraint(
             name='calc_selfconsumption_rate',
             exp_t='{0}_selfconsumption_rate[t] == ({1} + {2} - ( {3} '
-                  '))'.format(self.name, sc_production_export_p_string,
-                              sc_production_unit_p_string, production_p_string),
+                  ')) * time.DT'.format(self.name,
+                                        sc_production_export_p_string,
+                                        sc_production_unit_p_string, production_p_string),
             t_range='for t in time.I', parent=self)
 
         self.selfconsumption_rate_abs = def_abs_value(
@@ -326,7 +327,7 @@ class Prosumer(Consumer, Producer):
         self.calc_selfproduction_rate = DynamicConstraint(
             name='calc_selfproduction_rate',
             exp_t='{0}_selfproduction_rate[t] == ({1} + {2} - ( {3} '
-                  '))'.format(
+                  ')) * time.DT'.format(
                 self.name, sp_consumption_export_p_string,
                 sp_consumption_unit_p_string, consumption_p_string),
             t_range='for t in time.I', parent=self)
