@@ -36,6 +36,7 @@ Please install OMEGAlpes Lib with pip using on of the following the command prom
 
 Then, you can download (or clone) the OMEGAlpes Examples folder (repository) at :
 `OMEGAlpes Examples`_
+Make shure that the name of the examples folder is: "omegalpes_examples".
 
 Launch the examples (with Pycharm for instance) to understand how the OMEGAlpes Lib works.
 Remember that the examples are presented at : `OMEGAlpes Examples Documentation`_
@@ -104,7 +105,7 @@ Installation as a developer and local branch creation
 ******************************************************
 Absolute silence, keep calm and stay focus... you can do it! :`<https://www.youtube.com/watch?v=g4mHPeMGTJM>`_
 
-1. Create a new folder in the suitable path, name it as you wish for example : OMEGAlpes
+1. Create a new folder in the suitable path, name it as you wish for instance : OMEGAlpes
 
 2. Clone the OMEGAlpes library repository
 
@@ -221,6 +222,7 @@ refer to the OMEGAlpes library you are developing::
 If you want to have access to examples and study cases,
 download (or clone) the OMEGAlpes Examples folder (repository) from :
 `OMEGAlpes Examples`_ .    \
+Make shure that the name of the examples folder is: "omegalpes_examples".
 Remember that the examples are presented at : `OMEGAlpes Examples Documentation`_
 
 
