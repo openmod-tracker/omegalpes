@@ -106,7 +106,7 @@ class TestMaximizeConsoProdMatch(unittest.TestCase):
                          'calc_conso_prod_match')
         self.assertEqual(self.pa.calc_conso_prod_match.exp_t,
                          'pa_conso_prod_match[t] == (prod0_p[t] - ( conso0_p['
-                         't] ))')
+                         't] )) * time.DT')
 
     def test_max_conso_prod_match_pos(self):
         """ Test the max_conso_prod_match_pos Objective """
@@ -157,7 +157,7 @@ class TestMaximizeSelfconsumptionRate(unittest.TestCase):
         # TODO check + with exports
         self.assertEqual(self.pa.calc_selfconsumption_rate.exp_t,
                          'pa_selfconsumption_rate[t] == ( +  - ( prod0_p['
-                         't] ))')
+                         't] )) * time.DT')
 
     def test_max_selfconsumption_rate_pos(self):
         """ Test the max_selfconsumption_rate_pos Objective """
@@ -210,7 +210,7 @@ class TestMaximizeSelfproductionRate(unittest.TestCase):
         # TODO check + with exports
         self.assertEqual(self.pa.calc_selfproduction_rate.exp_t,
                          'pa_selfproduction_rate[t] == ( +  - ( conso0_p['
-                         't] ))')
+                         't] )) * time.DT')
 
     def test_max_selfproduction_rate_pos(self):
         """ Test the max_selfproduction_rate_pos Objective """
