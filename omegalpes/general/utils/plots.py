@@ -4,8 +4,14 @@
 """
 **This module includes the following display utils:**
 
-    - plot_node_energetic_flows() : allows to plot the energy flows through
+    - plot_node_energetic_flows() : enables one to plot the energy flows through
       an EnergyNode
+    - plot_energy_mix() : enables one to plot the energy flows connected to a
+      node
+    - plot_quantity() : enables one to plot easily a Quantitiy
+    - plot_quantity_bar() : enables one to plot easily a Quantitiy as a bar
+    - sum_quantities_in_quantity() : enables one to to plot several quantities
+      in one once the optimisation is done
 
 ..
     Copyright 2018 G2Elab / MAGE
