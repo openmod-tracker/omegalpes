@@ -192,7 +192,7 @@ def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None):
 
     **Attributes**
 
-        - q is the Quantity
+        - quantity is the OMEGALPES.general.optimisation.elements.Quantity
         - fig could be None, a matplotlib.pyplot.Figure or Axes for multiple
           plots
 
@@ -254,7 +254,7 @@ def plot_quantity_bar(time, quantity, fig=None, ax=None, color=None,
 
     **Attributes**
 
-        - q is the Quantity
+        - quantity is the OMEGALPES.general.optimisation.elements.Quantity
         - fig could be None, a matplotlib.pyplot.Figure or Axes for multiple
           plots
 
@@ -319,6 +319,7 @@ def sum_quantities_in_quantity(quantities_list=[],
     **Attributes**
 
         * quantities : a list of Quantities
+          (OMEGALPES.general.optimisation.elements.Quantity)
         * tot_quantity_name : string : name of the new quantity
 
     **Returns**
