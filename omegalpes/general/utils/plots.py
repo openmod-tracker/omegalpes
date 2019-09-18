@@ -184,7 +184,7 @@ def plot_energy_mix(node):
     plt.title('Energy mix of the node {0}'.format(node.name))
 
 
-def plot_quantity(time, q, fig=None, ax=None, color=None, label=None):
+def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None):
     """
     **Description**
 
@@ -204,7 +204,7 @@ def plot_quantity(time, q, fig=None, ax=None, color=None, label=None):
 
     """
 
-    v = getattr(q, 'value')
+    v = getattr(quantity, 'value')
 
     if fig is None:
         fig = plt.figure()
@@ -244,11 +244,13 @@ def plot_quantity(time, q, fig=None, ax=None, color=None, label=None):
     return ld, ax, fig
 
 
-def plot_quantity_bar(time, q, fig=None, ax=None, color=None, label=None):
+def plot_quantity_bar(time, quantity, fig=None, ax=None, color=None,
+                      label=None):
     """
     **Description**
 
         Function that plots a OMEGALPES.general.optimisation.elements.Quantity
+        as a bar
 
     **Attributes**
 
@@ -264,7 +266,7 @@ def plot_quantity_bar(time, q, fig=None, ax=None, color=None, label=None):
 
     """
 
-    v = getattr(q, 'value')
+    v = getattr(quantity, 'value')
 
     if fig is None:
         fig = plt.figure()
@@ -302,6 +304,7 @@ def plot_quantity_bar(time, q, fig=None, ax=None, color=None, label=None):
                 type(v)))
 
     return ld, ax, fig
+
 
 def sum_quantities_in_quantity(quantities_list=[],
                                tot_quantity_name='sum_quantity'):
