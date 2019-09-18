@@ -7,7 +7,7 @@ OMEGAlpes installation script
 :authors: B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET,
           C. PAJOT, F. WURTZ
 :license: Apache Software License 2.0
-:version: 0.1.1
+:version: 0.2.0
 """
 
 from setuptools import setup, find_packages
@@ -15,7 +15,7 @@ from setuptools import setup, find_packages
 # ------------------------------------------------------------------------------
 
 # Module version
-__version_info__ = (0, 1, 1)
+__version_info__ = (0, 2, 0)
 __version__ = ".".join(str(x) for x in __version_info__)
 
 # Documentation strings format
