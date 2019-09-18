@@ -34,6 +34,7 @@ setup(
               "omegalpes.energy.units",
               "omegalpes.general",
               "omegalpes.general.optimisation",
+              "omegalpes.general.utils",
               "omegalpes.actor",
               "omegalpes.actor.operator_actors",
               "omegalpes.actor.regulator_actors",
