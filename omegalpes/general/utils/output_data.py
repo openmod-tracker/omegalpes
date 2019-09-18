@@ -29,6 +29,15 @@ __docformat__ = "restructuredtext en"
 
 
 def save_energy_flows(*nodes, file_name=None, sep='\t', decimal_sep='.'):
+    """
+    Save the optimisation results in a .csv file
+
+    :param nodes: list of the nodes from which should be collected the data
+    :param file_name: name of the file to save the data
+    :param sep: separator for the data
+    :param decimal_sep: separator dor the decimals of the data
+    """
+
     if decimal_sep != '.' and decimal_sep != ',':
         raise ValueError("The decimal separator should be either a dot "
                          "or a comma but is {0}".format(decimal_sep))

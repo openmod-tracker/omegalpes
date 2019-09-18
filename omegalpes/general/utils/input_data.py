@@ -108,7 +108,7 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
     df.loc[:, 'date'] = pd.to_datetime(df.loc[:, 'date'], dayfirst=True)
     df = df.set_index(['date'])
     df = df.sort_index()
-    
+
     if start and end:
         if isinstance(start, str) and isinstance(end, str):
             # Convert start and end into the format datetime
