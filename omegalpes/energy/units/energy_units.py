@@ -228,7 +228,20 @@ class EnergyUnit(OptObject):
             exp='{0}_switch_off[0] == 0'.format(self.name),
             name='def_init_switch_off', parent=self)
 
-    def add_starting_cost(self, start_cost):
+    def add_starting_cost(self, start_cost: float):
+        """
+        Add a starting cost associated to the energy unit based on the value
+        start_cost.
+        Each time the energy unit is starting (or restarting)
+
+            i.e. not functioning time t and functioning time t+1
+            ( When start_up[t+1] = 1 corresponding to u[t] = 0 and u[t+1] = 1)
+
+        the start_cost value is added to the starting_costs.
+
+        :param start_cost: float: cost corresponding to the start-up of the
+            energy unit
+        """
         if self.starting_cost is None:
             if self.start_up is None:
                 self._add_start_up()
@@ -251,7 +264,17 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a "
                              "starting cost defined.".format(self.name))
 
-    def add_operating_cost(self, operating_cost):
+    def add_operating_cost(self, operating_cost: float):
+        """
+        Add an operating cost associated to the energy unit based on the value
+        operating_cost.
+        For each time step the energy unit is running the operating_cost
+        value is multiplied by the power production or consumption and
+        added to the operating_costs.
+
+        :param operating_cost: float: cost corresponding operation of the
+            energy unit. To be multiplied by the power at each time step
+        """
         if self.operating_cost is None:
             # Adding operating cost
             self.operating_cost = Quantity(name='operating_cost',
@@ -288,7 +311,18 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has an "
                              "operating cost defined.".format(self.name))
 
-    def add_co2_emissions(self, co2_out):
+    def add_co2_emissions(self, co2_out: float):
+        """
+        Add an CO2 emissions associated to the energy unit based on the value
+        co2_out.
+        For each time step the energy unit is running the co2_out
+        value is multiplied by the power production or consumption and
+        added to the co2_emissions of the energy unit.
+
+        :param co2_out: float: co2 emissions corresponding to the operation
+            of the energy unit. To be multiplied by the power at each
+            time step
+        """
         if self.co2_emissions is None:
             # Adding CO2 emissions from production/consumption
             self.co2_emissions = Quantity(
@@ -342,11 +376,18 @@ class EnergyUnit(OptObject):
         if min_time_off is not None:
             self.add_min_time_off(min_time_off)
 
-        # Adding an number of available hours of operation
+        # Adding a number of available hours of operation
         if availability_hours is not None:
             self.add_availability(availability_hours)
 
-    def add_max_ramp_up(self, max_ramp_up):
+    def add_max_ramp_up(self, max_ramp_up: float):
+        """
+        Add a maximal ramp value between two consecutive power values
+        increasing
+
+        :param max_ramp_up: float: maximal ramp value between two consecutive
+            power values increasing
+        """
         if self.set_max_ramp_up is None:
             self.set_max_ramp_up = ExtDynConstraint(
                 exp_t='{0}_p[t+1] - {0}_p[t] <= {1}'.format(self.name,
@@ -357,7 +398,14 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a maximal "
                              "ramp up defined.".format(self.name))
 
-    def add_max_ramp_down(self, max_ramp_down):
+    def add_max_ramp_down(self, max_ramp_down: float):
+        """
+        Add a maximal ramp value between two consecutive power values
+        decreasing
+
+        :param max_ramp_down: float: maximal ramp value between two consecutive
+            power values decreasing
+        """
         if self.set_max_ramp_down is None:
             self.set_max_ramp_down = ExtDynConstraint(
                 exp_t='{0}_p[t] - {0}_p[t+1] <= {1}'.format(self.name,
@@ -368,7 +416,14 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a maximal "
                              "ramp down".format(self.name))
 
-    def add_min_time_on(self, min_time_on):
+    def add_min_time_on(self, min_time_on: float):
+        """
+        Add a minimal time during which the energy unit should function once
+        it is started-up
+
+        :param min_time_on: float: minimal time during which the energy unit
+            should function once it is started-up
+        """
         if self.set_min_up_time is None:
             if self.start_up is None:
                 self._add_start_up()
@@ -382,7 +437,14 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a "
                              "minimum time on.".format(self.name))
 
-    def add_min_time_off(self, min_time_off):
+    def add_min_time_off(self, min_time_off: float):
+        """
+        Add a minimal time during which the energy unit has to remain off
+        once it is switched off
+
+        :param min_time_off: float: minimal time during which the energy unit
+            has to remain off once it is switched off
+        """
         if self.set_min_down_time is None:
             if self.switch_off is None:
                 self._add_switch_off()
@@ -398,7 +460,14 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a "
                              "minimum time down.".format(self.name))
 
-    def add_availability(self, av_hours):
+    def add_availability(self, av_hours: int):
+        """
+        Add a number of hours of availability of the energy unit during the
+        study period
+
+        :param av_hours: int: number of hours of availability of the energy
+            unit during the study period
+        """
         if self.set_availability is None:
             self.set_availability = Constraint(
                 exp='lpSum({dt} * {name}_u[t] for t in time.I) <= '
@@ -414,6 +483,7 @@ class EnergyUnit(OptObject):
                                          end='YYYY-MM-DD HH:MM:SS',
                                          period_index=None):
         """
+        Add an energy limit during a defined time period
 
         :param e_min: Minimal energy set during the time period (int or float)
         :param e_max: Maximal energy set during the time period (int or float)
@@ -453,6 +523,7 @@ class EnergyUnit(OptObject):
     # OBJECTIVES #
     def minimize_starting_cost(self, weight=1):
         """
+        Objective to minimize the starting costs
 
         :param weight: Weight coefficient for the objective
         """
@@ -469,6 +540,7 @@ class EnergyUnit(OptObject):
 
     def minimize_operating_cost(self, weight=1):
         """
+        Objective to minimize the operating costs
 
         :param weight: Weight coefficient for the objective
         """
@@ -485,6 +557,7 @@ class EnergyUnit(OptObject):
 
     def minimize_costs(self, weight=1):
         """
+        Objective to minimize the costs (starting and operating costs)
 
         :param weight: Weight coefficient for the objective
         """
@@ -496,6 +569,7 @@ class EnergyUnit(OptObject):
 
     def minimize_energy(self, weight=1):
         """
+        Objective to minimize the energy of the energy unit
 
         :param weight: Weight coefficient for the objective
         """
@@ -506,6 +580,7 @@ class EnergyUnit(OptObject):
 
     def minimize_time_of_use(self, weight=1):
         """
+        Objective to minimize the time of running of the energy unit
 
         :param weight: Weight coefficient for the objective
         """
@@ -516,6 +591,7 @@ class EnergyUnit(OptObject):
 
     def minimize_co2_emissions(self, weight=1):
         """
+        Objective to minimize the co2 emissions of the energy unit
 
         :param weight: Weight coefficient for the objective
         """
