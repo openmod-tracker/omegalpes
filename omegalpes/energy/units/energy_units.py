@@ -485,7 +485,7 @@ class EnergyUnit(OptObject):
         example: [[10, 12], [14, 17]]
         
         :param operating_time_range: [[first hour of functioning : int,
-        hour to stop (not in functioning): int]]
+            hour to stop (not in functioning): int]]
         """
 
         if operating_time_range[0][0] == 0:
@@ -606,12 +606,12 @@ class EnergyUnit(OptObject):
         :param weight: Weight coefficient for the objective
         """
         if self.operating_cost is not None:
-            self.min_operating_cost = Objective(name='min_operating_cost',
-                                                exp='lpSum({'
-                                                    '0}_operating_cost[t] '
-                                                    'for t in time.I)'
-                                                .format(self.name),
-                                                weight=weight, parent=self)
+            self.min_operating_cost = Objective(
+                name='min_operating_cost',
+                exp='lpSum({}_operating_cost[t] for t in time.I)'.format(
+                    self.name),
+                weight=weight,
+                parent=self)
         else:
             raise ValueError("You should add an operating cost before trying "
                              "to minimize_operating_cost.")
