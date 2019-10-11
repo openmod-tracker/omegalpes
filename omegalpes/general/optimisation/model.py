@@ -488,8 +488,8 @@ def compute_gurobi_IIS(gurobi_exe_path=r'C:\gurobi800\win64\bin',
             raise ValueError('You should provide either the OptimisationModel '
                              'or the MPS model')
         opt_model.solve()
-        opt_model.writeMPS('{}.mps'.format(opt_model.name))
-        MPS_file = glob.glob("*.mps")
+        # opt_model.writeMPS('{}.mps'.format(opt_model.name))
+        # MPS_file = glob.glob("*.mps")
 
     else:
         if MPS_model[-4:] == '.mps':

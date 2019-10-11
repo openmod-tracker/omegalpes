@@ -169,10 +169,10 @@ class StorageUnit(VariableEnergyUnit):
                 name='set_soc_max', parent=self)
 
         # --- Charging and discharging powers ---
-        self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=0,
+        self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=pc_min,
                            ub=pc_max,
                            parent=self)
-        self.pd = Quantity(name='pd', opt=True, unit='kW', vlen=time.LEN, lb=0,
+        self.pd = Quantity(name='pd', opt=True, unit='kW', vlen=time.LEN, lb=pd_min,
                            ub=pd_max,
                            parent=self)
 
@@ -468,9 +468,9 @@ class WaterTank(StorageUnit):
         once at its maximal value during the period Tcycl.
     """
 
-    def __init__(self, time, name='WaterTank', pc_min=1e-5, pc_max=1e+5,
-                 pd_min=1e-5, pd_max=1e+5, consumption_unit = None, ref_min = None,
-                 capacity=None, e_0=None, e_f=None, soc_min = None,
+    def __init__(self, time, name='WaterTank', pc_min=0., pc_max=1e+5,
+                 pd_min=0., pd_max=1e+5, consumption_unit = None, ref_min = None,
+                 capacity=None, e_0=None, e_f=None, soc_min = 0.,
                  soc_max=None, eff_c=1, eff_d=1, self_disch=0, Tcycl=120,
                  ef_is_e0=False, owner=None):
         """
@@ -500,7 +500,7 @@ class WaterTank(StorageUnit):
                              capacity=capacity, e_0=e_0, e_f=e_f,
                              soc_min=soc_min, soc_max=soc_max, eff_c=eff_c,
                              eff_d=eff_d, self_disch=self_disch,
-                             ef_is_e0=ef_is_e0, energy_type='Heat', owner=owner)
+                             ef_is_e0=ef_is_e0, energy_type='Heat')
 
         # DECISION VARIABLES AND PARAMETERS
         # --- Checking threshold behavior ---
@@ -515,11 +515,6 @@ class WaterTank(StorageUnit):
                             parent=self)
 
         self.below_area = Quantity(name='below_area', opt=True,
-                 description='energy at t in the storage below the minimal value of discomfort',
-                 unit='kWh', vlen=time.LEN,
-                 lb=0, ub=capacity, parent=self)
-
-        self.is_load = Quantity(name='is_load', opt=True,
                  description='energy at t in the storage below the minimal value of discomfort',
                  unit='kWh', vlen=time.LEN,
                  lb=0, ub=capacity, parent=self)
@@ -556,10 +551,6 @@ class WaterTank(StorageUnit):
             exp_t='{0}_below_area[t] >= {1} * {0}_capacity - {0}_e[t]'
                 '- (1 - {0}_thr[t]) * {0}_capacity'.format(self.name, ref_min),
             t_range='for t in time.I', name='def_below_area_one_sup', parent=self)
-
-        self.def_is_load = DynamicConstraint(
-            exp_t='{0}_is_load[t] == {0}_below_area[t] * {1}[t]'.format(self.name, consumption_unit),
-            t_range='for t in time.I', name='def_is_load', parent=self)
 
 class InitializationWaterTank(StorageUnit):
     """

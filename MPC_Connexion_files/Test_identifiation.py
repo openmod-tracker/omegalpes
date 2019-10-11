@@ -1,17 +1,76 @@
+#! usr/bin/env python3
+#  coding=utf-8 #
+
+"""
+    ** This Module is an example of storage capacity optimisation.**
+
+        This example describes a simple microgrid with :
+            - A load profile known in advance
+            - An adjustable production unit, with a maximum power limit
+            - A storage system with power in charge and power in discharge
+
+        The objective consists on minimizing the storage capacity.
+"""
+
+from matplotlib import pyplot as plt
+from pulp import LpStatus, GUROBI_CMD, COIN_CMD, COINMP_DLL, PULP_CBC_CMD
 import pickle
+import os
+import cProfile
 import math
 import numpy as np
-from scipy.optimize import LinearConstraint, Bounds, minimize
-import matplotlib
-from MPC_Connexion_files.Solar_tank_model import ballon_solaire_backup, UA_search_from_start, UA_search_from_start_T_end, UA_search_to_end
+import pandas as pd
 
-gr = (math.sqrt(5) + 1) / 2
+from omegalpes.energy.energy_nodes import EnergyNode
+from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
+from omegalpes.energy.units.production_units import FixedProductionUnit, VariableProductionUnit
+from omegalpes.energy.units.storage_units import StorageUnit, WaterTank
+from omegalpes.general.optimisation.model import OptimisationModel, Quantity
+from omegalpes.general.time import TimeUnit
+from omegalpes.general.plots import plt, plot_quantity, plot_node_energetic_flows
+from omegalpes.general.utils import save_energy_flows
+from MPC_Connexion_files.MPC_Methods import  prediction_unit, identification_unit
+from omegalpes.general.optimisation.elements import Objective
+from omegalpes.general.optimisation.elements import DynamicConstraint
+from omegalpes.general.utils import linearize_product
 
-def UA_search(UA, *args):
-    # global A, T_0, T_measurement, T_ext, k
+def UA_search_to_end(UA, *args):
+
+    T = np.zeros(shape = len(args[1]))
+    T[-1] = args[1][-1]
+    error_list = np.zeros(shape = len(args[1]))
+    error_list[-1] = 0
+    horizon = len(args[1])
+
+    for i in range(horizon):
+
+        if i != 0:
+
+            T[-i-1] = (T[-i] - args[0][-i-1] - args[3]*UA*args[2])/(1 - args[3]*UA)
+            error_list[-i-1] = ((T[-i-1] - args[1][-i-1])**2)
+
+    return math.sqrt(sum(error_list)/horizon)
+
+def UA_search_from_start(UA, *args):
 
     T = list()
-    T.append(args[1])
+    T.append(args[1][0])
+
+    error_list = list()
+    error_list.append(0)
+
+    horizon = len(args[0])
+
+    for i in range(horizon):
+        T.append(T[i - 1] + args[0][i - 1] - args[3] * UA * (T[i - 1] - args[2]))
+        error_list.append((T[i] - args[1][i]) ** 2)
+
+    return math.sqrt(sum(error_list) / horizon)
+
+def UA_search_from_start_T_end(UA, args):
+
+    T = list()
+    T.append(args[1][0])
 
     error_list = list()
     error_list.append(0)
@@ -20,110 +79,336 @@ def UA_search(UA, *args):
 
     for i in range(horizon):
 
-        T.append(T[i-1] + args[0][i-1] - args[4] * UA*(T[i-1] - args[3]))
-        error_list.append((T[i] - args[2][i])**2)
+        T.append(T[i-1] + args[0][i-1] - args[3] * UA*(T[i-1] - args[2]))
+        error_list.append((T[i] - args[1][i])**2)
 
-    return math.sqrt(sum(error_list)/horizon)
+    return T[horizon]
 
-def UA_search_gss(UA):
-    global A, T_0, T_measurement, T_ext, k
+def ideal_water_tank(load_profile, production_p, back_up_power,
+                           emax_storage, emin_storage, einit_storage, external_temperature, thermal_loss, energy2temperature,
+                           horizon, time_step, alpha, u_load, indicator_mode, fracgap, sec_time):
+    """
+    :param production_pmax: Maximal power delivered by the production unit [kW]
+    :type production_pmax: float or int
+    :param storage_pcharge_max: Maximal charging power for the storage [kW]
+    :type storage_pcharge_max: float or int
+    :param storage_pdischarge_max: Maximal discharging power for the storage [kW]
+    :type storage_pdischarge_max: float or int
+    :param load_profile: hourly load profile during a day
+    :type load_profile: list of 24 float or int
 
-    T = list()
-    T.append(T_0)
+    """
 
-    error_list = list()
-    error_list.append(0)
+    # global model, time, load, loss, production, storage, back_up, node
 
-    horizon = len(A)
+    # Create an empty model
 
-    for i in range(horizon):
+    time = TimeUnit(start='01/01/2018', periods=horizon, dt=time_step/60)
+    model = OptimisationModel(name='example', time = time)  # Optimisation model  # Study on a day, hour
+    model.verbose = True
 
-        T.append(T[i-1] + A[i-1] - k*UA*(T[i-1] - T_ext))
-        error_list.append((T[i] - T_measurement[i])**2)
+    # Create the load - The load profile is known
+    load = FixedConsumptionUnit(time, 'load', p=load_profile)
+    load.u_load = Quantity(name='u_load', value = u_load, opt = False,
+                 description='energy at t in the storage below the minimal value of discomfort',
+                 unit='kWh', vlen=time.LEN,
+                 lb=0, ub=1, parent=load)
+    # load.u.value = u_load
+    # Create the losses - modelled as a consumption
+    loss = VariableConsumptionUnit(time, 'loss', pmin=0., pmax= 2.)
+    # del loss.on_off_max
+    # del loss.on_off_min
+    # Create the production unit - The production profile is unknown
+    production = FixedProductionUnit(time, 'production', p=production_p)
+    # Create back-up
+    back_up = VariableProductionUnit(time, 'back_up', pmin=0., pmax=back_up_power)
 
-    return math.sqrt(sum(error_list)/horizon)
+    back_up.q = linearize_product(loss.p, back_up.p, nd = 20)
 
-def gss(f, a, b, tol=1e-5):
-    '''
-    golden section search
-    to find the minimum of f on [a,b]
-    f: a strictly unimodal function on [a,b]
+    # Create the storage
+    storage = WaterTank(time, name='water_tank', ref_min=emin_storage/emax_storage, consumption_unit=u_load,
+                        soc_max= emax_storage/emax_storage, e_0=einit_storage, capacity=emax_storage, ef_is_e0 = False)#,
+    # del storage.def_max_charging
+    # del storage.def_max_discharging
 
-    example:
-    2.000009644875678
+    if indicator_mode == 'availability':
+        back_up.minimize_production(weight = alpha)
+        min_unavailability = Objective(name='min_unavailability',
+                                       exp='lpSum({0}_below_area[t] for t in time.I)'
+                                       .format(storage.name), weight=(1. - alpha)/10,
+                                       parent=storage)
+        setattr(storage, "min_unavailability", min_unavailability)
 
-    '''
-    c = b - (b - a) / gr
-    d = a + (b - a) / gr
-    while abs(c - d) > tol:
-        if f(c) < f(d):
-            b = d
+        # del storage.below_area
+        # del storage.def_below_area_one_inf
+        # del storage.def_below_area_one_sup
+        # del storage.def_below_area_zero_inf
+        # del storage.def_below_area_zero_sup
+
+    else:
+        back_up.minimize_production(weight=alpha)
+
+        storage.is_load = Quantity(name='is_load', opt=True,
+                 description='energy at t in the storage below the minimal value of discomfort',
+                 unit='kWh', vlen=time.LEN,
+                 lb=0, ub=storage.capacity, parent=storage)
+
+    calc_p_loss = DynamicConstraint(exp_t='{0}_p[t] == {3} * ({1}_e[t]*{4} - {2})'.format(loss.name, storage.name, external_temperature, thermal_loss, energy2temperature),
+        t_range='for t in time.I', name='calc_p_loss')
+    setattr(loss,"calc_p_loss", calc_p_loss)
+
+    # Create the energy node and connect units
+
+    node = EnergyNode(time, 'energy_node')
+
+    # Add the energy node to the model
+
+    node.connect_units(load, loss, production, storage, back_up)  # Connect all units on the same energy node
+    model.add_nodes(node)
+
+    # timeLimit – The number of seconds before forcing the solver to exit
+    # fracGap – The fractional mip tolerance
+
+    # Optimisation process
+    model.writeLP('C:/Users/brugeron/Dimosim/OMEGAlpes/examples/optim_models/optimMPC.lp')
+    model.solve_and_update(PULP_CBC_CMD(fracGap = fracgap, options=['sec', sec_time]))
+
+    return model, time, load, loss, production, storage, back_up, node
+
+def print_results(MODEL, TIME, NODE, STORAGE, BACK_UP):
+    """
+        *** This function print the optimisation result:
+                - The optimal capacity
+
+            And plot the power curves :
+            Figure 1 :
+                - Power consumed by the storage, labelled 'Storage'
+                - Power consumed by the load, labelled 'Load'
+                - Power delivered by the production unit, labelled 'Production'
+            Figure 2 :
+                - The state of charge of the storage unit
+    """
+
+    if LpStatus[MODEL.status] == 'Optimal':
+        print("\n - - - - - OPTIMISATION RESULTS - - - - - ")
+
+        # Show the graph
+        # Power curves
+        plot_node_energetic_flows(NODE)
+        # SOC curve
+        plot_quantity(TIME, STORAGE.e)
+        plt.xlabel('Time (h)')
+        plt.ylabel('Energy (kWh)')
+        plt.title('Storage temperature')
+        plt.show()
+
+        plot_quantity(TIME, BACK_UP.p)
+        plt.xlabel('Time (h)')
+        plt.ylabel('Power (kW)')
+        plt.title('Backup usage')
+        plt.show()
+
+    elif LpStatus[MODEL.status] == 'Infeasible':
+        print("Sorry, the optimisation problem has no feasible solution !")
+
+    elif LpStatus[MODEL.status] == 'Unbounded':
+        print("The cost function of the optimisation problem is unbounded !")
+
+    elif LpStatus[MODEL.status] == 'Undefined':
+        print("Sorry, a feasible solution has not been found (but may exist). "
+              "PuLP does not manage to interpret the solver's output, "
+              "the infeasibility of the MILP problem may have been "
+              "detected during presolve.")
+
+    else:
+        print("Sorry, the optimisation problem has not been solved.")
+
+
+if __name__ == '__main__':
+
+    # OPTIMIZATION PARAMETERS #
+    WORK_PATH = os.getcwd()
+
+    with  open(
+            "C:/Users/brugeron/Dimosim/OMEGAlpes/MPC_Connexion_files/area_indicator.txt",
+            'rb') as file_:
+
+        tosend = pickle.load(file_)
+        alpha = tosend['alpha']
+        infeasible = tosend['COUNT_INFEASIBLE_PROCESS']
+        unbounded = tosend['COUNT_UNBOUNDED_PROCESS']
+        undefined = tosend['COUNT_UNDEFINED_PROCESS']
+        notsolved_opti = tosend['COUNT_NOTSOLVED_PROCESS_OPTI']
+        notsolved_unopti = tosend['COUNT_NOTSOLVED_PROCESS_UNOPTI']
+
+    path = 'C:/Users/brugeron/Dimosim/dimosim_on_branch/dimosim/tests/test_external_control'
+    csv_name = '/linearize_test.csv'
+    df = {}
+    df = pd.DataFrame.from_csv(path + csv_name, sep=';')
+
+    column_names = df.columns.values
+
+    horizon = int(len(df.values))
+
+    min_temperature = 60
+
+    column_names[0] = "Tirage d'eau chaude sanitaire"
+    column_names[1] = "Production solaire d'eau chaude sanitaire"
+    column_names[2] = "Temperature moyenne au sein du ballon d'eau chaude solaire"
+    column_names[3] = "Apport thermique du back-up"
+
+    optim_load = list(df["Tirage d'eau chaude sanitaire"].values)
+    optim_production = list(df["Production solaire d'eau chaude sanitaire"].values)
+
+    # for i in range(horizon):
+    #     optim_load[i] = round(optim_load[i], 3)
+    #     optim_production[i] = round(optim_production[i], 3)
+
+    rho_water = 1.  # kg/m3
+    cp_water = 4186. / 3600.  # [kWh/kg.K]
+
+    # OPTIMIZATION PARAMETERS #
+    # WORK_PATH = os.getcwd()
+
+    k = 10 / 60 / (rho_water * 0.2 * cp_water)
+
+    optimization_horizon = round(horizon * 60 / 60)
+
+    storage_min_temperature = 60 + 273.15  # K
+    storage_max_temperature = 90 + 273.15  # K
+
+    (storage_Emin, storage_Emax) = float(round(storage_min_temperature * rho_water * cp_water * 0.2, 1)), \
+                                   float(round(storage_max_temperature * rho_water * cp_water * 0.2, 1))
+
+    T_ext = 20. + 273.
+
+    u_load = np.zeros(shape= horizon)
+    for i in range(len(optim_load)):
+        if optim_load[i] > 0.:
+            u_load[i] = 1
         else:
-            a = c
+            u_load[i] = 0
 
-        # we recompute both c and d here to avoid loss of precision which may lead to incorrect results or infinite loop
-        c = b - (b - a) / gr
-        d = a + (b - a) / gr
+    u_load = u_load.tolist()
+    energy2temperature = round(1/(rho_water * 0.2 * cp_water), 3)
 
-    return (b + a) / 2
+    reduced_optim = False
+    if reduced_optim == True:
+        for i in range(len(optim_load)):
+            optim_load[i] = round(optim_load[i], 1)
+            optim_production[i] = round(optim_production[i], 1)
 
-# SIMULATION PARAMETERS #
-with  open("C:/Users/brugeron/Dimosim/dimosim_on_branch/dimosim/tests/test_external_control/Database.txt",
-           'rb') as file_:
-    stored = pickle.load(file_)
-    simu_time_step = stored['SIMU_TIME_STEP']
-    optim_time_step = stored['OPTIM_STEP_TIME']
-    real_load = stored['REAL_LOAD']
-    real_production = stored['REAL_PROD']
-    T_measurement = stored['T_MEASUREMENT']
-    BACK_UP_POWER = stored['BACKUP_POWER']
-    backup = stored['BACKUP_MEASUREMENT']
-    volume = stored['VOLUME']
-    UA_Dimosim = stored['THERMAL_LOSS_FACTOR']/1000
-    step_load = stored['LOAD_PROFILE']
-    step_production = stored['SOLAR_PRODUCTION']
-    step_tank_temperature = stored['T_PROFILE']
-    step_backup = stored['BACKUP_PROFILE']
+        is_init_inf = False
 
+        if storage_Einit < storage_Emin:
+            is_init_inf = True
 
-rho_water = 1000.  # [kg/m3]
-cp_water = 4186. /3600. # [kWh/kg.K]
-horizon = float(len(backup))
-T_ext = 20. + 273.15
-energy2temperature = 1 / (rho_water * volume * cp_water)
-dt = simu_time_step / 60
-k = dt / (rho_water * volume * cp_water)
-T_0 = T_measurement[0]
-A = list()
+        storage_Einit = int(storage_Einit)
+        storage_Emin = int(storage_Emin)
+        storage_Emax = int(storage_Emax)
+        if storage_Einit == storage_Emin:
+            if is_init_inf:
+                storage_Einit -= 0.1
+            else:
+                storage_Einit += 0.
 
-for i in range(int(horizon)):
-    def_a = k*(-real_load[i]+real_production[i]+backup[i]) * 1000
-    A.append(def_a)
+    temperature_profile = df["Temperature moyenne au sein du ballon d'eau chaude solaire"]
+    # tank_temperature = round(tank_temperature)
+    t_init = temperature_profile[0]
+    storage_Einit = round(rho_water * 0.2 * cp_water * t_init, 1)
+    # storage_Einit = 77.5
 
-x0 = np.zeros(shape = 1)
-dtype = type(horizon)
-a = 2
-b = 6
-x0[0] = (b - a)/2
-bounds = Bounds([a], [b])
-args = (A, T_measurement, T_ext, k)
-UA_search_gss(0)
-# dim_test = UA_search(UA_Dimosim, args)
-test = minimize(fun = UA_search_from_start, x0 = x0, bounds = bounds, args = args)
-# error = Rb_min(test[0])
-print('test')
+    thermal_loss = 1.4
+    area = 2
+    identification_result = round((thermal_loss*area)/1000,3)
+    thr_listing = list()
 
-test_2 = gss(f = UA_search_gss, a=a, b=b)
-gss_test = UA_search_gss(test_2)
-print('test')
+    is_test_on = False
 
-error_list = list()
-start = 1.9
+    if is_test_on == True:
 
-for i in range(1000):
+        test_path = "C:/Users/brugeron/Dimosim/OMEGAlpes/MPC_Connexion_files/"
+        csv_test_name = "TEST.csv"
+        test_df = {}
+        test_df = pd.DataFrame.from_csv(test_path + csv_test_name, sep=';')
 
-    error_list.append(UA_search_gss(start))
-    start += 5/1000
+        optim_load = list(test_df.values[:,0])
+        optim_production = list(test_df.values[:,1])
 
-print('test')
+        horizon = len(optim_load)
 
+        u_load = np.zeros(shape=horizon)
+        for i in range(len(optim_load)):
+            if optim_load[i] > 0.:
+                u_load[i] = 1
+            else:
+                u_load[i] = 0
+
+        u_load = u_load.tolist()
+
+        identification_result = 0.001
+
+    alpha = 0.8
+
+    MODEL, TIME, LOAD, LOSS, PRODUCTION, STORAGE, BACK_UP, NODE \
+        = ideal_water_tank(load_profile=optim_load,
+                                         production_p=optim_production,
+                                         back_up_power=1.0,
+                                         emin_storage=storage_Emin,
+                                         emax_storage=storage_Emax,
+                                         einit_storage=storage_Einit,
+                                         external_temperature=int(T_ext),
+                                         thermal_loss=identification_result,
+                                         energy2temperature=energy2temperature,
+                                         horizon=horizon,
+                                         time_step=10,
+                                         alpha=alpha,
+                                         u_load=u_load,
+                                         indicator_mode='usability',
+                                         fracgap=0.01,
+                                         sec_time='20')
+
+    # print_results(MODEL, TIME, NODE, STORAGE, BACK_UP)
+
+    # print_results()
+    dimosim_below_area_list = (storage_Emin  - temperature_profile * rho_water * 0.2 * cp_water)
+    dimosim_below_area = 0.
+    dimosim_below_area_usa = 0.
+    dimosim_thr = 0.
+    dimosim_thr_usa = 0.
+
+    for i in range(len(dimosim_below_area_list)):
+        if dimosim_below_area_list[i] > 0:
+            dimosim_thr += 1
+            dimosim_thr += u_load[i]
+            dimosim_below_area += dimosim_below_area_list[i]
+            dimosim_below_area_usa += dimosim_below_area_list[i] * u_load[i]
+
+    test = BACK_UP.p.value
+    below_area = STORAGE.below_area.value
+    thr = STORAGE.thr.value
+    # is_load = STORAGE.is_load.value
+    back_up_usage = 0.
+    below_value = 0.
+    below_value_usa = 0.
+    thr_value = 0.
+    is_load_value = 0.
+    count_unav = 0.
+    count_unusa = 0.
+
+    for i in range(len(test)):
+        back_up_usage += test[i]/6
+
+    for i in range(len(test)):
+        below_value_usa += below_area[i] * u_load[i]
+        below_value += below_area[i]
+
+        count_unav += thr[i]
+        count_unusa += thr[i]*u_load[i]
+
+    print("\nDimosim backup consumption: "+ str(round(df["Apport thermique du back-up"].sum() / 6, 3))+" kWh")
+    print("Dimosim unavailability factor: " +str(round(dimosim_below_area, 3)) + " and Dimosim unusability factor: " + str(round(dimosim_below_area_usa,3)))
+    print("\nDimosim count indicator -- Unavaibiliaty: " + str(round(dimosim_thr,3)) + " -- Unusability: " + str(round(dimosim_thr_usa, 3)))
+    print("\nImaginary bakup consumption: " + str(round(back_up_usage, 3))+" kWh")
+    print("\nImaginary unavailability factor: " +str(round(below_value, 3)) + " and Imaginary unusability factor: " + str(round(below_value_usa, 3)))
+    print("Imaginary count indicator -- Unavaibiliaty: " + str(count_unav) + " -- Unusability: " + str(count_unusa))

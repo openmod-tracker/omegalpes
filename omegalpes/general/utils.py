@@ -256,35 +256,26 @@ def linearize_square(quantity, nd):
     i_nd = list(i_nd_array)
     parent.i_nd = Quantity(name=q_name + '_i_nd', value=i_nd, opt=False, vlen=len(i_nd), parent=parent)
     'eval({0}[0])[t] + eval({0}[1])[t] + eval({0}[2])[t] + eval({0}[3])[t] + eval({0}[4])[t] + eval({0}[5])[t] == 1'
-    exp1 = 'lpSum(eval({0}[i])[t] for i in range({1})) == 1'.format(list_u, nd-1)
-    exp2 = 'lpSum(eval({0})[i][t] for i in range({1})) == 1'.format(list_w[nd], nd+1)
-    exp3 = 'lpSum(eval({2})[i][t]*{0}_Q[i] for i in range({3})) == {0}_{1}_square_quantity[t]'.format(parent.name, q_name,
-                                                                                                   list_w, nd)
-    exp4 = 'lpSum(eval({2})[i][t]*{5}[i] for i in range({3}))== {0}_{4}[t]'.format(parent.name, q_name, list_w, nd,
-                                                                                    square_name, Q)
-    ''
-    def_square_1 = DynamicConstraint(name='def_square_1_' + q_name,
-                                     exp_t=exp1,
-                                     t_range='for t in time.I',
-                                     parent=parent)
-    def_square_2 = DynamicConstraint(name='def_square_2_' + q_name,
-                                     exp_t=exp2,
-                                     t_range='for t in time.I',
-                                     parent=parent)
-    def_square_3 = DynamicConstraint(name='def_square_3_' + q_name,
-                                     exp_t=exp3,
-                                     t_range='for t in time.I',
-                                     parent=parent)
-    def_square_4 = DynamicConstraint(name='def_square_4_' + q_name,
-                                     exp_t=exp4,
-                                     t_range='for t in time.I',
-                                     parent=parent)
+    for t in time.I:
+        exp1 = 'lpSum(eval({0}[i])[{2}] for i in range({1})) == 1'.format(list_u, nd-1, t)
+        setattr(parent, 'def_square_1_' + q_name + '_' + str(t), Constraint(name='def_square_1_' + q_name + '_' + str(t),
+                                                                            exp=exp1,
+                                                                            parent=parent))
+        exp2 = 'lpSum(eval({0}[i])[{2}] for i in range({1})) == 1'.format(list_w, nd, t)
+        setattr(parent, 'def_square_2_'+ q_name + '_' + str(t), Constraint(name='def_square_2_'+ q_name + '_' + str(t),
+                                                                           exp=exp2,
+                                                                           parent=parent))
 
-    setattr(parent, 'def_square_1_' + q_name, def_square_1)
-    # setattr(parent, 'def_square_2_' + q_name, def_square_2)
-    # setattr(parent, 'def_square_3_' + q_name, def_square_3)
-    # setattr(parent, 'def_square_4_' + q_name, def_square_4)
-
+        exp3 = 'lpSum(eval({2}[i])[{4}]*{0}_{1}_Q[i] for i in range({3})) == {0}_{1}[{4}]'.format(parent.name, q_name,
+                                                                                                       list_w, nd, t)
+        setattr(parent, 'def_square_3_'+ q_name + '_' + str(t), Constraint(name='def_square_3_'+ q_name + '_' + str(t),
+                                                                           exp=exp3,
+                                                                           parent=parent))
+        exp4 = 'lpSum(eval({2}[i])[{6}]*{5}[i]*{5}[i] for i in range({3}))== {0}_{4}[{6}]'.format(parent.name, q_name, list_w, nd,
+                                                                                        square_name, Q, t)
+        setattr(parent, 'def_square_4_'+ q_name + '_' + str(t), Constraint(name='def_square_4_'+ q_name + '_' + str(t),
+                                                                           exp=exp4,
+                                                                           parent=parent))
     return parent.square_quantity
 
 

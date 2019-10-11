@@ -46,29 +46,24 @@ def prediction_unit(measurements, prediction_mode, step, horizon):
 
     if prediction_mode == 'perfect':
 
-        len_meas = len(measurements)
-        for i in range(len_meas):
-            temp_tup = (measurements[i][step:step + horizon],)
-            prediction = prediction + temp_tup
+        predictions = dict()
+
+        predicted_solar_production = measurements[1].copy()[step-1:step + horizon-1]
+        predicted_DHW_load = measurements[0].copy()[step-1:step+horizon-1]
+
+        predictions["Solar_Production"] = predicted_solar_production
+        predictions["DHW_load"] = predicted_DHW_load
 
     elif prediction_mode == 'naive':
 
-        len_meas = len(measurements)
-        for i in range(len_meas):
-            if i % 2 == 0:
+        predictions = dict()
 
-                step_data = measurements[i].copy()
-                step_data = step_data[0:len(measurements[i])-1][::-1]
-                new_signal_float = measurements[i + 1]
-                if new_signal_float < 0:
-                    new_signal = 0
-                else:
-                    new_signal = round(new_signal_float, 3)
+        predicted_solar_production = measurements[2]["thermal_output_solar"][step - horizon: step].copy()
+        predicted_solar_production[0] = predicted_solar_production[-1]
+        predicted_DHW_load = measurements[0]["draw_off_load"][step - horizon: step].copy()
+        predicted_DHW_load[0] = predicted_DHW_load[-1]
 
-                step_data.append(new_signal)
-                step_data = step_data[::-1]
-                temp_tup = (step_data,)
-                prediction = prediction + temp_tup
+        predictions["Solar_Production"] = predicted_solar_production
+        predictions["DHW_load"] = predicted_DHW_load
 
-
-    return prediction
+    return predictions
