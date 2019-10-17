@@ -26,7 +26,7 @@
 
 import csv
 import pandas as pd
-from pulp import LpBinary
+from pulp import LpBinary, LpContinuous
 from .optimisation.elements import Quantity
 from .optimisation.elements import Constraint, \
     DynamicConstraint
@@ -200,6 +200,7 @@ def linearize_square(quantity, nd):
 
     q_min = quantity.lb
     q_max = quantity.ub
+    vlen = quantity.vlen
     square_max = q_max * q_max
     q_name = getattr(quantity, 'name')
     q_len = getattr(quantity, 'vlen')
@@ -207,22 +208,31 @@ def linearize_square(quantity, nd):
 
     square_name = 'square_' + q_name
 
-    parent.square_quantity = Quantity(name=square_name, value=None,
-                                      lb=0., ub=1., vlen=time.LEN, parent=parent)
+    setattr(parent, square_name, Quantity(name=square_name, value=None, vtype = LpContinuous,
+                                      lb=0., ub=1., vlen=vlen, parent=parent))
 
     list_w = []
     list_u = []
 
-    for i in range(nd + 1):
+    if vlen == 1:
+        square_quantity = set_untemporal_equations(parent, q_name, square_name, q_min, q_max, nd, vlen, list_w, list_u)
+    else:
+        square_quantity = set_temporal_equations(parent, q_name, square_name, q_min, q_max, nd, vlen, list_w, list_u)
+
+    return square_quantity
+
+
+def set_temporal_equations(parent, q_name, square_name, q_min, q_max, nd, vlen, list_w, list_u):
+    for i in range(nd):
 
         w_name = q_name + '_w_' + str(i)
-        w_temp = Quantity(name=w_name,
-                          lb=0, ub=1, vlen=time.LEN, parent=parent)
+        w_temp = Quantity(name=w_name, vtype=LpContinuous,
+                          lb=0, ub=1, vlen=vlen, parent=parent)
         list_w.append(parent.name + '_' + w_name)
         setattr(parent, w_name, w_temp)
         u_name = q_name + '_u_' + str(i)
         u_temp = Quantity(name=u_name, vtype=LpBinary,
-                          vlen=time.LEN, parent=parent)
+                          vlen=vlen, parent=parent)
         list_u.append(parent.name + '_' + u_name)
         setattr(parent, u_name, u_temp)
         cst_name = 'def_cst_uw_' + q_name + '_' + str(i)
@@ -233,7 +243,7 @@ def linearize_square(quantity, nd):
                                                                                                             str(i)),
                                                         t_range='for t in time.I',
                                                         parent=parent))
-        elif i == nd:
+        elif i == nd - 1:
             setattr(parent, cst_name, DynamicConstraint(name=cst_name,
                                                         exp_t='{0}_{1}_u_{3}[t] >= {0}_{1}_w_{2}[t]'.format(parent.name,
                                                                                                             q_name,
@@ -250,33 +260,99 @@ def linearize_square(quantity, nd):
         # parent.list_cst.append(cst_temp)
 
     Q = list(np.linspace(q_min, q_max, nd))
-    parent.Q = Quantity(name=q_name + '_Q', value=Q, opt=False, vlen=len(Q), parent=parent)
+    setattr(parent, q_name + '_Q', Quantity(name=q_name + '_Q', value=Q, opt=False, vlen=len(Q), parent=parent))
 
-    i_nd_array = np.arange(start=0, stop=nd, step=1)
-    i_nd = list(i_nd_array)
-    parent.i_nd = Quantity(name=q_name + '_i_nd', value=i_nd, opt=False, vlen=len(i_nd), parent=parent)
-    'eval({0}[0])[t] + eval({0}[1])[t] + eval({0}[2])[t] + eval({0}[3])[t] + eval({0}[4])[t] + eval({0}[5])[t] == 1'
-    for t in time.I:
-        exp1 = 'lpSum(eval({0}[i])[{2}] for i in range({1})) == 1'.format(list_u, nd-1, t)
-        setattr(parent, 'def_square_1_' + q_name + '_' + str(t), Constraint(name='def_square_1_' + q_name + '_' + str(t),
-                                                                            exp=exp1,
-                                                                            parent=parent))
+    for t in range(vlen):
+        exp1 = 'lpSum(eval({0}[i])[{2}] for i in range({1})) == 1'.format(list_u, nd - 1, t)
+        setattr(parent, 'def_square_1_' + q_name + '_' + str(t),
+                Constraint(name='def_square_1_' + q_name + '_' + str(t),
+                           exp=exp1,
+                           parent=parent))
         exp2 = 'lpSum(eval({0}[i])[{2}] for i in range({1})) == 1'.format(list_w, nd, t)
-        setattr(parent, 'def_square_2_'+ q_name + '_' + str(t), Constraint(name='def_square_2_'+ q_name + '_' + str(t),
-                                                                           exp=exp2,
-                                                                           parent=parent))
+        setattr(parent, 'def_square_2_' + q_name + '_' + str(t),
+                Constraint(name='def_square_2_' + q_name + '_' + str(t),
+                           exp=exp2,
+                           parent=parent))
 
         exp3 = 'lpSum(eval({2}[i])[{4}]*{0}_{1}_Q[i] for i in range({3})) == {0}_{1}[{4}]'.format(parent.name, q_name,
-                                                                                                       list_w, nd, t)
-        setattr(parent, 'def_square_3_'+ q_name + '_' + str(t), Constraint(name='def_square_3_'+ q_name + '_' + str(t),
-                                                                           exp=exp3,
-                                                                           parent=parent))
-        exp4 = 'lpSum(eval({2}[i])[{6}]*{5}[i]*{5}[i] for i in range({3}))== {0}_{4}[{6}]'.format(parent.name, q_name, list_w, nd,
-                                                                                        square_name, Q, t)
-        setattr(parent, 'def_square_4_'+ q_name + '_' + str(t), Constraint(name='def_square_4_'+ q_name + '_' + str(t),
-                                                                           exp=exp4,
-                                                                           parent=parent))
-    return parent.square_quantity
+                                                                                                  list_w, nd, t)
+        setattr(parent, 'def_square_3_' + q_name + '_' + str(t),
+                Constraint(name='def_square_3_' + q_name + '_' + str(t),
+                           exp=exp3,
+                           parent=parent))
+        exp4 = 'lpSum(eval({2}[i])[{5}]*{0}_{1}_Q[i]*{0}_{1}_Q[i] for i in range({3}))== {0}_{4}[{5}]'.format(
+            parent.name, q_name, list_w, nd,
+            square_name, t)
+        setattr(parent, 'def_square_4_' + q_name + '_' + str(t),
+                Constraint(name='def_square_4_' + q_name + '_' + str(t),
+                           exp=exp4,
+                           parent=parent))
+    return getattr(parent, 'square_' + q_name)
+
+
+def set_untemporal_equations(parent, q_name, square_name, q_min, q_max, nd, vlen, list_w, list_u):
+
+    for i in range(nd):
+
+        w_name = q_name + '_w_' + str(i)
+        w_temp = Quantity(name=w_name, vtype=LpContinuous,
+                          lb=0, ub=1, vlen=vlen, parent=parent)
+        list_w.append(parent.name + '_' + w_name)
+        setattr(parent, w_name, w_temp)
+        u_name = q_name + '_u_' + str(i)
+        u_temp = Quantity(name=u_name, vtype=LpBinary,
+                          vlen=vlen, parent=parent)
+        list_u.append(parent.name + '_' + u_name)
+        setattr(parent, u_name, u_temp)
+        cst_name = 'def_cst_uw_' + q_name + '_' + str(i)
+        if i == 0:
+            setattr(parent, cst_name, Constraint(name=cst_name,
+                                                 exp='{0}_{1}_u_{2} >= {0}_{1}_w_{2}'.format(parent.name,
+                                                                                             q_name,
+                                                                                             str(i)),
+                                                 parent=parent))
+        elif i == nd - 1:
+            setattr(parent, cst_name, Constraint(name=cst_name,
+                                                        exp='{0}_{1}_u_{3} >= {0}_{1}_w_{2}'.format(parent.name,
+                                                                                                            q_name,
+                                                                                                            str(i),
+                                                                                                            str(i - 1)),
+                                                        parent=parent))
+        else:
+            setattr(parent, cst_name, Constraint(name=cst_name,
+                                                 exp='{0}_{1}_u_{2} + {0}_{1}_u_{3} >= {0}_{1}_w_{2}'.format(
+                                                            parent.name, q_name, str(i), str(i - 1)),
+                                                 parent=parent))
+        # parent.list_cst.append(cst_temp)
+
+    Q = list(np.linspace(q_min, q_max, nd))
+    setattr(parent, q_name + '_Q', Quantity(name=q_name + '_Q', value=Q, opt=False, vlen=len(Q), parent=parent))
+
+    exp1 = 'lpSum(eval({0}[i]) for i in range({1})) == 1'.format(list_u, nd - 1)
+    setattr(parent, 'def_square_1_' + q_name,
+            Constraint(name='def_square_1_' + q_name,
+                       exp=exp1,
+                       parent=parent))
+    exp2 = 'lpSum(eval({0}[i]) for i in range({1})) == 1'.format(list_w, nd)
+    setattr(parent, 'def_square_2_' + q_name,
+            Constraint(name='def_square_2_' + q_name,
+                       exp=exp2,
+                       parent=parent))
+
+    exp3 = 'lpSum(eval({2}[i])*{0}_{1}_Q[i] for i in range({3})) == {0}_{1}'.format(parent.name, q_name,
+                                                                                              list_w, nd)
+    setattr(parent, 'def_square_3_' + q_name,
+            Constraint(name='def_square_3_' + q_name,
+                       exp=exp3,
+                       parent=parent))
+    exp4 = 'lpSum(eval({2}[i])*{0}_{1}_Q[i]*{0}_{1}_Q[i] for i in range({3}))== {0}_{4}'.format(
+        parent.name, q_name, list_w, nd,
+        square_name)
+    setattr(parent, 'def_square_4_' + q_name,
+            Constraint(name='def_square_4_' + q_name,
+                       exp=exp4,
+                       parent=parent))
+    return getattr(parent, 'square_' + q_name)
 
 
 def linearize_product(x, y, nd):
@@ -294,67 +370,225 @@ def linearize_product(x, y, nd):
     y_min = y.lb
     y_max = y.ub
 
-    x_parent.x_normalize = Quantity(name='x_normalize',
-                                    lb=0., ub=1., vlen=time.LEN, parent=x_parent)
+    z_ub = y_max * x_max
+    z_lb = y_min * x_min
 
-    def_x_normalize = DynamicConstraint(name='def_x_normalize',
-                                        exp_t='{0}_x_normalize[t] == ({0}_{1}[t] - {2})/({3}-{2})'.format(x_parent.name,
-                                                                                                          x_name, x_min,
-                                                                                                          x_max))
-    setattr(x_parent, 'def_x_normalize', def_x_normalize)
+    setattr(x_parent, x_name + '_x_normalize', Quantity(name=x_name + '_x_normalize',
+                                    lb=0., ub=1., vlen=x.vlen, parent=x_parent))
 
-    y_parent.y_normalize = Quantity(name='y_normalize',
-                                    lb=0., ub=1., vlen=time.LEN, parent=y_parent)
+    if x.vlen == 1:
+        def_x_normalize = Constraint(name='def_x_normalize_' + x_name,
+                                     exp='{0}_{1}_x_normalize == ({0}_{1} - {2})/({3}-{2})'.format(
+                                         x_parent.name,
+                                         x_name,
+                                         x_min,
+                                         x_max))
+        setattr(x_parent, 'def_x_normalize_' + x_name, def_x_normalize)
 
-    def_y_normalize = DynamicConstraint(name='def_y_normalize',
-                                        exp_t='{0}_y_normalize[t] == ({0}_{1}[t] - {2})/({3}-{2})'.format(
-                                            y_parent.name, y_name, y_min, y_max))
-    setattr(y_parent, 'def_y_normalize', def_y_normalize)
+    else:
+        def_x_normalize = DynamicConstraint(name='def_x_normalize_' + x_name,
+                                            exp_t='{0}_{1}_x_normalize[t] == ({0}_{1}[t] - {2})/({3}-{2})'.format(
+                                                x_parent.name,
+                                                x_name, x_min,
+                                                x_max),
+                                            t_range = "for t in time.I")
+        setattr(x_parent, 'def_x_normalize_' + x_name, def_x_normalize)
 
-    x_parent.z_normalize = Quantity(name='z_normalize',
-                                    lb=0, ub=1, vlen=time.LEN, parent=x_parent)
+    setattr(y_parent, y_name + '_y_normalize', Quantity(name=y_name + '_y_normalize',
+                                    lb=0., ub=1., vlen=y.vlen, parent=y_parent))
 
-    x_parent.z_product = Quantity(name='z_product',
-                                  lb=-10e+5, ub=10e+5, vlen=time.LEN, parent=x_parent)
+    if y.vlen == 1:
+        def_y_normalize = Constraint(name='def_y_normalize_' + y_name,
+                                     exp='{0}_{1}_y_normalize == ({0}_{1} - {2})/({3}-{2})'.format(
+                                                y_parent.name, y_name, y_min, y_max))
+        setattr(y_parent, 'def_y_normalize_' + y_name, def_y_normalize)
 
-    x_parent.a = Quantity(name='a',
-                          lb=0, ub=1, vlen=time.LEN, parent=x_parent)
+    else:
+        def_y_normalize = DynamicConstraint(name='def_y_normalize_' + y_name,
+                                            exp_t='{0}_{1}_y_normalize[t] == ({0}_{1}[t] - {2})/({3}-{2})'.format(
+                                                y_parent.name, y_name, y_min, y_max),
+                                            t_range = "for t in time.I")
+        setattr(y_parent, 'def_y_normalize_' + y_name, def_y_normalize)
 
-    def_a = DynamicConstraint(name='def_a',
-                              exp_t='{0}_a[t] ==  0.5 * ({0}_x_normalize[t] + {1}_y_normalize[t])'.format(x_parent.name,
-                                                                                                          y_parent.name)
-                              )
+    z_vlen = 0.
 
-    setattr(x_parent, 'def_a', def_a)
+    if x.vlen == 1:
+        if y.vlen == 1:
+            z_vlen = y.vlen
+        else:
+            z_vlen = y.vlen
+    else:
+        z_vlen = x.vlen
 
-    y_parent.b = Quantity(name='b',
-                          lb=-0.5, ub=0.5, vlen=time.LEN, parent=y_parent)
+    setattr(x_parent, 'z_normalize_' + x_name + y_name, Quantity(name='z_normalize_' + x_name + y_name,
+                                                                 lb=0, ub=1, vlen=z_vlen, parent=x_parent))
 
-    def_b = DynamicConstraint(name='def_b',
-                              exp_t='{1}_b[t] ==  0.5 * ({0}_x_normalize[t] - {1}_y_normalize[t])'.format(x_parent.name,
-                                                                                                          y_parent.name)
-                              )
+    setattr(x_parent, 'z_product_' + x_name + y_name, Quantity(name='z_product_' + x_name + y_name,
+                                  lb= z_lb, ub= z_ub, vlen=z_vlen, parent=x_parent))
+
+    setattr(x_parent, x_name + '_a', Quantity(name=x_name + '_a', lb=0, ub=1, vlen=z_vlen, parent=x_parent))
+
+    if x.vlen == 1:
+        if y.vlen == 1:
+            def_a = Constraint(name='def_a',
+                               exp='{0}_{2}_a ==  0.5 * ({0}_{2}_x_normalize + {1}_{3}_y_normalize)'.format(x_parent.name,
+                                                                                                            y_parent.name,
+                                                                                                            x_name,
+                                                                                                            y_name))
+            setattr(x_parent, 'def_a', def_a)
+
+        else:
+            def_a = DynamicConstraint(name='def_a',
+                                      exp_t='{0}_{2}_a[t] ==  0.5 * ({0}_{2}_x_normalize + {1}_{3}_y_normalize[t])'.format(x_parent.name,
+                                                                                                                        y_parent.name,
+                                                                                                                        x_name,
+                                                                                                                        y_name),
+                                      t_range = "for t in time.I")
+            setattr(x_parent, 'def_a', def_a)
+    else:
+        if y.vlen == 1:
+            def_a = DynamicConstraint(name='def_a',
+                                      exp_t='{0}_{2}_a[t] ==  0.5 * ({0}_{2}_x_normalize[t] + {1}_{3}_y_normalize)'.format(x_parent.name,
+                                                                                                                        y_parent.name,
+                                                                                                                        x_name,
+                                                                                                                        y_name),
+                                      t_range = "for t in time.I")
+            setattr(x_parent, 'def_a', def_a)
+        else:
+            def_a = DynamicConstraint(name='def_a',
+                                      exp_t='{0}_{2}_a[t] ==  0.5 * ({0}_{2}_x_normalize[t] + {1}_{3}_y_normalize[t])'.format(x_parent.name,
+                                                                                                                           y_parent.name,
+                                                                                                                           x_name,
+                                                                                                                           y_name),
+                                      t_range = "for t in time.I")
+            setattr(x_parent, 'def_a', def_a)
+
+    setattr(y_parent, y_name + '_b', Quantity(name=y_name + '_b', lb=-0.5, ub=0.5, vlen=z_vlen, parent=y_parent))
+
+    if x.vlen == 1:
+        if y.vlen == 1:
+            def_b = Constraint(name='def_b',
+                               exp='{1}_{3}_b ==  0.5 * ({0}_{2}_x_normalize - {1}_{3}_y_normalize)'.format(x_parent.name,
+                                                                                                            y_parent.name,
+                                                                                                            x_name,
+                                                                                                            y_name))
+        else:
+            def_b = DynamicConstraint(name='def_b',
+                                      exp_t='{1}_{3}_b[t] ==  0.5 * ({0}_{2}_x_normalize - {1}_{3}_y_normalize[t])'.format(x_parent.name,
+                                                                                                                           y_parent.name,
+                                                                                                                           x_name,
+                                                                                                                           y_name),
+                                      t_range = "for t in time.I")
+    else:
+        if y.vlen == 1:
+            def_b = DynamicConstraint(name='def_b',
+                                      exp_t='{1}_{3}_b[t] ==  0.5 * ({0}_{2}_x_normalize[t] - {1}_{3}_y_normalize)'.format(x_parent.name,
+                                                                                                                           y_parent.name,
+                                                                                                                           x_name,
+                                                                                                                           y_name),
+                                      t_range = "for t in time.I")
+        else:
+            def_b = DynamicConstraint(name='def_b',
+                                      exp_t='{1}_{3}_b[t] ==  0.5 * ({0}_{2}_x_normalize[t] - {1}_{3}_y_normalize[t])'.format(x_parent.name,
+                                                                                                                              y_parent.name,
+                                                                                                                              x_name,
+                                                                                                                              y_name),
+                                      t_range = "for t in time.I")
 
     setattr(y_parent, 'def_b', def_b)
 
-    x_parent.square_a = linearize_square(x_parent.a, nd)
+    temp_square = linearize_square(getattr(x_parent, x_name + '_a'), nd)
+    setattr(x_parent, temp_square.name , temp_square)
+    temp_square =  linearize_square(getattr(y_parent, y_name + '_b'), nd)
+    setattr(y_parent, temp_square.name, temp_square)
 
-    y_parent.square_b = linearize_square(y_parent.b, nd)
+    if z_vlen == 1:
+        exp_norm = '{0}_z_normalize_{2}{3} == {0}_square_{2}_a - {1}_square_{3}_b'.format(x_parent.name,
+                                                                           y_parent.name,
+            x_name,
+            y_name,)
+        setattr(x_parent,
+                'def_product_normalize' + x_name + y_name,
+                Constraint(name='def_product_normalize' + x_name + y_name,
+                           exp=exp_norm,
+                           parent=x_parent))
+    else:
+        ' '
+        exp_norm = '{0}_z_normalize_{2}{3}[t] == {0}_square_{2}_a[t] - {1}_square_{3}_b[t]'.format(x_parent.name,
+                                                                                    y_parent.name,
+            x_name,
+            y_name,
+                                                                                                   )
+        setattr(x_parent,
+                'def_product_normalize' + x_name + y_name,
+                DynamicConstraint(name='def_product_normalize',
+                                  exp_t=exp_norm,
+                                  t_range='for t in time.I',
+                                  parent=x_parent))
 
-    exp_norm = '{0}_z_normalize[t] == {0}_square_a[t] - {1}_square_b[t]'.format(x_parent.name,
-                                                                                y_parent.name)
-    def_product_normalize = DynamicConstraint(name='def_product_normalize',
-                                              exp_t=exp_norm,
-                                              t_range='for t in time.I',
-                                              parent=x_parent)
-    setattr(x_parent, 'def_product_normalize', def_product_normalize)
+    delta_x = x_max - x_min
+    delta_y = y_max - y_min
 
-    exp_prod = '{0}_z_product =={0}_z_normalize[t]*({6}-{4}) * ({7}-{5}) -{4}*{5}+ {0}_{2}[t]*{5} + {1}_{3}[t]*{4}'.format(
-        x_parent.name, y.parent.name, x_name, y_name, x_min, y_min, x_max, y_max)
-    def_product = DynamicConstraint(name='def_product',
-                                    exp_t=exp_prod,
-                                    t_range='for t in time.I',
-                                    parent=x_parent)
-    setattr(x_parent, 'def_product', def_product)
+    if z_vlen == 1:
+        exp_prod = '{0}_z_product_{2}{3} == {0}_z_normalize_{2}{3}*{4}*{5} + {0}_{2}*{7} + {1}_{3}*{6} - {6}*{7}'.format(
+            x_parent.name,
+            y_parent.name,
+            x_name,
+            y_name,
+            delta_x,
+            delta_y,
+            x_min,
+            y_min)
 
-    return x_parent.z_product
+        setattr(x_parent,
+                'def_product' + x_name + y_name,
+                Constraint(name='def_product' + x_name + y_name,
+                           exp=exp_prod,
+                           parent=x_parent))
+    else:
+        if x.vlen == 1:
+            exp_prod = '{0}_z_product_{2}{3}[t] == {0}_z_normalize_{2}{3}[t]*{4}*{5} + {0}_{2}*{7} + {1}_{3}[t]*{6} - {6}*{7}'.format(
+                x_parent.name,
+                y_parent.name,
+                x_name,
+                y_name,
+                delta_x,
+                delta_y,
+                x_min,
+                y_min)
+            setattr(x_parent, 'def_product_' + x_name + y_name, DynamicConstraint(name='def_product_' + x_name + y_name,
+                                                                                  exp_t=exp_prod,
+                                                                                  t_range='for t in time.I',
+                                                                                  parent=x_parent))
+        elif y.vlen == 1:
+
+            exp_prod = '{0}_z_product_{2}{3}[t] == {0}_z_normalize_{2}{3}[t]*{4}*{5} + {0}_{2}[t]*{7} + {1}_{3}*{6} - {6}*{7}'.format(
+                x_parent.name,
+                y_parent.name,
+                x_name,
+                y_name,
+                delta_x,
+                delta_y,
+                x_min,
+                y_min)
+            setattr(x_parent, 'def_product_' + x_name + y_name, DynamicConstraint(name='def_product_' + x_name + y_name,
+                                                                                  exp_t=exp_prod,
+                                                                                  t_range='for t in time.I',
+                                                                                  parent=x_parent))
+        else:
+            exp_prod = '{0}_z_product_{2}{3}[t] == {0}_z_normalize_{2}{3}[t]*{4}*{5} + {0}_{2}[t]*{7} + {1}_{3}[t]*{6} - {6}*{7}'.format(
+                x_parent.name,
+                y_parent.name,
+                x_name,
+                y_name,
+                delta_x,
+                delta_y,
+                x_min,
+                y_min)
+            setattr(x_parent, 'def_product_' + x_name + y_name, DynamicConstraint(name='def_product_' + x_name + y_name,
+                                                                                  exp_t=exp_prod,
+                                                                                  t_range='for t in time.I',
+                                                                                  parent=x_parent))
+
+    return getattr(x_parent, 'z_product_' + x_name + y_name)
+
