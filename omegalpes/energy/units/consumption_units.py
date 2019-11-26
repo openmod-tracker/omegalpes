@@ -22,6 +22,19 @@
     - VariableConsumptionUnit : consumption unit allowing for a variation of
       power between pmin et pmax. It inherits from ConsumptionUnit.
 
+And also :
+ - SeveralConsumptionUnit: Consumption unit based on a fixed consumption curve
+   enabling to multiply several times (nb_unit) the same consumption profile
+ - SeveralImaginaryConsumptionUnit: Consumption unit based on a fixed
+   consumption curve enabling to multiply several times (nb_unit) the same
+   consumption profile. Be careful, the solution may be imaginary as nb_unit
+   can be continuous. The accurate number of the Consumption units should be
+   calculated later
+ - SquareConsumptionUnit: Consumption unit with a fixed value and fixed
+   duration.
+ - ShiftableConsumptionUnit: Consumption unit with shiftable consumption
+   profile.
+
 ..
     Copyright 2018 G2Elab / MAGE
 
