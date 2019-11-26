@@ -75,7 +75,7 @@ class StorageUnit(VariableEnergyUnit):
        discharging power, avoiding charging and discharging at the same time
      * set_e_0 (ExternalConstraint) : set the energy state for t=0
      * e_f (Quantity) : energy in the storage at the end of the time
-       horizon, i.e. after the last time step
+       horizon, i.e. after the last time step [kWh]
      * e_f_min (Constraint) : e_f value is constrained above
        soc_min*capacity
      * e_f_max (Constraint) : e_f value is constrained below
