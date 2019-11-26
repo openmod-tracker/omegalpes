@@ -49,15 +49,15 @@ class StorageUnit(VariableEnergyUnit):
 
     **Attributes**
 
-     * capacity (Quantity): maximal energy that can be stored
-     * e (Quantity): energy at time t in the storage
+     * capacity (Quantity): maximal energy that can be stored [kWh]
+     * e (Quantity): energy at time t in the storage [kWh]
      * set_soc_min (DynamicConstraint): constraining the energy to be
        above the value : soc_min*capacity
      * set_soc_max (DynamicConstraint): constraining the energy to be
        below the value : soc_max*capacity
-     * pc (Quantity) : charging power
-     * pd (Quantity) : discharging power
-     * u_c (Quantity) : binary variable describing the charge of the
+     * pc (Quantity) : charging power [kW]
+     * pd (Quantity) : discharging power [kW]
+     * uc (Quantity) : binary variable describing the charge of the
        storage unit : 0 : Not charging & 1 : charging
      * calc_e (DynamicConstraint) : energy calculation at time t ;
        relation power/energy
