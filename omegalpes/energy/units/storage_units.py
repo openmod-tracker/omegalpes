@@ -99,7 +99,7 @@ class StorageUnit(VariableEnergyUnit):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
-        :param pc_min: minimal charging power [kW]
+        :param pc_min: minimal charging power [ kW]
         :param pc_max: maximal charging power [kW]
         :param pd_min: minimal discharging power [kW]
         :param pd_max: maximal discharging power [kW]
