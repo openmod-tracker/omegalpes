@@ -338,8 +338,10 @@ class EnergyUnit(OptObject):
             elif isinstance(co2_out, list):
                 if len(co2_out) != self.time.LEN:
                     raise IndexError(
-                        "Your CO2 emissions (CO2_out should be the size of the "
-                        "time period.")
+                        "Your CO2 emissions (CO2_out) should be the size of "
+                        "the time period. The time period is of {0} and your "
+                        "CO2 emissions have a size of {1}".format(self.time.LEN,
+                                                                  len(co2_out)))
                 else:
                     self.calc_co2_emissions = DynamicConstraint(
                         exp_t='{0}_co2_emissions[t] == {1}[t] * '
