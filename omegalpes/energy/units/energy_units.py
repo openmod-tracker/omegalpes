@@ -296,7 +296,9 @@ class EnergyUnit(OptObject):
                 if len(operating_cost) != self.time.LEN:
                     raise IndexError(
                         "Your operating cost should be the size of the time "
-                        "period.")
+                        "period. The time period is of {0} and your operating "
+                        "cost have a size of {1}".format(self.time.LEN,
+                                                         len(operating_cost)))
                 else:
                     self.calc_operating_cost = DynamicConstraint(
                         name='calc_operating_cost',
