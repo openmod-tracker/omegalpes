@@ -210,23 +210,23 @@ class TestE2HRatioFloat(unittest.TestCase):
         """Asserting an error is raised when the elec_to_therm ratio value is
         over 1"""
         with self.assertRaises(ValueError):
-            e2h_sup = ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
-                                                                      dt=1),
-                                                        name='e2h_sup',
-                                                        elec_to_therm_ratio=4)
+            e2h_sup = ElectricalToThermalConversionUnit(
+                time=TimeUnit(periods=4, dt=1), name='e2h_sup',
+                elec_to_therm_ratio=4)
 
 
 class TestE2HRatioList(unittest.TestCase):
     def setUp(self):
         self.e2hr_list = [0.8, 0.5, 0.5, 1]
-        self.e2h = ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
-                                                                   dt=1),
-                                                     name='e2h_inf',
-                                                     elec_to_therm_ratio=
-                                                     self.e2hr_list)
+        self.e2h = \
+            ElectricalToThermalConversionUnit(time=TimeUnit(periods=4, dt=1),
+                                              name='e2h_inf',
+                                              elec_to_therm_ratio=
+                                              self.e2hr_list)
 
     def test_conversion_constraint(self):
-        """Checking the conversion constraint with a list elec_to_therm_ratio"""
+        """Checking the conversion constraint with a list
+        elec_to_therm_ratio"""
         self.assertIsInstance(self.e2h.conversion, DynamicConstraint)
         self.assertEqual(self.e2h.conversion.name, 'conversion')
         self.assertEqual(self.e2h.conversion.t_range, 'for t in time.I')
@@ -239,22 +239,22 @@ class TestE2HRatioList(unittest.TestCase):
         """Asserting an error is raised when at least one element of the
         elec_to_therm_ratio list is over 1"""
         with self.assertRaises(ValueError):
-            e2h_sup = ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
-                                                                      dt=1),
-                                                        name='e2h_sup',
-                                                        elec_to_therm_ratio=[
-                                                            0.5, 0.8, 1.2, 1])
+            e2h_sup = ElectricalToThermalConversionUnit(
+                time=TimeUnit(periods=4, dt=1), name='e2h_sup',
+                elec_to_therm_ratio=[0.5, 0.8, 1.2, 1])
 
     def test_e2hr_sup_dict(self):
         """Asserting an error is raised when at least one element of the
         elec_to_therm_ratio dict is over 1"""
         with self.assertRaises(ValueError):
-            e2h_sup = ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
-                                                                      dt=1),
-                                                        name='e2h_sup',
-                                                        elec_to_therm_ratio=
-                                                        {1: 0.5, 2: 0.8, 3: 1.2,
-                                                         4: 1})
+            e2h_sup = \
+                ElectricalToThermalConversionUnit(time=TimeUnit(periods=4,
+                                                                dt=1),
+                                                  name='e2h_sup',
+                                                  elec_to_therm_ratio={1: 0.5,
+                                                                       2: 0.8,
+                                                                       3: 1.2,
+                                                                       4: 1})
 
     def test_e2hr_too_long(self):
         """Asserting an error is raised when the elec_to_therm_ratio list is
@@ -293,17 +293,20 @@ class TestHeatPump(unittest.TestCase):
         self.assertEqual(self.hp.thermal_production_unit.p.value, {0: 0,
                                                                    1: 0, 2: 0,
                                                                    3: 0})
-        self.assertEqual(self.hp.thermal_production_unit.energy_type, 'Thermal')
+        self.assertEqual(self.hp.thermal_production_unit.energy_type,
+                         'Thermal')
 
     def test_h_cons_unit(self):
         """Checking the thermal_consumption_unit of the heat pump is properly
         set"""
-        self.assertIsInstance(self.hp.thermal_consumption_unit, ConsumptionUnit)
+        self.assertIsInstance(self.hp.thermal_consumption_unit,
+                              ConsumptionUnit)
         self.assertEqual(self.hp.thermal_consumption_unit.time.DT, self.tu.DT)
         pd.testing.assert_index_equal(
             self.hp.thermal_consumption_unit.time.DATES,
             self.tu.DATES)
-        self.assertEqual(self.hp.thermal_consumption_unit.name, 'hp_therm_cons')
+        self.assertEqual(self.hp.thermal_consumption_unit.name,
+                         'hp_therm_cons')
         self.assertEqual(self.hp.thermal_consumption_unit.p.value, {0: 0,
                                                                     1: 0, 2: 0,
                                                                     3: 0})
