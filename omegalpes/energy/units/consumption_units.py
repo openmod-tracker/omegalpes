@@ -146,7 +146,7 @@ class VariableConsumptionUnit(VariableEnergyUnit, ConsumptionUnit):
 
         Consumption unit with a variation of power between pmin et pmax.
 
-    **Attributs**
+    **Attributes**
 
         * pmax : maximal instantaneous power consumption (kW)
         * pmin : minimal instantaneous power consumption (kW)
@@ -180,7 +180,7 @@ class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
         Consumption unit based on a fixed consumption curve enabling to multiply
         several times (nb_unit) the same consumption curve.
 
-    **Attributs**
+    **Attributes**
 
         * fixed_cons : fixed consumption curve
 
@@ -219,7 +219,7 @@ class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
         continuous. The accurate number of the consumption unit should be
         calculated later.
 
-    **Attributs**
+    **Attributes**
 
         * fixed_cons : fixed consumption curve
 
@@ -255,7 +255,7 @@ class SquareConsumptionUnit(SquareEnergyUnit, VariableConsumptionUnit):
         | Only the time of beginning can be modified
         | Operation can be mandatory or not
 
-    **Attributs**
+    **Attributes**
 
         * p : instantaneous power consumption (kW)
         * duration : duration of the power delivery (hours)
@@ -294,7 +294,7 @@ class ShiftableConsumptionUnit(ShiftableEnergyUnit, VariableConsumptionUnit):
 
         Consumption unit with shiftable consumption profile.
 
-    **Attributs**
+    **Attributes**
 
         * power_values : consumption profile to shift (kW)
         * mandatory : indicates if the consumption is mandatory (True) or not
