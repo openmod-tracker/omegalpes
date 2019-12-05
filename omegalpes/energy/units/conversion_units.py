@@ -33,8 +33,10 @@ It includes :
     limitations under the License.
 """
 
-from .consumption_units import ConsumptionUnit, VariableConsumptionUnit
-from .production_units import ProductionUnit, VariableProductionUnit
+from .consumption_units import ConsumptionUnit, VariableConsumptionUnit, \
+    FixedConsumptionUnit
+from .production_units import ProductionUnit, VariableProductionUnit, \
+    FixedProductionUnit
 from ...general.optimisation.elements import Quantity, DynamicConstraint
 from ...general.optimisation.core import OptObject
 
@@ -164,7 +166,7 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
                 pmin=pmin_out_therm, pmax=pmax_out_therm,
                 verbose=verbose)
         else:
-            self.thermal_production_unit = ProductionUnit(
+            self.thermal_production_unit = FixedProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
                 p=p_out_therm, verbose=verbose)
 
@@ -174,7 +176,7 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
                 pmax=pmax_in_elec, energy_type='Electrical',
                 verbose=verbose)
         else:
-            self.elec_consumption_unit = ConsumptionUnit(
+            self.elec_consumption_unit = FixedConsumptionUnit(
                 time, name + '_elec_cons', p=p_in_elec,
                 energy_type='Electrical', verbose=verbose)
 
@@ -289,7 +291,7 @@ class HeatPump(ConversionUnit):
                 time, name + '_therm_prod', energy_type='Thermal',
                 pmin=pmin_out_therm, pmax=pmax_out_therm)
         else:
-            self.thermal_production_unit = ProductionUnit(
+            self.thermal_production_unit = FixedProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
                 p=p_out_therm)
 
@@ -298,7 +300,7 @@ class HeatPump(ConversionUnit):
                 time, name + '_therm_cons', energy_type='Thermal',
                 pmin=pmin_in_therm, pmax=pmax_in_therm)
         else:
-            self.thermal_consumption_unit = ConsumptionUnit(
+            self.thermal_consumption_unit = FixedConsumptionUnit(
                 time, name + '_therm_cons', energy_type='Thermal',
                 p=p_in_therm)
 
@@ -307,7 +309,7 @@ class HeatPump(ConversionUnit):
                 time, name + '_elec_cons', pmin=pmin_in_elec,
                 pmax=pmax_in_elec, energy_type='Electrical')
         else:
-            self.elec_consumption_unit = ConsumptionUnit(
+            self.elec_consumption_unit = FixedConsumptionUnit(
                 time, name, p=p_in_elec, energy_type='Electrical')
 
         ConversionUnit.__init__(self, time, name,
