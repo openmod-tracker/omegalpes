@@ -669,7 +669,7 @@ class FixedEnergyUnit(EnergyUnit):
 
         Energy unit with a fixed power profile.
 
-    **Attributs**
+    **Attributes**
 
         * p : instantaneous power known by advance (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
@@ -778,7 +778,7 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
 
         EnergyUnit with shiftable power profile.
 
-    **Attributs**
+    **AttributsAttributes**
 
         * power_values : power profile to shift (kW)
         * mandatory : indicates if the power is mandatory (True) or not (False)
@@ -951,7 +951,7 @@ class SeveralEnergyUnit(VariableEnergyUnit):
         nb_unit can be continuous. The accurate number of the power unit
         should be calculated later
 
-    **Attributs**
+    **Attributes**
 
         * fixed_power : fixed power curve
 
