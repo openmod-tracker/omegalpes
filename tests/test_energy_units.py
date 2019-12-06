@@ -87,7 +87,7 @@ class TestInitEnergyUnit(unittest.TestCase):
         self.p_min = random.randint(1, 1000)
         self.p_max = random.randint(self.p_min, 2000)
 
-    def test_p_lb_list(self):
+    def test_p_lb_int_float(self):
         """
             Test if the expected lower bound is created for p with an int
             or a float
@@ -105,14 +105,14 @@ class TestInitEnergyUnit(unittest.TestCase):
         energy_unit = EnergyUnit(self.time, 'energy_unit', p_min=p_min)
         self.assertListEqual(energy_unit.p.lb, [0, 0, -3, -9.0, 0])
 
-    def test_p_ub_list(self):
+    def test_p_ub_int_float(self):
         """
             Test if the expected upper bound is created for p with an int
             or a float
         """
-        p_max = random.choice([self.p_max, self.pax / 1])
+        p_max = random.choice([self.p_max, self.p_max / 1])
 
-        energy_unit = EnergyUnit(self.time, 'energy_unit', p_min=p_max)
+        energy_unit = EnergyUnit(self.time, 'energy_unit', p_max=p_max)
         self.assertEqual(energy_unit.p.ub, p_max)
 
     def test_p_ub_list(self):
