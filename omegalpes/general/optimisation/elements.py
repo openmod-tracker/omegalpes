@@ -26,6 +26,7 @@ objectives) formulated in LP or MILP**
 """
 
 import datetime
+import numpy as np
 from pulp import LpContinuous
 
 __docformat__ = "restructuredtext en"
@@ -219,6 +220,23 @@ class Quantity:
         # Special method float (only works for int and float values,
         # not list and dict ones)
         return float(self.value)
+
+    def get_value(self):
+        """ return the value of the quantity according the type of the value
+        in order to be able to use it easily in print and plot methods:
+        int -> int
+        float -> float
+        list -> list
+        dict -> list
+        """
+        if isinstance(self.value, dict):
+            return list(self.value.values())
+
+        if isinstance(self.value, np.ndarray):
+            return list(self.value.values().tolist())
+
+        else:
+            return self.value
 
     def _add_quantity_list(self):
         if self.parent:
