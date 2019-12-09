@@ -27,6 +27,7 @@ objectives) formulated in LP or MILP**
 
 import datetime
 import numpy as np
+import pandas as pd
 from pulp import LpContinuous
 
 __docformat__ = "restructuredtext en"
@@ -238,6 +239,36 @@ class Quantity:
 
             else:
                 return self.value
+        else:
+            raise TypeError('you can only use the get_value() method on'
+                            'quantities')
+        
+    def get_value_with_date(self):
+        """ return the values of the quantity associated to a date in a
+        dataframe if the values are a list or a dict (only).
+        """
+        if isinstance(self, Quantity):
+            print(self.value)
+            if isinstance(self.value, dict):
+                print(self.parent.time)
+                print(self.value.values())
+
+                df = pd.DataFrame(data=list(self.value.values()),
+                                  index=self.parent.time.DATES,
+                                  columns=['Value in {}'.format(self.unit)])
+                return df
+
+            if isinstance(self.value, list):
+                df = pd.DataFrame(data=list(self.value),
+                                  index=self.parent.time.DATES,
+                                  columns=['Value in {}'.format(self.unit)])
+                return df
+
+            else:
+                raise TypeError(
+                    'the value {} should be a list or a dict'.format(
+                        self.name))
+
         else:
             raise TypeError('you can only use the get_value() method on'
                             'quantities')
