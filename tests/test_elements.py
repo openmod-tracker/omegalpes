@@ -312,17 +312,36 @@ class TestGetValue(unittest.TestCase):
                                    parent=None)
 
     def test_int_get_int(self):
+        """Checking if get_value() on an int gives an int"""
         self.assertIsInstance(self.quant_int.get_value(), int)
 
+    def test_int_get_correct_int(self):
+        """Checking if get_value() on an int gives correct value"""
+        self.assertEqual(self.quant_int.get_value(), 48)
+
     def test_float_get_float(self):
+        """Checking if get_value() on a float gives a float"""
         self.assertIsInstance(self.quant_float.get_value(), float)
 
+    def test_float_get_correct_float(self):
+        """Checking if get_value() on an float gives correct value"""
+        self.assertEqual(self.quant_float.get_value(), 4800.5)
+
     def test_list_get_list(self):
+        """Checking if get_value() on a list gives a list"""
         self.assertIsInstance(self.quant_list.get_value(), list)
 
+    def test_list_get_correct_list(self):
+        """Checking if get_value() on an list gives correct value"""
+        self.assertEqual(self.quant_list.get_value(), [8, 12, 200])
+
     def test_dict_get_list(self):
+        """Checking if get_value() on a dict gives a list"""
         self.assertIsInstance(self.quant_dict.get_value(), list)
 
+    def test_dict_get_correct_list(self):
+        """Checking if get_value() on an dict gives correct value"""
+        self.assertEqual(self.quant_dict.get_value(), [54, 420])
 
 class TestConstraint(unittest.TestCase):
     """Checking the attributes of Constraint are properly set"""

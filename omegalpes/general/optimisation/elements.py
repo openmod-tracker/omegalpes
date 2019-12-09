@@ -229,14 +229,18 @@ class Quantity:
         list -> list
         dict -> list
         """
-        if isinstance(self.value, dict):
-            return list(self.value.values())
+        if isinstance(self, Quantity):
+            if isinstance(self.value, dict):
+                return list(self.value.values())
 
-        if isinstance(self.value, np.ndarray):
-            return list(self.value.values().tolist())
+            if isinstance(self.value, np.ndarray):
+                return list(self.value.values().tolist())
 
+            else:
+                return self.value
         else:
-            return self.value
+            raise TypeError('you can only use the get_value() method on'
+                            'quantities')
 
     def _add_quantity_list(self):
         if self.parent:
