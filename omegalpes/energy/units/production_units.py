@@ -130,7 +130,8 @@ class FixedProductionUnit(FixedEnergyUnit, ProductionUnit):
 
     """
 
-    def __init__(self, time, name: str, p: list = None, co2_out=None,
+    def __init__(self, time, name: str, p: list or dict or pd.DataFrame = None,
+                 co2_out=None,
                  starting_cost=None, operating_cost=None, energy_type=None,
                  verbose=True):
         ProductionUnit.__init__(self, time=time, name=name, verbose=verbose)

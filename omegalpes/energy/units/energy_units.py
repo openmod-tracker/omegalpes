@@ -36,6 +36,7 @@ consumption and storage unit will inherit from it.**
 import warnings
 
 import numpy as np
+import pandas as pd
 from pulp import LpBinary, LpInteger, LpContinuous
 
 from ..io.poles import Epole
@@ -680,7 +681,8 @@ class FixedEnergyUnit(EnergyUnit):
 
     """
 
-    def __init__(self, time, name: str, p: list, flow_direction='in',
+    def __init__(self, time, name: str, p: list or dict or pd.DataFrame,
+                 flow_direction='in',
                  starting_cost=None, operating_cost=None, co2_out=None,
                  energy_type=None, verbose=True):
         if p is None:
@@ -703,8 +705,52 @@ class FixedEnergyUnit(EnergyUnit):
                 p_min = min(p.values())
                 p_max = max(p.values())
 
-        EnergyUnit.__init__(self, time=time, name=name, p=p, p_min=min(p),
-                            p_max=max(p), e_min=e_tot, e_max=e_tot,
+        elif isinstance(p, pd.DataFrame):
+            # Checking the dataframe is composed of only one column :
+            # - dates for the indexes
+            # - power values for the column
+            if len(p.columns) != 1:
+                raise ValueError('You should have only one columns for the '
+                                 'dataframe of the power values of the '
+                                 'FixedEnergyUnit {0} and you have {1} '
+                                 'columns'.format(name, len(p.columns)))
+
+            # Checking that the dates of the values correspond to the date of
+            #  the study based on the time unit
+            if len(time.DATES) == len(p.index):
+                for i in range(len(time.DATES)):
+                    if not time.DATES[i] == p.index[i]:
+                        raise ValueError(
+                            'The FixedEnergyUnit {0} does not operate on the '
+                            'same time of the model: \n'
+                            'dates for the model time: {1} \n'
+                            'dates for the power values: {2}'.format(name,
+                                                                     time.DATES,
+                                                                     p.index))
+            else:
+                raise ValueError(
+                    'The FixedEnergyUnit {0} does not operate on the '
+                    'same time of the model: \n'
+                    'dates for the model time: {1} \n'
+                    'dates for the power values: {2}'.format(name,
+                                                             time.DATES,
+                                                             p.index))
+
+            # convert the dictionary into a list of power values to
+            # calculat e_tot
+            label = p.columns.values
+            p = p[label[0]].tolist()
+            e_tot = sum(p) * time.DT
+            p_min = min(p)
+            p_max = max(p)
+
+        else:
+            raise TypeError(
+                "The power profile (p) for the FixedEnergyUnit should be a "
+                "list, a dictionary or a dataframe")
+
+        EnergyUnit.__init__(self, time=time, name=name, p=p, p_min=p_min,
+                            p_max=p_max, e_min=e_tot, e_max=e_tot,
                             flow_direction=flow_direction,
                             starting_cost=starting_cost,
                             operating_cost=operating_cost, min_time_on=None,
