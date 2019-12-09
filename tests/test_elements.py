@@ -30,6 +30,7 @@ from omegalpes.general.time import TimeUnit
 
 class TestQuantityFloatValue(unittest.TestCase):
     """Tests on the Quantity class when its value is a float"""
+
     def setUp(self):
         self.quant = Quantity(name="quant0", opt=True, unit="s.u", vlen=None,
                               value=54.6, description="",
@@ -52,9 +53,9 @@ class TestQuantityFloatValue(unittest.TestCase):
         """Checking error is raised when vlen is wrong"""
         with self.assertRaises(ValueError):
             quant_bis = Quantity(name="quant1", opt=True, unit="s.u", vlen=5,
-                              value=54.6, description="",
-                              vtype=LpContinuous, lb=None, ub=None,
-                              parent=None)
+                                 value=54.6, description="",
+                                 vtype=LpContinuous, lb=None, ub=None,
+                                 parent=None)
 
 
 class TestQuantityListValues(unittest.TestCase):
@@ -79,17 +80,18 @@ class TestQuantityListValues(unittest.TestCase):
 
 class TestQuantityDictValue(unittest.TestCase):
     """Testing Quantity when the value is a dict"""
+
     def setUp(self):
         self.quant_val = Quantity(name="quant0", opt=True, unit="s.u",
                                   vlen=None, value={"p1": None, "p2": 8,
                                                     "p3": 4},
                                   description="", vtype=LpContinuous,
-                                  lb=None,  ub=None, parent=None)
+                                  lb=None, ub=None, parent=None)
         self.quant_none = Quantity(name="quant0", opt=True, unit="s.u",
                                    vlen=None, value={"p1": None, "p2": None,
                                                      "p3": None},
                                    description="", vtype=LpContinuous,
-                                   lb=None,  ub=None, parent=None)
+                                   lb=None, ub=None, parent=None)
 
     def test_elements_value(self):
         """Checking the dict values"""
@@ -113,22 +115,24 @@ class TestQuantityDictValue(unittest.TestCase):
     def test_elements_wrong_vlen(self):
         """Checking if the error is raised when the vlen is wrong"""
         with self.assertRaises(ValueError):
-            quant_bis= Quantity(name="quant0", opt=False, unit="s.u", vlen=8,
-                                value={"p1": 10, "p2": 12, "p3": 15},
-                                description="", vtype=LpContinuous, lb=None,
-                                ub=None, parent=None)
+            quant_bis = Quantity(name="quant0", opt=False, unit="s.u", vlen=8,
+                                 value={"p1": 10, "p2": 12, "p3": 15},
+                                 description="", vtype=LpContinuous, lb=None,
+                                 ub=None, parent=None)
 
 
 class TestQuantityNoneValue(unittest.TestCase):
     """Tests when the quantity has no value"""
+
     def setUp(self):
         self.quant = Quantity(name="quant0", opt=True, unit="s.u", vlen=3,
-                                   value=None, description="",
-                                   vtype=LpContinuous, lb=None, ub=None,
-                                   parent=None)
+                              value=None, description="",
+                              vtype=LpContinuous, lb=None, ub=None,
+                              parent=None)
         self.quant_bis = Quantity(name="quant0", opt=True, unit="s.u", vlen=1,
-                            value=None, description="",
-                            vtype=LpContinuous, lb=None, ub=None, parent=None)
+                                  value=None, description="",
+                                  vtype=LpContinuous, lb=None, ub=None,
+                                  parent=None)
 
     def test_elements_none_value_false_opt(self):
         """Checking an exception is raised when value = None AND opt=False"""
@@ -156,50 +160,54 @@ class TestQuantityNoneValue(unittest.TestCase):
 
 class TestQuantityWrongValue(unittest.TestCase):
     """Checking an error is raised if value has a wrong value"""
+
     def test_elements_wrong_value(self):
         with self.assertRaises(TypeError):
             quant_bis = Quantity(name="quant0", opt=False, unit="s.u",
-                                vlen=None, value="puissance",
-                                description="", vtype=LpContinuous, lb=None,
-                                ub=None, parent=None)
+                                 vlen=None, value="puissance",
+                                 description="", vtype=LpContinuous, lb=None,
+                                 ub=None, parent=None)
 
 
 class TestQuantityOtherOptObjects(unittest.TestCase):
     """Checking an exception is raised if opt is a list or a dict"""
+
     def test_elements_other_opt_objects(self):
         with self.assertRaises(Exception):
             quant = Quantity(name="quant0", opt=[True, False], unit="s.u",
-                                vlen=None, value="puissance",
-                                description="", vtype=LpContinuous, lb=None,
-                                ub=None, parent=None)
+                             vlen=None, value="puissance",
+                             description="", vtype=LpContinuous, lb=None,
+                             ub=None, parent=None)
 
 
 class TestQuantityWrongOptObjects(unittest.TestCase):
     """Checking an error is raised if opt has a wrong type"""
+
     def test_elements_other_opt_objects(self):
         with self.assertRaises(TypeError):
             quant = Quantity(name="quant0", opt="False", unit="s.u",
-                                vlen=None, value="puissance",
-                                description="", vtype=LpContinuous, lb=None,
-                                ub=None, parent=None)
+                             vlen=None, value="puissance",
+                             description="", vtype=LpContinuous, lb=None,
+                             ub=None, parent=None)
 
 
 class TestQuantitySpecialMethodStr(unittest.TestCase):
     """Checking the Str special method works properly with floats,
       lists and dicts"""
+
     def setUp(self):
         self.quant_float = Quantity(name="quant0", opt=False, unit="s.u",
-                                vlen=None, value=4800.5,
-                                description="", vtype=LpContinuous, lb=None,
-                                ub=None, parent=None)
+                                    vlen=None, value=4800.5,
+                                    description="", vtype=LpContinuous, lb=None,
+                                    ub=None, parent=None)
         self.quant_list = Quantity(name="quant1", opt=False, unit="s.u",
-                               vlen=None, value=[8, 12, 200],
-                               description="", vtype=LpContinuous, lb=None,
-                               ub=None, parent=None)
+                                   vlen=None, value=[8, 12, 200],
+                                   description="", vtype=LpContinuous, lb=None,
+                                   ub=None, parent=None)
         self.quant_dict = Quantity(name="quant2", opt=False, unit="s.u",
-                               vlen=None, value={"p1": 54, "p2": 420},
-                               description="", vtype=LpContinuous, lb=None,
-                               ub=None, parent=None)
+                                   vlen=None, value={"p1": 54, "p2": 420},
+                                   description="", vtype=LpContinuous, lb=None,
+                                   ub=None, parent=None)
 
     def test_elements_str_float(self):
         self.assertEqual(str(self.quant_float), str(4800.5))
@@ -214,6 +222,7 @@ class TestQuantitySpecialMethodStr(unittest.TestCase):
 class TestQuantitySpecialMethodRepr(unittest.TestCase):
     """Checking the Repr special method works properly with floats,
       lists and dicts"""
+
     def setUp(self):
         self.quant_bool = Quantity(name="quant0", opt=False, unit="s.u",
                                    vlen=None, value=4800.5,
@@ -233,7 +242,7 @@ class TestQuantitySpecialMethodRepr(unittest.TestCase):
         self.assertEqual(repr(self.quant_bool),
                          '<OMEGALPES.general.optimisation.elements.Quantity '
                          ': (name:\'{0}\', ' 'opt:{1}, vlen:{1})> \n'.format(
-                          "quant0", False, 1))
+                             "quant0", False, 1))
 
     def test_elements_repr_list(self):
         self.assertEqual(repr(self.quant_list),
@@ -252,6 +261,7 @@ class TestQuantitySpecialMethodRepr(unittest.TestCase):
 class TestQuantitySpecialMethodFloat(unittest.TestCase):
     """Checking the Str special method works properly with floats,
     and raises an error for lists and dicts"""
+
     def setUp(self):
         self.quant_float = Quantity(name="quant0", opt=False, unit="s.u",
                                     vlen=None, value=4800.5,
@@ -279,11 +289,47 @@ class TestQuantitySpecialMethodFloat(unittest.TestCase):
             float(self.quant_dict)
 
 
+class TestGetValue(unittest.TestCase):
+    """Checking the get_value() method"""
+
+    def setUp(self):
+        self.quant_int = Quantity(name="quant0", opt=False, unit="s.u",
+                                  vlen=None, value=48,
+                                  description="", vtype=LpContinuous,
+                                  lb=None, ub=None, parent=None)
+        self.quant_float = Quantity(name="quant1", opt=False, unit="s.u",
+                                    vlen=None, value=4800.5,
+                                    description="", vtype=LpContinuous,
+                                    lb=None, ub=None, parent=None)
+        self.quant_list = Quantity(name="quant2", opt=False, unit="s.u",
+                                   vlen=None, value=[8, 12, 200],
+                                   description="", vtype=LpContinuous, lb=None,
+                                   ub=None, parent=None)
+        self.quant_dict = Quantity(name="quant3", opt=False, unit="s.u",
+                                   vlen=None, value={"p1": 54, "p2": 420},
+                                   description="",
+                                   vtype=LpContinuous, lb=None, ub=None,
+                                   parent=None)
+
+    def test_int_get_int(self):
+        self.assertIsInstance(self.quant_int.get_value(), int)
+
+    def test_float_get_float(self):
+        self.assertIsInstance(self.quant_float.get_value(), float)
+
+    def test_list_get_list(self):
+        self.assertIsInstance(self.quant_list.get_value(), list)
+
+    def test_dict_get_list(self):
+        self.assertIsInstance(self.quant_dict.get_value(), list)
+
+
 class TestConstraint(unittest.TestCase):
     """Checking the attributes of Constraint are properly set"""
+
     def test_elements_constr(self):
         constr = Constraint(exp='p[t]>pmin', name='CST0', description='Test '
-                                                             'constraint',
+                                                                      'constraint',
                             active=True, parent=None)
         self.assertEqual(constr.name, 'CST0')
         self.assertEqual(constr.description, 'Test constraint')
@@ -294,13 +340,15 @@ class TestConstraint(unittest.TestCase):
 
 class TestDynamicConstraint(unittest.TestCase):
     """Checking the attributes of Dynamic Constraint are properly set"""
+
     def setUp(self):
         self.time = TimeUnit(periods=24, dt=1)
-        self.dcons=DynamicConstraint('p[t]<pmax', t_range='for t in time.I['
-                                                         ':-1]',
-                                name='DCST0',
-                                description='dynamic constraint',
-                                active=True, parent=None)
+        self.dcons = DynamicConstraint('p[t]<pmax', t_range='for t in time.I['
+                                                            ':-1]',
+                                       name='DCST0',
+                                       description='dynamic constraint',
+                                       active=True, parent=None)
+
     # def test_time_dconstr(self):
 
     def test_dconstr(self):
@@ -310,6 +358,7 @@ class TestDynamicConstraint(unittest.TestCase):
 
 class TestExternalConstraint(unittest.TestCase):
     """Checking the attributes of Extrenal Constraint are properly set"""
+
     def test_deactivate_ext_cons(self):
         econs = ExternalConstraint(exp="T<Tmax", name='ExCST0',
                                    description='Temp constraint', active=True,
@@ -320,23 +369,24 @@ class TestExternalConstraint(unittest.TestCase):
 
 class TestHourlyDynamicConstraint(unittest.TestCase):
     """Testing Hourly Dynamic Constraint"""
+
     def setUp(self):
         self.time = TimeUnit(periods=48, dt=1)
-        self.hdcons = HourlyDynamicConstraint(exp_t = 'p[t]<pmax',
+        self.hdcons = HourlyDynamicConstraint(exp_t='p[t]<pmax',
                                               time=self.time, init_h=2,
-                                              final_h=6,  name='HDCST0',
+                                              final_h=6, name='HDCST0',
                                               description='hd constraint',
                                               active=True, parent=None)
-        self.hdconsfinal = HourlyDynamicConstraint(exp_t = 'p[t]<pmax',
+        self.hdconsfinal = HourlyDynamicConstraint(exp_t='p[t]<pmax',
                                                    time=self.time, init_h=2,
-                                                   final_h=24,  name='HDCST0',
+                                                   final_h=24, name='HDCST0',
                                                    description='hd constraint',
                                                    active=True, parent=None)
 
     def test_hd_cons_wrong_init_final_time(self):
         """Checking if the ValueError final_h<init_h is raised"""
         with self.assertRaises(ValueError):
-            hdconswrong1 = HourlyDynamicConstraint(exp_t = 'p[t]<pmax',
+            hdconswrong1 = HourlyDynamicConstraint(exp_t='p[t]<pmax',
                                                    time=self.time,
                                                    init_h=22,
                                                    final_h=6,
@@ -349,7 +399,7 @@ class TestHourlyDynamicConstraint(unittest.TestCase):
         with self.assertRaises(ValueError):
             hdconswrong2 = HourlyDynamicConstraint(exp_t='p[t]<pmax',
                                                    time=self.time, init_h=2,
-                                                   final_h = 26,
+                                                   final_h=26,
                                                    name='HDCSTW2',
                                                    description='hd constraint',
                                                    active=True, parent=None)
@@ -357,7 +407,7 @@ class TestHourlyDynamicConstraint(unittest.TestCase):
     def test_hd_cons_final_24(self):
         """Checking t_range if final_h=24"""
         self.assertEqual(self.hdconsfinal.t_range, 'for t in {0}'.format(
-                         [*range(2, 25)]))
+            [*range(2, 25)]))
 
     def test_hd_cons_t_range(self):
         """Checking t_range values"""
@@ -368,6 +418,7 @@ class TestHourlyDynamicConstraint(unittest.TestCase):
 
 class TestObjective(unittest.TestCase):
     """Checking the attributes of Objective are properly set"""
+
     def test_objective(self):
         obj = Objective(exp='e', name='OBJ0', description='Test objective',
                         active=True, weight=1, unit='s.u.', parent=None)
