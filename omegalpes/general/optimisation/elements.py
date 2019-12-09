@@ -135,8 +135,8 @@ class Quantity:
 
             elif isinstance(value, dict):
                 # The value is a dict
-                if any(isinstance(n, int or float) for n in (list(
-                        value.values()))):
+                if any(isinstance(n, (int, float)) for n in list(
+                        value.values())):
                     # At least one value of the dict is specified
                     self.opt = {}
                     # The opt parameter is a dict of False

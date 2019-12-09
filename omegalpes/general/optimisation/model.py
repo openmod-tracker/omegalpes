@@ -254,10 +254,14 @@ class OptimisationModel(LpProblem):
 
         # If the values are stored in a dictionary
         if isinstance(q_val, dict):
-            globals()[q_name] = LpVariable.dict(name=q_name,
-                                                indexs=q_val.keys(),
-                                                lowBound=q_lb, upBound=q_ub,
-                                                cat=q_type)
+            if any(i for i in q_opt.values()):
+                globals()[q_name] = LpVariable.dict(name=q_name,
+                                                    indexs=q_val.keys(),
+                                                    lowBound=q_lb, upBound=q_ub,
+                                                    cat=q_type)
+
+            else:
+                globals()[q_name] = q_val
 
         # If the values are stored in a list
         elif isinstance(q_val, list):
