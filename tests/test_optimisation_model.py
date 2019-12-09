@@ -120,13 +120,14 @@ class TestAddQuantity(unittest.TestCase):
 
         self.assertIsInstance(self.parent.set_lb, DynamicConstraint)
 
-    def test_dict_qval(self):
-        """ Check that the quantity is created as LpVariable"""
+    def test_dict_qval_with_opt(self):
+        """ Check that the quantity is created and is a LpVariable when
+        opt=True """
 
         q_val = {'first': None, 'second': None, 'third': None}
         q_lb = None
         q_ub = None
-        q_opt = None
+        q_opt = {0: True, 1: True, 2: True}
 
         self.model._add_quantity(q_name=self.q_name, q_val=q_val,
                                  q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
@@ -138,6 +139,25 @@ class TestAddQuantity(unittest.TestCase):
 
         for key in q_val.keys():
             self.assertIsInstance(q_var[key], LpVariable)
+
+    def test_dict_qval_without_opt(self):
+        """ Check that the quantity is created and is equals the value of the
+        dictionary when opt=False """
+
+        q_val = {'first': 1, 'second': 2, 'third': 3}
+        q_lb = None
+        q_ub = None
+        q_opt = {0: False, 1: False, 2: False}
+
+        self.model._add_quantity(q_name=self.q_name, q_val=q_val,
+                                 q_type=self.q_type, q_lb=q_lb, q_ub=q_ub,
+                                 q_opt=q_opt, parent=self.parent)
+
+        # Import the model module in order to get the global variables
+        import omegalpes.general.optimisation.model as mod
+
+        q_var = eval('mod.' + self.q_name)
+        self.assertDictEqual(q_var, q_val)
 
     def test_list_qval_with_opt(self):
         """ Check that the quantity is created and is a LpVariable when

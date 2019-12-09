@@ -684,11 +684,24 @@ class FixedEnergyUnit(EnergyUnit):
                  starting_cost=None, operating_cost=None, co2_out=None,
                  energy_type=None, verbose=True):
         if p is None:
+            # FixedEnergyUnits should have data for the power values
             raise TypeError(
                 "You have to define the power profile (p) for the "
                 "FixedEnergyUnit !")
 
-        e_tot = sum(p) * time.DT
+        # p may be a list, a dict or a dataframe (1 column only)
+        if isinstance(p, list):
+            e_tot = sum(p) * time.DT
+            p_min = min(p)
+            p_max = max(p)
+
+        elif isinstance(p, dict):
+            # Checking the length of the dictionary corresponds to the length
+            #  of the time unit
+            if len(time.DATES) == len(p):
+                e_tot = sum(p.values()) * time.DT
+                p_min = min(p.values())
+                p_max = max(p.values())
 
         EnergyUnit.__init__(self, time=time, name=name, p=p, p_min=min(p),
                             p_max=max(p), e_min=e_tot, e_max=e_tot,
@@ -792,7 +805,7 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
 
     """
 
-    def __init__(self, time, name: str, flow_direction, power_values,
+    def __init__(self, time, name: str, flow_direction, power_values: list,
                  mandatory=True, co2_out=None, starting_cost=None,
                  operating_cost=None, energy_type=None,
                  verbose=True):
@@ -847,7 +860,7 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
 
 class TriangleEnergyUnit(ShiftableEnergyUnit):
     def __init__(self, time, name, flow_direction, p_peak, alpha_peak,
-                 t_triangle, mandatory=True, starting_cost=None,
+                 t_triangle: list, mandatory=True, starting_cost=None,
                  operating_cost=None, co2_out=None, energy_type=None,
                  verbose=True):
 
