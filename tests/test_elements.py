@@ -26,6 +26,8 @@ import unittest
 from omegalpes.general.optimisation.elements import *
 from pulp import LpContinuous
 from omegalpes.general.time import TimeUnit
+from omegalpes.energy.units.energy_units import EnergyUnit
+from pandas.testing import assert_frame_equal
 
 
 class TestQuantityFloatValue(unittest.TestCase):
@@ -342,6 +344,51 @@ class TestGetValue(unittest.TestCase):
     def test_dict_get_correct_list(self):
         """Checking if get_value() on an dict gives correct value"""
         self.assertEqual(self.quant_dict.get_value(), [54, 420])
+
+
+class TestGetValueWithDate(unittest.TestCase):
+    """Checking the get_value_with_date() method"""
+
+    def setUp(self):
+        eu = EnergyUnit(time=TimeUnit(periods=2, dt=1), name='EU')
+        self.quant_list = Quantity(name="quant0", opt=False, unit="s.u",
+                                   vlen=None, value=[8, 12],
+                                   description="", vtype=LpContinuous, lb=None,
+                                   ub=None, parent=eu)
+        self.quant_dict = Quantity(name="quant1", opt=False, unit="s.u",
+                                   vlen=None, value={"p1": 54, "p2": 420},
+                                   description="",
+                                   vtype=LpContinuous, lb=None, ub=None,
+                                   parent=eu)
+        self.df_list = pd.DataFrame(data=[8, 12],
+                                    index=TimeUnit(periods=2, dt=1).DATES,
+                                    columns=['Value in s.u'])
+        self.df_dict = pd.DataFrame(data=[54, 420],
+                                    index=TimeUnit(periods=2, dt=1).DATES,
+                                    columns=['Value in s.u'])
+
+    def test_list_get_dataframe(self):
+        """Checking if get_value_with_date() on a list gives a dataframe"""
+        self.assertIsInstance(self.quant_list.get_value_with_date(),
+                              pd.DataFrame)
+
+    def test_list_get_correct_dataframe(self):
+        """Checking if get_value_with_date() on a list gives a
+        correct dataframe"""
+        assert_frame_equal(self.quant_list.get_value_with_date(),
+                           self.df_list)
+
+    def test_dict_get_dataframe(self):
+        """Checking if get_value_with_date() on a dict gives a dataframe"""
+        self.assertIsInstance(self.quant_dict.get_value_with_date(),
+                              pd.DataFrame)
+
+    def test_dict_get_correct_dataframe(self):
+        """Checking if get_value_with_date() on a dict gives a
+        correct dataframe"""
+        assert_frame_equal(self.quant_dict.get_value_with_date(),
+                           self.df_dict)
+
 
 class TestConstraint(unittest.TestCase):
     """Checking the attributes of Constraint are properly set"""
