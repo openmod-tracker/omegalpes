@@ -50,7 +50,7 @@ class ExergyUnit:
                                'the energy flow interacting with this unit',
                                vlen=time.LEN, unit='kW', parent=self)
 
-        if energy_type == 'Heat':
+        if energy_type == 'Thermal':
             if t_heat is None:
                 self.t_heat = Quantity(name='t_heat', description=
                                        'Temperature of the heat flow',
@@ -76,7 +76,7 @@ class ExergyUnit:
                 exp_t='{0}_exergy[t] == {0}_p[t]*time.DT'.format(name),
                 t_range='for t in time.I',
                 parent=self)
-        elif energy_type == 'Heat':
+        elif energy_type == 'Thermal':
             if isinstance(self.t_heat.value, (int, float)):
                 self.calc_exergy = DynamicConstraint(
                     name='calc_exergy',
@@ -104,7 +104,7 @@ class ExergyUnit:
                                 ' or a list.')
         else:
             raise TypeError('The type of energy is {0} but it should be '
-                            'either Heat or Electrical.'.format(energy_type))
+                            'either Thermal or Electrical.'.format(energy_type))
 
     def minimize_exergy(self, weight=1):
         """ This is the main objective of any exergetic optimization."""
