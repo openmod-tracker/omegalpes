@@ -1,5 +1,8 @@
-OMEGAlpes structure
+OMEGAlpes Structure
 ====================
+
+A detailed presentation of OMEGAlpes in the PhD report of Camille Pajot is available in French here:
+`OMEGAlpes Outil d'aide à la décision pour une planification énergétique multi-fluides optimale à l'échelle des quartiers`_
 
 The models are bases on **general**, **energy** and **actor** classes.
 The structure of the library is described on the following class diagram:
@@ -32,3 +35,4 @@ The **general classes** helps to build the units, the model and to plot the resu
 
    api/general
 
+.. _OMEGAlpes Outil d'aide a la decision pour une planification energetique multi-fluides optimale à l'echelle des quartiers: https://www.theses.fr/s162247

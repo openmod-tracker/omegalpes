@@ -27,7 +27,7 @@ Contents
 .. toctree::
    :maxdepth: 1
 
-   OMEGALpes_grah_representation
+   OMEGAlpes_grah_representation
 
 .. toctree::
    :maxdepth: 1
