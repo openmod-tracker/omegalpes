@@ -22,7 +22,9 @@ The library is available at:
 Please have a look to examples : https://omegalpes-examples.readthedocs.io/en/latest/  
 The OMEGAlpes Examples folder is available at:
     https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes-examples.git
-    
+Some examples and article case studies are avalaible as Notebooks at:
+    https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes_notebooks.git
+
 A scientific article presenting OMEGAlpes with a detailed example is available here:
 https://hal.archives-ouvertes.fr/hal-02285954v1
 
