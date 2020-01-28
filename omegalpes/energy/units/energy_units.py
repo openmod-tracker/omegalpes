@@ -820,6 +820,35 @@ class EnergyUnit(OptObject):
                                                self.name),
                                            weight=weight, parent=self)
 
+    def minimize_exergy_destruction(self, weight=1):
+        """ This is the main objective of any exergetic optimization. """
+        if hasattr(self, 'exergy_dest'):
+            self.min_exergy_dest = Objective(name='min_exergy_destruction',
+                                             exp='lpSum({0}_exergy_dest[t] '
+                                                 'for t in time.I)'.
+                                             format(self.name), weight=weight,
+                                             parent=self)
+        else:
+            raise ValueError("You should initialize exergy calculations "
+                             "on the unit named {0} before trying to "
+                             "minimize its exergy destruction."
+                             .format(self.name))
+
+    def minimize_exergy(self, energy_unit=None, weight=1):
+        """ Alternate objective of exergy optimization that may be
+        interesting in some cases. """
+        if hasattr(self, 'exergy'):
+            self.min_exergy = Objective(name='min_exergy',
+                                             exp='lpSum({0}_exergy[t] '
+                                                 'for t in time.I)'.
+                                             format(energy_unit.name), weight=weight,
+                                             parent=energy_unit)
+        else:
+            raise ValueError("You should initialize exergy calculations "
+                             "on the unit named {0} before trying to "
+                             "minimize its exergy."
+                             .format(energy_unit.name))
+
 
 class FixedEnergyUnit(EnergyUnit):
     """

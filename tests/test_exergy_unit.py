@@ -22,7 +22,7 @@
 
 import unittest
 from omegalpes.general.time import TimeUnit
-from omegalpes.energy.exergy.exergy_unit import ExergyUnit
+from omegalpes.energy.exergy import Exergy
 
 
 class TestExergyUnit(unittest.TestCase):
