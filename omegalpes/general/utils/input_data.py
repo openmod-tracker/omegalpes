@@ -75,8 +75,8 @@ def select_csv_file_between_dates(file_path=None, start='DD/MM/YYYY HH:MM',
 
 def read_enedis_data_csv_file(file_path=None, start=None, end=None):
     """
-    Rearrange the Enedis data in cvs file in oder to have a Dataframe of the
-    following form
+    Rearrange the Enedis (French Distribution System Operator) data in csv
+    file in order to have a Dataframe of the following form
 
     DD MM YYYY HH:00 ; a
     DD MM YYYY HH:30 ; b
