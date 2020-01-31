@@ -50,7 +50,7 @@ setup(
         "PuLP >= 1.6.10",
         "Matplotlib >= 2.2.2",
         "Numpy >= 1.14.2",
-        "Pandas >= 0.22.0"
+        "Pandas >= 0.25.0"
     ],
     include_package_data=True,
     classifiers=[
