@@ -229,6 +229,7 @@ class Quantity:
         float -> float
         list -> list
         dict -> list
+        ndarray --> list
         """
         if isinstance(self, Quantity):
             if isinstance(self.value, dict):
