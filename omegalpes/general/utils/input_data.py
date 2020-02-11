@@ -127,3 +127,18 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
     df = df['value'].values.tolist()
 
     return df
+
+
+def hour_to_min_data(input_list, dt):
+    """
+    Changing hourly data into data with more time steps depending on the
+    chosen dt
+    :param input_list:
+    :param dt:
+    :return: output_list
+    """
+    output_list = []
+    for d in input_list:
+        output_list += [d] * int(1 / dt)
+
+    return output_list
