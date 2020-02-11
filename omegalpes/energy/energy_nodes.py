@@ -29,7 +29,7 @@ better demarcation of the energy system.
 from pulp import LpBinary
 from ..general.optimisation.core import OptObject
 from ..energy.io.poles import FlowPole, Epole
-from .units.energy_units import EnergyUnit
+from .units.energy_units import EnergyUnit, AssemblyUnit
 from ..general.optimisation.elements import Quantity, DynamicConstraint
 
 __docformat__ = "restructuredtext en"
@@ -92,11 +92,16 @@ class EnergyNode(OptObject):
                     self.energy_type = unit.energy_type
 
                 elif unit.energy_type != self.energy_type:
-                    raise TypeError('You cannot connect an {0} EnergyUnit to a '
-                                    '{1} EnergyNode.'.format(unit.energy_type,
-                                                             self.energy_type))
+                    raise TypeError('You cannot connect an {0} EnergyUnit to a'
+                                    ' {1} EnergyNode.'.format(unit.energy_type,
+                                                              self.energy_type)
+                                    )
                 self.add_pole(unit.poles[1])
-
+        elif isinstance(unit, AssemblyUnit):
+            raise TypeError(
+                "The unit {0} is an AssemblyUnit: you should connect "
+                "the Energy units within this assembly unit to the "
+                "node, not the whole unit!".format(unit.name))
         else:
             raise TypeError(
                 "The unit {0} to connect to an EnergyNode should be an "
