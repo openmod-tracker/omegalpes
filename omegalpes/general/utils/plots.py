@@ -171,19 +171,26 @@ def plot_energy_mix(node):
     ax.pie(data, labels=legend, autopct='%1.1f%%')
 
     plt.title('Energy mix of the node {0}'.format(node.name))
+    plt.legend()
 
 
-def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None):
+def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None,
+                  title=None):
     """
     **Description**
 
         Function that plots a OMEGALPES.general.optimisation.elements.Quantity
 
-    **Attributes**
+    **Parameters**
 
-        - quantity is the OMEGALPES.general.optimisation.elements.Quantity
-        - fig could be None, a matplotlib.pyplot.Figure or Axes for multiple
-          plots
+        - time: TimeUnit for the studied horizon as defined in general.time
+        - quantity: OMEGALPES.general.optimisation.elements.Quantity
+        - fig: Figure as defined in matplotlib.pyplot.Figure
+        - ax: axes as defined in matplotlib.pyplot.Axes
+        - color: color of the plot
+        - label: label for the quantity
+        - title: title of the plot
+
 
     **Returns**
 
@@ -208,7 +215,8 @@ def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None):
 
     if isinstance(v, (list, np.ndarray)):
         try:
-            ld = ax.plot(time.I * time.DT, v, 'x-', color=color, label=label)
+            ld = ax.plot(time.I * time.DT, v, 'x-', color=color,
+                         label=label)
             fig.canvas.draw()
 
         except ValueError:
@@ -230,11 +238,19 @@ def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None):
             'Type {0} is not supported for the plot'.format(
                 type(v)))
 
+    if title is None:
+        plt.title('Evolution of {0} over the studied period'.format(
+            quantity.name))
+    elif isinstance(title, str):
+        plt.title(title)
+    else:
+        TypeError('title should be either None or a string')
+
     return ld, ax, fig
 
 
 def plot_quantity_bar(time, quantity, fig=None, ax=None, color=None,
-                      label=None):
+                      label=None, title=None):
     """
     **Description**
 
@@ -291,6 +307,14 @@ def plot_quantity_bar(time, quantity, fig=None, ax=None, color=None,
         raise TypeError(
             'Type {0} is not supported for the plot'.format(
                 type(v)))
+
+    if title is None:
+        plt.title('Evolution of {0} over the studied period'.format(
+            quantity.name))
+    elif isinstance(title, str):
+        plt.title(title)
+    else:
+        TypeError('title should be either None or a string')
 
     return ld, ax, fig
 
