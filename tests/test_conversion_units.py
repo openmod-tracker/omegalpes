@@ -31,127 +31,16 @@ import pandas as pd
 from omegalpes.general.optimisation.elements import Quantity, DynamicConstraint
 
 
-class TestWrongConversionUnit(unittest.TestCase):
-    def setUp(self):
-        self.pu = ProductionUnit(name='pu', time=TimeUnit(periods=4, dt=1))
-        self.cons_u = ConsumptionUnit(name='cons_u', time=TimeUnit(periods=4,
-                                                                   dt=1))
-
-    def test_no_defined_prod_units(self):
-        """Asserting an error is raised when no production unit is defined"""
-        with self.assertRaises(IndexError):
-            cu_p_index = ConversionUnit(name='cu_p_index',
-                                        time=TimeUnit(periods=4, dt=1),
-                                        cons_units=[self.cons_u])
-
-    def test_no_list_prod_units(self):
-        """Asserting an error is raised when no list of production unit is
-        defined"""
-        with self.assertRaises(TypeError):
-            cu_p_type = ConversionUnit(name='cu_p_type',
-                                       time=TimeUnit(periods=4, dt=1),
-                                       prod_units=self.pu,
-                                       cons_units=[self.cons_u])
-
-    def test_wrong_prod_units(self):
-        """Asserting an error is raised when the objects in the list of
-        production units are not production units"""
-        with self.assertRaises(TypeError):
-            cu_wpu = ConversionUnit(time=TimeUnit(periods=4, dt=1),
-                                    name='cu_wrong_pu',
-                                    prod_units=[self.cons_u],
-                                    cons_units=[self.cons_u])
-
-    def test_no_defined_cons_units(self):
-        """Asserting an error is raised when no consumption unit is defined"""
-        with self.assertRaises(IndexError):
-            cu_c_index = ConversionUnit(name='cu_c_index',
-                                        time=TimeUnit(periods=4, dt=1),
-                                        prod_units=[self.pu])
-
-    def test_no_list_cons_units(self):
-        """Asserting an error is raised when no consumption unit is defined"""
-        with self.assertRaises(TypeError):
-            cu_c_type = ConversionUnit(name='cu_c_type',
-                                       time=TimeUnit(periods=4, dt=1),
-                                       prod_units=[self.pu],
-                                       cons_units=self.cons_u)
-
-    def test_wrong_cons_units(self):
-        """Asserting an error is raised when the objects in the list of
-        consumption units are not consumption units"""
-        with self.assertRaises(TypeError):
-            cu_wcu = ConversionUnit(time=TimeUnit(periods=4, dt=1),
-                                    name='cu_wrong_cu', prod_units=[self.pu],
-                                    cons_units=[self.pu])
-
-
-class TestConversionUnitAttributes(unittest.TestCase):
-    def setUp(self):
-        self.pu = ProductionUnit(name='pu', time=TimeUnit(periods=4, dt=1))
-        self.cons_u = ConsumptionUnit(name='cons_u',
-                                      time=TimeUnit(periods=4, dt=1))
-        self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
-                                 prod_units=[self.pu], cons_units=[
-                self.cons_u])
-
-    def test_attributes(self):
-        """Checking the attributes of the conversion unit are properly set :
-        - operator,
-        - prod_units
-        - cons_units
-        - poles
-        """
-        self.assertEqual(self.cu.prod_units, [self.pu])
-        self.assertEqual(self.cu.cons_units, [self.cons_u])
-        poles_dict = {}
-        poles_dict[1] = self.pu.poles[1]
-        poles_dict[2] = self.cons_u.poles[1]
-        self.assertDictEqual(self.cu.poles, poles_dict)
-
-
-class TestAddProdUnit(unittest.TestCase):
-    def setUp(self):
-        self.pu = ProductionUnit(name='pu', time=TimeUnit(periods=4, dt=1))
-        self.pu2 = ProductionUnit(name='pu2', time=TimeUnit(periods=4, dt=1))
-
-        self.cons_u = ConsumptionUnit(name='cons_u',
-                                      time=TimeUnit(periods=4, dt=1))
-        self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
-                                 prod_units=[self.pu], cons_units=[
-                self.cons_u])
-
-    def test_add_prod_unit(self):
-        """Checking the method add_prod_unit"""
-        self.cu._add_production_unit(self.pu2)
-        poles_dict = dict()
-        poles_dict[1] = self.pu.poles[1]
-        poles_dict[2] = self.cons_u.poles[1]
-        poles_dict[3] = self.pu2.poles[1]
-        self.assertEqual(self.cu.poles, poles_dict)
-        self.assertEqual(self.cu.prod_units, [self.pu, self.pu2])
-
-
-class TestAddConsUnit(unittest.TestCase):
-    def setUp(self):
-        self.pu = ProductionUnit(name='pu', time=TimeUnit(periods=4, dt=1))
-        self.cons_u = ConsumptionUnit(name='cons_u',
-                                      time=TimeUnit(periods=4, dt=1))
-        self.cons_u2 = ConsumptionUnit(name='cons_u2',
-                                       time=TimeUnit(periods=4, dt=1))
-        self.cu = ConversionUnit(time=TimeUnit(periods=4, dt=1), name='cu',
-                                 prod_units=[self.pu], cons_units=[
-                self.cons_u])
-
-    def test_add_cons_unit(self):
-        """Checking the method add_cons_unit"""
-        self.cu._add_consumption_unit(self.cons_u2)
-        poles_dict = dict()
-        poles_dict[1] = self.pu.poles[1]
-        poles_dict[2] = self.cons_u.poles[1]
-        poles_dict[3] = self.cons_u2.poles[1]
-        self.assertEqual(self.cu.poles, poles_dict)
-        self.assertEqual(self.cu.cons_units, [self.cons_u, self.cons_u2])
+class TestConversionUnit(unittest.TestCase):
+    def test_conversion_unit(self):
+        time = TimeUnit(periods=4, dt=1)
+        conv_u = ConversionUnit(time=time, name='conv_u',
+                                prod_units=[ProductionUnit(time=time,
+                                                           name='pu')],
+                                cons_units=[ConsumptionUnit(time=time,
+                                                            name='cu')],
+                                rev_units=None)
+        self.assertIsInstance(conv_u, AssemblyUnit)
 
 
 class TestElec2ThermalConvUnit(unittest.TestCase):
@@ -273,6 +162,184 @@ class TestE2HRatioList(unittest.TestCase):
                               dt=1),
                 name='e2h_wrong',
                 elec_to_therm_ratio='lala')
+
+
+class TestReversibleConversionUnitCreation(unittest.TestCase):
+    def setUp(self):
+        self.time = TimeUnit(periods=4, dt=1)
+        self.rev_conv = ReversibleConversionUnit(time=self.time,
+                                                 name='rev_conv',
+                                                 pmin_up=1e-4, pmax_up=1e4,
+                                                 pmin_down=2e-4,
+                                                 pmax_down=2e4,
+                                                 up2down_eff=0.9,
+                                                 down2up_eff=0.7,
+                                                 energy_type_up='Electrical',
+                                                 energy_type_down='Thermal')
+
+    def test_rev_units_up(self):
+        """Testing the reversible units upstream is created"""
+        self.assertIsInstance(self.rev_conv.rev_unit_upstream, ReversibleUnit)
+        self.assertEqual(self.rev_conv.rev_unit_upstream.name,
+                         'rev_conv_upstream')
+        self.assertEqual(self.rev_conv.rev_unit_upstream.consumption_unit
+                         .energy_type, 'Electrical')
+
+    def test_rev_units_down(self):
+        """Testing the reversible units downstream is created"""
+        self.assertIsInstance(self.rev_conv.rev_unit_downstream,
+                              ReversibleUnit)
+        self.assertEqual(self.rev_conv.rev_unit_downstream.name,
+                         'rev_conv_downstream')
+        self.assertEqual(self.rev_conv.rev_unit_downstream.consumption_unit
+                         .energy_type, 'Thermal')
+
+
+class TestReversibleConversionUnitEff(unittest.TestCase):
+    def setUp(self):
+        self.time = TimeUnit(periods=4, dt=1)
+        self.rev_conv = ReversibleConversionUnit(time=self.time,
+                                                 name='rev_conv',
+                                                 pmin_up=1e-4, pmax_up=1e4,
+                                                 pmin_down=2e-4,
+                                                 pmax_down=2e4,
+                                                 up2down_eff=0.9,
+                                                 down2up_eff=0.7,
+                                                 energy_type_up='Electrical',
+                                                 energy_type_down='Thermal')
+
+        self.rev_conv_list = \
+            ReversibleConversionUnit(time=self.time, name='rev_conv_list',
+                                     pmin_up=1e-4, pmax_up=1e4, pmin_down=2e-4,
+                                     pmax_down=2e4, up2down_eff=[0.9, 0.2, 0.8,
+                                                                 0.7],
+                                     down2up_eff=[0.4, 0.6, 0.5, 0.6])
+
+        self.rev_conv_dict = \
+            ReversibleConversionUnit(time=self.time, name='rev_conv_dict',
+                                     pmin_up=1e-4, pmax_up=1e4, pmin_down=2e-4,
+                                     pmax_down=2e4,
+                                     up2down_eff={0: 0.9, 1: 0.2, 2: 0.8,
+                                                  3: 0.7},
+                                     down2up_eff={0: 0.4, 1: 0.6, 2: 0.5,
+                                                  3: 0.6})
+
+    def test_up2down_eff_float(self):
+        """Testing the up2down_eff for float"""
+        self.assertIsInstance(self.rev_conv.conversion_up2down,
+                              DynamicConstraint)
+        self.assertEqual(self.rev_conv.conversion_up2down.exp_t,
+                         '{0}_p[t] == {1} * {2}_p[t]'.format(
+                             'rev_conv_downstream_prod', 0.9,
+                             'rev_conv_upstream_cons'))
+        self.assertEqual(self.rev_conv.conversion_up2down.t_range,
+                         'for t in time.I')
+        self.assertEqual(self.rev_conv.conversion_up2down.name,
+                         'conversion_up2down')
+
+    def test_down2up_eff_float(self):
+        """Testing the down2up_eff for float"""
+        self.assertIsInstance(self.rev_conv.conversion_down2up,
+                              DynamicConstraint)
+        self.assertEqual(self.rev_conv.conversion_down2up.exp_t,
+                         '{0}_p[t] == {1} * {2}_p[t]'.format(
+                             'rev_conv_upstream_prod', 0.7,
+                             'rev_conv_downstream_cons'))
+        self.assertEqual(self.rev_conv.conversion_down2up.t_range,
+                         'for t in time.I')
+        self.assertEqual(self.rev_conv.conversion_down2up.name,
+                         'conversion_down2up')
+
+    def test_wrong_eff_float(self):
+        with self.assertRaises(ValueError):
+            rev_conv_w = ReversibleConversionUnit(time=self.time,
+                                                  name='rev_conv_w',
+                                                  pmin_up=1e-4, pmax_up=1e4,
+                                                  pmin_down=2e-4,
+                                                  pmax_down=2e4,
+                                                  up2down_eff=9,
+                                                  down2up_eff=7)
+
+    def test_up2down_eff_list(self):
+        """Testing the up2down_eff for lists"""
+        self.assertIsInstance(self.rev_conv_list.conversion_up2down,
+                              DynamicConstraint)
+        self.assertEqual(self.rev_conv_list.conversion_up2down.exp_t,
+                         '{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                             'rev_conv_list_downstream_prod', [0.9, 0.2, 0.8,
+                                                               0.7],
+                             'rev_conv_list_upstream_cons'))
+        self.assertEqual(self.rev_conv_list.conversion_up2down.t_range,
+                         'for t in time.I')
+        self.assertEqual(self.rev_conv_list.conversion_up2down.name,
+                         'conversion_up2down')
+
+    def test_down2up_eff_list(self):
+        """Testing the down2up_eff for lists"""
+        self.assertIsInstance(self.rev_conv_list.conversion_down2up,
+                              DynamicConstraint)
+        self.assertEqual(self.rev_conv_list.conversion_down2up.exp_t,
+                         '{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                             'rev_conv_list_upstream_prod',
+                             [0.4, 0.6, 0.5, 0.6],
+                             'rev_conv_list_downstream_cons'))
+        self.assertEqual(self.rev_conv_list.conversion_down2up.t_range,
+                         'for t in time.I')
+        self.assertEqual(self.rev_conv_list.conversion_down2up.name,
+                         'conversion_down2up')
+
+    def test_wrong_eff_list(self):
+        with self.assertRaises(ValueError):
+            rev_conv_list_wrong = \
+                ReversibleConversionUnit(time=self.time,
+                                         name='rev_conv_list_w',
+                                         pmin_up=1e-4, pmax_up=1e4,
+                                         pmin_down=2e-4,
+                                         pmax_down=2e4,
+                                         up2down_eff=[0.9, 4, 0.8,
+                                                      0.7],
+                                         down2up_eff=[0.4, 0.6, 0.5, 6])
+
+    def test_up2down_eff_dict(self):
+        """Testing the up2down_eff for dicts"""
+        self.assertIsInstance(self.rev_conv_dict.conversion_up2down,
+                              DynamicConstraint)
+        self.assertEqual(self.rev_conv_dict.conversion_up2down.exp_t,
+                         '{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                             'rev_conv_dict_downstream_prod',
+                             {0: 0.9, 1: 0.2, 2: 0.8, 3: 0.7}.values(),
+                             'rev_conv_dict_upstream_cons'))
+        self.assertEqual(self.rev_conv_dict.conversion_up2down.t_range,
+                         'for t in time.I')
+        self.assertEqual(self.rev_conv_dict.conversion_up2down.name,
+                         'conversion_up2down')
+
+    def test_down2up_eff_dict(self):
+        """Testing the down2up_eff for dicts"""
+        self.assertIsInstance(self.rev_conv_dict.conversion_down2up,
+                              DynamicConstraint)
+        self.assertEqual(self.rev_conv_dict.conversion_down2up.exp_t,
+                         '{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                             'rev_conv_dict_upstream_prod',
+                             {0: 0.4, 1: 0.6, 2: 0.5, 3: 0.6}.values(),
+                             'rev_conv_dict_downstream_cons'))
+        self.assertEqual(self.rev_conv_dict.conversion_down2up.t_range,
+                         'for t in time.I')
+        self.assertEqual(self.rev_conv_dict.conversion_down2up.name,
+                         'conversion_down2up')
+
+    def test_wrong_eff_dict(self):
+        with self.assertRaises(ValueError):
+            self.rev_conv_dict_wrong = \
+                ReversibleConversionUnit(time=self.time,
+                                         name='rev_conv_list_w',
+                                         pmin_up=1e-4, pmax_up=1e4,
+                                         pmin_down=2e-4,
+                                         pmax_down=2e4,
+                                         up2down_eff={0: 0.9, 1: 0.2, 2: 8,
+                                                      3: 0.7},
+                                         down2up_eff={0: 0.4, 1: 0.6, 2: 0.5,
+                                                      3: 6})
 
 
 class TestHeatPump(unittest.TestCase):

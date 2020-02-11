@@ -22,7 +22,9 @@
 import unittest
 import random
 from omegalpes.general.optimisation.elements import Quantity
-from omegalpes.energy.units.energy_units import EnergyUnit
+from omegalpes.energy.units.energy_units import EnergyUnit, AssemblyUnit
+from omegalpes.energy.units.production_units import ProductionUnit
+from omegalpes.energy.units.consumption_units import ConsumptionUnit
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.energy.io.poles import Epole, FlowPole
@@ -40,9 +42,28 @@ class TestAddConnectedEnergyUnits(unittest.TestCase):
         self.energy_unit = EnergyUnit(time=self.time, name='energy_unit')
 
     def test_raise_type_error(self):
-        """ Test if a TypeError is raised when the unit is not an EnergyUnit """
+        """ Test if the proper TypeError is raised when the unit is not an
+        EnergyUnit"""
         unit = object()
-        with self.assertRaises(TypeError):
+        with self.assertRaisesRegexp(TypeError, "The unit {0} to connect to "
+                                                "an EnergyNode should be an "
+                                                "EnergyUnit and is {1}"
+                                                .format(unit, type(unit))):
+            self.energy_node.add_connected_energy_unit(unit)
+
+    def test_raise_type_error_assembly(self):
+        """ Test if the proper TypeError is raised when the unit is an
+        AssemblyUnit"""
+        time = TimeUnit(periods=4, dt=1)
+        unit = AssemblyUnit(time=time, name='au',
+                            prod_units=[ProductionUnit(time, 'pu')],
+                            cons_units=[ConsumptionUnit(time, 'cu')])
+        with self.assertRaisesRegexp(TypeError, "The unit {0} is an "
+                                                "AssemblyUnit: you should "
+                                                "connect the Energy units "
+                                                "within this assembly unit to"
+                                                " the node, not the whole "
+                                                "unit!".format(unit.name)):
             self.energy_node.add_connected_energy_unit(unit)
 
     def test_add_to_list(self):
