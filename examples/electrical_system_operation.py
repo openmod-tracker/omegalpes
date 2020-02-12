@@ -40,8 +40,7 @@ from omegalpes.energy.units.production_units import VariableProductionUnit
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit
 from omegalpes.general.optimisation.model import OptimisationModel
 from omegalpes.general.time import TimeUnit
-from omegalpes.general.plots import plot_quantity, plt
-from omegalpes.general.utils import save_energy_flows
+from omegalpes.general.utils.plots import plot_quantity, plt
 
 __docformat__ = "restructuredtext en"
 
@@ -100,7 +99,7 @@ def main(work_path, op_cost_a, op_cost_b, consumption_file):
     model.solve_and_update()  # Run optimization and update values
 
     return model, time, dwelling_consumption, grid_production_a, \
-           grid_production_b, elec_node
+           grid_production_b
 
 
 def print_results():
@@ -186,13 +185,10 @@ if __name__ == "__main__":
 
     # *** RUN MAIN ***
     MODEL, TIME, DWELLING_CONSUMPTION, GRID_PRODUCTION_A, \
-    GRID_PRODUCTION_B, NODE = main(work_path=WORK_PATH,
+    GRID_PRODUCTION_B = main(work_path=WORK_PATH,
                              op_cost_a=OPERATING_COSTS_A,
                              op_cost_b=OPERATING_COSTS_B,
                              consumption_file=CONSUMPTION_PROFILE)
-
-    # Save energy flows into a CSV file
-    save_energy_flows(NODE, file_name=WORK_PATH + r'\results\storage_design')
 
     # *** SHOW RESULTS ***
     print_results()

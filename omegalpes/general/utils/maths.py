@@ -2,13 +2,12 @@
 #  -*- coding: utf-8 -*-
 
 """
-**Description**
-    This module includes the utils
-        - To save results
-        - To define easily absolute value for quantity
+**This module includes the following maths utils**
+
+ It contains the following methods:
+    - def_abs_value() : Define easily absolute value for quantity
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,89 +23,12 @@
     limitations under the License.
 """
 
-import csv
-import pandas as pd
-from pulp import LpBinary, LpContinuous
-from .optimisation.elements import Quantity
-from .optimisation.elements import Constraint, \
+from pulp import LpBinary
+from ..optimisation.elements import Quantity
+from ..optimisation.elements import Constraint, \
     DynamicConstraint
-import numpy as np
-from .time import TimeUnit
 
 __docformat__ = "restructuredtext en"
-
-
-def save_energy_flows(*nodes, file_name=None, sep='\t', decimal_sep='.'):
-    if decimal_sep != '.' and decimal_sep != ',':
-        raise ValueError("The decimal separator should be either a dot "
-                         "or a comma but is {0}".format(decimal_sep))
-    if file_name is None:
-        file_name = 'energy_flows_results.csv'
-    else:
-        file_name += '.csv'
-
-    time = getattr(nodes[0], 'time')
-    energy_flows = [
-        ['date'] + [date.to_pydatetime() for date in time.DATES] + ['hour']]
-    for node in nodes:
-        for energy_flow in node.get_flows:
-            v = getattr(energy_flow, 'value')
-            parent = getattr(energy_flow, 'parent')
-            name = getattr(parent, 'name')
-
-            if isinstance(v, list):
-                # Using european format
-                if decimal_sep == ',':
-                    v_euro = [str(el).replace('.', ',')
-                              if isinstance(el, float) else el for el in v]
-                    energy_flows.append([name] + v_euro)
-                else:
-                    energy_flows.append([name] + v)
-            elif isinstance(v, dict):
-                if decimal_sep == ',':
-                    v_values_euro = [str(el).replace('.', ',')
-                                     if isinstance(el, float) else el for el
-                                     in list(v.values())]
-                    energy_flows.append([name] + v_values_euro)
-                else:
-                    energy_flows.append([name] + list(v.values()))
-            else:
-                pass
-
-    with open(file_name, 'w', newline='') as f:
-        writer = csv.writer(f, delimiter=sep)
-        writer.writerows(zip(*energy_flows))
-
-
-def select_csv_file_between_dates(file_path=None, start='DD/MM/YYYY HH:MM',
-                                  end='DD/MM/YYYY HH:MM', v_cols=[],
-                                  sep=';'):
-    # Read CSV file from path and store into dataframe df
-    if not v_cols:
-        df = pd.read_csv(file_path, sep=sep, usecols=[0, 1], header=0,
-                         names=['date', 'value'])
-    else:
-        df = pd.read_csv(file_path, sep=sep, usecols=range(len(v_cols) + 1),
-                         header=0, names=['date'] + v_cols)
-
-    # Ensure that the 'date' column is at the format datetime
-    df['date'] = pd.to_datetime(df['date'], dayfirst=True)
-
-    # Set the date as index
-    df = df.set_index(['date'])
-    df.sort_index()
-
-    # Convert start and end into the format datetime
-    start = pd.to_datetime(start, dayfirst=True)
-    end = pd.to_datetime(end, dayfirst=True)
-
-    # Select from start to end
-    selected_df = df.loc[start: end]
-
-    if not v_cols:
-        return selected_df['value']
-    else:
-        return selected_df.loc[:, v_cols]
 
 
 def def_abs_value(quantity, q_min, q_max):
@@ -193,25 +115,3 @@ def def_abs_value(quantity, q_min, q_max):
     setattr(parent, 'set_{}_abs'.format(q_name), set_abs)
 
     return abs_value
-
-def resample_data(input_list, dt_origin, dt_final):
-    """
-    Changing data set in a dt_origin time step into data set in a dt_final time step
-    :param input_list: list to be resample
-    :param dt_origin: the time step of the input dataset (in hours)
-    :param dt_final: the wanted time step for the output dataset (in hours)
-    :return: output_list: resampled list
-    """
-
-    time = TimeUnit(periods = len(input_list) + 1, dt = dt_origin)
-    input_list.append(input_list[-1])
-    input_list = pd.Series(data = input_list, index = time.DATES)
-    dt_origin = int(dt_origin * 3600.)
-    dt_final = int(dt_final * 3600.)
-
-    if dt_origin > dt_final:
-        output_list = input_list.resample(rule = str(dt_final) + 'S').ffill()
-    else:
-        output_list = input_list.resample(rule = str(dt_final) + 'S').mean()
-
-    return output_list

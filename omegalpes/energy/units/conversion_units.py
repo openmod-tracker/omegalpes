@@ -2,14 +2,13 @@
 #  -*- coding: utf-8 -*-
 
 """
-**This module defines the conversion units, with at least a production unit
-and a consumption unit and using one or several energy types**
+**This module defines the conversion units, inheriting from AssemblyUnits**
 
 The conversion_units module defines various classes of conversion units,
 from generic to specific ones.
 
 It includes :
- - ConversionUnit : simple conversion unit. It inherits from OptObject.
+ - ConversionUnit : simple conversion unit. It inherits from AssemblyUnit.
  - ElectricalToThermalConversionUnit : Electrical to thermal Conversion unit
    with an electricity consumption and a thermal production linked by and
    electrical to thermal ratio. It inherits from ConversionUnit
@@ -33,21 +32,20 @@ It includes :
     limitations under the License.
 """
 
-from .consumption_units import ConsumptionUnit, VariableConsumptionUnit, \
-    FixedConsumptionUnit
-from .production_units import ProductionUnit, VariableProductionUnit, \
-    FixedProductionUnit
+from .energy_units import AssemblyUnit
+from .consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
+from .production_units import FixedProductionUnit, VariableProductionUnit
+from .reversible_units import ReversibleUnit
 from ...general.optimisation.elements import Quantity, DynamicConstraint
-from ...general.optimisation.core import OptObject
 
 __docformat__ = "restructuredtext en"
 
 
-class ConversionUnit(OptObject):
+class ConversionUnit(AssemblyUnit):
     """
     **Description**
 
-        Simple Conversion unit
+        Simple Conversion unit, inheriting from AssemblyUnit
 
     **Attributes**
 
@@ -59,72 +57,11 @@ class ConversionUnit(OptObject):
     """
 
     def __init__(self, time, name, prod_units=None, cons_units=None,
-                 verbose=True):
-        OptObject.__init__(self, name=name, description='Conversion unit',
-                           verbose=verbose)
-
-        self.time = time
-        self.prod_units = []  # Initialize an empty list for the
-        # production units
-        self.cons_units = []  # Initialize an empty list for the consumption
-        # units
-        self.poles = {}  # Initialize an empty dictionary for the poles
-
-        # A conversion unit is created with at least a production unit and a
-        # consumption unit
-        if not prod_units:
-            raise IndexError('You have to fill at least a production unit.')
-        elif not isinstance(prod_units, list):
-            raise TypeError('prod_units should be a list.')
-        else:
-            for prod_unit in prod_units:
-                # prod_units should only contain ProductionUnit objects
-                if not isinstance(prod_unit, ProductionUnit):
-                    raise TypeError('The elements in prod_units have to be the'
-                                    ' type "ProductionUnit".')
-                else:
-                    self._add_production_unit(prod_unit)
-
-        if not cons_units:
-            raise IndexError('You have to fill at least a consumption unit.')
-        elif not isinstance(cons_units, list):
-            raise TypeError('cons_units should be a list.')
-        else:
-            for cons_unit in cons_units:
-                # cons_units should only contain ConsumptionUnit
-                if not isinstance(cons_unit, ConsumptionUnit):
-                    raise TypeError('The elements in cons_units have to be the'
-                                    ' type "ConsumptionUnit".')
-                else:
-                    self._add_consumption_unit(cons_unit)
-
-    def _add_production_unit(self, prod_unit):
-        """
-        :param prod_unit: production unit to be added to the
-            production_units list
-        """
-        if prod_unit not in self.prod_units:
-            poles_nb = len(self.poles)
-            self.poles[poles_nb + 1] = prod_unit.poles[1]
-            self.prod_units.append(prod_unit)
-            prod_unit.parent = self
-        else:
-            print('Production unit {0} already in the production_units '
-                  'list'.format(prod_unit.name))
-
-    def _add_consumption_unit(self, cons_unit):
-        """
-        :param cons_unit: consumption unit to be added to the
-            consumption_units list
-        """
-        if cons_unit not in self.cons_units:
-            poles_nb = len(self.poles)
-            self.poles[poles_nb + 1] = cons_unit.poles[1]
-            self.cons_units.append(cons_unit)
-            cons_unit.parent = self
-        else:
-            print('Consumption unit {0} already in the consumption_units '
-                  'list'.format(cons_unit.name))
+                 rev_units=None, verbose=True):
+        AssemblyUnit.__init__(self, time=time, name=name,
+                              prod_units=prod_units,
+                              cons_units=cons_units,
+                              rev_units=rev_units, verbose=verbose)
 
 
 class ElectricalToThermalConversionUnit(ConversionUnit):
@@ -148,6 +85,7 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
                  p_in_elec=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
                  p_out_therm=None, elec_to_therm_ratio=1,
                  verbose=True):
+
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the electrical to thermal conversion unit
@@ -210,9 +148,10 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
                         t_range='for t in time.I', name='conversion',
                         parent=self)
                 else:
-                    raise ValueError('The elec_to_therm_ratio values should be '
-                                     'lower than 1 (therm_production<elec_'
-                                     'consumption)')
+                    raise ValueError(
+                        'The elec_to_therm_ratio values should be '
+                        'lower than 1 (therm_production<elec_'
+                        'consumption)')
             else:
                 raise IndexError('The length of the elec_to_therm_ratio '
                                  'vector should be of the same length as the '
@@ -230,9 +169,10 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
                         t_range='for t in time.I', name='conversion',
                         parent=self)
                 else:
-                    raise ValueError('The elec_to_therm_ratio values should be '
-                                     'lower than 1 (therm_production<elec_'
-                                     'consumption)')
+                    raise ValueError(
+                        'The elec_to_therm_ratio values should be '
+                        'lower than 1 (therm_production<elec_'
+                        'consumption)')
             else:
                 raise IndexError('The length of the elec_to_therm_ratio '
                                  'dictionary should be of the same length as '
@@ -240,7 +180,301 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
         else:
             raise TypeError(
                 "Electricity to thermal ratio should be a mean value or a "
-                "vector (list or dict) for each time period !")
+                "vector (list or dict) on the whole time period !")
+
+
+class ElectricalConversionUnit(ConversionUnit):
+    """
+    **Description**
+
+        Electrical Conversion unit with an electricity consumption
+        and an electricity production
+
+    **Attributes**
+
+     * elec_production_unit : electricity production unit (electrical output)
+     * elec_consumption_unit : electricity consumption unit (electrical
+       input)
+     * conversion : Dynamic Constraint linking the electrical input to
+       the electrical output through the elec_to_elec ratio
+
+    """
+
+    def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
+                 p_in_elec=None, pmin_out_elec=1e-5, pmax_out_elec=1e+5,
+                 p_out_elec=None, elec_to_elec_ratio=1):
+        """
+        :param time: TimeUnit describing the studied time period
+        :param name: name of the electrical to elec conversion unit
+        :param pmin_in_elec: minimal incoming electrical power
+        :param pmax_in_elec: maximal incoming electrical power
+        :param p_in_elec: power input for the electrical consumption unit
+        :param pmin_out_elec: minimal power output (elec)
+        :param pmax_out_elec: maximal power output (elec)
+        :param p_out_elec: power output (elec)
+        :param elec_to_elec_ratio: electricity to elec ratio <=1
+        """
+
+        if p_out_elec is None:
+            self.elec_production_unit = VariableProductionUnit(
+                time, name + '_elec_prod', energy_type='Electrical',
+                pmin=pmin_out_elec, pmax=pmax_out_elec)
+        else:
+            self.elec_production_unit = FixedProductionUnit(
+                time, name + '_elec_prod', energy_type='Electrical',
+                p=p_out_elec)
+
+        if p_in_elec is None:
+            self.elec_consumption_unit = VariableConsumptionUnit(
+                time, name + '_elec_cons', pmin=pmin_in_elec,
+                pmax=pmax_in_elec, energy_type='Electrical')
+        else:
+            self.elec_consumption_unit = FixedConsumptionUnit(
+                time, name, p=p_in_elec, energy_type='Electrical')
+
+        ConversionUnit.__init__(self, time, name,
+                                prod_units=[self.elec_production_unit],
+                                cons_units=[self.elec_consumption_unit])
+
+        if isinstance(elec_to_elec_ratio, (int, float)):  # e2h_ratio is a
+            # mean value
+            if elec_to_elec_ratio <= 1:
+                self.conversion = DynamicConstraint(
+                    exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
+                        self.elec_production_unit.name,
+                        elec_to_elec_ratio,
+                        self.elec_consumption_unit.name),
+                    t_range='for t in time.I', name='conversion', parent=self)
+            else:
+                raise ValueError('The elec_to_elec_ratio should be lower '
+                                 'than 1 (elec_production<elec_consumption)')
+
+        elif isinstance(elec_to_elec_ratio, list):  # e2h_ratio is a list of
+            # values
+            if len(elec_to_elec_ratio) == self.time.LEN:  # it must have the
+                #  right size, i.e. the TimeUnit length.
+                if all(e <= 1 for e in elec_to_elec_ratio):
+                    self.conversion = DynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.elec_production_unit.name,
+                            elec_to_elec_ratio,
+                            self.elec_consumption_unit.name),
+                        t_range='for t in time.I', name='conversion',
+                        parent=self)
+                else:
+                    raise ValueError('The elec_to_elec_ratio values should be '
+                                     'lower than 1 (elec_production<elec_'
+                                     'consumption)')
+            else:
+                raise IndexError('The length of the elec_to_elec_ratio '
+                                 'vector should be of the same length as the '
+                                 'TimeUnit of the studied period')
+
+        elif isinstance(elec_to_elec_ratio, dict):  # e2h_ratio is a dict of
+            # values
+            if len(elec_to_elec_ratio) == self.time.LEN:
+                if all(e <= 1 for e in elec_to_elec_ratio.values()):
+                    self.conversion = DynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.elec_production_unit.name,
+                            elec_to_elec_ratio,
+                            self.elec_consumption_unit.name),
+                        t_range='for t in time.I', name='conversion',
+                        parent=self)
+                else:
+                    raise ValueError('The elec_to_elec_ratio values should be '
+                                     'lower than 1 (elec_production<elec_'
+                                     'consumption)')
+            else:
+                raise IndexError('The length of the elec_to_elec_ratio '
+                                 'dictionary should be of the same length as '
+                                 'the TimeUnit of the studied period')
+        else:
+            raise TypeError(
+                "Electricity to elec ratio should be a mean value or a "
+                "vector (list or dict) on the whole time period !")
+
+
+class ReversibleConversionUnit(ConversionUnit):
+    """
+    **Description**
+
+        Reversible Conversion unit with two reversible units,
+        one for each side of the conversion unit. Theses sides will be
+        called upstream and downstream.
+
+    **Attributes**
+
+     * rev_unit_upstream: reversible unit upstream
+     * rev_unit_downstream: reversible unit downstream
+     * conversion_up2down: Dynamic Constraint linking the consumption of the
+     upstream reversible unit to the production of the downstream reversible
+     unit through the up2down_eff
+     * conversion_down2up:  Dynamic Constraint linking the consumption of the
+     downstream reversible unit to the production of the upstream reversible
+     unit through the down2up_eff
+
+    """
+
+    def __init__(self, time, name, pmin_up=1e-5, pmax_up=1e+5, pmin_down=1e-5,
+                 pmax_down=1e+5, up2down_eff=1, down2up_eff=1,
+                 energy_type_up=None, energy_type_down=None, verbose=True):
+        """
+
+        :param time: time for the studied time period
+        :param name: name of the reversible conversion unit
+        :param pmin_up: pmin for both consumption and production unit of the
+        upstream reversible unit
+        :param pmax_up: pmax for both consumption and production unit of the
+        upstream reversible unit
+        :param pmin_down: pmin for both consumption and production unit of the
+        downstream reversible unit
+        :param pmax_down: pmax for both consumption and production unit of the
+        downstream reversible unit
+        :param up2down_eff: efficiency of the conversion from upstream to
+        downstream
+        :param down2up_eff: efficiency of the conversion from downstream to
+        upstream
+        :param energy_type_up: energy type of the upstream reversible unit
+        :param energy_type_down: energy type of the downstream reversible unit
+        """
+
+        self.rev_unit_upstream = \
+            ReversibleUnit(time=time, name=name + '_upstream',
+                           pmin_cons=pmin_up,
+                           pmax_cons=pmax_up, pmin_prod=pmin_up,
+                           pmax_prod=pmax_up, energy_type_prod=energy_type_up,
+                           energy_type_cons=energy_type_up, verbose=verbose)
+
+        self.rev_unit_downstream = \
+            ReversibleUnit(time=time, name=name + '_downstream',
+                           pmin_cons=pmin_down, pmax_cons=pmax_down,
+                           pmin_prod=pmin_down, pmax_prod=pmax_down,
+                           energy_type_cons=energy_type_down, verbose=verbose)
+
+        ConversionUnit.__init__(self, time, name,
+                                rev_units=[self.rev_unit_upstream,
+                                           self.rev_unit_downstream])
+
+        # Managing the upstream to downstream conversion for various types
+        # of up2down_eff:
+
+        if isinstance(up2down_eff, (int, float)):  # up2down_eff is a mean
+            # value
+            if up2down_eff <= 1:
+                self.conversion_up2down = DynamicConstraint(
+                    exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
+                        self.rev_unit_downstream.production_unit.name,
+                        up2down_eff,
+                        self.rev_unit_upstream.consumption_unit.name),
+                    t_range='for t in time.I', name='conversion_up2down',
+                    parent=self)
+            else:
+                raise ValueError('The up2down_efficiency should be lower '
+                                 'than 1')
+
+        elif isinstance(up2down_eff, list):  # up2down_eff is a list of
+            # values
+            if len(up2down_eff) == self.time.LEN:  # it must have the right
+                # size, i.e. the TimeUnit length.
+                if all(e <= 1 for e in up2down_eff):
+                    self.conversion_up2down = DynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.rev_unit_downstream.production_unit.name,
+                            up2down_eff,
+                            self.rev_unit_upstream.consumption_unit.name),
+                        t_range='for t in time.I', name='conversion_up2down',
+                        parent=self)
+                else:
+                    raise ValueError('The up2down efficiency values should be '
+                                     'lower than 1')
+            else:
+                raise IndexError('The length of the up2down efficiency '
+                                 'vector should be of the same length as the '
+                                 'TimeUnit of the studied period')
+
+        elif isinstance(up2down_eff, dict):  # up2down_eff is a dict of
+            # values
+            if len(up2down_eff) == self.time.LEN:
+                if all(e <= 1 for e in up2down_eff.values()):
+                    self.conversion_up2down = DynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.rev_unit_downstream.production_unit.name,
+                            up2down_eff.values(),
+                            self.rev_unit_upstream.consumption_unit.name),
+                        t_range='for t in time.I', name='conversion_up2down',
+                        parent=self)
+                else:
+                    raise ValueError('The up2down efficiency values should be '
+                                     'lower than 1')
+            else:
+                raise IndexError('The length of the up2down efficiency '
+                                 'dictionary should be of the same length as '
+                                 'the TimeUnit of the studied period')
+        else:
+            raise TypeError(
+                "The up2down efficiency should be a mean value or a vector "
+                "(list or dict) on the whole time period !")
+
+        # Managing the downstream to upstream conversion for various types
+        # of down2up_eff:
+
+        if isinstance(down2up_eff, (int, float)):  # down2up_eff is a mean
+            # value
+            if down2up_eff <= 1:
+                self.conversion_down2up = DynamicConstraint(
+                    exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
+                        self.rev_unit_upstream.production_unit.name,
+                        down2up_eff,
+                        self.rev_unit_downstream.consumption_unit.name),
+                    t_range='for t in time.I', name='conversion_down2up',
+                    parent=self)
+            else:
+                raise ValueError('The down2up_efficiency should be lower '
+                                 'than 1')
+
+        elif isinstance(down2up_eff, list):  # down2up_eff is a list of
+            # values
+            if len(down2up_eff) == self.time.LEN:  # it must have the right
+                # size, i.e. the TimeUnit length.
+                if all(e <= 1 for e in down2up_eff):
+                    self.conversion_down2up = DynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.rev_unit_upstream.production_unit.name,
+                            down2up_eff,
+                            self.rev_unit_downstream.consumption_unit.name),
+                        t_range='for t in time.I', name='conversion_down2up',
+                        parent=self)
+                else:
+                    raise ValueError('The down2up efficiency values should be '
+                                     'lower than 1')
+            else:
+                raise IndexError('The length of the down2up efficiency '
+                                 'vector should be of the same length as the '
+                                 'TimeUnit of the studied period')
+
+        elif isinstance(down2up_eff, dict):  # down2up_eff is a dict of
+            # values
+            if len(down2up_eff) == self.time.LEN:
+                if all(e <= 1 for e in down2up_eff.values()):
+                    self.conversion_down2up = DynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.rev_unit_upstream.production_unit.name,
+                            down2up_eff.values(),
+                            self.rev_unit_downstream.consumption_unit.name),
+                        t_range='for t in time.I', name='conversion_down2up',
+                        parent=self)
+                else:
+                    raise ValueError('The down2up efficiency values should be '
+                                     'lower than 1')
+            else:
+                raise IndexError('The length of the down2up efficiency '
+                                 'dictionary should be of the same length as '
+                                 'the TimeUnit of the studied period')
+        else:
+            raise TypeError(
+                "The down2up efficiency should be a mean value or a vector "
+                "(list or dict) on the whole time period !")
 
 
 class HeatPump(ConversionUnit):

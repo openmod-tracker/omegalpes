@@ -53,6 +53,7 @@ And also :
 
 from pulp import LpBinary
 from .energy_units import *
+del AssemblyUnit
 from ...general.optimisation.elements import Objective, Quantity, \
     Constraint, DynamicConstraint
 

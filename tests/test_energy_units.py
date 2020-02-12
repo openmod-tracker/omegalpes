@@ -22,7 +22,10 @@
 import unittest
 import random
 from omegalpes.general.time import TimeUnit
-from omegalpes.energy.units.energy_units import EnergyUnit
+from omegalpes.energy.units.energy_units import *
+from omegalpes.energy.units.production_units import ProductionUnit
+from omegalpes.energy.units.consumption_units import ConsumptionUnit
+from omegalpes.energy.units.reversible_units import ReversibleUnit
 
 
 class TestSetEnergyLimitsOnTimePeriod(unittest.TestCase):
@@ -122,3 +125,190 @@ class TestInitEnergyUnit(unittest.TestCase):
         p_max = [0, 5, -3, -9.0, 10]
         energy_unit = EnergyUnit(self.time, 'energy_unit', p_max=p_max)
         self.assertListEqual(energy_unit.p.ub, [0, 5, 0, 0, 10])
+
+
+class TestWrongAssemblyUnit(unittest.TestCase):
+    def setUp(self):
+        self.prod_u = ProductionUnit(name='prod_u', time=TimeUnit(periods=4,
+                                                                  dt=1))
+        self.cons_u = ConsumptionUnit(name='cons_u', time=TimeUnit(periods=4,
+                                                                   dt=1))
+        self.rev_u = ReversibleUnit(name='rev_u', time=TimeUnit(periods=4,
+                                                                   dt=1))
+
+    def test_no_defined_prod_units(self):
+        """Asserting an error is raised when no production unit is defined"""
+        with self.assertRaises(IndexError):
+            au_p_index = AssemblyUnit(name='au_p_index',
+                                      time=TimeUnit(periods=4, dt=1),
+                                      cons_units=[self.cons_u])
+
+    def test_no_list_prod_units(self):
+        """Asserting an error is raised when no list of production unit is
+        defined"""
+        with self.assertRaises(TypeError):
+            au_p_type = AssemblyUnit(name='au_p_type',
+                                       time=TimeUnit(periods=4, dt=1),
+                                       prod_units=self.prod_u,
+                                       cons_units=[self.cons_u])
+
+    def test_wrong_prod_units(self):
+        """Asserting an error is raised when the objects in the list of
+        production units are not production units"""
+        with self.assertRaises(TypeError):
+            au_wpu = AssemblyUnit(time=TimeUnit(periods=4, dt=1),
+                                    name='au_wrong_pu',
+                                    prod_units=[self.cons_u],
+                                    cons_units=[self.cons_u])
+
+    def test_no_defined_cons_units(self):
+        """Asserting an error is raised when no consumption unit is defined"""
+        with self.assertRaises(IndexError):
+            au_c_index = AssemblyUnit(name='au_c_index',
+                                        time=TimeUnit(periods=4, dt=1),
+                                        prod_units=[self.prod_u])
+
+    def test_no_list_cons_units(self):
+        """Asserting an error is raised when no list of consumption unit is
+        defined"""
+        with self.assertRaises(TypeError):
+            au_c_type = AssemblyUnit(name='au_c_type',
+                                       time=TimeUnit(periods=4, dt=1),
+                                       prod_units=[self.prod_u],
+                                       cons_units=self.cons_u)
+
+    def test_wrong_cons_units(self):
+        """Asserting an error is raised when the objects in the list of
+        consumption units are not consumption units"""
+        with self.assertRaises(TypeError):
+            au_wcu = AssemblyUnit(time=TimeUnit(periods=4, dt=1),
+                                  name='au_wrong_cu',
+                                  prod_units=[self.prod_u],
+                                  cons_units=[self.prod_u])
+
+    def test_no_list_rev_units(self):
+        """Asserting an error is raised when no list of reversible unit is
+        defined"""
+        with self.assertRaises(TypeError):
+            au_r_type = AssemblyUnit(name='au_r_type',
+                                     time=TimeUnit(periods=4, dt=1),
+                                     rev_units=self.rev_u)
+
+    def test_wrong_rev_units(self):
+        """Asserting an error is raised when the objects in the list of
+        reversible units are not reversible units"""
+        with self.assertRaises(TypeError):
+            au_wru = AssemblyUnit(time=TimeUnit(periods=4, dt=1),
+                                  name='au_wrong_ru', rev_units=[self.prod_u])
+
+
+class TestAssemblyUnitAttributes(unittest.TestCase):
+    def setUp(self):
+        self.prod_u = ProductionUnit(name='prod_u', time=TimeUnit(periods=4,
+                                                               dt=1))
+        self.cons_u = ConsumptionUnit(name='cons_u',
+                                      time=TimeUnit(periods=4, dt=1))
+        self.au = AssemblyUnit(time=TimeUnit(periods=4, dt=1), name='au',
+                               prod_units=[self.prod_u],
+                               cons_units=[self.cons_u])
+
+    def test_attributes(self):
+        """Checking the attributes of the Assembly unit are properly set :
+        - operator,
+        - prod_units
+        - cons_units
+        - poles
+        """
+        self.assertEqual(self.au.prod_units, [self.prod_u])
+        self.assertEqual(self.au.cons_units, [self.cons_u])
+        poles_dict = {}
+        poles_dict[1] = self.prod_u.poles[1]
+        poles_dict[2] = self.cons_u.poles[1]
+        self.assertDictEqual(self.au.poles, poles_dict)
+
+
+class TestAddProdUnit(unittest.TestCase):
+    def setUp(self):
+        self.pu = ProductionUnit(name='pu', time=TimeUnit(periods=4, dt=1))
+        self.pu2 = ProductionUnit(name='pu2', time=TimeUnit(periods=4, dt=1))
+
+        self.cons_u = ConsumptionUnit(name='cons_u',
+                                      time=TimeUnit(periods=4, dt=1))
+        self.au = AssemblyUnit(time=TimeUnit(periods=4, dt=1), name='au',
+                               prod_units=[self.pu], cons_units=[self.cons_u])
+
+    def test_add_prod_unit(self):
+        """Checking the method add_prod_unit"""
+        self.au._add_production_unit(self.pu2)
+        poles_dict = dict()
+        poles_dict[1] = self.pu.poles[1]
+        poles_dict[2] = self.cons_u.poles[1]
+        poles_dict[3] = self.pu2.poles[1]
+        self.assertEqual(self.au.poles, poles_dict)
+        self.assertEqual(self.au.prod_units, [self.pu, self.pu2])
+
+
+class TestAddConsUnit(unittest.TestCase):
+    def setUp(self):
+        self.pu = ProductionUnit(name='pu', time=TimeUnit(periods=4, dt=1))
+        self.cons_u = ConsumptionUnit(name='cons_u',
+                                      time=TimeUnit(periods=4, dt=1))
+        self.cons_u2 = ConsumptionUnit(name='cons_u2',
+                                       time=TimeUnit(periods=4, dt=1))
+        self.au = AssemblyUnit(time=TimeUnit(periods=4, dt=1), name='au',
+                               prod_units=[self.pu], cons_units=[self.cons_u])
+
+    def test_add_cons_unit(self):
+        """Checking the method add_cons_unit"""
+        self.au._add_consumption_unit(self.cons_u2)
+        poles_dict = dict()
+        poles_dict[1] = self.pu.poles[1]
+        poles_dict[2] = self.cons_u.poles[1]
+        poles_dict[3] = self.cons_u2.poles[1]
+        self.assertEqual(self.au.poles, poles_dict)
+        self.assertEqual(self.au.cons_units, [self.cons_u, self.cons_u2])
+
+
+class TestAddRevUnit(unittest.TestCase):
+    def setUp(self):
+        self.time = TimeUnit(periods=4, dt=1)
+        self.ru = ReversibleUnit(name='ru', time=self.time)
+        self.ru2 = ReversibleUnit(name='ru', time=self.time)
+        self.au = AssemblyUnit(time=self.time, name='au', rev_units=[self.ru])
+
+    def test_add_rev_unit(self):
+        """Checking the method add_rev_unit"""
+        self.au._add_reversible_unit(self.ru2)
+        poles_dict = dict()
+        poles_dict[1] = self.ru.poles[1]
+        poles_dict[2] = self.ru.poles[2]
+        poles_dict[3] = self.ru2.poles[1]
+        poles_dict[4] = self.ru2.poles[2]
+        self.assertEqual(self.au.poles, poles_dict)
+        self.assertEqual(self.au.rev_units, [self.ru, self.ru2])
+
+
+class TestAddRevProdConsUnit(unittest.TestCase):
+    def setUp(self):
+        self.time = TimeUnit(periods=4, dt=1)
+        self.pu = ProductionUnit(name='pu', time=self.time)
+        self.cu = ConsumptionUnit(name='cons_u', time=self.time)
+        self.ru = ReversibleUnit(name='ru', time=self.time)
+        self.au = AssemblyUnit(time=self.time, name='au',
+                               prod_units=[self.pu], cons_units=[self.cu],
+                               rev_units=[self.ru])
+
+    def test_assembly_units_poles(self):
+        """Checking the poles of assembly unit"""
+        poles_dict = dict()
+        poles_dict[1] = self.ru.poles[1]
+        poles_dict[2] = self.ru.poles[2]
+        poles_dict[3] = self.pu.poles[1]
+        poles_dict[4] = self.cu.poles[1]
+        self.assertEqual(self.au.poles, poles_dict)
+
+    def test_assembly_units_types(self):
+        """Checking the types of the unit in AssemblyUnit"""
+        self.assertIsInstance(self.au.rev_units[0], ReversibleUnit)
+        self.assertIsInstance(self.au.prod_units[0], ProductionUnit)
+        self.assertIsInstance(self.au.cons_units[0], ConsumptionUnit)
