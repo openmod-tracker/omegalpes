@@ -51,6 +51,14 @@ Storage_units module
     :undoc-members:
     :show-inheritance:
 
+Reversible_units module
+-----------------------
+
+.. automodule:: omegalpes.energy.units.reversible_units
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 Energy_nodes module
 -------------------
 
