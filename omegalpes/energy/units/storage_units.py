@@ -171,10 +171,10 @@ class StorageUnit(VariableEnergyUnit):
                 name='set_soc_max', parent=self)
 
         # --- Charging and discharging powers ---
-        self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=pc_min,
+        self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=0,
                            ub=pc_max,
                            parent=self)
-        self.pd = Quantity(name='pd', opt=True, unit='kW', vlen=time.LEN, lb=pd_min,
+        self.pd = Quantity(name='pd', opt=True, unit='kW', vlen=time.LEN, lb=0,
                            ub=pd_max,
                            parent=self)
 
