@@ -69,11 +69,6 @@ def plot_node_energetic_flows(node):
     # bar graph
 
     # For all production units connected to the node
-    prod_colors = ['aqua', 'maroon', 'azure', 'tomato', 'darkblue',
-                   'orange', 'green', 'fuchsia', 'darkgreen', 'gold',
-                   'coral', 'chocolate', 'salmon', 'saddlebrown', 'crimson',
-                   'mediumvioletred']
-    color_nb = 0
     flows = node.get_flows
     for flow in flows:
         print(("\tAdd power from {0}.".format(flow.parent.name)))
@@ -94,8 +89,7 @@ def plot_node_energetic_flows(node):
                         width=0.8 * node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
-                        label=label, color=prod_colors[color_nb])
-                color_nb += 1
+                        label=label)
 
             except IndexError:
                 plt.bar(node.time.I * node.time.DT, energy_flow,
@@ -111,9 +105,7 @@ def plot_node_energetic_flows(node):
         elif isinstance(parent, ConsumptionUnit) or node.is_export_flow(flow):
             cons.plot(node.time.I * node.time.DT, energy_flow, marker='.',
                       label=label,
-                      linewidth=0.8, color=prod_colors[color_nb],
-                      linestyle='--')
-            color_nb += 1
+                      linewidth=0.8, linestyle='--')
 
         # If storage
         elif isinstance(parent, StorageUnit):
@@ -126,8 +118,7 @@ def plot_node_energetic_flows(node):
                         width=0.8 * node.time.DT,
                         bottom=[previous_energy_production[t] for t
                                 in range(node.time.LEN)],
-                        label=label + 'discharge', color=prod_colors[color_nb])
-                color_nb += 1
+                        label=label + 'discharge')
 
             except IndexError:
                 plt.bar(node.time.I * node.time.DT, energy_discharge,
@@ -142,9 +133,7 @@ def plot_node_energetic_flows(node):
             # Plot the charge
             plt.bar(node.time.I * node.time.DT, energy_charge,
                     width=0.8 * node.time.DT,
-                    label=label + ' charge',
-                    color=prod_colors[color_nb])
-            color_nb += 1
+                    label=label + ' charge')
 
     # for flow in node._exports:
     #     export = list(flow.value.values())
@@ -182,19 +171,26 @@ def plot_energy_mix(node):
     ax.pie(data, labels=legend, autopct='%1.1f%%')
 
     plt.title('Energy mix of the node {0}'.format(node.name))
+    plt.legend()
 
 
-def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None):
+def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None,
+                  title=None):
     """
     **Description**
 
         Function that plots a OMEGALPES.general.optimisation.elements.Quantity
 
-    **Attributes**
+    **Parameters**
 
-        - quantity is the OMEGALPES.general.optimisation.elements.Quantity
-        - fig could be None, a matplotlib.pyplot.Figure or Axes for multiple
-          plots
+        - time: TimeUnit for the studied horizon as defined in general.time
+        - quantity: OMEGALPES.general.optimisation.elements.Quantity
+        - fig: Figure as defined in matplotlib.pyplot.Figure
+        - ax: axes as defined in matplotlib.pyplot.Axes
+        - color: color of the plot
+        - label: label for the quantity
+        - title: title of the plot
+
 
     **Returns**
 
@@ -219,7 +215,8 @@ def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None):
 
     if isinstance(v, (list, np.ndarray)):
         try:
-            ld = ax.plot(time.I * time.DT, v, 'x-', color=color, label=label)
+            ld = ax.plot(time.I * time.DT, v, 'x-', color=color,
+                         label=label)
             fig.canvas.draw()
 
         except ValueError:
@@ -241,11 +238,19 @@ def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None):
             'Type {0} is not supported for the plot'.format(
                 type(v)))
 
+    if title is None:
+        plt.title('Evolution of {0} over the studied period'.format(
+            quantity.name))
+    elif isinstance(title, str):
+        plt.title(title)
+    else:
+        TypeError('title should be either None or a string')
+
     return ld, ax, fig
 
 
 def plot_quantity_bar(time, quantity, fig=None, ax=None, color=None,
-                      label=None):
+                      label=None, title=None):
     """
     **Description**
 
@@ -302,6 +307,14 @@ def plot_quantity_bar(time, quantity, fig=None, ax=None, color=None,
         raise TypeError(
             'Type {0} is not supported for the plot'.format(
                 type(v)))
+
+    if title is None:
+        plt.title('Evolution of {0} over the studied period'.format(
+            quantity.name))
+    elif isinstance(title, str):
+        plt.title(title)
+    else:
+        TypeError('title should be either None or a string')
 
     return ld, ax, fig
 
