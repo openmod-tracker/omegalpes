@@ -1,10 +1,25 @@
-What’s new in 0.3.1 (Decembre 15, 2019)¶
-=======================================
+What’s new in 0.3.1 (February 12, 2020)¶
+========================================
+
 
 Bug fixes
 ---------
 
-- Fix taking into account dictionary for power walues in FixedEnergyUnit ()
+- Now taking into account dictionary for power values in FixedEnergyUnit
+- Creation of an ElectricalConversionUnit in conversion_units
+- ReversibleUnit created in a dedicated package in the energy.units folder.
+  ReversibleUnit is a new type of energy unit that can both produce or consume
+  energy, but not at the same time.
+- AssemblyUnits created in the energy_units package as an assembly of one or
+  several production, consumption and/or reversible unit. It is the parent
+  class of both conversion units and reversible units.
+- Creation of ReversibleConversionUnit, enabling reversible power flows (i.e
+  . an electrical transformer). It is an AssemblyUnit of two reversible units,
+  one qualified as *upward* and another *downward*.
+- HourlyDynamicConstraint deprecated and changed into
+  DailyDynamicConstraint, now used in set_operating_hours() (that replaced
+  add_operating_hours() )
+- Titles as parameters in plot_quantities()
 
 Contributors
 ------------
