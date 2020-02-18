@@ -101,7 +101,7 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
         if p_out_therm is None:
             self.thermal_production_unit = VariableProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
-                pmin=pmin_out_therm, pmax=pmax_out_therm,
+                p_min=pmin_out_therm, p_max=pmax_out_therm,
                 verbose=verbose)
         else:
             self.thermal_production_unit = FixedProductionUnit(
@@ -110,8 +110,8 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
 
         if p_in_elec is None:
             self.elec_consumption_unit = VariableConsumptionUnit(
-                time, name + '_elec_cons', pmin=pmin_in_elec,
-                pmax=pmax_in_elec, energy_type='Electrical',
+                time, name + '_elec_cons', p_min=pmin_in_elec,
+                p_max=pmax_in_elec, energy_type='Electrical',
                 verbose=verbose)
         else:
             self.elec_consumption_unit = FixedConsumptionUnit(
@@ -218,7 +218,7 @@ class ElectricalConversionUnit(ConversionUnit):
         if p_out_elec is None:
             self.elec_production_unit = VariableProductionUnit(
                 time, name + '_elec_prod', energy_type='Electrical',
-                pmin=pmin_out_elec, pmax=pmax_out_elec)
+                p_min=pmin_out_elec, p_max=pmax_out_elec)
         else:
             self.elec_production_unit = FixedProductionUnit(
                 time, name + '_elec_prod', energy_type='Electrical',
@@ -523,7 +523,7 @@ class HeatPump(ConversionUnit):
         if p_out_therm is None:
             self.thermal_production_unit = VariableProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
-                pmin=pmin_out_therm, pmax=pmax_out_therm)
+                p_min=pmin_out_therm, p_max=pmax_out_therm)
         else:
             self.thermal_production_unit = FixedProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
@@ -532,7 +532,7 @@ class HeatPump(ConversionUnit):
         if p_in_therm is None:
             self.thermal_consumption_unit = VariableConsumptionUnit(
                 time, name + '_therm_cons', energy_type='Thermal',
-                pmin=pmin_in_therm, pmax=pmax_in_therm)
+                p_min=pmin_in_therm, p_max=pmax_in_therm)
         else:
             self.thermal_consumption_unit = FixedConsumptionUnit(
                 time, name + '_therm_cons', energy_type='Thermal',
@@ -540,8 +540,8 @@ class HeatPump(ConversionUnit):
 
         if p_in_elec is None:
             self.elec_consumption_unit = VariableConsumptionUnit(
-                time, name + '_elec_cons', pmin=pmin_in_elec,
-                pmax=pmax_in_elec, energy_type='Electrical')
+                time, name + '_elec_cons', p_min=pmin_in_elec,
+                p_max=pmax_in_elec, energy_type='Electrical')
         else:
             self.elec_consumption_unit = FixedConsumptionUnit(
                 time, name, p=p_in_elec, energy_type='Electrical')

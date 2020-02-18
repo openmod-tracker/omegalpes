@@ -89,7 +89,7 @@ class ReversibleUnit(AssemblyUnit):
 
         if p_prod is None:
             self.production_unit = VariableProductionUnit(
-                time, name + '_prod', pmin=pmin_prod, pmax=pmax_prod,
+                time, name + '_prod', p_min=pmin_prod, p_max=pmax_prod,
                 energy_type=energy_type_prod, verbose=verbose)
         else:
             self.production_unit = FixedProductionUnit(
@@ -98,7 +98,7 @@ class ReversibleUnit(AssemblyUnit):
 
         if p_cons is None:
             self.consumption_unit = VariableConsumptionUnit(
-                time, name + '_cons', pmin=pmin_cons, pmax=pmax_cons,
+                time, name + '_cons', p_min=pmin_cons, p_max=pmax_cons,
                 energy_type=energy_type_cons, verbose=verbose)
         else:
             self.consumption_unit = FixedConsumptionUnit(

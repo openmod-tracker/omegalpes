@@ -22,7 +22,7 @@ It includes :
 
  - FixedProductionUnit : Production unit with a fixed production profile.
  - VariableProductionUnit : Production unit with a variation of power between
-   pmin et pmax.
+   p_min et p_max.
 
 And also :
  - SeveralProductionUnit: Production unit based on a fixed production curve
@@ -148,25 +148,25 @@ class VariableProductionUnit(VariableEnergyUnit, ProductionUnit):
     """
     **Description**
 
-        Production unit with a variation of power between pmin et pmax.
+        Production unit with a variation of power between p_min et p_max.
 
     **Attributes**
 
-     * pmax : maximal instantaneous power production (kW)
-     * pmin : minimal instantaneous power production (kW)
+     * p_max : maximal instantaneous power production (kW)
+     * p_min : minimal instantaneous power production (kW)
      * energy_type : type of energy ('Electrical', 'Heat', ...)
 
     """
 
-    def __init__(self, time, name, pmin=1e-5, pmax=1e+5, e_min=0,
+    def __init__(self, time, name, p_min=1e-5, p_max=1e+5, e_min=0,
                  e_max=1e6, co2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, energy_type=None,
                  verbose=True, no_warn=True):
         ProductionUnit.__init__(self, time=time, name=name, verbose=verbose)
         VariableEnergyUnit.__init__(self, time, name=name,
-                                    flow_direction='out', p_min=pmin,
-                                    p_max=pmax, e_min=e_min, e_max=e_max,
+                                    flow_direction='out', p_min=p_min,
+                                    p_max=p_max, e_min=e_min, e_max=e_max,
                                     starting_cost=starting_cost,
                                     operating_cost=operating_cost,
                                     min_time_on=min_time_on,
@@ -192,7 +192,7 @@ class SeveralProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
 
     """
 
-    def __init__(self, time, name, fixed_prod, pmin=1e-5, pmax=1e+5, e_min=0,
+    def __init__(self, time, name, fixed_prod, p_min=1e-5, p_max=1e+5, e_min=0,
                  e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
@@ -200,8 +200,8 @@ class SeveralProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
         VariableProductionUnit.__init__(self, time=time, name=name,
                                         verbose=verbose)
         SeveralEnergyUnit.__init__(self, time, name=name,
-                                   fixed_power=fixed_prod, pmin=pmin,
-                                   pmax=pmax, imaginary=False, e_min=e_min,
+                                   fixed_power=fixed_prod, p_min=p_min,
+                                   p_max=p_max, imaginary=False, e_min=e_min,
                                    e_max=e_max, nb_unit_min=nb_unit_min,
                                    nb_unit_max=nb_unit_max,
                                    flow_direction='out',
@@ -230,7 +230,7 @@ class SeveralImaginaryProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
 
     """
 
-    def __init__(self, time, name, fixed_prod, pmin=1e-5, pmax=1e+5, e_min=0,
+    def __init__(self, time, name, fixed_prod, p_min=1e-5, p_max=1e+5, e_min=0,
                  e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
@@ -238,8 +238,8 @@ class SeveralImaginaryProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
         VariableProductionUnit.__init__(self, time=time, name=name,
                                         verbose=verbose)
         SeveralEnergyUnit.__init__(self, time, name=name,
-                                   fixed_power=fixed_prod, pmin=pmin,
-                                   pmax=pmax, imaginary=True, e_min=e_min,
+                                   fixed_power=fixed_prod, p_min=p_min,
+                                   p_max=p_max, imaginary=True, e_min=e_min,
                                    e_max=e_max, nb_unit_min=nb_unit_min,
                                    nb_unit_max=nb_unit_max,
                                    flow_direction='out',

@@ -1,11 +1,22 @@
-What’s new in 0.3.1 (February 12, 2020)¶
-========================================
+What’s new in version 0.3.1 (February 18, 2020)
+===============================================
 
 
-Bug fixes
+Bug fixed
 ---------
 
-- Now taking into account dictionary for power values in FixedEnergyUnit
+- changing pmin and pmax parameters of VariableEnergyUnits and its derivatives
+  (SeveralEnergyUnit, VariableConsumptionUnit, SeveralConsumptionUnit,
+  VariableProductionUnit, SeveralProductionUnit) into p_min and p_max
+
+
+New Functionalities
+-------------------
+
+EnergyUnits
++++++++++++
+
+- Now taking into account Dataframe for power values in FixedEnergyUnit
 - Creation of an ElectricalConversionUnit in conversion_units
 - ReversibleUnit created in a dedicated package in the energy.units folder.
   ReversibleUnit is a new type of energy unit that can both produce or consume

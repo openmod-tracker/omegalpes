@@ -1174,7 +1174,7 @@ class SeveralEnergyUnit(VariableEnergyUnit):
 
     """
 
-    def __init__(self, time, name, fixed_power, pmin=1e-5, pmax=1e+5,
+    def __init__(self, time, name, fixed_power, p_min=1e-5, p_max=1e+5,
                  imaginary=False, e_min=0, e_max=1e6, nb_unit_min=0,
                  nb_unit_max=None, flow_direction='in', starting_cost=None,
                  operating_cost=None, max_ramp_up=None, max_ramp_down=None,
@@ -1182,7 +1182,7 @@ class SeveralEnergyUnit(VariableEnergyUnit):
                  verbose=True, no_warn=True):
         VariableEnergyUnit.__init__(self, time=time, name=name,
                                     flow_direction=flow_direction,
-                                    p_min=pmin, p_max=pmax, e_min=e_min,
+                                    p_min=p_min, p_max=p_max, e_min=e_min,
                                     e_max=e_max, starting_cost=starting_cost,
                                     operating_cost=operating_cost,
                                     min_time_on=None, min_time_off=None,

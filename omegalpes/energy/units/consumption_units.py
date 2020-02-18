@@ -20,7 +20,7 @@
       inherits from ConsumptionUnit.
 
     - VariableConsumptionUnit : consumption unit allowing for a variation of
-      power between pmin et pmax. It inherits from ConsumptionUnit.
+      power between p_min et p_max. It inherits from ConsumptionUnit.
 
 And also :
  - SeveralConsumptionUnit: Consumption unit based on a fixed consumption curve
@@ -69,8 +69,8 @@ class ConsumptionUnit(EnergyUnit):
     **Attributes**
 
          * p : instantaneous power demand (kW)
-         * pmax : maximal instantaneous power demand (kW)
-         * pmin : minimal instantaneous power demand (kW)
+         * p_max : maximal instantaneous power demand (kW)
+         * p_min : minimal instantaneous power demand (kW)
          * energy_type : type of energy ('Electrical', 'Heat', ...)
          * consumption_cost : cost associated to the energy consumption
      """
@@ -146,25 +146,25 @@ class VariableConsumptionUnit(VariableEnergyUnit, ConsumptionUnit):
     """
     **Description**
 
-        Consumption unit with a variation of power between pmin et pmax.
+        Consumption unit with a variation of power between p_min et p_max.
 
     **Attributes**
 
-        * pmax : maximal instantaneous power consumption (kW)
-        * pmin : minimal instantaneous power consumption (kW)
+        * p_max : maximal instantaneous power consumption (kW)
+        * p_min : minimal instantaneous power consumption (kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
 
     """
 
-    def __init__(self, time, name, pmin=1e-5, pmax=1e+5, e_min=0,
+    def __init__(self, time, name, p_min=1e-5, p_max=1e+5, e_min=0,
                  e_max=1e6, co2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, energy_type=None,
                  verbose=True, no_warn=True):
         ConsumptionUnit.__init__(self, time=time, name=name, verbose=verbose)
         VariableEnergyUnit.__init__(self, time, name=name,
-                                    flow_direction='in', p_min=pmin,
-                                    p_max=pmax, e_min=e_min, e_max=e_max,
+                                    flow_direction='in', p_min=p_min,
+                                    p_max=p_max, e_min=e_min, e_max=e_max,
                                     starting_cost=starting_cost,
                                     operating_cost=operating_cost,
                                     min_time_on=min_time_on,
@@ -188,7 +188,7 @@ class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
 
     """
 
-    def __init__(self, time, name, fixed_cons, pmin=1e-5, pmax=1e+5, e_min=0,
+    def __init__(self, time, name, fixed_cons, p_min=1e-5, p_max=1e+5, e_min=0,
                  e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
@@ -196,8 +196,8 @@ class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
         VariableConsumptionUnit.__init__(self, time=time, name=name,
                                          verbose=verbose)
         SeveralEnergyUnit.__init__(self, time, name=name,
-                                   fixed_power=fixed_cons, pmin=pmin,
-                                   pmax=pmax, imaginary=False, e_min=e_min,
+                                   fixed_power=fixed_cons, p_min=p_min,
+                                   p_max=p_max, imaginary=False, e_min=e_min,
                                    e_max=e_max, nb_unit_min=nb_unit_min,
                                    nb_unit_max=nb_unit_max,
                                    flow_direction='in',
@@ -227,7 +227,7 @@ class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
 
     """
 
-    def __init__(self, time, name, fixed_cons, pmin=1e-5, pmax=1e+5, e_min=0,
+    def __init__(self, time, name, fixed_cons, p_min=1e-5, p_max=1e+5, e_min=0,
                  e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
@@ -235,8 +235,8 @@ class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
         VariableConsumptionUnit.__init__(self, time=time, name=name,
                                          verbose=verbose)
         SeveralEnergyUnit.__init__(self, time, name=name,
-                                   fixed_power=fixed_cons, pmin=pmin,
-                                   pmax=pmax, imaginary=True, e_min=e_min,
+                                   fixed_power=fixed_cons, p_min=p_min,
+                                   p_max=p_max, imaginary=True, e_min=e_min,
                                    e_max=e_max, nb_unit_min=nb_unit_min,
                                    nb_unit_max=nb_unit_max,
                                    flow_direction='in',

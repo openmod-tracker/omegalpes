@@ -69,7 +69,7 @@ def main(work_path, load_profile, production_pmax, storage_pcharge_max,
 
     # Create the production unit - The production profile is unknown
     production = VariableProductionUnit(time, 'production',
-                                        pmax=production_pmax)
+                                        p_max=production_pmax)
 
     # Create the storage
     storage = StorageUnit(time, name='storage', pc_max=storage_pcharge_max,
