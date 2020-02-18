@@ -25,6 +25,11 @@ Contents
    OMEGAlpes_description
 
 .. toctree::
+   :maxdepth: 2
+
+   new_functionalities/v3.0
+
+.. toctree::
    :maxdepth: 1
 
    OMEGAlpes_grah_representation
