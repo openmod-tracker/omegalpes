@@ -127,6 +127,46 @@ class TestInitEnergyUnit(unittest.TestCase):
         self.assertListEqual(energy_unit.p.ub, [0, 5, 0, 0, 10])
 
 
+class TestSetOperatingTimeRange(unittest.TestCase):
+    def setUp(self):
+        self.prod_u = ProductionUnit(name='prod_u', time=TimeUnit(
+            periods=24*2*2+8, dt=1/2))
+        self.prod_u.set_operating_time_range([["08:00", "12:30"],
+                                              ["14:30", "22:30"]])
+
+    def test_beg_time_range(self):
+        """Asserting the set_start_time_range is properly created for the 3
+        days"""
+        self.assertIsInstance(self.prod_u.set_start_time_range_16,
+                              DailyDynamicConstraint)
+        self.assertEqual(self.prod_u.set_start_time_range_16.exp_t,
+                         'prod_u_u[t] == 0')
+        start_range = list(range(0, 8*2))+list(range(24*2, 24*2+8*2))+list(
+            range(24*4, 24*4+8))
+        self.assertEqual(self.prod_u.set_start_time_range_16.t_range,
+                         'for t ''in {0}'.format(start_range))
+
+    def test_mid_time_range(self):
+        """Asserting the set_time_range are properly created"""
+        self.assertIsInstance(self.prod_u.set_time_range_25_29,
+                              DailyDynamicConstraint)
+        self.assertEqual(self.prod_u.set_time_range_25_29.exp_t,
+                         'prod_u_u[t] == 0')
+        mid_range = list(range(25, 29))+list(range(24*2+25, 24*2+29))
+        self.assertEqual(self.prod_u.set_time_range_25_29.t_range,
+                         'for t ''in {0}'.format(mid_range))
+
+    def test_end_time_range(self):
+        """Asserting the set_end_time_range is properly created"""
+        self.assertIsInstance(self.prod_u.set_end_time_range_45,
+                              DailyDynamicConstraint)
+        self.assertEqual(self.prod_u.set_end_time_range_45.exp_t,
+                         'prod_u_u[t] == 0')
+        end_range = list(range(45, 24*2))+list(range(24*2+45, 24*2*2))
+        self.assertEqual(self.prod_u.set_end_time_range_45.t_range,
+                         'for t ''in {0}'.format(end_range))
+
+
 class TestWrongAssemblyUnit(unittest.TestCase):
     def setUp(self):
         self.prod_u = ProductionUnit(name='prod_u', time=TimeUnit(periods=4,

@@ -482,6 +482,87 @@ class TestHourlyDynamicConstraint(unittest.TestCase):
         self.assertEqual(self.hdcons.t_range, 'for t in {0}'.format(l1))
 
 
+class TestDailyDynamicConstraint(unittest.TestCase):
+    """Testing Daily Dynamic Constraint"""
+
+    def setUp(self):
+        self.time = TimeUnit(periods=96, dt=1/2)
+        self.time_long = TimeUnit(periods=96 + 2*4, dt=1/2)
+        self.ddcons = DailyDynamicConstraint(exp_t='p[t]<pmax',
+                                             time=self.time, init_time='02:00',
+                                             final_time='06:00', name='DDCST0',
+                                             description='dd constraint',
+                                             active=True, parent=None)
+        self.ddcons_long = DailyDynamicConstraint(exp_t='p[t]<pmax',
+                                                  time=self.time_long,
+                                                  init_time='02:00',
+                                                  final_time='06:00',
+                                                  name='DDCST1',
+                                                  description='dd constraint',
+                                                  active=True, parent=None)
+        self.ddcons_midnight = DailyDynamicConstraint(exp_t='p[t]<pmax',
+                                                      time=self.time_long,
+                                                      init_time='20:00',
+                                                      final_time='00:00',
+                                                      name='DDCST2',
+                                                      description='dd '
+                                                                  'constraint',
+                                                      active=True, parent=None)
+
+
+    def test_dd_cons_init_higher_than_final_time(self):
+        """Checking if the ValueError is raised if init_time higher than
+        final_time"""
+        with self.assertRaises(ValueError):
+            ddconswrong1 = DailyDynamicConstraint(exp_t='p[t]<pmax',
+                                                  time=self.time,
+                                                  init_time='22:00',
+                                                  final_time='06:00',
+                                                  name='DDCSTW1',
+                                                  description='dd constraint',
+                                                  active=True, parent=None)
+        with self.assertRaises(ValueError):
+            ddconswrong2 = DailyDynamicConstraint(exp_t='p[t]<pmax',
+                                                  time=self.time,
+                                                  init_time='22:30',
+                                                  final_time='22:00',
+                                                  name='DDCSTW2',
+                                                  description='dd constraint',
+                                                  active=True, parent=None)
+
+    def test_dd_cons_wrong_final_time(self):
+        """Checking if the ValueError finak_h>24 is raised"""
+        with self.assertRaises(ValueError):
+            ddconswrong3 = DailyDynamicConstraint(exp_t='p[t]<pmax',
+                                                  time=self.time,
+                                                  init_time='02:00',
+                                                  final_time='26:30',
+                                                  name='HDCSTW3',
+                                                  description='dd constraint',
+                                                  active=True, parent=None)
+
+    def test_dd_cons_t_range(self):
+        """Checking t_range values"""
+        l1 = list(range(4, 13))
+        l1.extend(list(range(52, 61)))
+        self.assertEqual(self.ddcons.t_range, 'for t in {0}'.format(l1))
+
+    def test_dd_cons_long_t_range(self):
+        """Checking t_range values when the studied period ends between the
+        the specified init and final time"""
+        l1 = list(range(4, 13))
+        l1.extend(list(range(52, 61)))
+        l1.extend(list(range(96+4, 96 + 2*4)))
+        self.assertEqual(self.ddcons_long.t_range, 'for t in {0}'.format(l1))
+
+    def test_dd_cons_midnight_end(self):
+        """Checking t_range values when the studied period ends at midnight"""
+        l1 = list(range(40, 49))
+        l1.extend(list(range(88, 97)))
+        self.assertEqual(self.ddcons_midnight.t_range, 'for t in {0}'.format(
+            l1))
+
+
 class TestObjective(unittest.TestCase):
     """Checking the attributes of Objective are properly set"""
 
