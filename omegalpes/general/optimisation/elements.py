@@ -426,6 +426,8 @@ class HourlyDynamicConstraint(DynamicConstraint):
     """
     **Description**
 
+        DEPRECATED: please use DailyDynamicConstraint
+
         Class that defines an dynamic contraint for a time range
 
         Ex: Constraint applying between 7am and 10pm
@@ -447,6 +449,14 @@ class HourlyDynamicConstraint(DynamicConstraint):
     def __init__(self, exp_t, time, init_h: int = 0, final_h: int = 24,
                  name='HDCST0', description='hourly dynamic constraint',
                  active=True, parent=None):
+
+        import warnings
+        deprecated_msg = "DEPRECATED: HourlyDynamicConstraint is deprecated " \
+                         "and will be removed in omegalpes version 0.4 " \
+                         "Please use DailyDynamicConstraint that allows to " \
+                         "use hour and minutes in the daily constraint " \
+                         "definition"
+        warnings.warn(deprecated_msg, DeprecationWarning)
 
         if init_h > final_h:
             raise ValueError('final_h {0} should be greater than init_h '
@@ -476,6 +486,89 @@ class HourlyDynamicConstraint(DynamicConstraint):
 
             except ValueError:
                 pass  # Exception when no values for the last day for instance
+
+        t_range = 'for t in {}'.format(index_list)
+
+        DynamicConstraint.__init__(self, exp_t, t_range=t_range, name=name,
+                                   description=description, active=active,
+                                   parent=parent)
+
+
+class DailyDynamicConstraint(DynamicConstraint):
+    """
+    **Description**
+
+        Class that defines a daily dynamic constraint for a time range
+
+        Ex: Constraint applying between 7am and 10:30pm
+
+        ex_cst = DailyDynamicConstraint(exp_t, time, init_h="7:00",
+        final_h="10:30", name='ex_cst')
+
+    **Attributes**
+
+     - name (str) : name of the constraint
+     - exp_t (str) : expression of the constraint
+     - init_time (str) : starting time of the constraint in the format:
+     "HH:MM", consistent with the dt value.
+     - final_time (str) : ending time of the constraint in the format:
+     "HH:MM", consistent with the dt value.
+     - description (str) : description of the constraint
+     - active (bool) : defines if the constraint is active or not
+     - parent (OptObject) : parent of the constraint
+    """
+
+    def __init__(self, exp_t, time, init_time: str = "00:00", final_time: str =
+                 "23:00", name='DDCST0',
+                 description='daily dynamic constraint',
+                 active=True, parent=None):
+
+        (init_h_str, init_min_str) = init_time.split(":")
+        (final_h_str, final_min_str) = final_time.split(":")
+
+        init_h = int(init_h_str)
+        init_min = int(init_min_str)
+        final_h = int(final_h_str)
+        final_min = int(final_min_str)
+
+        if final_h != 00 or final_min != 00:
+            if init_h > final_h or (init_h == final_h and init_min >
+                                    final_min):
+                raise ValueError('The final time {0} should be greater than '
+                                 'init_time {1}'.format(final_time, init_time))
+
+        if final_h >= 24:
+            raise ValueError('The final hour {} should be lower than '
+                             '24'.format(final_h))
+        if init_min > 59 or final_min > 59:
+            raise ValueError('The defined initial and final minutes should '
+                             'have values lower than 60 !')
+
+        index_list = []  # Initializing the list of index
+        # For all days in the time periods, select the hour range
+        for day in time.get_days:
+            starting_date = datetime.datetime(year=day.year, month=day.month,
+                                              day=day.day, hour=init_h,
+                                              minute=init_min)
+
+            if final_h == 00 and final_min == 00:
+                end_date = day + datetime.timedelta(days=1)
+            else:
+                end_date = datetime.datetime(year=day.year, month=day.month,
+                                             day=day.day, hour=final_h,
+                                             minute=final_min)
+
+            try:
+                index_date = time.get_index_for_date_range(
+                    starting_date=starting_date, end=end_date)
+                index_list += index_date
+
+            except ValueError:
+                # Exception when no values for the last day for instance
+                end_date = time.get_date_for_index(time.LEN-1)
+                index_date = time.get_index_for_date_range(
+                    starting_date=starting_date, end=end_date)
+                index_list += index_date
 
         t_range = 'for t in {}'.format(index_list)
 
