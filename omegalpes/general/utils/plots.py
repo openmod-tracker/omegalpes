@@ -179,12 +179,12 @@ def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None,
     """
     **Description**
 
-        Function that plots a OMEGALPES.general.optimisation.elements.Quantity
+        Function that plots a OMEGAlpes.general.optimisation.elements.Quantity
 
     **Parameters**
 
         - time: TimeUnit for the studied horizon as defined in general.time
-        - quantity: OMEGALPES.general.optimisation.elements.Quantity
+        - quantity: OMEGAlpes.general.optimisation.elements.Quantity
         - fig: Figure as defined in matplotlib.pyplot.Figure
         - ax: axes as defined in matplotlib.pyplot.Axes
         - color: color of the plot
