@@ -34,14 +34,14 @@ efficiency of the energetic unit.
     limitations under the License.
 """
 
-from omegalpes.energy.units.conversion_units import *
-from omegalpes.energy.units.consumption_units import *
-from omegalpes.energy.units.production_units import *
-from omegalpes.general.optimisation.elements import Quantity, DynamicConstraint, \
-    Objective, Constraint
-from omegalpes.general.optimisation.core import OptObject
-from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.energy.energy_types import *
+from omegalpes.energy.units.conversion_units import *
+from omegalpes.energy.units.production_units import *
+from omegalpes.energy.units.storage_units import StorageUnit
+from omegalpes.general.optimisation.core import OptObject
+from omegalpes.general.optimisation.elements import Quantity, \
+    DynamicConstraint, \
+    Constraint
 
 __docformat__ = "restructuredtext en"
 
@@ -55,22 +55,23 @@ class ElectricalExergy(OptObject):
 
         if isinstance(energy_unit, list):
             for energy_unit in energy_unit:
-                # TODO: Ensure that all units within the list are EnergyUnits
+                # TODO: Verify that all units within the list are EnergyUnits
                 self._create_elec_exergy(energy_unit)
-
         else:
             if isinstance(energy_unit, EnergyUnit):
                 self._create_elec_exergy(energy_unit)
             else:
-                raise TypeError("You tried to evaluate electrical exergy on an "
-                                "object that is not an EnergyUnit. Please "
-                                "re-check your ElectricalExergy instantiations.")
+                raise TypeError(
+                    "You tried to evaluate electrical exergy on an "
+                    "object that is not an EnergyUnit. Please "
+                    "re-check your ElectricalExergy instantiations.")
 
     def _create_elec_exergy(self, energy_unit):
 
         if hasattr(energy_unit, 'exergy'):
-            raise AttributeError('You have already defined exergy for the unit '
-                                 '{}'.format(energy_unit.name))
+            raise AttributeError(
+                'You have already defined exergy for the unit '
+                '{}'.format(energy_unit.name))
         else:
             _check_energy_type(energy_unit, elec)
 
@@ -99,30 +100,39 @@ class ElectricalExergy(OptObject):
 
 class ThermalExergy(OptObject):
 
-    def __init__(self, energy_unit: EnergyUnit or list, temp_heat, temp_ref=20):
-        # TODO: Ensure that the user gives temperature in degrees Celsius.
-        # TODO: Think if we want to enter a default value of temp_ref or to force the user to enter a value
+    def __init__(self, energy_unit: EnergyUnit or list,
+                 temp_heat: int or float or list,
+                 temp_ref=20):
+        # TODO: Verify that the user gives temperature in degrees Celsius.
+        # TODO: Perhaps force the user to enter a temp_ref instead of setting
+        #  a default value
         OptObject.__init__(self, name='thermal_exergy',
-                           description="Exergy of a thermal flow", verbose=True)
+                           description="Exergy of a thermal flow",
+                           verbose=True)
 
         if isinstance(energy_unit, list):
             if isinstance(energy_unit, EnergyUnit):
                 for energy_unit in energy_unit:
-                    # TODO: Check that all objects within the list are EnergyUnit
+                    # TODO: Verify all objects within the list are EnergyUnit
                     self._create_th_exergy(energy_unit, temp_ref, temp_heat)
             else:
-                raise TypeError("Exergy analysis can only be performed on units of the type EnergyUnit.")
+                raise TypeError("Exergy analysis can only be performed on "
+                                "units of the type EnergyUnit.")
 
         else:
             if isinstance(energy_unit, EnergyUnit):
-                # TODO: Check that the object is an EnergyUnit
+                # TODO: Verify that the object is an EnergyUnit
                 self._create_th_exergy(energy_unit, temp_ref, temp_heat)
+            else:
+                raise TypeError("Exergy analysis can only be performed on "
+                                "units of the type EnergyUnit.")
 
     def _create_th_exergy(self, energy_unit, temp_ref, temp_heat=None):
 
         if hasattr(energy_unit, 'exergy'):
-            raise AttributeError('You have already defined exergy for the unit '
-                                 '{}'.format(energy_unit.name))
+            raise AttributeError(
+                'You have already defined exergy for the unit '
+                '{}'.format(energy_unit.name))
         else:
             _check_energy_type(energy_unit, thermal)
 
@@ -172,18 +182,20 @@ class ThermalExergy(OptObject):
                             t_range='for t in time.I',
                             parent=self)
                     elif isinstance(temp_heat, list):
-                        if len(energy_unit.temp_heat.value) != \
-                                energy_unit.time.LEN:
+                        if len(temp_heat) != energy_unit.time.LEN:
                             raise IndexError('In the unit named {0}, the '
                                              'temperature vector should be'
                                              ' the same size of the time '
-                                             'vector.'.format(energy_unit.name))
+                                             'vector.'.format(
+                                energy_unit.name))
                         else:
                             energy_unit.temp_heat = Quantity(name='t_heat',
                                                              description='Temperature '
                                                                          'of heat flow',
-                                                             lb=0, value=temp_heat,
-                                                             vlen=energy_unit.time.LEN,  # unit=temp_unit,
+                                                             lb=0,
+                                                             value=temp_heat,
+                                                             vlen=energy_unit.time.LEN,
+                                                             # unit=temp_unit,
                                                              parent=self)
                             energy_unit.calc_exergy = DynamicConstraint(
                                 name='calc_exergy',
@@ -224,8 +236,9 @@ class ExergyDestruction(OptObject):
                            verbose=True)
 
         if hasattr(energy_unit, 'exergy_dest'):
-            raise AttributeError('You have already calculated exergy destruction for the unit '
-                                 '{}'.format(energy_unit.name))
+            raise AttributeError(
+                'You have already calculated exergy destruction for the unit '
+                '{}'.format(energy_unit.name))
 
         energy_unit.exergy_dest = Quantity(name='exergy_dest',
                                            description='Exergy destruction',
@@ -259,16 +272,20 @@ class ExergyDestruction(OptObject):
                 if hasattr(cons, 'exergy'):
                     exergy_balance += ' + ' + cons.name + '_exergy[t]'
                 else:
-                    raise AttributeError("You need to calculate exergy of subunit "
-                                         "{0} before calculating exergy destruction of"
-                                         " the unit named {1}.".format(cons.name, energy_unit.name))
+                    raise AttributeError(
+                        "You need to calculate exergy of subunit "
+                        "{0} before calculating exergy destruction of"
+                        " the unit named {1}.".format(cons.name,
+                                                      energy_unit.name))
             for prod in energy_unit.prod_units:
                 if hasattr(prod, 'exergy'):
                     exergy_balance += ' - ' + prod.name + '_exergy[t]'
                 else:
-                    raise AttributeError("You need to calculate exergy of subunit "
-                                         "{0} before calculating exergy destruction of"
-                                         " the unit named {1}.".format(prod.name, energy_unit.name))
+                    raise AttributeError(
+                        "You need to calculate exergy of subunit "
+                        "{0} before calculating exergy destruction of"
+                        " the unit named {1}.".format(prod.name,
+                                                      energy_unit.name))
             if exergy_balance[0] == ' + ':
                 exergy_balance = exergy_balance[1:]
             exd_conv_unit += exergy_balance
@@ -322,7 +339,8 @@ class ExergyDestruction(OptObject):
             elif isinstance(exergy_eff, (int, float)):
                 if exergy_eff == 0:
                     raise ValueError("Exergy efficiency of the unit "
-                                     "named {0} has to be greater than 0.".format(energy_unit.name))
+                                     "named {0} has to be greater than 0.".format(
+                        energy_unit.name))
                 else:
                     energy_unit.calc_exergy_dest = DynamicConstraint(
                         name='calc_exergy_dest',
@@ -342,7 +360,8 @@ class ExergyDestruction(OptObject):
                         if exergy_eff == 0:
                             raise ValueError("Exergy efficiency of the unit "
                                              "named {0} has to be greater than 0"
-                                             "at each time step.".format(energy_unit.name))
+                                             "at each time step.".format(
+                                energy_unit.name))
 
                     energy_unit.calc_exergy_dest = DynamicConstraint(
                         name='calc_exergy_dest',

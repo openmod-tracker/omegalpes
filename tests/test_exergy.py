@@ -28,108 +28,168 @@ from omegalpes.energy.exergy import *
 class TestExergyAnalysis(unittest.TestCase):
     """ Test exergy analysis class """
 
-    def test_exergy_preexisting(self):
-        """Asserting AttributeError whenever exergy has been already evaluated for the energy unit"""
-        with self.assertRaises(TypeError):
-            preexisting = ProductionUnit(name='preexisting', time=TimeUnit(periods=24, dt=1))
-            ElectricalExergy(energy_unit=preexisting)
-            ElectricalExergy(energy_unit=preexisting)
-            ThermalExergy(energy_unit=preexisting, temp_heat=99)
-            ThermalExergy(energy_unit=preexisting, temp_heat=99)
-
-    def test_no_EnergyUnit_single_object(self):
-        """Asserting TypeError whenever exergy analysis is attempted on an object
-        which is not an EnergyUnit"""
+    def test_electrical_exergy_but_no_energy_unit(self):
+        """Asserting TypeError whenever electrical exergy analysis is attempted
+        on an object that is not an EnergyUnit"""
         with self.assertRaises(TypeError):
             definitely_not_an_energy_unit = TimeUnit(periods=24, dt=1)
             ElectricalExergy(energy_unit=definitely_not_an_energy_unit)
-            # ThermalExergy(energy_unit=definitely_not_an_energy_unit)
+
+    def test_electrical_exergy_but_already_assessed(self):
+        """Asserting AttributeError whenever exergy analysis is attempted on a
+        unit on which exergy analysis has already been applied"""
+        with self.assertRaises(AttributeError):
+            stop_applying_exergy_on_me = ProductionUnit(name='preexisting',
+                                                        energy_type='Electrical',
+                                                        time=TimeUnit(
+                                                            periods=24, dt=1))
+            ElectricalExergy(energy_unit=stop_applying_exergy_on_me)
+            ElectricalExergy(energy_unit=stop_applying_exergy_on_me)
+
+    def test_electrical_exergy_but_non_electrical_unit(self):
+        """Asserting TypeError whenever electrical exergy analysis is
+        attempted on a thermal unit"""
+        with self.assertRaises(TypeError):
+            you_are_not_my_type = ConsumptionUnit(name='wrong energy type',
+                                                  energy_type='Thermal',
+                                                  time=TimeUnit(periods=24,
+                                                                dt=1))
+            ElectricalExergy(energy_unit=you_are_not_my_type)
+
+    def test_thermal_exergy_but_not_an_energy_unit(self):
+        """Asserting TypeError whenever thermal exergy analysis is attempted on
+        an object that is not an EnergyUnit"""
+        with self.assertRaises(TypeError):
+            definitely_not_an_energy_unit = TimeUnit(periods=24, dt=1)
+            ThermalExergy(energy_unit=definitely_not_an_energy_unit)
+
+    def test_thermal_exergy_but_already_assessed(self):
+        """Asserting AttributeError whenever exergy analysis is attempted on a
+        unit on which exergy analysis has already been applied"""
+        with self.assertRaises(AttributeError):
+            stop_applying_exergy_on_me = ProductionUnit(name='preexisting',
+                                                        energy_type='Thermal',
+                                                        time=TimeUnit(
+                                                            periods=24, dt=1))
+            ThermalExergy(energy_unit=stop_applying_exergy_on_me, temp_heat=99)
+            ThermalExergy(energy_unit=stop_applying_exergy_on_me, temp_heat=99)
 
     # TODO: Test that a non-EnergyUnit is given within a list
 
-    # def test_heat_without_temp(self):
-    #     """Asserting TypeError when the type of energy is Heat but temperature
-    #     is not provided"""
-    #     with self.assertRaises(TypeError):
-    #         self.no_temp = Exergy(time=TimeUnit(periods=24, dt=1),
-    #                                   name='EU0', exergy_dest_f=1,
-    #                                   energy_type='Heat')
-    #
-    # def test_temp_wrong_format(self):
-    #     """ Asserting TypeError when energy type is Heat but the temperature is
-    #     not an int, nor a float, nor a list"""
-    #     with self.assertRaises(TypeError):
-    #         self.wrong_temp = Exergy(time=TimeUnit(periods=24, dt=1),
-    #                                      name='EU0', exergy_dest_f=1,
-    #                                      energy_type='Heat', t_heat='Wrong')
-    #
-    # def test_temp_too_long(self):
-    #     """Asserting IndexError whenever energy type is Heat and temperature
-    #     is a vector, but this vector is longer than the time vector"""
-    #     with self.assertRaises(IndexError):
-    #         self.long_temp = Exergy(time=TimeUnit(periods=2, dt=1),
-    #                                     name='EU0', exergy_dest_f=1,
-    #                                     energy_type='Heat', t_heat=[1, 2, 3])
-    #
-    # def test_temp_too_short(self):
-    #     """Asserting IndexError whenever energy type is Heat and temperature
-    #     is a vector, but this vector is shorter than the time vector"""
-    #     with self.assertRaises(IndexError):
-    #         self.short_temp = Exergy(time=TimeUnit(periods=3, dt=1),
-    #                                      name='EU0', exergy_dest_f=1,
-    #                                      energy_type='Heat', t_heat=[20, 1])
-    #
-    # def test_elect_no_power(self):
-    #     """Asserting TypeError whenever the power consumption is not provided
-    #     """
-    #     with self.assertRaises(TypeError):
-    #         self.elect_no_power = Exergy(time=TimeUnit(periods=24, dt=1),
-    #                                          name='EU0', exergy_dest_f=1,
-    #                                          energy_type='Electrical')
-    #
-    # def test_elect_power_string(self):
-    #     """Asserting TypeError whenever the power consumption is provided as a
-    #      string"""
-    #     with self.assertRaises(TypeError):
-    #         self.elect_p_string = Exergy(time=TimeUnit(periods=24, dt=1),
-    #                                          name='EU0', exergy_dest_f=1,
-    #                                          energy_type='Electrical', p='No')
-    #
-    # # def test_elect_power_negative(self):
-    # #     """Asserting TypeError whenever the power consumption is negative"""
-    # #     with self.assertRaises(TypeError):
-    # #         self.elect_p_neg = ExergyUnit(time=TimeUnit(periods=1, dt=1),
-    # #                                       name='EU0', exergy_dest_f=1,
-    # #                                       energy_type='Electrical', p=-5)
-    #
-    # def test_elect_power_too_long(self):
-    #     """Asserting IndexError whenever energy type is Electrical and power
-    #     consumption is a vector which is shorter than the time vector"""
-    #     with self.assertRaises(IndexError):
-    #         self.elect_long_power = Exergy(time=TimeUnit(periods=2, dt=1),
-    #                                            name='EU0', exergy_dest_f=1,
-    #                                            energy_type='Electrical',
-    #                                            p=[1, 2, 3])
-    #
-    # def test_elect_power_too_short(self):
-    #     """Asserting IndexError whenever energy type is Electrical and power
-    #     consumption is a vector which is shorter than the time vector"""
-    #     with self.assertRaises(IndexError):
-    #         self.elect_short_power = Exergy(time=TimeUnit(periods=4, dt=1),
-    #                                             name='EU0', exergy_dest_f=1,
-    #                                             energy_type='Electrical',
-    #                                             p=[1, 2, 3])
+    def test_thermal_exergy_but_non_thermal_unit(self):
+        """Asserting TypeError whenever thermal exergy analysis is attempted
+        on a unit whose energy type is not Thermal"""
+        with self.assertRaises(TypeError):
+            you_are_not_my_type = StorageUnit(name='you_are_not_my_type',
+                                              energy_type='Gas',
+                                              time=TimeUnit(periods=24, dt=1))
+            ThermalExergy(energy_unit=you_are_not_my_type, temp_heat=99)
 
-    # def test_thermal_calculation(self):
-    #     """Asserting proper calculation of thermal exergy"""
-    #     self.th_ex = ExergyUnit(time=TimeUnit(periods=2, dt=1), name='EU0',
-    #                             exergy_dest_f=1, energy_type='Heat',
-    #                             p=100, t0=50, t_heat=100)
-    #     # self.assertAlmostEqual(self.th_ex.exergy, 13.4)
-    #
-    #     print('Exergy = ', self.th_ex.exergy)
-    #     print('Power = ', self.th_ex.p)
-    #     print('Balance = ', self.th_ex.calc_exergy)
+    def test_thermal_exergy_but_no_temp(self):
+        """Asserting ValueError whenever thermal exergy analysis is attempted
+        without providing a temperature"""
+        with self.assertRaises(ValueError):
+            what_temp_is_it = ConsumptionUnit(name='what_temp_is_it',
+                                              energy_type='Thermal',
+                                              time=TimeUnit(periods=24, dt=1))
+            ThermalExergy(energy_unit=what_temp_is_it, temp_heat=None)
+
+    def test_temp_too_long(self):
+        """Asserting IndexError whenever thermal exergy analysis is attempted
+        on a unit that has a temperature vector with different length than the
+        time vector"""
+        with self.assertRaises(IndexError):
+            never_ending_summer = ProductionUnit(name='never_ending_summer',
+                                                 energy_type='Thermal',
+                                                 time=TimeUnit(periods=2,
+                                                               dt=1))
+            ThermalExergy(energy_unit=never_ending_summer, temp_heat=[1, 2, 3])
+
+    def test_temp_too_short(self):
+        """Asserting IndexError whenever thermal exergy analysis is attempted
+        on a unit that has a temperature vector with different length than the
+        time vector"""
+        with self.assertRaises(IndexError):
+            winter_is_coming = ProductionUnit(name='winter_is_coming',
+                                              energy_type='Thermal',
+                                              time=TimeUnit(periods=24,
+                                                            dt=1))
+            ThermalExergy(energy_unit=winter_is_coming, temp_heat=[1, 2, 3])
+
+    def test_thermal_exergy_but_temp_wrong_format(self):
+        """ Asserting TypeError when energy type is Thermal but the temperature is
+        not an int, nor a float, nor a list"""
+        with self.assertRaises(TypeError):
+            hot_or_not = ConsumptionUnit(name='hot_or_not',
+                                         energy_type='Thermal',
+                                         time=TimeUnit(periods=24, dt=1))
+            ThermalExergy(energy_unit=hot_or_not, temp_heat='Wrong')
+
+    def test_exergy_destruction_but_already_assessed(self):
+        with self.assertRaises(AttributeError):
+            conan = ConsumptionUnit(name='the destroyer',
+                                    energy_type='Thermal',
+                                    time=TimeUnit(periods=24, dt=24))
+            ThermalExergy(energy_unit=conan, temp_ref=20, temp_heat=999)
+            ExergyDestruction(energy_unit=conan, exergy_eff=0.01)
+            ExergyDestruction(energy_unit=conan, exergy_eff=0.01)
+
+    def test_exergy_destruction_but_exergy_not_assessed(self):
+        with self.assertRaises(AttributeError):
+            time = TimeUnit(periods=24, dt=24)
+            conan = HeatPump(name='the barbarian', time=time)
+            ThermalExergy(energy_unit=conan.thermal_consumption_unit,
+                          temp_heat=50)
+            # ElectricalExergy(energy_unit=conan.elec_consumption_unit)
+            "If this line is uncommented, exergy destruction is assessed" \
+                "correctly and the unittest does not pass"
+            ThermalExergy(energy_unit=conan.thermal_production_unit,
+                          temp_heat=85)
+            ExergyDestruction(energy_unit=conan, exergy_eff=0.99)
+
+    def test_exergy_destruction_but_efficiency_not_defined(self):
+        with self.assertRaises(ValueError):
+            time = TimeUnit(periods=24, dt=2)
+            how_good_are_you = ProductionUnit(name='i do not know',
+                                              energy_type='Electrical',
+                                              time=time)
+            ElectricalExergy(energy_unit=how_good_are_you)
+            ExergyDestruction(energy_unit=how_good_are_you, exergy_eff=None)
+            "If any value (greater than zero) is given to exergy_eff, exergy "\
+                "destruction is assessed correctly and the test does not pass"
+
+    def test_exergy_destruction_but_efficiency_is_zero(self):
+        with self.assertRaises(ValueError):
+            time = TimeUnit(periods=24, dt=2)
+            you_can_do_better = ProductionUnit(name='way better than that',
+                                               energy_type='Electrical',
+                                               time=time)
+            ElectricalExergy(energy_unit=you_can_do_better)
+            ExergyDestruction(energy_unit=you_can_do_better, exergy_eff=0)
+            "If a value greater than zero is given to exergy_eff, exergy " \
+                "destruction is assessed correctly and the test does not pass"
+
+    def test_exergy_destruction_but_efficiency_vector_too_long(self):
+        with self.assertRaises(IndexError):
+            time = TimeUnit(periods=1, dt=24)
+            you_worked = ProductionUnit(name='for too long today',
+                                        energy_type='Electrical',
+                                        time=time)
+            ElectricalExergy(energy_unit=you_worked)
+            ExergyDestruction(energy_unit=you_worked, exergy_eff=[0.25, 0.5])
+            "If the exergy efficiency vector contains only one value, exergy" \
+                "destruction is assessed correctly and the test does not pass"
+
+    def test_exergy_destruction_but_efficiency_is_wrong_type(self):
+        with self.assertRaises(TypeError):
+            time = TimeUnit(periods=24, dt=24)
+            you_worked = ProductionUnit(name='bizarrely today',
+                                        energy_type='Electrical',
+                                        time=time)
+            ElectricalExergy(energy_unit=you_worked)
+            ExergyDestruction(energy_unit=you_worked, exergy_eff='wtf')
+            "If exergy efficiency is an int, a float or a list, exergy" \
+                "destruction is assessed correctly and the test does not pass"
 
 
 if __name__ == "__main__":
