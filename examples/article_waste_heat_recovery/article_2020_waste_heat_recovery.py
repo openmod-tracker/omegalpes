@@ -1,6 +1,16 @@
 #! usr/bin/env python3
 #  -*- coding: utf-8 -*-
 
+"""
+Study case submitted to Energy Conversion and Management journal.
+Reference:
+
+Fitó J., Hodencq S., Ramousse J., Würtz F., Stutz B., Debray F., Vincent B.
+'Energy- and exergy-based optimal designs of a low-temperature industrial
+ waste heat recovery system in district heating'
+
+"""
+
 from pulp import LpStatus, GUROBI_CMD
 import os
 from omegalpes.energy.energy_nodes import EnergyNode
@@ -23,6 +33,7 @@ def main(work_path, elec2heat_ratio=0.85, pc_max=6700, pd_max=6700,
          pc_min=1000, pd_min=1000, e_max=20000, self_disch_t=0.01 / 24,
          cop_hp=3.25, pmax_elec_hp=1140, storage_soc_0=0.2, temp_wh=35,
          pmax_bypass=249.2):
+
     # OPTIMIZATION MODEL
     time = TimeUnit(periods=8760, dt=1)
     model = OptimisationModel(time=time, name='waste_e_recovery_model')
@@ -222,19 +233,19 @@ if __name__ == "__main__":
     # *** OPTIMIZATION PARAMETERS *** #
     WORK_PATH = os.getcwd()
     ELEC_TO_HEAT_RATIO = 0.85
-    CAPA_STORAGE = 0  # Storage capacity (kWh)
+    CAPA_STORAGE = 40000  # Storage capacity (kWh)
     PC_MAX_STORAGE = CAPA_STORAGE / 3  # 6700
     PD_MAX_STORAGE = CAPA_STORAGE / 3  # 6700
     PC_MIN_STORAGE = PD_MIN_STORAGE = 200
     SOC_0_STORAGE = 0  # Initial state of charge of 0%
 
     # Carrier LST 35 °C TO 85 °C
-    # P_MAX_HP = 1260
-    # COP = 3
-    # WASTE_HEAT_TEMP = 35
-    # STORAGE_LOSSES = 0.01/24  # %/day based on the energy stored currently
-    # P_MAX_BYPASS = 0  # No Low-T by-pass
-    # # P_MAX_BYPASS = 249.2 # Low-T by-pass to pre-heat DHW from 10 °C to 45 °C
+    P_MAX_HP = 1260
+    COP = 3
+    WASTE_HEAT_TEMP = 35
+    STORAGE_LOSSES = 0.01/24  # %/day based on the energy stored currently
+    P_MAX_BYPASS = 0  # No Low-T by-pass
+    # P_MAX_BYPASS = 249.2 # Low-T by-pass to pre-heat DHW from 10 °C to 45 °C
 
     # -- Carrier LST from 50 °C TO 85 °C --
     # # P_MAX_HP = 766  # FOR Q_IN (50 °C) = Q_IN (35 °C)
@@ -246,13 +257,13 @@ if __name__ == "__main__":
     # P_MAX_BYPASS = 0  # No Low-T by-pass
     # # P_MAX_BYPASS = 436.1  # Low-T by-pass to pre-heat DHW from 10 °C to 45 °C
 
-    # No heat pump (Waste heat is at 85 °C)
-    P_MAX_HP = 0
-    COP = 1.5
-    WASTE_HEAT_TEMP = 85
-    STORAGE_LOSSES = 0.0433 / 24  # %/day based on the energy stored currently
-    P_MAX_BYPASS = 50000  # Unlimited by-pass
-    # P_MAX_BYPASS = 1260 * 4.29 # By-pass limited to Q_out_HP
+    # # No heat pump (Waste heat is at 85 °C)
+    # P_MAX_HP = 0
+    # COP = 1.5
+    # WASTE_HEAT_TEMP = 85
+    # STORAGE_LOSSES = 0.0433 / 24  # %/day based on the energy stored currently
+    # P_MAX_BYPASS = 50000  # Unlimited by-pass
+    # # P_MAX_BYPASS = 1260 * 4.29 # By-pass limited to Q_out_HP
 
     # *** RUN MAIN ***
     MODEL, TIME, LNCMI, DISTRICT_HEAT_LOAD, HEAT_PUMP, HEAT_PRODUCTION, \
