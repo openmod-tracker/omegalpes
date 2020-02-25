@@ -1,4 +1,4 @@
-Welcome to OMEGAlpes's documentation!
+Welcome to OMEGAlpes' documentation!
 =====================================
 
 
