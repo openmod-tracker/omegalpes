@@ -101,7 +101,7 @@ def main(work_path, elec2heat_ratio=0.85, pc_max=6700, pd_max=6700,
     # CONNECTIONS BETWEEN NODES AND UNITS, EXPORTS ----------------------------
     heat_node_bef_valve.connect_units(lncmi.thermal_production_unit,
                                       dissipation)
-    heat_node_bef_valve.export_to_node(heat_node_aft_valve)
+    heat_node_bef_valve.export_to_node(heat_node_aft_valve, export_max=2e5)
     heat_node_aft_valve.connect_units(heat_pump.thermal_consumption_unit,
                                       thermal_storage)
     heat_node_aft_valve.export_to_node(heat_node_aft_hp,
