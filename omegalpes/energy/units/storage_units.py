@@ -147,6 +147,8 @@ class StorageUnit(VariableEnergyUnit):
                           unit='kWh', vlen=time.LEN,
                           lb=0, ub=capacity, parent=self)
 
+        self.self_disch_t = self_disch_t
+
         if isinstance(soc_min, (int, float)):
             self.set_soc_min = DynamicConstraint(
                 exp_t='{0}_e[t] >= {1} * {0}_capacity'.format(self.name,

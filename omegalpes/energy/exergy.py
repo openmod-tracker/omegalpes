@@ -43,6 +43,7 @@ the EnergyUnit as a Quantity at the moment of calculating it.
 from omegalpes.energy.energy_types import *
 from omegalpes.energy.units.conversion_units import *
 from omegalpes.energy.units.production_units import *
+from omegalpes.energy.units.consumption_units import *
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.core import OptObject
 from omegalpes.general.optimisation.elements import Quantity, Constraint, \
@@ -445,7 +446,7 @@ class ExergyDestruction(OptObject):
                 name='calc_exergy_dest',
                 exp_t='{0}_exergy_dest[t] == {0}_e[t] * {1} * '
                       '(1 -({2}+273.15)/({3}+273.15))*time.DT'
-                    .format(energy_unit.name, energy_unit.self_disch_t,
+                      .format(energy_unit.name, energy_unit.self_disch_t,
                             temp_ref, temp_heat),
                 t_range='for t in time.I',
                 parent=self)
