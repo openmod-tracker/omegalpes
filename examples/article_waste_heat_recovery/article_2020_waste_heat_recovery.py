@@ -47,11 +47,12 @@ def main(work_path, elec2heat_ratio=0.85, pc_max=6700, pd_max=6700,
     # INDUSTRIAL WASTE HEAT REJECTION UNIT (LNCMI) ----------------------------
     lncmi = ElectricalToThermalConversionUnit(
         time, 'lncmi', elec_to_therm_ratio=elec2heat_ratio,
-        p_in_elec=lncmi_cons , pmax_out_therm=2e5, e_max=2e8)
+        p_in_elec=lncmi_cons , pmax_out_therm=2e5)
+    lncmi.thermal_production_unit.e_tot.ub = 5e7
 
     # WASTE HEAT DISSIPATION UNIT (ISERE RIVER) -------------------------------
     dissipation = VariableConsumptionUnit(time, 'dissipation', pmax=2e5,
-                                          energy_type='Thermal', e_max=2e8)
+                                          energy_type='Thermal', e_max=5e7)
     ThermalExergy(energy_unit=dissipation, temp_ref=8, temp_heat=temp_wh)
     ExergyDestruction(energy_unit=dissipation, exergy_eff=0)
 
@@ -66,9 +67,12 @@ def main(work_path, elec2heat_ratio=0.85, pc_max=6700, pd_max=6700,
                       temp_ref=8)
 
     # HEAT PUMP ---------------------------------------------------------------
-    heat_pump = HeatPump(time, 'heat_pump', cop=cop_hp, pmax_in_therm=1e4,
-                         pmax_out_therm=1e4, pmax_in_elec=pmax_elec_hp,
-                         e_max=3e7)
+    heat_pump = HeatPump(time, 'heat_pump', cop=cop_hp,
+                         pmax_in_elec=pmax_elec_hp)
+    heat_pump.thermal_consumption_unit.e_tot.ub = 5e7
+    heat_pump.elec_consumption_unit.e_tot.ub = 5e7
+    heat_pump.thermal_production_unit.e_tot.ub = 5e7
+
     ElectricalExergy(energy_unit=heat_pump.elec_consumption_unit)
     ThermalExergy(energy_unit=heat_pump.thermal_consumption_unit,
                   temp_heat=temp_wh, temp_ref=8)
@@ -78,7 +82,7 @@ def main(work_path, elec2heat_ratio=0.85, pc_max=6700, pd_max=6700,
 
     # HEAT SUPPLIER -----------------------------------------------------------
     heat_production = VariableProductionUnit(time, name='heat_production',
-                                             energy_type='Thermal', e_max=3e7,
+                                             energy_type='Thermal', e_max=5e7,
                                              pmax=2e4)
     ThermalExergy(energy_unit=heat_production, temp_heat=120, temp_ref=8)
     ExergyDestruction(energy_unit=heat_production, exergy_eff=0.4)
@@ -136,6 +140,8 @@ def print_results():
     if LpStatus[MODEL.status] == 'Optimal':
         print('  ')
         print('--- OVERALL ENERGY BALANCE ---')
+        print('LNCMI TOTAL HEAT REJECTION = {0} GWh'.
+              format(round(LNCMI.thermal_production_unit.e_tot.value/1e6, 2)))
         print('DISSIPATION TOTAL HEAT CONSUMPTION = {0} GWh'.
               format(round(DISSIPATION.e_tot.value / 1e6, 2)))
         print('Industry heat exported = {0} GWh.'.format(
@@ -278,22 +284,22 @@ if __name__ == "__main__":
 
     "Choose the design scenario by uncommenting it and commenting the others"
     # -- SCENARIO 1: Heat pump from 35 °C TO 85 °C --
-    P_MAX_HP = 1260
-    COP = 3
-    WASTE_HEAT_TEMP = 35
-    STORAGE_LOSSES = 0.01/24  # %/day based on the energy stored currently
-    P_MAX_BYPASS = 0  # No heat is by-passed directly from LNCMI to the DHN
-    # P_MAX_BYPASS = 249.2 # Low-T by-pass to pre-heat DHW from 10 °C to 45 °C
+    # P_MAX_HP = 1260
+    # COP = 3
+    # WASTE_HEAT_TEMP = 35
+    # STORAGE_LOSSES = 0.01/24  # %/day based on the energy stored currently
+    # P_MAX_BYPASS = 0  # No heat is by-passed directly from LNCMI to the DHN
+    # # P_MAX_BYPASS = 249.2 # Low-T by-pass to pre-heat DHW from 10 °C to 45 °C
 
     # -- SCENARIO 2: Heat pump from 50 °C TO 85 °C --
-    # # P_MAX_HP = 766  # FOR Q_IN (50 °C) = Q_IN (35 °C)
-    # # P_MAX_HP = 1260  # FOR P_MAX_HP (T_in = 50 °C) = P_MAX_HP (T_in = 35 °C)
-    # P_MAX_HP = 881  # FOR Q_OUT (T_in = 50 °C) = Q_OUT (T_in = 35 °C)
-    # COP = 4.29
-    # WASTE_HEAT_TEMP = 50
-    # STORAGE_LOSSES = 0.02 / 24  # %/day based on the energy stored currently
-    # P_MAX_BYPASS = 0  # No Low-T by-pass
-    # # P_MAX_BYPASS = 436.1  # Low-T by-pass to pre-heat DHW from 10 °C to 45 °C
+    # P_MAX_HP = 766  # FOR Q_IN (50 °C) = Q_IN (35 °C)
+    # P_MAX_HP = 1260  # FOR P_MAX_HP (T_in = 50 °C) = P_MAX_HP (T_in = 35 °C)
+    P_MAX_HP = 881  # FOR Q_OUT (T_in = 50 °C) = Q_OUT (T_in = 35 °C)
+    COP = 4.29
+    WASTE_HEAT_TEMP = 50
+    STORAGE_LOSSES = 0.02 / 24  # %/day based on the energy stored currently
+    P_MAX_BYPASS = 0  # No Low-T by-pass
+    # P_MAX_BYPASS = 436.1  # Low-T by-pass to pre-heat DHW from 10 °C to 45 °C
 
     # -- SCENARIO 3: No heat pump (Waste heat at 85 °C and by-passed to DHN) --
     # P_MAX_HP = 0
