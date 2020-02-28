@@ -114,7 +114,8 @@ class StorageUnit(VariableEnergyUnit):
         :param self_disch_t: part of the energy that is self-discharging [pu/h]
         :param ef_is_e0: binary describing whether the storage is working at
         constant energy during the entire time period (e_0=e_f) or not.
-        :param cycles: number of hours between cycling (e[t] = e[t+cycles/dt]
+        :param cycles: number of hours between cycling :e[t] = e[
+        t+cycles/dt] [hours]
         :param energy_type: energy type the storage unit is used with
         :param e_min: minimal energy consumed by the storage on the whole
         studied period
@@ -337,7 +338,7 @@ class StorageUnit(VariableEnergyUnit):
 
         if cycles is not None:
             if type(cycles) == int:
-                delta_t = cycles / time.DT
+                delta_t = int(cycles / time.DT)
                 self.set_cycles = ExtDynConstraint(
                     name='set_cycles',
                     exp_t='{0}_e[t] == {0}_e[t+{1}]'.format(self.name,
