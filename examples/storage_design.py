@@ -109,13 +109,13 @@ def print_results():
     if LpStatus[MODEL.status] == 'Optimal':
         print("\n - - - - - OPTIMISATION RESULTS - - - - - ")
         print("The optimal storage capacity is {0} kWh".format(
-            STORAGE.capacity))
+            STORAGE.capacity.get_value()))
 
         # Show the graph
         # Power curves
         plot_node_energetic_flows(NODE)
         # SOC curve
-        plot_quantity(TIME, STORAGE.e)
+        plot_quantity(TIME, STORAGE.e.get_value())
         plt.xlabel('Time (h)')
         plt.ylabel('Energy (kWh)')
         plt.title('State of charge of the storage system')

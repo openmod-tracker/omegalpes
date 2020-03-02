@@ -118,18 +118,18 @@ def print_results():
     if LpStatus[MODEL.status] == 'Optimal':
         print("\n - - - - - OPTIMIZATION RESULTS - - - - - ")
         print('Dwelling consumption = {0} kWh.'.format(
-            DWELLING_CONSUMPTION.e_tot))
+            DWELLING_CONSUMPTION.e_tot.get_value()))
         print('grid_production A production = {0} kWh'.format(
-            GRID_PRODUCTION_A.e_tot))
+            GRID_PRODUCTION_A.e_tot.get_value()))
         print('grid_production B production = {0} kWh'.format(
-            GRID_PRODUCTION_B.e_tot))
+            GRID_PRODUCTION_B.e_tot.get_value()))
 
         # Plot the figures
         fig1 = plt.figure(1)
         ax1 = plt.axes()
         legend1 = []
 
-        plot_quantity(TIME, DWELLING_CONSUMPTION.p, fig1, ax1)
+        plt.plot(DWELLING_CONSUMPTION.p.get_value())
         legend1 += ['Dwelling consumption']
 
         plt.legend(legend1)
@@ -138,10 +138,10 @@ def print_results():
         ax2 = plt.axes()
         legend2 = []
 
-        plot_quantity(TIME, GRID_PRODUCTION_A.p, fig2, ax2)
+        plt.plot(GRID_PRODUCTION_A.p.get_value())
         legend2 += ['grid production A']
 
-        plot_quantity(TIME, GRID_PRODUCTION_B.p, fig2, ax2)
+        plt.plot(GRID_PRODUCTION_B.p.get_value())
         legend2 += ['grid production B']
 
         plt.legend(legend2)

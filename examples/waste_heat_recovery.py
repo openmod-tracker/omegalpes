@@ -157,22 +157,23 @@ def print_results():
     if LpStatus[MODEL.status] == 'Optimal':
         print("\n - - - - - OPTIMIZATION RESULTS - - - - - ")
         print('District consumption = {0} kWh.'.format(
-            DISTRICT_HEAT_LOAD.e_tot))
+            DISTRICT_HEAT_LOAD.e_tot.get_value()))
         print('Industry consumption = {0} kWh.'.format(
-            INDUS.elec_consumption_unit.e_tot))
+            INDUS.elec_consumption_unit.e_tot.get_value()))
         print('District heat network production = {0} kWh.'.format(
-            HEAT_PRODUCTION.e_tot))
+            HEAT_PRODUCTION.e_tot.get_value()))
         print('Industry heat exported = {0} kWh.'.format(
             sum(
                 HEAT_NODE_BEF_VALVE.energy_export_to_heat_node_aft_valve
-                    .value.values())))
+                    .get_value())))
         print('Heat pump electricity consumption = {0} kWh.'.format(
-            HEAT_PUMP.elec_consumption_unit.e_tot))
+            HEAT_PUMP.elec_consumption_unit.e_tot.get_value()))
         print("{0} % of the load coming from the industry".format(
             round(sum(
                 HEAT_NODE_BEF_VALVE.energy_export_to_heat_node_aft_valve
-                    .value.values()) /
-                  DISTRICT_HEAT_LOAD.e_tot.value * 100)))  # value is a dict,
+                    .get_value()) /
+                  DISTRICT_HEAT_LOAD.e_tot.get_value() * 100)))  # value is a
+        #  dict,
         # with time as a key, and power levels as values.
 
         # SHOW THE GRAPH
