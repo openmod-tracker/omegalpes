@@ -389,10 +389,10 @@ class TestCycles(unittest.TestCase):
         self.assertIsInstance(self.sucycles.set_cycles, ExtDynConstraint)
         self.assertEqual(self.sucycles.set_cycles.name, 'set_cycles')
         self.assertEqual(self.sucycles.set_cycles.t_range, 'for t in time.I['
-                                                           ':-12.0]')
+                                                           ':-12]')
         self.assertEqual(self.sucycles.set_cycles.exp_t, '{0}_e[t] == {0}_e['
                                                          't+{1}]'.format(
-            'su_cycles', 12.))
+            'su_cycles', 12))
 
 
 class TestMinCapacity(unittest.TestCase):
