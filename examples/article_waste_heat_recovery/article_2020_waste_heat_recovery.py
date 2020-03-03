@@ -51,7 +51,7 @@ def main(work_path, elec2heat_ratio=0.85, pc_max=6700, pd_max=6700,
     lncmi.thermal_production_unit.e_tot.ub = 5e7
 
     # WASTE HEAT DISSIPATION UNIT (ISERE RIVER) -------------------------------
-    dissipation = VariableConsumptionUnit(time, 'dissipation', pmax=2e5,
+    dissipation = VariableConsumptionUnit(time, 'dissipation', p_max=2e5,
                                           energy_type='Thermal', e_max=5e7)
     ThermalExergy(energy_unit=dissipation, temp_ref=8, temp_heat=temp_wh)
     ExergyDestruction(energy_unit=dissipation, exergy_eff=0)
@@ -83,7 +83,7 @@ def main(work_path, elec2heat_ratio=0.85, pc_max=6700, pd_max=6700,
     # HEAT SUPPLIER -----------------------------------------------------------
     heat_production = VariableProductionUnit(time, name='heat_production',
                                              energy_type='Thermal', e_max=5e7,
-                                             pmax=2e4)
+                                             p_max=2e4)
     ThermalExergy(energy_unit=heat_production, temp_heat=120, temp_ref=8)
     ExergyDestruction(energy_unit=heat_production, exergy_eff=0.4)
 

@@ -1409,3 +1409,17 @@ class AssemblyUnit(OptObject):
         else:
             print('Reversible unit {0} already in the reversible_units list'
                   .format(rev_unit.name))
+
+    def minimize_exergy_destruction(self, weight=1):
+        """ This is the main objective of any exergetic optimization. """
+        if hasattr(self, 'exergy_dest'):
+            self.min_exergy_dest = Objective(name='min_exergy_destruction',
+                                             exp='lpSum({0}_exergy_dest[t] '
+                                                 'for t in time.I)'.
+                                             format(self.name), weight=weight,
+                                             parent=self)
+        else:
+            raise ValueError("You should initialize exergy calculations "
+                             "on the unit named {0} before trying to "
+                             "minimize its exergy destruction."
+                             .format(self.name))
