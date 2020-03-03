@@ -130,17 +130,23 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
 
     return df
 
-def resample_data(input_list = None, dt_origin = 1., dt_final = 1., fill_config = "ffill", pick_config = "mean"):
+
+def resample_data(input_list=None, dt_origin=1., dt_final=1.,
+                  fill_config="ffill", pick_config="mean"):
     """
-    Changing data set in a dt_origin time step into data set in a dt_final time step
+    Changing data set in a dt_origin time step into data set in a dt_final
+    time step
     :param input_list: list to be resample (list or dict)
     :param dt_origin: the time step of the input dataset (in hours)
     :param dt_final: the wanted time step for the output dataset (in hours)
-    :param fill_config: choose the configuration of filling when dt_origin > dt_final
+    :param fill_config: choose the configuration of filling when dt_origin >
+    dt_final
     by default: ffil, keeping the same data over the time steps
     other way: interpolate, taking into account the time steps)
-    :param pick_config: choose the configuration of picking when dt_origin < dt_final
-    by default: "mean" which determines the mean value of the time steps to be reduced
+    :param pick_config: choose the configuration of picking when dt_origin <
+    dt_final
+    by default: "mean" which determines the mean value of the time steps to
+    be reduced
     :return: output_list: resampled list (pandas Series)
     """
 
@@ -152,10 +158,12 @@ def resample_data(input_list = None, dt_origin = 1., dt_final = 1., fill_config 
         dt_origin = int(dt_origin * 3600.)
         dt_final = int(dt_final * 3600.)
         if fill_config == "ffill":
-            output_list = copy_input_list.resample(rule = str(dt_final) + 'S').ffill()
+            output_list = copy_input_list.resample(
+                rule=str(dt_final) + 'S').ffill()
         elif fill_config == "interpolate":
-            output_list = copy_input_list.resample(rule=str(dt_final) + 'S').interpolate()
-        output_list = output_list[0:len(output_list)-1]
+            output_list = copy_input_list.resample(
+                rule=str(dt_final) + 'S').interpolate()
+        output_list = output_list[0:len(output_list) - 1]
     else:
         time = TimeUnit(periods=len(input_list), dt=dt_origin)
         copy_input_list = deepcopy(input_list)
@@ -163,7 +171,8 @@ def resample_data(input_list = None, dt_origin = 1., dt_final = 1., fill_config 
         dt_origin = int(dt_origin * 3600.)
         dt_final = int(dt_final * 3600.)
         if pick_config == "mean":
-            output_list = copy_input_list.resample(rule = str(dt_final) + 'S').mean()
+            output_list = copy_input_list.resample(
+                rule=str(dt_final) + 'S').mean()
 
     return output_list.values
 
