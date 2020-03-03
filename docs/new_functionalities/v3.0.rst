@@ -1,4 +1,4 @@
-What’s new in version 0.3.1 (February 18, 2020)
+What’s new in version 0.3.0 (February 18, 2020)
 ===============================================
 
 
@@ -30,7 +30,15 @@ EnergyUnits
 - HourlyDynamicConstraint deprecated and changed into
   DailyDynamicConstraint, now used in set_operating_hours() (that replaced
   add_operating_hours() )
+
+Utils
++++++
+
 - Titles as parameters in plot_quantities()
+- add function get_value() to get int or list
+- add get_value_with_dates() to get a dataframe
+
+
 
 Contributors
 ------------
