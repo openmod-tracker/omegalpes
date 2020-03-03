@@ -27,7 +27,7 @@ Contents
 .. toctree::
    :maxdepth: 2
 
-   new_functionalities/v3.0
+   new_functionalities/v0.3.0
 
 .. toctree::
    :maxdepth: 1
