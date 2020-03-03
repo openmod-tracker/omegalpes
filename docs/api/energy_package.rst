@@ -75,6 +75,14 @@ Thermal Building module
     :undoc-members:
     :show-inheritance:
 
+Exergy module
+-----------------------
+
+.. automodule:: omegalpes.energy.exergy
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 Poles module
 ------------
 
