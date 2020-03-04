@@ -52,12 +52,22 @@ Utils
 - Titles as parameters in plot_quantities()
 - add function get_value() to get int or list
 - add get_value_with_dates() to get a dataframe
+- resample_data() to change the time step for a data set
 
+Deprecated
+----------
+Methods
++++++++
+add_operating_time_range() in class EnergyUnit
 
+Class
++++++
+HourlyDynamicConstraint in module Elements
 
 Contributors
 ------------
 
 Lou Morriet
 Sacha Hodencq
+Mathieu Brugeron
 Jaume Fito
