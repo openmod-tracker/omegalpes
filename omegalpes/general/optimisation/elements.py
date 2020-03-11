@@ -243,26 +243,28 @@ class Quantity:
         else:
             raise TypeError('you can only use the get_value() method on'
                             'quantities')
-        
-    def get_value_with_date(self):
+
+    def get_value_with_date(self, unit=None):
         """ return the values of the quantity associated to a date in a
         dataframe if the values are a list or a dict (only).
         """
+        if not unit:
+            unit = self.unit
+        else:
+            pass
+
         if isinstance(self, Quantity):
-            print(self.value)
             if isinstance(self.value, dict):
-                print(self.parent.time)
-                print(self.value.values())
 
                 df = pd.DataFrame(data=list(self.value.values()),
                                   index=self.parent.time.DATES,
-                                  columns=['Value in {}'.format(self.unit)])
+                                  columns=['Value in {}'.format(unit)])
                 return df
 
             if isinstance(self.value, list):
                 df = pd.DataFrame(data=list(self.value),
                                   index=self.parent.time.DATES,
-                                  columns=['Value in {}'.format(self.unit)])
+                                  columns=['Value in {}'.format(unit)])
                 return df
 
             else:
