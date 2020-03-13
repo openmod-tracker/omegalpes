@@ -1,0 +1,23 @@
+What’s new in version 0.3.1 (13th March 2020)
+===============================================
+
+
+Bug fixed
+---------
+
+- changing remaining pmin and pmax parameters into p_min and p_max of
+  EnergyUnits in conversion units
+
+
+New Functionalities
+-------------------
+
+EnergyUnits
++++++++++++
+
+
+Contributors
+------------
+
+Lou Morriet
+Sacha Hodencq
