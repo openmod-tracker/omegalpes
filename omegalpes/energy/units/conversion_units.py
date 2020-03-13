@@ -226,8 +226,8 @@ class ElectricalConversionUnit(ConversionUnit):
 
         if p_in_elec is None:
             self.elec_consumption_unit = VariableConsumptionUnit(
-                time, name + '_elec_cons', pmin=pmin_in_elec,
-                pmax=pmax_in_elec, energy_type='Electrical')
+                time, name + '_elec_cons', p_min=pmin_in_elec,
+                p_max=pmax_in_elec, energy_type='Electrical')
         else:
             self.elec_consumption_unit = FixedConsumptionUnit(
                 time, name, p=p_in_elec, energy_type='Electrical')
