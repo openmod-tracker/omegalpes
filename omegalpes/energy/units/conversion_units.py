@@ -36,7 +36,7 @@ from .energy_units import AssemblyUnit
 from .consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
 from .production_units import FixedProductionUnit, VariableProductionUnit
 from .reversible_units import ReversibleUnit
-from ...general.optimisation.elements import Quantity, DynamicConstraint
+from ...general.optimisation.elements import *
 
 __docformat__ = "restructuredtext en"
 
@@ -76,7 +76,8 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
      * thermal_production_unit : thermal production unit (thermal output)
      * elec_consumption_unit : electricity consumption unit (electrical
        input)
-     * conversion : Dynamic Constraint linking the electrical input to
+     * conversion : Definition Dynamic Constraint linking the electrical
+     input to
        the thermal output through the electrical to thermal ratio
 
     """
@@ -125,7 +126,7 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
         if isinstance(elec_to_therm_ratio, (int, float)):  # e2h_ratio is a
             # mean value
             if elec_to_therm_ratio <= 1:
-                self.conversion = DynamicConstraint(
+                self.conversion = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
                         self.thermal_production_unit.name,
                         elec_to_therm_ratio,
@@ -140,7 +141,7 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
             if len(elec_to_therm_ratio) == self.time.LEN:  # it must have the
                 #  right size, i.e. the TimeUnit length.
                 if all(e <= 1 for e in elec_to_therm_ratio):
-                    self.conversion = DynamicConstraint(
+                    self.conversion = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.thermal_production_unit.name,
                             elec_to_therm_ratio,
@@ -161,7 +162,7 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
             # values
             if len(elec_to_therm_ratio) == self.time.LEN:
                 if all(e <= 1 for e in elec_to_therm_ratio.values()):
-                    self.conversion = DynamicConstraint(
+                    self.conversion = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.thermal_production_unit.name,
                             elec_to_therm_ratio,
@@ -195,8 +196,8 @@ class ElectricalConversionUnit(ConversionUnit):
      * elec_production_unit : electricity production unit (electrical output)
      * elec_consumption_unit : electricity consumption unit (electrical
        input)
-     * conversion : Dynamic Constraint linking the electrical input to
-       the electrical output through the elec_to_elec ratio
+     * conversion : Definition Dynamic Constraint linking the electrical
+     input to the electrical output through the elec_to_elec ratio
 
     """
 
@@ -239,7 +240,7 @@ class ElectricalConversionUnit(ConversionUnit):
         if isinstance(elec_to_elec_ratio, (int, float)):  # e2h_ratio is a
             # mean value
             if elec_to_elec_ratio <= 1:
-                self.conversion = DynamicConstraint(
+                self.conversion = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
                         self.elec_production_unit.name,
                         elec_to_elec_ratio,
@@ -254,7 +255,7 @@ class ElectricalConversionUnit(ConversionUnit):
             if len(elec_to_elec_ratio) == self.time.LEN:  # it must have the
                 #  right size, i.e. the TimeUnit length.
                 if all(e <= 1 for e in elec_to_elec_ratio):
-                    self.conversion = DynamicConstraint(
+                    self.conversion = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.elec_production_unit.name,
                             elec_to_elec_ratio,
@@ -274,7 +275,7 @@ class ElectricalConversionUnit(ConversionUnit):
             # values
             if len(elec_to_elec_ratio) == self.time.LEN:
                 if all(e <= 1 for e in elec_to_elec_ratio.values()):
-                    self.conversion = DynamicConstraint(
+                    self.conversion = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.elec_production_unit.name,
                             elec_to_elec_ratio,
@@ -307,10 +308,12 @@ class ReversibleConversionUnit(ConversionUnit):
 
      * rev_unit_upstream: reversible unit upstream
      * rev_unit_downstream: reversible unit downstream
-     * conversion_up2down: Dynamic Constraint linking the consumption of the
+     * conversion_up2down: Definition Dynamic Constraint linking the
+     consumption of the
      upstream reversible unit to the production of the downstream reversible
      unit through the up2down_eff
-     * conversion_down2up:  Dynamic Constraint linking the consumption of the
+     * conversion_down2up:  Definition Dynamic Constraint linking the
+     consumption of the
      downstream reversible unit to the production of the upstream reversible
      unit through the down2up_eff
 
@@ -362,7 +365,7 @@ class ReversibleConversionUnit(ConversionUnit):
         if isinstance(up2down_eff, (int, float)):  # up2down_eff is a mean
             # value
             if up2down_eff <= 1:
-                self.conversion_up2down = DynamicConstraint(
+                self.conversion_up2down = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
                         self.rev_unit_downstream.production_unit.name,
                         up2down_eff,
@@ -378,7 +381,7 @@ class ReversibleConversionUnit(ConversionUnit):
             if len(up2down_eff) == self.time.LEN:  # it must have the right
                 # size, i.e. the TimeUnit length.
                 if all(e <= 1 for e in up2down_eff):
-                    self.conversion_up2down = DynamicConstraint(
+                    self.conversion_up2down = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.rev_unit_downstream.production_unit.name,
                             up2down_eff,
@@ -397,7 +400,7 @@ class ReversibleConversionUnit(ConversionUnit):
             # values
             if len(up2down_eff) == self.time.LEN:
                 if all(e <= 1 for e in up2down_eff.values()):
-                    self.conversion_up2down = DynamicConstraint(
+                    self.conversion_up2down = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.rev_unit_downstream.production_unit.name,
                             up2down_eff.values(),
@@ -422,7 +425,7 @@ class ReversibleConversionUnit(ConversionUnit):
         if isinstance(down2up_eff, (int, float)):  # down2up_eff is a mean
             # value
             if down2up_eff <= 1:
-                self.conversion_down2up = DynamicConstraint(
+                self.conversion_down2up = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
                         self.rev_unit_upstream.production_unit.name,
                         down2up_eff,
@@ -438,7 +441,7 @@ class ReversibleConversionUnit(ConversionUnit):
             if len(down2up_eff) == self.time.LEN:  # it must have the right
                 # size, i.e. the TimeUnit length.
                 if all(e <= 1 for e in down2up_eff):
-                    self.conversion_down2up = DynamicConstraint(
+                    self.conversion_down2up = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.rev_unit_upstream.production_unit.name,
                             down2up_eff,
@@ -457,7 +460,7 @@ class ReversibleConversionUnit(ConversionUnit):
             # values
             if len(down2up_eff) == self.time.LEN:
                 if all(e <= 1 for e in down2up_eff.values()):
-                    self.conversion_down2up = DynamicConstraint(
+                    self.conversion_down2up = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.rev_unit_upstream.production_unit.name,
                             down2up_eff.values(),
@@ -493,10 +496,10 @@ class HeatPump(ConversionUnit):
      * thermal_consumption_unit : heay consumption unit (evaporator)
      * COP : Quantity describing the coefficient of performance of the
        heat pump
-     * conversion : Dynamic Constraint linking the electrical input to
-       the thermal output through the electrical to thermal ratio
-     * power_flow : Dynamic constraint linking the thermal output to the
-       electrical and thermal inputs in relation to the losses.
+     * conversion : Definition Dynamic Constraint linking the electrical
+     input to the thermal output through the electrical to thermal ratio
+     * power_flow : Definition Dynamic constraint linking the thermal output
+     to the electrical and thermal inputs in relation to the losses.
 
     """
 
@@ -556,14 +559,14 @@ class HeatPump(ConversionUnit):
         if isinstance(self.COP.value, (int, float)):  # The cop has a single
             #  value
             if self.COP.value >= 1:  # The cop value should be greater than 1
-                self.conversion = DynamicConstraint(
+                self.conversion = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
                         self.thermal_production_unit.name,
                         self.COP.value,
                         self.elec_consumption_unit.name),
                     t_range='for t in time.I', name='conversion', parent=self)
 
-                self.power_flow = DynamicConstraint(
+                self.power_flow = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
                         .format(self.thermal_production_unit.name, losses,
                                 self.thermal_consumption_unit.name,
@@ -576,14 +579,14 @@ class HeatPump(ConversionUnit):
         elif isinstance(self.COP.value, list):  # The cop has a list of values
             if len(self.COP.value) == self.time.LEN:
                 if all(c >= 1 for c in self.COP.value):
-                    self.conversion = DynamicConstraint(
+                    self.conversion = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.thermal_production_unit.name,
                             self.COP.value,
                             self.elec_consumption_unit.name),
                         t_range='for t in time.I', name='conversion',
                         parent=self)
-                    self.power_flow = DynamicConstraint(
+                    self.power_flow = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
                             .format(self.thermal_production_unit.name, losses,
                                     self.thermal_consumption_unit.name,
@@ -600,14 +603,14 @@ class HeatPump(ConversionUnit):
             # referencing its values.
             if len(self.COP.value) == self.time.LEN:
                 if all(c >= 1 for c in self.COP.value.values()):
-                    self.conversion = DynamicConstraint(
+                    self.conversion = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
                             self.thermal_production_unit.name,
                             self.COP.value,
                             self.elec_consumption_unit.name),
                         t_range='for t in time.I', name='conversion',
                         parent=self)
-                    self.power_flow = DynamicConstraint(
+                    self.power_flow = DefinitionDynamicConstraint(
                         exp_t='{0}_p[t]*(1+{1}) == {2}_p[t] + {3}_p[t]'
                             .format(self.thermal_production_unit.name, losses,
                                     self.thermal_consumption_unit.name,

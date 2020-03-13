@@ -27,7 +27,7 @@ from omegalpes.energy.units.storage_units import *
 from omegalpes.general.time import TimeUnit
 from pulp import LpBinary
 from omegalpes.general.optimisation.elements import DynamicConstraint, \
-    ExternalConstraint, Constraint
+    TechnicalConstraint, Constraint
 from omegalpes.general.optimisation.elements import Objective
 
 
@@ -325,7 +325,7 @@ class Teste0eF(unittest.TestCase):
 
     def test_e0(self):
         """Checking set_e_0 is properly set"""
-        self.assertIsInstance(self.sue.set_e_0, ExternalConstraint)
+        self.assertIsInstance(self.sue.set_e_0, ActorConstraint)
         self.assertEqual(self.sue.set_e_0.name, 'set_e_0')
         self.assertEqual(self.sue.set_e_0.exp, '{0}_e[0] == {1}'
                          .format('su_e', 1e+2))
@@ -346,7 +346,7 @@ class TestE0equalEf(unittest.TestCase):
         """Checking ef_is_e0 is properly set"""
         sue0eq = StorageUnit(name='su_e0eq', time=TimeUnit(periods=4, dt=1),
                              e_f=5e+2, ef_is_e0=True)
-        self.assertIsInstance(sue0eq.ef_is_e0, ExternalConstraint)
+        self.assertIsInstance(sue0eq.ef_is_e0, ActorConstraint)
         self.assertEqual(sue0eq.ef_is_e0.name, 'ef_is_e0')
         self.assertEqual(sue0eq.ef_is_e0.exp, '{0}_e[0] == {0}_e_f'
                          .format('su_e0eq'))
@@ -386,7 +386,8 @@ class TestCycles(unittest.TestCase):
 
     def test_cycles(self):
         """Checking the cycles constraint is properly set"""
-        self.assertIsInstance(self.sucycles.set_cycles, ExtDynConstraint)
+        self.assertIsInstance(self.sucycles.set_cycles,
+                              TechnicalDynamicConstraint)
         self.assertEqual(self.sucycles.set_cycles.name, 'set_cycles')
         self.assertEqual(self.sucycles.set_cycles.t_range, 'for t in time.I['
                                                            ':-12]')

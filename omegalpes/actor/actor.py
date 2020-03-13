@@ -26,9 +26,7 @@
     limitations under the License.
 """
 from ..general.optimisation.core import OptObject
-from ..general.optimisation.elements import ExternalConstraint, \
-    ExtDynConstraint, Objective
-
+from ..general.optimisation.elements import *
 
 class Actor(OptObject):
     """
@@ -48,7 +46,7 @@ class Actor(OptObject):
 
         self.description = 'Actor OptObject'
 
-    def add_external_constraint(self, cst_name, exp):
+    def add_actor_constraint(self, cst_name, exp):
         """
         Enable to add an external constraint linked with an actor
 
@@ -56,11 +54,11 @@ class Actor(OptObject):
         :param exp: expression of the constraint
 
         """
-        setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                   name=cst_name, parent=self))
+        setattr(self, cst_name, ActorConstraint(exp=exp,
+                                                name=cst_name, parent=self))
 
-    def add_external_dynamic_constraint(self, cst_name, exp_t,
-                                        t_range='for t in time.I'):
+    def add_actor_dynamic_constraint(self, cst_name, exp_t,
+                                     t_range='for t in time.I'):
         """
         Enable to add an external dynamic constraint linked with an actor.
         A dynamic constraint changes over time
@@ -69,11 +67,12 @@ class Actor(OptObject):
         :param exp: expression of the constraint depending on the time
         :param t_range: expression of time for the constraint
         """
-        setattr(self, cst_name, ExtDynConstraint(exp_t=exp_t,
-                                                 name=cst_name,
-                                                 t_range=t_range, parent=self))
+        setattr(self, cst_name, ActorDynamicConstraint(exp_t=exp_t,
+                                                       name=cst_name,
+                                                       t_range=t_range,
+                                                       parent=self))
 
-    def remove_external_constraints(self, ext_cst_name_list=None):
+    def remove_actor_constraints(self, ext_cst_name_list=None):
         """
         Enable to remove an external constraint linked with an actor
 
@@ -84,7 +83,7 @@ class Actor(OptObject):
             cst_dict = self.get_constraints_list()
             for key in cst_dict:
                 if isinstance(cst_dict[key],
-                              ExternalConstraint or ExtDynConstraint):
+                              ActorConstraint or ActorDynamicConstraint):
                     cst_dict[key].deactivate_constraint()
                 else:
                     Warning('Only external constraints can be removed')
@@ -94,7 +93,8 @@ class Actor(OptObject):
                 for key in cst_dict:
                     if cst_name == key:
                         if isinstance(cst_dict[key],
-                                      ExternalConstraint or ExtDynConstraint):
+                                      ActorConstraint or
+                                      ActorDynamicConstraint):
                             cst_dict[key].deactivate_constraint()
                         else:
                             Warning('Only external constraints can be removed')

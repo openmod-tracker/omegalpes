@@ -30,7 +30,7 @@ from pulp import LpBinary
 from ..general.optimisation.core import OptObject
 from ..energy.io.poles import FlowPole, Epole
 from .units.energy_units import EnergyUnit, AssemblyUnit
-from ..general.optimisation.elements import Quantity, DynamicConstraint
+from ..general.optimisation.elements import *
 
 __docformat__ = "restructuredtext en"
 
@@ -147,9 +147,9 @@ class EnergyNode(OptObject):
         if exp_t[0] == '+':
             exp_t = exp_t[1:]
 
-        setattr(self, 'power_balance', DynamicConstraint(exp_t=exp_t,
-                                                         name='power_balance',
-                                                         parent=self))
+        setattr(self, 'power_balance', DefinitionDynamicConstraint(exp_t=exp_t,
+                                                                   name='power_balance',
+                                                                   parent=self))
 
     def create_export(self, node, export_min, export_max):
         """Create the export from the EnergyNode (self)
@@ -174,7 +174,7 @@ class EnergyNode(OptObject):
         setattr(self, 'is_exporting_to_{0}'.format(node.name), is_exporting)
 
         if isinstance(export_min, (int, float)):
-            set_export_min = DynamicConstraint(
+            set_export_min = TechnicalDynamicConstraint(
                 exp_t='{0}_is_exporting_to_{1}[t] * {2} <= '
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,
@@ -184,7 +184,7 @@ class EnergyNode(OptObject):
                     set_export_min)
 
         elif isinstance(export_min, list):
-            set_export_min = DynamicConstraint(
+            set_export_min = TechnicalDynamicConstraint(
                 exp_t='{0}_is_exporting_to_{1}[t] * {2}[t] <= '
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,
@@ -193,7 +193,7 @@ class EnergyNode(OptObject):
             setattr(self, 'set_export_min', set_export_min)
 
         if isinstance(export_max, (int, float)):
-            set_export_max = DynamicConstraint(
+            set_export_max = TechnicalDynamicConstraint(
                 exp_t='{0}_is_exporting_to_{1}[t] * {2} >= '
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,
@@ -202,7 +202,7 @@ class EnergyNode(OptObject):
             setattr(self, 'set_export_to_{0}_max'.format(node.name),
                     set_export_max)
         elif isinstance(export_max, list):
-            set_export_max = DynamicConstraint(
+            set_export_max = TechnicalDynamicConstraint(
                 exp_t='{0}_is_exporting_to_{1}[t] * {2}[t] >= '
                       '{0}_energy_export_to_{1}[t]'.format(self.name,
                                                            node.name,

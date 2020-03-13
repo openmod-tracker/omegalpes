@@ -60,17 +60,14 @@ consumption and storage unit will inherit from it.**
 """
 
 import warnings
-import datetime
 
 import numpy as np
 import pandas as pd
 from pulp import LpBinary, LpInteger, LpContinuous
 
 from ..io.poles import Epole
-from ...general.optimisation.elements import Quantity, Constraint, \
-    DynamicConstraint, HourlyDynamicConstraint, DailyDynamicConstraint, \
-    ExtDynConstraint, Objective
 from ...general.optimisation.core import OptObject
+from ...general.optimisation.elements import *
 
 __docformat__ = "restructuredtext en"
 
@@ -125,10 +122,11 @@ class EnergyUnit(OptObject):
                                           'period', lb=e_min, ub=e_max, vlen=1,
                               unit='kWh', parent=self)
 
-        self.calc_e_tot = Constraint(name='calc_e_tot', parent=self,
-                                     exp='{0}_e_tot == time.DT * '
-                                         'lpSum({0}_p[t] for t in time.I)'
-                                     .format(self.name))
+        self.calc_e_tot = DefinitionConstraint(name='calc_e_tot', parent=self,
+                                               exp='{0}_e_tot == time.DT * '
+                                                   'lpSum({0}_p[t] for t in '
+                                                   'time.I)'
+                                               .format(self.name))
 
         if isinstance(self, VariableEnergyUnit):
             if max_e > e_max and not isinstance(self, ShiftableEnergyUnit):
@@ -146,24 +144,24 @@ class EnergyUnit(OptObject):
                               vtype=LpBinary, vlen=time.LEN, parent=self)
 
             if isinstance(p_max, (int, float)):
-                self.on_off_max = DynamicConstraint(
+                self.on_off_max = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] <= {0}_u[t] * {p_M}'.format(self.name,
                                                                 p_M=p_max),
                     t_range='for t in time.I', name='on_off_max', parent=self)
             elif isinstance(p_max, list):
-                self.on_off_max = DynamicConstraint(
+                self.on_off_max = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] <= {0}_u[t] * {p_M}[t]'.format(self.name,
                                                                    p_M=p_max),
                     t_range='for t in time.I', name='on_off_max', parent=self)
 
             if isinstance(p_min, (int, float)):
-                self.on_off_min = DynamicConstraint(
+                self.on_off_min = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] >= {0}_u[t] * {p_m}'.format(self.name,
                                                                 p_m=p_min),
                     t_range='for t in time.I', name='on_off_min',
                     parent=self)
             elif isinstance(p_min, list):
-                self.on_off_min = DynamicConstraint(
+                self.on_off_min = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] >= {0}_u[t] * {p_m}[t]'.format(self.name,
                                                                    p_m=p_min),
                     t_range='for t in time.I', name='on_off_min',
@@ -173,8 +171,9 @@ class EnergyUnit(OptObject):
         self.poles = {1: Epole(self.p, flow_direction, energy_type)}
 
         self._add_opt_parameters(starting_cost, operating_cost, co2_out)
-        self._add_ext_constraints(min_time_on, min_time_off, max_ramp_up,
-                                  max_ramp_down, availability_hours)
+        self._add_tech_constraints(min_time_on, min_time_off, max_ramp_up,
+                                   max_ramp_down)
+        self._add_actor_constraints(availability_hours)
 
     def _set_optobject_as_attr(self, optobject: OptObject,
                                attribute_name=None):
@@ -218,20 +217,20 @@ class EnergyUnit(OptObject):
                                  vtype=LpBinary, vlen=time.LEN, parent=self)
 
         # When u[t] = 0 and u[t+1] = 1, start_up[t+1] = 1
-        self.def_start_up = DynamicConstraint(
+        self.def_start_up = DefinitionDynamicConstraint(
             exp_t='{0}_u[t+1] - {0}_u[t] <= '
                   '{0}_start_up[t+1]'.format(self.name),
             t_range='for t in time.I[:-1]', name='def_start_up', parent=self)
 
         # Else start_up[t+1] = 0
-        self.def_no_start_up = DynamicConstraint(
+        self.def_no_start_up = DefinitionDynamicConstraint(
             exp_t='{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t]'
                   ' + 1)/2'.format(self.name),
             t_range='for t in time.I[:-1]',
             name='def_no_start_up', parent=self)
 
         # Def initial start_up
-        self.def_init_start_up = Constraint(
+        self.def_init_start_up = DefinitionConstraint(
             exp='{0}_start_up[0] == {0}_u[0]'.format(self.name),
             name='def_init_start_up', parent=self)
 
@@ -248,14 +247,14 @@ class EnergyUnit(OptObject):
                                    parent=self)
 
         # When u[t} = 1 and u[t+1] = 0, switch_off[t+1] = 0
-        self.def_switch_off = DynamicConstraint(
+        self.def_switch_off = DefinitionDynamicConstraint(
             exp_t='{0}_switch_off[t+1] == {0}_start_up[t+1] '
                   '+ {0}_u[t] - {0}_u[t+1]'.format(self.name),
             t_range='for t in time.I[:-1]',
             name='def_switch_off', parent=self)
 
         # Set initial switch_off to 0
-        self.def_init_switch_off = Constraint(
+        self.def_init_switch_off = DefinitionConstraint(
             exp='{0}_switch_off[0] == 0'.format(self.name),
             name='def_init_switch_off', parent=self)
 
@@ -286,7 +285,7 @@ class EnergyUnit(OptObject):
                                           parent=self)
 
             # Defining how the starting cost is calculated
-            self.calc_start_cost = DynamicConstraint(
+            self.calc_start_cost = DefinitionDynamicConstraint(
                 exp_t='{0}_starting_cost[t] == {1} * {0}_start_up[t]'.format(
                     self.name, start_cost),
                 t_range='for t in time.I[:-1]', name='calc_start_cost',
@@ -317,7 +316,7 @@ class EnergyUnit(OptObject):
                                            vlen=self.time.LEN, parent=self)
 
             if isinstance(operating_cost, (int, float)):
-                self.calc_operating_cost = DynamicConstraint(
+                self.calc_operating_cost = DefinitionDynamicConstraint(
                     name='calc_operating_cost',
                     exp_t='{0}_operating_cost[t] == {1} * '
                           '{0}_p[t] * time.DT'.format(self.name,
@@ -332,7 +331,7 @@ class EnergyUnit(OptObject):
                         "cost have a size of {1}".format(self.time.LEN,
                                                          len(operating_cost)))
                 else:
-                    self.calc_operating_cost = DynamicConstraint(
+                    self.calc_operating_cost = DefinitionDynamicConstraint(
                         name='calc_operating_cost',
                         exp_t='{0}_operating_cost[t] == {1}[t] * '
                               '{0}_p[t] * time.DT'.format(self.name,
@@ -366,7 +365,7 @@ class EnergyUnit(OptObject):
                 vlen=self.time.LEN, parent=self)
 
             if isinstance(co2_out, (int, float)):
-                self.calc_co2_emissions = DynamicConstraint(
+                self.calc_co2_emissions = DefinitionDynamicConstraint(
                     exp_t='{0}_co2_emissions[t] == {1} * '
                           '{0}_p[t] * time.DT'.format(self.name, co2_out),
                     name='calc_co2_emissions', parent=self)
@@ -375,10 +374,11 @@ class EnergyUnit(OptObject):
                     raise IndexError(
                         "Your CO2 emissions (CO2_out) should be the size of "
                         "the time period. The time period is of {0} and your "
-                        "CO2 emissions have a size of {1}".format(self.time.LEN,
-                                                                  len(co2_out)))
+                        "CO2 emissions have a size of {1}".format(
+                            self.time.LEN,
+                            len(co2_out)))
                 else:
-                    self.calc_co2_emissions = DynamicConstraint(
+                    self.calc_co2_emissions = DefinitionDynamicConstraint(
                         exp_t='{0}_co2_emissions[t] == {1}[t] * '
                               '{0}_p[t] * time.DT'.format(self.name, co2_out),
                         name='calc_co2_emissions', parent=self)
@@ -388,14 +388,13 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has CO2 "
                              "emissions defined.".format(self.name))
 
-    # External constraints
-    def _add_ext_constraints(self, min_time_on, min_time_off, max_ramp_up,
-                             max_ramp_down, availability_hours):
+    # Technical constraints
+    def _add_tech_constraints(self, min_time_on, min_time_off, max_ramp_up,
+                              max_ramp_down):
         self.set_max_ramp_up = None
         self.set_max_ramp_down = None
         self.set_min_up_time = None
         self.set_min_down_time = None
-        self.set_availability = None
 
         # Adding a maximal ramp up
         if max_ramp_up is not None:
@@ -413,10 +412,6 @@ class EnergyUnit(OptObject):
         if min_time_off is not None:
             self.add_min_time_off(min_time_off)
 
-        # Adding a number of available hours of operation
-        if availability_hours is not None:
-            self.add_availability(availability_hours)
-
     def add_max_ramp_up(self, max_ramp_up: float):
         """
         Add a maximal ramp value between two consecutive power values
@@ -426,7 +421,7 @@ class EnergyUnit(OptObject):
             power values increasing
         """
         if self.set_max_ramp_up is None:
-            self.set_max_ramp_up = ExtDynConstraint(
+            self.set_max_ramp_up = TechnicalDynamicConstraint(
                 exp_t='{0}_p[t+1] - {0}_p[t] <= {1}'.format(self.name,
                                                             max_ramp_up),
                 t_range='for t in time.I[:-1]', name='set_max_ramp_up',
@@ -444,7 +439,7 @@ class EnergyUnit(OptObject):
             power values decreasing
         """
         if self.set_max_ramp_down is None:
-            self.set_max_ramp_down = ExtDynConstraint(
+            self.set_max_ramp_down = TechnicalDynamicConstraint(
                 exp_t='{0}_p[t] - {0}_p[t+1] <= {1}'.format(self.name,
                                                             max_ramp_down),
                 t_range='for t in time.I[:-1]', name='set_max_ramp_down',
@@ -466,7 +461,7 @@ class EnergyUnit(OptObject):
                 self._add_start_up()
 
             # When the unit starts, it should be on during min_time_on
-            self.set_min_up_time = ExtDynConstraint(
+            self.set_min_up_time = TechnicalDynamicConstraint(
                 exp_t='{0}_u[t] >= lpSum({0}_start_up[i] for i in range('
                       'max(t - {1} + 1, 0), t))'.format(self.name,
                                                         min_time_on),
@@ -487,7 +482,7 @@ class EnergyUnit(OptObject):
             if self.switch_off is None:
                 self._add_switch_off()
             # When the unit switches off, it should be off during min_time_off
-            self.set_min_down_time = ExtDynConstraint(
+            self.set_min_down_time = TechnicalDynamicConstraint(
                 exp_t='1 - {0}_u[t] >= lpSum({0}_switch_off[i] for i in range('
                       'max(t - {1} + 1, 0), t))'.format(self.name,
                                                         min_time_off),
@@ -498,6 +493,14 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a "
                              "minimum time down.".format(self.name))
 
+    # Actor constraints
+    def _add_actor_constraints(self, availability_hours):
+        self.set_availability = None
+
+        # Adding a number of available hours of operation
+        if availability_hours is not None:
+            self.add_availability(availability_hours)
+
     def add_availability(self, av_hours: int):
         """
         Add a number of hours of availability of the energy unit during the
@@ -507,7 +510,7 @@ class EnergyUnit(OptObject):
             unit during the study period
         """
         if self.set_availability is None:
-            self.set_availability = Constraint(
+            self.set_availability = ActorConstraint(
                 exp='lpSum({dt} * {name}_u[t] for t in time.I) <= '
                     '{av_h}'.format(dt=self.time.DT, name=self.name,
                                     av_h=av_hours),
@@ -561,7 +564,7 @@ class EnergyUnit(OptObject):
                 end_index = 24 * 1 / self.time.DT
 
             operating_time_range[time_range] = [start_index, end_index]
-            print('operating time range index {0}: '.format(time_range+1),
+            print('operating time range index {0}: '.format(time_range + 1),
                   operating_time_range[time_range])
 
         # First non-operating period before the first operating time range
@@ -725,7 +728,7 @@ class EnergyUnit(OptObject):
                                                           end=index_end)
 
         if e_min != 0:
-            self.set_e_min = Constraint(
+            self.set_e_min = TechnicalConstraint(
                 exp='time.DT * lpSum({0}_p[t] for t in {1}) '
                     '>= {2}'.format(self.name, period_index, e_min),
                 name='set_e_min', parent=self)
@@ -734,7 +737,7 @@ class EnergyUnit(OptObject):
             if e_max > self.e_tot.ub:
                 self.e_tot.ub = e_max
 
-            self.set_e_max = Constraint(
+            self.set_e_max = TechnicalConstraint(
                 exp='time.DT * lpSum({0}_p[t] for t in {1}) '
                     '<= {2}'.format(self.name, period_index, e_max),
                 name='set_e_max', parent=self)
@@ -1081,9 +1084,11 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
             exp_t = "{0}_p[t] >= {0}_power_values[{1}] * " \
                     "{0}_start_up[t-{1}]".format(self.name, i)
 
-            cst = DynamicConstraint(name=cst_name, exp_t=exp_t,
-                                    t_range="for t in time.I[{}:-1]".format(i),
-                                    parent=self)
+            cst = DefinitionDynamicConstraint(name=cst_name, exp_t=exp_t,
+                                              t_range="for t in time.I[{"
+                                                      "}:-1]".format(
+                                                  i),
+                                              parent=self)
             setattr(self, cst_name, cst)
 
 
@@ -1238,7 +1243,7 @@ class SeveralEnergyUnit(VariableEnergyUnit):
                                     lb=nb_unit_min, ub=nb_unit_max, vlen=1,
                                     parent=self)
 
-        self.calc_power_with_nb_unit_cst = DynamicConstraint(
+        self.calc_power_with_nb_unit_cst = DefinitionDynamicConstraint(
             exp_t='{0}_p[t] == {0}_nb_unit * {0}_power_curve[t]'.format(
                 self.name), name='calc_power_with_nb_unit',
             t_range='for t in time.I', parent=self)

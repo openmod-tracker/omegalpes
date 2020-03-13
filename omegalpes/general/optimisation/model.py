@@ -30,13 +30,11 @@ from pulp import LpProblem, LpStatus, LpVariable, lpSum, LpVariableDict
 from pulp.solvers import LpSolver
 
 from ..optimisation.core import OptObject
+from ..optimisation.elements import *
 from ..time import TimeUnit
 from ...energy.energy_nodes import EnergyNode
 from ...actor.actor import Actor
 from ...energy.units.energy_units import AssemblyUnit
-from ..optimisation.elements import Constraint, DynamicConstraint
-from ..optimisation.elements import Objective
-from ..optimisation.elements import Quantity
 
 __docformat__ = "restructuredtext en"
 
@@ -72,7 +70,8 @@ class OptimisationModel(LpProblem):
         """
         for node in nodes:
             if not isinstance(node, EnergyNode):
-                raise TypeError('You have to add nodes from type "EnergyNode".')
+                raise TypeError(
+                    'You have to add nodes from type "EnergyNode".')
             if node not in self._model_units_list:
                 self._model_units_list.append(node)
                 node.set_power_balance()
@@ -179,7 +178,8 @@ class OptimisationModel(LpProblem):
             - The Objective elements contained in the unit to the list of
                 objectives self._model_objectives_list
 
-        :param unit: OptObject whose attributes (OptObject, Quantity, Constraint
+        :param unit: OptObject whose attributes (OptObject, Quantity,
+        Constraint
         and Objective) will be added to the respective lists
         """
         try:
@@ -240,14 +240,16 @@ class OptimisationModel(LpProblem):
         # Static or dynamic bounds
         if isinstance(q_lb, list):
             lb_cst_exp = q_name + '[t] >= ' + str(q_lb) + '[t]'
-            setattr(parent, 'set_lb', DynamicConstraint(exp_t=lb_cst_exp,
+            setattr(parent, 'set_lb', DefinitionDynamicConstraint(
+                exp_t=lb_cst_exp,
                                                         name='set_lb',
                                                         parent=parent))
             q_lb = min(q_lb)
 
         if isinstance(q_ub, list):
             ub_cst_exp = q_name + '[t] <= ' + str(q_ub) + '[t]'
-            setattr(parent, 'set_ub', DynamicConstraint(exp_t=ub_cst_exp,
+            setattr(parent, 'set_ub', DefinitionDynamicConstraint(
+                exp_t=ub_cst_exp,
                                                         name='set_ub',
                                                         parent=parent))
             q_ub = max(q_ub)
@@ -257,7 +259,8 @@ class OptimisationModel(LpProblem):
             if any(i for i in q_opt.values()):
                 globals()[q_name] = LpVariable.dict(name=q_name,
                                                     indexs=q_val.keys(),
-                                                    lowBound=q_lb, upBound=q_ub,
+                                                    lowBound=q_lb,
+                                                    upBound=q_ub,
                                                     cat=q_type)
 
             else:
@@ -379,7 +382,8 @@ class OptimisationModel(LpProblem):
                             except KeyError:
                                 pass
 
-    def solve_and_update(self, solver: LpSolver = None) -> None:
+    def solve_and_update(self, solver: LpSolver = None,
+                         find_infeasible_cst_set=False) -> None:
         """
         Solves the optimization model and updates all variables values.
 

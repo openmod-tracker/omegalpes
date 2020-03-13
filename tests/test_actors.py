@@ -48,20 +48,20 @@ class TestActor(unittest.TestCase):
         self.assertEqual(self.actor.name, 'ACT0')
         self.assertEqual(self.actor.description, 'Actor OptObject')
 
-    def test_add_external_constraint_operator(self):
-        """ Test the add_external_constraint method associated to an
+    def test_add_actor_constraint_operator(self):
+        """ Test the add_actor_constraint method associated to an
         actor operating energy unit"""
-        self.act_operator.add_external_constraint(
+        self.act_operator.add_actor_constraint(
             cst_name="add_ext_cst_test_1", exp="{}_p <= 10 ".format(
                 self.unit0.name, parent=self.act_operator))
         self.node.connect_units(self.unit0)
         self.model.add_nodes_and_actors(self.node, self.act_operator)
         self.model.solve()
 
-    def test_add_external_constraint_regulator(self):
-        """ Test the add_external_constraint method  associated to an
+    def test_add_actor_constraint_regulator(self):
+        """ Test the add_actor_constraint method  associated to an
         actor non operating energy unit"""
-        self.act_regulator.add_external_constraint(
+        self.act_regulator.add_actor_constraint(
             cst_name="add_ext_cst_test_2", exp="{}_p <= 10 ".format(
                 self.unit1.name, parent=self.act_operator))
         self.node.connect_units(self.unit1)
@@ -70,10 +70,10 @@ class TestActor(unittest.TestCase):
         self.assertEqual(self.act_regulator.get_constraints_name_list(),
                          ['add_ext_cst_test_2'])
 
-    def test_add_external_dynamic_constraint_operator(self):
-        """ Test the add_external_dynamic_constraint method associated to an
+    def test_add_actor_dynamic_constraint_operator(self):
+        """ Test the add_actor_dynamic_constraint method associated to an
         actor operating energy unit"""
-        self.act_operator.add_external_dynamic_constraint(
+        self.act_operator.add_actor_dynamic_constraint(
             cst_name="add_ext_cst_test_1", exp_t="{}_p[t] <= 10 ".format(
                 self.unit0.name))
         self.node.connect_units(self.unit0)
@@ -82,10 +82,10 @@ class TestActor(unittest.TestCase):
         self.assertEqual(self.act_operator.get_constraints_name_list(),
                          ['add_ext_cst_test_1'])
 
-    def test_add_external_dynamic_constraint_regulator(self):
-        """ Test the add_external_dynamic_constraint method associated to an
+    def test_add_actor_dynamic_constraint_regulator(self):
+        """ Test the add_actor_dynamic_constraint method associated to an
         actor non operating energy unit"""
-        self.act_regulator.add_external_dynamic_constraint(
+        self.act_regulator.add_actor_dynamic_constraint(
             cst_name="add_ext_cst_test_2", exp_t="{}_p[t] <= 10 ".format(
                 self.unit1.name))
         self.node.connect_units(self.unit1)

@@ -33,10 +33,7 @@
 from pulp import LpBinary
 
 from .energy_units import VariableEnergyUnit
-from ...general.optimisation.elements import DynamicConstraint, \
-    ExternalConstraint, ExtDynConstraint, Constraint
-from ...general.optimisation.elements import Objective
-from ...general.optimisation.elements import Quantity
+from ...general.optimisation.elements import *
 
 __docformat__ = "restructuredtext en"
 
@@ -51,42 +48,43 @@ class StorageUnit(VariableEnergyUnit):
 
      * capacity (Quantity): maximal energy that can be stored [kWh]
      * e (Quantity): energy at time t in the storage [kWh]
-     * set_soc_min (DynamicConstraint): constraining the energy to be
+     * set_soc_min (TechnicalDynamicConstraint): constraining the energy to be
        above the value : soc_min*capacity
-     * set_soc_max (DynamicConstraint): constraining the energy to be
+     * set_soc_max (TechnicalDynamicConstraint): constraining the energy to be
        below the value : soc_max*capacity
      * pc (Quantity) : charging power [kW]
      * pd (Quantity) : discharging power [kW]
      * uc (Quantity) : binary variable describing the charge of the
        storage unit : 0 : Not charging & 1 : charging
-     * calc_e (DynamicConstraint) : energy calculation at time t ;
+     * calc_e (DefinitionDynamicConstraint) : energy calculation at time t ;
        relation power/energy
-     * calc_p (DynamicConstraint) : power calculation at time t ; power
+     * calc_p (DefinitionDynamicConstraint) : power calculation at time t ;
+     power
        flow equals charging power minus discharging power
-     * on_off_stor (DynamicConstraint) : making u[t] matching with
+     * on_off_stor (DefinitionDynamicConstraint) : making u[t] matching with
        storage modes (on/off)
-     * def_max_charging (DynamicConstraint) : defining the max charging
+     * def_max_charging (DefinitionDynamicConstraint) : defining the max charging
        power, avoiding charging and discharging at the same time
-     * def_max_discharging (DynamicConstraint) : defining the max
+     * def_max_discharging (DefinitionDynamicConstraint) : defining the max
        discharging power, avoiding charging and discharging at the same time
-     * def_min_charging (DynamicConstraint) : defining the min charging
+     * def_min_charging (DefinitionDynamicConstraint) : defining the min charging
        power, avoiding charging and discharging at the same time
-     * def_min_discharging (DynamicConstraint) : defining the min
+     * def_min_discharging (DefinitionDynamicConstraint) : defining the min
        discharging power, avoiding charging and discharging at the same time
-     * set_e_0 (ExternalConstraint) : set the energy state for t=0
+     * set_e_0 (ActorConstraint) : set the energy state for t=0
      * e_f (Quantity) : energy in the storage at the end of the time
        horizon, i.e. after the last time step [kWh]
-     * e_f_min (Constraint) : e_f value is constrained above
+     * e_f_min (TechnicalConstraint) : e_f value is constrained above
        soc_min*capacity
-     * e_f_max (Constraint) : e_f value is constrained below
+     * e_f_max (TechnicalConstraint) : e_f value is constrained below
        soc_max*capacity
-     * set_e_f (Constraint) : when e_f is given, it is set in the
+     * set_e_f (ActorConstraint) : when e_f is given, it is set in the
        same way the energy is, but after the last time step
-     * calc_e_f (Constraint) : when e_f is not given,
+     * calc_e_f (DefinitionConstraint) : when e_f is not given,
        it is calculated in the same way the energy is, but after the last
        time step
-     * ef_is_e0 (ExternalConstraint) : Imposing ef=e0 on the time period.
-     * cycles (ExternalDynamicConstraint) : setting a cycle constraint
+     * ef_is_e0 (TechnicalConstraint) : Imposing ef=e0 on the time period.
+     * cycles (TechnicalDynamicConstraint) : setting a cycle constraint
        e[t] = e[t+cycles/dt]
 
     """
@@ -150,25 +148,25 @@ class StorageUnit(VariableEnergyUnit):
         self.self_disch_t = self_disch_t
 
         if isinstance(soc_min, (int, float)):
-            self.set_soc_min = DynamicConstraint(
+            self.set_soc_min = TechnicalDynamicConstraint(
                 exp_t='{0}_e[t] >= {1} * {0}_capacity'.format(self.name,
                                                               soc_min),
                 name='set_soc_min', parent=self)
 
         elif isinstance(soc_min, list):
-            self.set_soc_min = DynamicConstraint(
+            self.set_soc_min = TechnicalDynamicConstraint(
                 exp_t='{0}_e[t] >= {1}[t] * {0}_capacity'.format(self.name,
                                                                  soc_min),
                 name='set_soc_min', parent=self)
 
         if isinstance(soc_max, (int, float)):
-            self.set_soc_max = DynamicConstraint(
+            self.set_soc_max = TechnicalDynamicConstraint(
                 exp_t='{0}_e[t] <= {1} * {0}_capacity'.format(self.name,
                                                               soc_max),
                 name='set_soc_max', parent=self)
 
         elif isinstance(soc_max, list):
-            self.set_soc_max = DynamicConstraint(
+            self.set_soc_max = TechnicalDynamicConstraint(
                 exp_t='{0}_e[t] <= {1}[t] * {0}_capacity'.format(self.name,
                                                                  soc_max),
                 name='set_soc_max', parent=self)
@@ -190,14 +188,17 @@ class StorageUnit(VariableEnergyUnit):
         # Relation power/energy
         if 0 <= self_disch <= 1 and 0 <= self_disch_t <= 1:
             self.calc_e = \
-                DynamicConstraint(name='calc_e',
-                                  t_range=' for t in time.I[:-1]',
-                                  exp_t='{0}_e[t+1] - {0}_e[t]*(1-{1}*time.DT)'
-                                        ' - time.DT * ({0}_pc[t]*{3}- '
-                                        '{0}_pd[t]*1/{4}- {2}*'
-                                        '{0}_capacity) == 0'
-                                  .format(self.name, self_disch_t, self_disch,
-                                          eff_c, eff_d), parent=self)
+                DefinitionDynamicConstraint(name='calc_e',
+                                            t_range=' for t in time.I[:-1]',
+                                            exp_t='{0}_e[t+1] - {0}_e[t]*('
+                                                  '1-{1}*time.DT)'
+                                                  ' - time.DT * ({0}_pc[t]*{'
+                                                  '3}- '
+                                                  '{0}_pd[t]*1/{4}- {2}*'
+                                                  '{0}_capacity) == 0'
+                                            .format(self.name, self_disch_t,
+                                                    self_disch,
+                                                    eff_c, eff_d), parent=self)
 
         else:
             raise ValueError('self_disch & self_disch_t should have values '
@@ -205,36 +206,36 @@ class StorageUnit(VariableEnergyUnit):
                              .format(self_disch, self_disch_t))
 
         # Power flow equals charging power minus discharging power
-        self.calc_p = DynamicConstraint(
+        self.calc_p = DefinitionDynamicConstraint(
             exp_t='{0}_p[t] == {0}_pc[t] - {0}_pd[t]'.format(self.name),
             t_range='for t in time.I', name='calc_p', parent=self)
 
         # For storage, as the power can be both positive and negative,
         # an other constraint is needed to make u[t] match with on/off
-        self.on_off_stor = DynamicConstraint(
+        self.on_off_stor = DefinitionDynamicConstraint(
             exp_t='{0}_pc[t] + {0}_pd[t] - {0}_u[t] * {eps}'
                   ' >= 0'.format(self.name, eps=0.001),
             t_range='for t in time.I',
             name='on_off_stor', parent=self)
 
         # Limits to avoid charging and discharging at the same time
-        self.def_max_charging = DynamicConstraint(
+        self.def_max_charging = DefinitionDynamicConstraint(
             exp_t='{0}_pc[t] - {0}_uc[t] * {1} <= 0'.format(self.name, pc_max),
             t_range='for t in time.I',
             name='def_max_charging', parent=self)
 
-        self.def_max_discharging = DynamicConstraint(
+        self.def_max_discharging = DefinitionDynamicConstraint(
             exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} <= 0'.format(self.name,
                                                                   pd_max),
             t_range='for t in time.I',
             name='def_max_discharging', parent=self)
 
-        self.def_min_charging = DynamicConstraint(
+        self.def_min_charging = DefinitionDynamicConstraint(
             exp_t='{0}_pc[t] - {0}_uc[t] * {1} >= 0'.format(self.name, pc_min),
             t_range='for t in time.I',
             name='def_min_charging', parent=self)
 
-        self.def_min_discharging = DynamicConstraint(
+        self.def_min_discharging = DefinitionDynamicConstraint(
             exp_t='{0}_pd[t] + ({0}_uc[t] - {0}_u[t]) * {1} '
                   '>= 0'.format(self.name, pd_min), t_range='for t in time.I',
             name='def_min_discharging', parent=self)
@@ -242,10 +243,10 @@ class StorageUnit(VariableEnergyUnit):
         # --- Constraints for initial and final states of charge ---
         # Setting the state of charge for t=0
         if e_0 is not None:
-            self.set_e_0 = ExternalConstraint(name='set_e_0',
-                                              exp='{0}_e[0] == {1}'
-                                              .format(self.name, e_0),
-                                              parent=self)
+            self.set_e_0 = ActorConstraint(name='set_e_0',
+                                           exp='{0}_e[0] == {1}'
+                                           .format(self.name, e_0),
+                                           parent=self)
 
         # e_f should be in between the boundaries
         # [soc_min*capacity; soc_max*capacity]
@@ -261,30 +262,30 @@ class StorageUnit(VariableEnergyUnit):
                                 parent=self)
 
             if isinstance(soc_min, (int, float)):
-                self.e_f_min = Constraint(
+                self.e_f_min = DefinitionConstraint(
                     exp='{0}_e_f >= {1} * {0}_capacity'.format(self.name,
                                                                soc_min),
                     name='e_f_min', parent=self)
 
             elif isinstance(soc_min, list):
-                self.e_f_min = Constraint(
+                self.e_f_min = DefinitionConstraint(
                     exp='{0}_e_f >= {1}[{2}] * {0}_capacity'.format(
                         self.name, soc_min, time.I[-1]),
                     name='set_soc_min', parent=self)
 
             if isinstance(soc_max, (int, float)):
-                self.e_f_max = Constraint(
+                self.e_f_max = DefinitionConstraint(
                     exp='{0}_e_f <= {1} * {0}_capacity'.format(self.name,
                                                                soc_max),
                     name='e_f_max', parent=self)
 
             elif isinstance(soc_max, list):
-                self.e_f_max = Constraint(
+                self.e_f_max = DefinitionConstraint(
                     exp='{0}_e_f <= {1}[{2}] * {0}_capacity'.format(
                         self.name, soc_max, time.I[-1]),
                     name='set_soc_max', parent=self)
 
-            self.set_e_f = Constraint \
+            self.set_e_f = ActorConstraint \
                 (name='set_e_f',
                  exp='{0}_e_f-{0}_e[{1}] == {2}*({0}_pc[{1}]*{3}-'
                      '{0}_pd[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
@@ -297,31 +298,31 @@ class StorageUnit(VariableEnergyUnit):
                                             'the last time step', unit='kWh',
                                 vlen=1, lb=0, ub=capacity, parent=self)
             if isinstance(soc_min, (int, float)):
-                self.e_f_min = Constraint(
+                self.e_f_min = DefinitionConstraint(
                     exp='{0}_e_f >= {1} * {0}_capacity'.format(self.name,
                                                                soc_min),
                     name='e_f_min', parent=self)
 
             elif isinstance(soc_min, list):
-                self.e_f_min = Constraint(
+                self.e_f_min = DefinitionConstraint(
                     exp='{0}_e_f >= {1}[{2}] * {0}_capacity'.format(
                         self.name, soc_min, time.I[-1]),
                     name='set_soc_min', parent=self)
 
             if isinstance(soc_max, (int, float)):
-                self.e_f_max = Constraint(
+                self.e_f_max = DefinitionConstraint(
                     exp='{0}_e_f <= {1} * {0}_capacity'.format(self.name,
                                                                soc_max),
                     name='e_f_max', parent=self)
 
             elif isinstance(soc_max, list):
-                self.e_f_max = Constraint(
+                self.e_f_max = DefinitionConstraint(
                     exp='{0}_e_f <= {1}[{2}] * {0}_capacity'.format(
                         self.name, soc_max, time.I[-1]),
                     name='set_soc_max', parent=self)
 
             # e_f calculation
-            self.calc_e_f = Constraint \
+            self.calc_e_f = DefinitionConstraint \
                 (name='calc_e_f',
                  exp='{0}_e_f-{0}_e[{1}] == {2}*({0}_pc[{1}]*{3}-'
                      '{0}_pd[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
@@ -331,7 +332,7 @@ class StorageUnit(VariableEnergyUnit):
         # Impose ef_is_e0 on the time period
         if ef_is_e0:
             if e_f is None or e_0 is None or e_f == e_0:
-                self.ef_is_e0 = ExternalConstraint(
+                self.ef_is_e0 = ActorConstraint(
                     exp='{0}_e[0] == {0}_e_f'.format(self.name),
                     name='ef_is_e0', parent=self)
             else:
@@ -341,7 +342,7 @@ class StorageUnit(VariableEnergyUnit):
         if cycles is not None:
             if type(cycles) == int:
                 delta_t = int(cycles / time.DT)
-                self.set_cycles = ExtDynConstraint(
+                self.set_cycles = TechnicalDynamicConstraint(
                     name='set_cycles',
                     exp_t='{0}_e[t] == {0}_e[t+{1}]'.format(self.name,
                                                             delta_t),
@@ -357,10 +358,11 @@ class StorageUnit(VariableEnergyUnit):
         """
         :param weight: Weight coefficient for the objective
         """
-        def_capacity = DynamicConstraint(exp_t='{0}_e[t] <= {0}_capacity'
-                                         .format(self.name),
-                                         t_range='for t in time.I',
-                                         name='def_capacity', parent=self)
+        def_capacity = DefinitionDynamicConstraint(
+            exp_t='{0}_e[t] <= {0}_capacity'
+            .format(self.name),
+            t_range='for t in time.I',
+            name='def_capacity', parent=self)
 
         min_capacity = Objective(name='min_capacity',
                                  exp='{0}_capacity'.format(self.name),
@@ -386,7 +388,7 @@ class ThermoclineStorage(StorageUnit):
           for is_soc_max
         * def_is_soc_max_sup (DynamicConstraint) : setting the right value
           for is_soc_max
-        * force_soc_max (ExtDynConstraint) : The energy has to be at least
+        * force_soc_max (TechnicalDynamicConstraint) : The energy has to be at least
           once at its maximal value during the period Tcycl.
     """
 
@@ -440,18 +442,18 @@ class ThermoclineStorage(StorageUnit):
         # Set when we are at the maximal state of charge (soc_max) or not
         epsilon = 0.1
 
-        self.def_is_soc_max_inf = DynamicConstraint(
+        self.def_is_soc_max_inf = DefinitionDynamicConstraint(
             exp_t='{0}_capacity * {0}_is_soc_max[t] >= ({0}_e[t] - '
                   '{0}_capacity + {1})'.format(self.name, epsilon),
             t_range='for t in time.I', name='def_is_soc_max_inf', parent=self)
 
-        self.def_is_soc_max_sup = DynamicConstraint(
+        self.def_is_soc_max_sup = DefinitionDynamicConstraint(
             exp_t='{0}_capacity * {0}_is_soc_max[t] <= '
                   '{0}_e[t]'.format(self.name), t_range='for t in time.I',
             name='def_is_soc_max_sup', parent=self)
 
         # The soc has to be at least one time at soc_max during 5 days
-        self.force_soc_max = ExtDynConstraint(
+        self.force_soc_max = TechnicalDynamicConstraint(
             exp_t='lpSum({0}_is_soc_max[k] for k in range(t-{1}+1, t)) '
                   '>= 1'.format(self.name, round(Tcycl / time.DT)),
             t_range='for t in time.I[{0}:]'.format(round(Tcycl / time.DT)),

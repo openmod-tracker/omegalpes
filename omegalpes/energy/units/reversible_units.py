@@ -37,8 +37,7 @@ from .production_units import ProductionUnit, VariableProductionUnit, \
     FixedProductionUnit
 from .consumption_units import ConsumptionUnit, FixedConsumptionUnit, \
     VariableConsumptionUnit
-from ...general.optimisation.elements import DynamicConstraint, \
-    ExternalConstraint, ExtDynConstraint, Constraint
+from ...general.optimisation.elements import *
 from ...general.optimisation.elements import Objective
 from ...general.optimisation.elements import Quantity
 
@@ -55,10 +54,12 @@ class ReversibleUnit(AssemblyUnit):
 
      * production_unit (ProductionUnit)
      * consumption_unit (ConsumptionUnit)
-     * def_rev (DynamicConstraint): definition of the reversible constraint
-     * def_rev_c (DynamicConstraint): definition of the reversible
+     * def_rev (DefinitionDynamicConstraint): definition of the reversible
+     constraint
+     * def_rev_c (DefinitionDynamicConstraint): definition of the reversible
      constraint in the case where only the consumption is fixed
-     * def_rev_p (DynamicConstraint): definition of the reversible constraint
+     * def_rev_p (DefinitionDynamicConstraint): definition of the reversible
+     constraint
      in the case where only the production is fixed
 
     """
@@ -112,7 +113,7 @@ class ReversibleUnit(AssemblyUnit):
 
         # CONSTRAINTS
         if p_cons is None and p_prod is None:
-            self.def_rev = DynamicConstraint(
+            self.def_rev = DefinitionDynamicConstraint(
                 exp_t='{0}_p[t] - (1 - {1}_u[t]) * {2} <= 0'.format(
                     self.production_unit.name, self.consumption_unit.name,
                     pmax_prod),
@@ -123,7 +124,7 @@ class ReversibleUnit(AssemblyUnit):
             # The consumption unit is a FixedEnergyUnit and no u attribute
             # is defined for it. The reversible constraint uses the u
             # attribute of the production unit.
-            self.def_rev_c = DynamicConstraint(
+            self.def_rev_c = DefinitionDynamicConstraint(
                 exp_t='{0}_p[t] - (1 - {1}_u[t]) * {2} <= 0'.format(
                     self.consumption_unit.name, self.production_unit.name,
                     pmax_cons),
@@ -134,7 +135,7 @@ class ReversibleUnit(AssemblyUnit):
             # The production unit is a FixedEnergyUnit and no u attribute
             # is defined for it. The reversible constraint uses the u
             # attribute of the consumption unit.
-            self.def_rev_p = DynamicConstraint(
+            self.def_rev_p = DefinitionDynamicConstraint(
                 exp_t='{0}_p[t] - (1 - {1}_u[t]) * {2} <= 0'.format(
                     self.production_unit.name, self.consumption_unit.name,
                     pmax_prod),

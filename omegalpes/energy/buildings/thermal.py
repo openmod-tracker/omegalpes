@@ -25,8 +25,7 @@ import pandas as pd
 from pulp import LpContinuous, LpBinary
 
 from ...energy.units.consumption_units import VariableConsumptionUnit
-from ...general.optimisation.elements import Quantity, Constraint, \
-    DynamicConstraint, Objective
+from ...general.optimisation.elements import *
 from ...general.optimisation.core import OptObject
 from ...general.utils.maths import def_abs_value
 
@@ -354,7 +353,7 @@ class ThermalZone(OptObject):
                                       sky_cover):
 
         # Calculation of energy flows
-        self.calc_phi_m_tot = DynamicConstraint(
+        self.calc_phi_m_tot = DefinitionDynamicConstraint(
             name='calc_phi_m_tot',
             exp_t='{0}_phi_m_tot[t] == {0}_phi_m[t] '
                   '+ {h_em} * {0}_theta_em[t] '
@@ -366,8 +365,9 @@ class ThermalZone(OptObject):
                                                         h_ec=h_ec, h_1=h_1,
                                                         h_ea=h_ea, h_2=h_2))
 
-        self.calc_phi_m = DynamicConstraint(name='calc_phi_m',
-                                            exp_t='{0}_phi_m[t] == {f_im} * ('
+        self.calc_phi_m = DefinitionDynamicConstraint(name='calc_phi_m',
+                                                      exp_t='{0}_phi_m[t] == '
+                                                            '{f_im} * ('
                                                   '{f_r_l} * '
                                                   '{0}_phi_i_l[t] + {f_r_p} * '
                                                   '{0}_phi_i_p[t] + '
@@ -375,14 +375,16 @@ class ThermalZone(OptObject):
                                                   '{0}_phi_hc_r[t]) '
                                                   '+ (1 - {f_sa}) * {f_sm} * '
                                                   '{0}_phi_s[t]'
-                                            .format(self.name, f_im=f_im,
-                                                    f_r_l=f_r_l,
-                                                    f_r_p=f_r_p, f_r_a=f_r_a,
-                                                    f_sa=f_sa,
-                                                    f_sm=f_sm))
+                                                      .format(self.name,
+                                                              f_im=f_im,
+                                                              f_r_l=f_r_l,
+                                                              f_r_p=f_r_p,
+                                                              f_r_a=f_r_a,
+                                                              f_sa=f_sa,
+                                                              f_sm=f_sm))
 
-        self.calc_phi_a = DynamicConstraint(name='calc_phi_a',
-                                            exp_t='{0}_phi_a[t] == {f_sa} * {'
+        self.calc_phi_a = DefinitionDynamicConstraint(name='calc_phi_a',
+                                                      exp_t='{0}_phi_a[t] == {f_sa} * {'
                                                   '0}_phi_s[t] + '
                                                   '(1 - {f_r_l}) * {'
                                                   '0}_phi_i_l[t] + (1 - '
@@ -390,12 +392,13 @@ class ThermalZone(OptObject):
                                                   '+(1 - {f_r_a}) * '
                                                   '{0}_phi_i_a[t] + {'
                                                   '0}_phi_hc_cv[t]'
-                                            .format(self.name, f_sa=f_sa,
-                                                    f_r_l=f_r_l,
-                                                    f_r_p=f_r_p, f_r_a=f_r_a))
+                                                      .format(self.name,
+                                                              f_sa=f_sa,
+                                                              f_r_l=f_r_l,
+                                                              f_r_p=f_r_p, f_r_a=f_r_a))
 
-        self.calc_phi_c = DynamicConstraint(name='calc_phi_c',
-                                            exp_t='{0}_phi_c[t] == {f_ic} * ('
+        self.calc_phi_c = DefinitionDynamicConstraint(name='calc_phi_c',
+                                                      exp_t='{0}_phi_c[t] == {f_ic} * ('
                                                   '{f_r_l} * '
                                                   '{0}_phi_i_l[t] + {f_r_p} * '
                                                   '{0}_phi_i_p[t] + '
@@ -403,14 +406,15 @@ class ThermalZone(OptObject):
                                                   '{0}_phi_hc_r[t]) '
                                                   '+ (1 - {f_sa}) * {f_sc} * '
                                                   '{0}_phi_s[t]'
-                                            .format(self.name, f_ic=f_ic,
-                                                    f_r_l=f_r_l,
-                                                    f_r_p=f_r_p, f_r_a=f_r_a,
-                                                    f_sa=f_sa,
-                                                    f_sc=f_sc))
+                                                      .format(self.name,
+                                                              f_ic=f_ic,
+                                                              f_r_l=f_r_l,
+                                                              f_r_p=f_r_p, f_r_a=f_r_a,
+                                                              f_sa=f_sa,
+                                                              f_sc=f_sc))
 
-        self.calc_phi_s = DynamicConstraint(name='calc_phi_s',
-                                            exp_t='{0}_phi_s[t] == {0}_I_sol['
+        self.calc_phi_s = DefinitionDynamicConstraint(name='calc_phi_s',
+                                                      exp_t='{0}_phi_s[t] == {0}_I_sol['
                                                   't] - {0}_I_rad[t]'.format(
                                                 self.name))
 
@@ -429,21 +433,22 @@ class ThermalZone(OptObject):
                                        A_roof=self.prop.A_DICT['ROOF'],
                                        name=self.name)
 
-        self.calc_I_rad = DynamicConstraint(name='calc_I_rad',
-                                            t_range='for t in time.I[72:]',
-                                            exp_t=exp_t)
+        self.calc_I_rad = DefinitionDynamicConstraint(name='calc_I_rad',
+                                                      t_range='for t in time.I[72:]',
+                                                      exp_t=exp_t)
 
-        self.calc_phi_hc_cv = DynamicConstraint(name='calc_phi_hc_cv',
-                                                t_range='for t in time.I',
-                                                exp_t='{0}_phi_hc_cv[t] == {'
+        self.calc_phi_hc_cv = DefinitionDynamicConstraint(
+            name='calc_phi_hc_cv',
+            t_range='for t in time.I',
+            exp_t='{0}_phi_hc_cv[t] == {'
                                                       'f_hc_cv} * '
                                                       '{0}_phi_hc[t]'.format(
                                                     self.name,
                                                     f_hc_cv=f_hc_cv))
 
-        self.calc_phi_hc_r = DynamicConstraint(name='calc_phi_hc_r',
-                                               t_range='for t in time.I',
-                                               exp_t='{0}_phi_hc_r[t] == (1 '
+        self.calc_phi_hc_r = DefinitionDynamicConstraint(name='calc_phi_hc_r',
+                                                         t_range='for t in time.I',
+                                                         exp_t='{0}_phi_hc_r[t] == (1 '
                                                      '-{f_hc_cv}) * '
                                                      '{0}_phi_hc[t]'.format(
                                                    self.name,
@@ -453,19 +458,21 @@ class ThermalZone(OptObject):
                                           h_3, h_em, c_m, m_v_sys, theta_v_sys,
                                           m_v_w, m_v_inf):
         # Calculation of nodes' temperatures
-        self.calc_T_int = DynamicConstraint(name='calc_T_int',
-                                            t_range='for t in time.I[72:]',
-                                            exp_t='{0}_T_int[t] == ({h_ac} * '
+        self.calc_T_int = DefinitionDynamicConstraint(name='calc_T_int',
+                                                      t_range='for t in time.I[72:]',
+                                                      exp_t='{0}_T_int[t] == '
+                                                            '({h_ac} * '
                                                   '{0}_theta_c[t] + '
                                                   '{h_ea} * {0}_theta_ea[t] + '
                                                   '{0}_phi_a[t]) '
                                                   '/ ({h_ac} + {h_ea})'
-                                            .format(self.name, h_ac=h_ac,
-                                                    h_ea=h_ea))
+                                                      .format(self.name,
+                                                              h_ac=h_ac,
+                                                              h_ea=h_ea))
 
-        self.calc_theta_c = DynamicConstraint(name='calc_theta_c',
-                                              t_range='for t in time.I[72:]',
-                                              exp_t='{0}_theta_c[t] == ({'
+        self.calc_theta_c = DefinitionDynamicConstraint(name='calc_theta_c',
+                                                        t_range='for t in time.I[72:]',
+                                                        exp_t='{0}_theta_c[t] == ({'
                                                     'h_mc} * '
                                                     '({0}_theta_m[t] + {'
                                                     '0}_theta_m[t-1])/2 + '
@@ -476,33 +483,37 @@ class ThermalZone(OptObject):
                                                     '{0}_theta_ea[t])) / ({'
                                                     'h_mc} + {h_ec} + '
                                                     '{h_1})'
-                                              .format(self.name, h_mc=h_mc,
-                                                      h_ec=h_ec, h_1=h_1,
-                                                      h_ea=h_ea))
+                                                        .format(self.name,
+                                                                h_mc=h_mc,
+                                                                h_ec=h_ec, h_1=h_1,
+                                                                h_ea=h_ea))
 
-        self.calc_theta_m = DynamicConstraint(name='calc_theta_m',
-                                              t_range='for t in time.I[72:]',
-                                              exp_t='{0}_theta_m[t] == ({'
+        self.calc_theta_m = DefinitionDynamicConstraint(name='calc_theta_m',
+                                                        t_range='for t in time.I[72:]',
+                                                        exp_t='{0}_theta_m['
+                                                              't] == ({'
                                                     '0}_theta_m[t-1] * '
                                                     '({c_m} - 0.5 * ({h_3} + '
                                                     '{h_em})) + '
                                                     '{0}_phi_m_tot[t]) / ({'
                                                     'c_m} + 0.5 * '
                                                     '({h_3} + {h_em}))'
-                                              .format(self.name, c_m=c_m,
-                                                      h_em=h_em, h_3=h_3))
+                                                        .format(self.name,
+                                                                c_m=c_m,
+                                                                h_em=h_em,
+                                                                h_3=h_3))
 
-        self.calc_theta_m_0 = Constraint(name='calc_theta_m_0',
-                                         exp='{0}_theta_m[0] == {0}_T_ext[0]'
-                                         .format(self.name), parent=self)
+        self.calc_theta_m_0 = DefinitionConstraint(name='calc_theta_m_0',
+                                                   exp='{0}_theta_m[0] == {0}_T_ext[0]'
+                                                   .format(self.name), parent=self)
 
         # Time for dynamics to appear
-        # self.calc_operative_temp = DynamicConstraint(
+        # self.calc_operative_temp = DefinitionDynamicConstraint(
         #     t_range='for t in time.I[144:]',
         #     name='calc_operative_temp', exp_t='2 * {0}_T_op[t] == '
         #                                       '{0}_theta_m[t] + {0}_T_int[t]'
         #         .format(self.name), parent=self)
-        self.calc_operative_temp = DynamicConstraint(
+        self.calc_operative_temp = DefinitionDynamicConstraint(
             t_range='for t in time.I[144:]',
             name='calc_operative_temp',
             exp_t='100 * {0}_T_op[t] == 31 * {0}_T_int[t] + 69 * {'
@@ -517,7 +528,7 @@ class ThermalZone(OptObject):
                                         vlen=self.time.LEN, vtype=LpContinuous,
                                         parent=self)
 
-            self.calc_theta_ea = DynamicConstraint(
+            self.calc_theta_ea = DefinitionDynamicConstraint(
                 name='calc_theta_ea', t_range='for t in time.I[72:]',
                 exp_t='{0}_theta_ea[t] == ({m_v_sys} * {0}_theta_v_sys[t] '
                       '+ ({m_v_w} + {m_v_inf}) * {0}_T_ext[t]) '
@@ -530,11 +541,12 @@ class ThermalZone(OptObject):
         else:
             # If no mechanical ventilation, theta_ea equals the external
             # temperature
-            self.calc_theta_ea = DynamicConstraint(name='calc_theta_ea',
-                                                   t_range='for t in time.I',
-                                                   exp_t='{0}_theta_ea[t] == '
+            self.calc_theta_ea = DefinitionDynamicConstraint(
+                name='calc_theta_ea',
+                t_range='for t in time.I',
+                exp_t='{0}_theta_ea[t] == '
                                                          '{0}_T_ext[t]'
-                                                   .format(self.name))
+                .format(self.name))
 
     def split_heating_and_cooling(self, p_max_heating=10e+12,
                                   p_max_cooling=10e+12):
@@ -549,16 +561,16 @@ class ThermalZone(OptObject):
         self.heating_on = Quantity(name='heating_on', vlen=self.time.LEN,
                                    vtype=LpBinary, parent=self)
 
-        self.split_heat_cool = DynamicConstraint(
+        self.split_heat_cool = DefinitionDynamicConstraint(
             exp_t='{0}_phi_hc[t] == {0}_phi_heating[t] - {0}_phi_cooling[t]'
                 .format(self.name), t_range='for t in time.I',
             name='split_heat_cool', parent=self)
 
-        self.heating_only = DynamicConstraint(
+        self.heating_only = DefinitionDynamicConstraint(
             exp_t='{0}_phi_heating[t] <= {0}_heating_on[t] * {p_max_h}'
                 .format(self.name, p_max_h=p_max_heating), name='heating_only')
 
-        self.cooling_only = DynamicConstraint(
+        self.cooling_only = DefinitionDynamicConstraint(
             exp_t='{0}_phi_cooling[t] <= (1 - {0}_heating_on[t]) * {p_max_c}'
                 .format(self.name, p_max_c=p_max_cooling), name='cooling_only')
 
@@ -596,7 +608,7 @@ class HeatingLoad(VariableConsumptionUnit):
         self.calc_e_tot = None
         self.e_tot = None
 
-        self.def_heat_cons = DynamicConstraint(
+        self.def_heat_cons = DefinitionDynamicConstraint(
             exp_t='{0}_p[t] * 1000 == {1}_phi_heating[t]'   # kW / 1000
                 .format(self.name, self.tz.name), name='def_heat_cons',
             t_range='for t in time.I[144:]', parent=self)
@@ -617,12 +629,12 @@ class HeatingLoad(VariableConsumptionUnit):
                                      vlen=self.time.LEN, parent=self)
 
         if isinstance(T_op, (int, float)):
-            self.def_diff_Top_opt = DynamicConstraint(
+            self.def_diff_Top_opt = DefinitionDynamicConstraint(
                 name='def_diff_Top_opt',
                 exp_t='{0}_diff_Top_opt[t] == {1}_T_op[t] - {2}'.format(
                     self.name, self.tz.prop.name, T_op), parent=self)
         elif isinstance(T_op, list):
-            self.def_diff_Top_opt = DynamicConstraint(
+            self.def_diff_Top_opt = DefinitionDynamicConstraint(
                 name='def_diff_Top_opt',
                 exp_t='{0}_diff_Top_opt[t] == {1}_T_op[t] - {1}[t]'.format(
                     self.name, self.tz.prop.name, T_op), parent=self)

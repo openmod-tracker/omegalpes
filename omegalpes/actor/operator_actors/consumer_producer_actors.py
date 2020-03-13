@@ -22,8 +22,7 @@
 
 from omegalpes.actor.operator_actors.consumer_actors import Consumer
 from omegalpes.actor.operator_actors.producer_actors import Producer
-from omegalpes.general.optimisation.elements import Constraint, \
-    DynamicConstraint, Objective, Quantity
+from omegalpes.general.optimisation.elements import *
 from omegalpes.general.utils.maths import def_abs_value
 
 __docformat__ = "restructuredtext en"
@@ -127,15 +126,13 @@ class Prosumer(Consumer, Producer):
             production_p_string += '{}_p[t] + '.format(production_unit.name)
         production_p_string += '{}_p[t]'.format(
             final_operated_production_unit_list[-1].name)
-        print(production_p_string)
-        print(consumption_p_string)
 
         self.conso_prod_match = Quantity(name='conso_prod_match',
                                          description='conso_prod_match '
                                                      'for objective',
                                          vlen=time.LEN, parent=self)
 
-        self.calc_conso_prod_match = DynamicConstraint(
+        self.calc_conso_prod_match = DefinitionDynamicConstraint(
             name='calc_conso_prod_match',
             exp_t='{0}_conso_prod_match[t] == ({1} - ( {2} )) * time.DT'.format(
                 self.name, production_p_string, consumption_p_string),
@@ -228,7 +225,7 @@ class Prosumer(Consumer, Producer):
                                                      'load matching',
             vlen=time.LEN, parent=self)
 
-        self.calc_selfconsumption_rate = DynamicConstraint(
+        self.calc_selfconsumption_rate = DefinitionDynamicConstraint(
             name='calc_selfconsumption_rate',
             exp_t='{0}_selfconsumption_rate[t] == ({1} + {2} - ( {3} '
                   ')) * time.DT'.format(self.name,
@@ -324,7 +321,7 @@ class Prosumer(Consumer, Producer):
                                                     'load matching',
             vlen=time.LEN, parent=self)
 
-        self.calc_selfproduction_rate = DynamicConstraint(
+        self.calc_selfproduction_rate = DefinitionDynamicConstraint(
             name='calc_selfproduction_rate',
             exp_t='{0}_selfproduction_rate[t] == ({1} + {2} - ( {3} '
                   ')) * time.DT'.format(

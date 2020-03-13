@@ -422,15 +422,27 @@ class TestDynamicConstraint(unittest.TestCase):
         self.assertEqual(self.dcons.t_range, 'for t in time.I[:-1]')
 
 
-class TestExternalConstraint(unittest.TestCase):
-    """Checking the attributes of Extrenal Constraint are properly set"""
+class TestTechnicalConstraint(unittest.TestCase):
+    """Checking the attributes of TechnicalConstraint are properly set"""
 
-    def test_deactivate_ext_cons(self):
-        econs = ExternalConstraint(exp="T<Tmax", name='ExCST0',
-                                   description='Temp constraint', active=True,
-                                   parent=None)
-        econs.deactivate_constraint()
-        self.assertEqual(econs.active, False)
+    def test_deactivate_tech_cons(self):
+        techcons = TechnicalConstraint(exp="T<Tmax", name='TechCST0',
+                                       description='Temp constraint',
+                                       active=True,
+                                       parent=None)
+        techcons.deactivate_constraint()
+        self.assertEqual(techcons.active, False)
+
+
+class TestActorConstraint(unittest.TestCase):
+    """Checking the attributes of ActorConstraint are properly set"""
+
+    def test_deactivate_actor_cons(self):
+        actorcons = ActorConstraint(exp="T<Tmax", name='ActorCST0',
+                                    description='Temp constraint', active=True,
+                                    parent=None)
+        actorcons.deactivate_constraint()
+        self.assertEqual(actorcons.active, False)
 
 
 class TestHourlyDynamicConstraint(unittest.TestCase):

@@ -46,8 +46,7 @@ from omegalpes.energy.units.production_units import *
 from omegalpes.energy.units.consumption_units import *
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.core import OptObject
-from omegalpes.general.optimisation.elements import Quantity, Constraint, \
-    DynamicConstraint
+from omegalpes.general.optimisation.elements import *
 
 __docformat__ = "restructuredtext en"
 
@@ -76,14 +75,14 @@ class ElectricalExergy(OptObject):
 
             if isinstance(energy_unit, StorageUnit):
                 "In storage units, the contained exergy is calculated."
-                energy_unit.calc_exergy = DynamicConstraint(
+                energy_unit.calc_exergy = DefinitionDynamicConstraint(
                     name='calc_exergy',
                     exp_t='{0}_exergy[t] == {0}_e[t]*time.DT'
                         .format(energy_unit.name),
                     t_range='for t in time.I',
                     parent=self)
             else:
-                energy_unit.calc_exergy = DynamicConstraint(
+                energy_unit.calc_exergy = DefinitionDynamicConstraint(
                     name='calc_exergy',
                     exp_t='{0}_exergy[t] == {0}_p[t]*time.DT'.
                         format(energy_unit.name),
@@ -103,14 +102,14 @@ class ElectricalExergy(OptObject):
                 if isinstance(energy_unit, StorageUnit):
                     """"In storage units, exergy is understood as contained 
                     exergy."""
-                    energy_unit.calc_exergy = DynamicConstraint(
+                    energy_unit.calc_exergy = DefinitionDynamicConstraint(
                         name='calc_exergy',
                         exp_t='{0}_exergy[t] == {0}_e[t]*time.DT'
                             .format(energy_unit.name),
                         t_range='for t in time.I',
                         parent=self)
                 else:
-                    energy_unit.calc_exergy = DynamicConstraint(
+                    energy_unit.calc_exergy = DefinitionDynamicConstraint(
                         name='calc_exergy',
                         exp_t='{0}_exergy[t] == {0}_p[t]*time.DT'.
                             format(energy_unit.name),
@@ -138,14 +137,15 @@ class ThermalExergy(OptObject):
                                                       ' flow interacting with this unit',
                                           vlen=energy_unit.time.LEN, unit='kW',
                                           parent=energy_unit)
-            energy_unit.calc_exergy = DynamicConstraint(name='calc_exergy',
-                                                        exp_t='{0}_exergy[t] == {0}_p[t] * '
+            energy_unit.calc_exergy = DefinitionDynamicConstraint(
+                name='calc_exergy',
+                exp_t='{0}_exergy[t] == {0}_p[t] * '
                                                               '(1 -({1}+273.15)/({1}+273.15))*time.DT'
-                                                        .format(
+                .format(
                                                             energy_unit.name,
                                                             temp_ref),
-                                                        t_range='for t in time.I',
-                                                        parent=self)
+                t_range='for t in time.I',
+                parent=self)
         else:
             for energy_unit in energy_unit:
                 energy_unit.exergy = Quantity(name='exergy',
@@ -154,7 +154,7 @@ class ThermalExergy(OptObject):
                                               vlen=energy_unit.time.LEN,
                                               unit='kW',
                                               parent=energy_unit)
-                energy_unit.calc_exergy = DynamicConstraint(
+                energy_unit.calc_exergy = DefinitionDynamicConstraint(
                     name='calc_exergy',
                     exp_t='{0}_exergy[t] == {0}_p[t] * '
                           '(1 -({1}+273.15)/({1}+273.15))*time.DT'
@@ -226,7 +226,7 @@ class ThermalExergy(OptObject):
                             description='Temperature of the thermal flow',
                             lb=0, value=temp_heat, vlen=1, parent=self)
                         if isinstance(e_unit, StorageUnit):
-                            e_unit.calc_exergy = DynamicConstraint(
+                            e_unit.calc_exergy = DefinitionDynamicConstraint(
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_e[t] * '
                                       '(1 -({1}+273.15)/({0}_t_heat+273.15))*'
@@ -235,7 +235,7 @@ class ThermalExergy(OptObject):
                                 t_range='for t in time.I',
                                 parent=self)
                         else:
-                            e_unit.calc_exergy = DynamicConstraint(
+                            e_unit.calc_exergy = DefinitionDynamicConstraint(
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_p[t] * '
                                       '(1 -({1}+273.15)/({0}_t_heat+273.15))*'
@@ -253,7 +253,7 @@ class ThermalExergy(OptObject):
                                                     # unit=temp_unit,
                                                     parent=self)
                         if isinstance(e_unit, StorageUnit):
-                            e_unit.calc_exergy = DynamicConstraint(
+                            e_unit.calc_exergy = DefinitionDynamicConstraint(
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_e[t] * '
                                       '(1 -({1}+273.15)/({0}_t_heat[t]+273.15))*'
@@ -262,7 +262,7 @@ class ThermalExergy(OptObject):
                                 t_range='for t in time.I',
                                 parent=self)
                         else:
-                            e_unit.calc_exergy = DynamicConstraint(
+                            e_unit.calc_exergy = DefinitionDynamicConstraint(
                                 name='calc_exergy',
                                 exp_t='{0}_exergy[t] == {0}_p[t] * '
                                       '(1 -({1}+273.15)/({0}_t_heat[t]+273.15))*'
@@ -279,7 +279,7 @@ class ThermalExergy(OptObject):
                                                  # unit=temp_unit,
                                                  parent=self)
                 if isinstance(energy_unit, StorageUnit):
-                    energy_unit.calc_exergy = DynamicConstraint(
+                    energy_unit.calc_exergy = DefinitionDynamicConstraint(
                         name='calc_exergy',
                         exp_t='{0}_exergy[t] == {0}_e[t] * '
                               '(1 -({1}+273.15)/({0}_t_heat[t]+273.15))*time.DT'
@@ -288,7 +288,7 @@ class ThermalExergy(OptObject):
                         parent=self)
 
                 else:
-                    energy_unit.calc_exergy = DynamicConstraint(
+                    energy_unit.calc_exergy = DefinitionDynamicConstraint(
                         name='calc_exergy',
                         exp_t='{0}_exergy[t] == {0}_p[t] * '
                               '(1 -({1}+273.15)/({0}_t_heat[t]+273.15))*time.DT'
@@ -304,7 +304,7 @@ class ThermalExergy(OptObject):
                         lb=0, value=temp_heat, vlen=1, parent=self)
 
                     if isinstance(e_unit, StorageUnit):
-                        e_unit.calc_exergy = DynamicConstraint(
+                        e_unit.calc_exergy = DefinitionDynamicConstraint(
                             name='calc_exergy',
                             exp_t='{0}_exergy[t] == {0}_e[t] * '
                                   '(1 -({1}+273.15)/({2}+273.15))*time.DT'
@@ -313,7 +313,7 @@ class ThermalExergy(OptObject):
                             t_range='for t in time.I',
                             parent=self)
                     else:
-                        e_unit.calc_exergy = DynamicConstraint(
+                        e_unit.calc_exergy = DefinitionDynamicConstraint(
                             name='calc_exergy',
                             exp_t='{0}_exergy[t] == {0}_p[t] * '
                                   '(1 -({1}+273.15)/({2}+273.15))*time.DT'
@@ -327,7 +327,7 @@ class ThermalExergy(OptObject):
                     description='Temperature of the thermal flow',
                     lb=0, value=temp_heat, vlen=1, parent=self)
                 if isinstance(energy_unit, StorageUnit):
-                    energy_unit.calc_exergy = DynamicConstraint(
+                    energy_unit.calc_exergy = DefinitionDynamicConstraint(
                         name='calc_exergy',
                         exp_t='{0}_exergy[t] == {0}_e[t] * '
                               '(1 -({1}+273.15)/({2}+273.15))*time.DT'
@@ -336,7 +336,7 @@ class ThermalExergy(OptObject):
                         t_range='for t in time.I',
                         parent=self)
                 else:
-                    energy_unit.calc_exergy = DynamicConstraint(
+                    energy_unit.calc_exergy = DefinitionDynamicConstraint(
                         name='calc_exergy',
                         exp_t='{0}_exergy[t] == {0}_p[t] * '
                               '(1 -({1}+273.15)/({2}+273.15))*time.DT'
@@ -433,16 +433,19 @@ class ExergyDestruction(OptObject):
         energy_unit.exd_tot = Quantity(name='exd_tot', unit='kWh', parent=self,
                                        description='total exergy destruction',
                                        vlen=1)
-        energy_unit.calc_exd_tot = Constraint(name='calc_exd_tot', parent=self,
-                                              exp='{0}_exd_tot == time.DT * '
+        energy_unit.calc_exd_tot = DefinitionConstraint(name='calc_exd_tot',
+                                                        parent=self,
+                                                        exp='{0}_exd_tot == '
+                                                            'time.DT * '
                                                   'lpSum({0}_exergy_dest[t]'
                                                   ' for t in time.I)'
-                                              .format(energy_unit.name))
+                                                        .format(
+                                                            energy_unit.name))
 
         """ Calculate exergy destruction within this unit """
 
         if isinstance(energy_unit, StorageUnit):
-            energy_unit.calc_exergy_dest = DynamicConstraint(
+            energy_unit.calc_exergy_dest = DefinitionDynamicConstraint(
                 name='calc_exergy_dest',
                 exp_t='{0}_exergy_dest[t] == {0}_e[t] * {1} * '
                       '(1 -({2}+273.15)/({3}+273.15))*time.DT'
@@ -475,7 +478,7 @@ class ExergyDestruction(OptObject):
             if exergy_balance[0] == ' + ':
                 exergy_balance = exergy_balance[1:]
             exd_conv_unit += exergy_balance
-            energy_unit.calc_exergy_dest = DynamicConstraint(
+            energy_unit.calc_exergy_dest = DefinitionDynamicConstraint(
                 name='calc_exergy_dest',
                 exp_t=exd_conv_unit,
                 t_range='for t in time.I', parent=self)
@@ -486,7 +489,7 @@ class ExergyDestruction(OptObject):
                                  "unit named {0}.".format(energy_unit.name))
 
             elif isinstance(exergy_eff, (int, float)):
-                energy_unit.calc_exergy_dest = DynamicConstraint(
+                energy_unit.calc_exergy_dest = DefinitionDynamicConstraint(
                     name='calc_exergy_dest',
                     exp_t='{0}_exergy_dest[t] == '
                           '{0}_exergy[t] * (1 -{1})'
@@ -500,7 +503,7 @@ class ExergyDestruction(OptObject):
                                      ' {0} should be the same length of '
                                      'the time vector.')
                 else:
-                    energy_unit.calc_exergy_dest = DynamicConstraint(
+                    energy_unit.calc_exergy_dest = DefinitionDynamicConstraint(
                         name='calc_exergy_dest',
                         exp_t='{0}_exergy_dest[t] == '
                               '{0}_exergy[t] * (1 -{1}[t])'
@@ -524,7 +527,7 @@ class ExergyDestruction(OptObject):
                                      "named {0} has to be greater than 0.".format(
                         energy_unit.name))
                 else:
-                    energy_unit.calc_exergy_dest = DynamicConstraint(
+                    energy_unit.calc_exergy_dest = DefinitionDynamicConstraint(
                         name='calc_exergy_dest',
                         exp_t='{0}_exergy_dest[t] == '
                               '{0}_exergy[t] * (1/{1}-1)'
@@ -554,7 +557,7 @@ class ExergyDestruction(OptObject):
                                     'at every time step.'.format(
                                         energy_unit.name))
 
-                    energy_unit.calc_exergy_dest = DynamicConstraint(
+                    energy_unit.calc_exergy_dest = DefinitionDynamicConstraint(
                         name='calc_exergy_dest',
                         exp_t='{0}_exergy_dest[t] == '
                               '{0}_exergy[t] * (1/{1}[t]-1)'

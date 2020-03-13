@@ -7,6 +7,15 @@ objectives) formulated in LP or MILP**
 
  - Quantity : related to the decision variable or parameter
  - Constraint : related to the optimization problem constraints
+   4 categories of constraints :
+    - Constraint: to define a constraint object
+    - DefinitionConstraint: to calculate and define quantities or for physical
+    constraints
+    - TechnicalConstraint: linked with technical constraints
+    - ActorConstraint: constraint decided by the actors
+    2 types of constraints:
+    - Constraints : basic constraint
+    - DynamicConstraint: basic constraint depending on the time
  - Objective : related to the objective function
 
 ..
@@ -344,8 +353,9 @@ class DynamicConstraint(Constraint):
     """
     **Description**
 
-        Defining a constraint depending on the time.
+        Class that defines a constraint depending on the time.
         NB : Mandatory for PuLP
+
     """
 
     def __init__(self, exp_t, t_range='for t in time.I', name='DCST0',
@@ -370,61 +380,200 @@ class DynamicConstraint(Constraint):
         self.t_range = t_range
 
 
-class ExternalConstraint(Constraint):
+class DefinitionConstraint(Constraint):
     """
     **Description**
 
-        Defining a special type of constraint: the external constraint
+        Defining a category of constraint: DefinitionConstraint for imposed
+        mathematical relation constraints, which may be physical. They are
+        used to calculate and define quantities, or to reprensent physical
+        phenomenon.
+        Must be different from Technical and Actor constraints.
+        This kind of constraint is by nature non-negotiable
 
-         - This constraint does not translate a physical constraint
-         - This constraint defines an external constraint, which could be
-           relaxed
+        Definition constraint: added to the model to calculate a quantity or
+        define it considering an other.
+            example: the definition of e_tot: calc_e_tot (e_tot = LpSum(e))
+        Physical constraint: to model a constraint which is linked to the
+        physics.
+            example: not implemented yet, see DefinitionDynamicConstraint
+    """
+
+    def __init__(self, exp, name='DefCST0', description='Constraint for '
+                                                        'definitions',
+                 active=True,
+                 parent=None):
+        Constraint.__init__(self, exp=exp, name=name,
+                            description=description, active=active,
+                            parent=parent)
+
+
+class DefinitionDynamicConstraint(DynamicConstraint, DefinitionConstraint):
+    """
+    **Description**
+
+        Defining a category of constraint: DefinitionDynamicConstraint
+        on the time.  (see: DynamicConstraint, DefinitionConstraint)
+        Must be different from Technical and Actor constraints.
+        This kind of constraint is by nature non-negotiable
+
+        DefinitionDynamicConstraint: to calculate a quantity
+        or define it considering an other quantity and depending on the time.
+            example: the definition of a capacity def_capacity
+            (energy[t] <= capacity at each time step t)
+        Physical constraint: to model physical constraints.
+            example: the power balance in an Energy node: power_balance
+           (LpSum(p_production_unit[t] for the set of production units
+           connected to the energy node) = LpSum(p_consumption_unit[t] for the
+           consumption units connected to the energy node at each time step t)
+    """
+
+    def __init__(self, exp_t, t_range='for t in time.I', name='DefDynCST0',
+                 description='dynamic constraint for definition',
+                 active=True, parent=None):
+        DefinitionConstraint.__init__(self, exp='', name=name,
+                                      description=description, active=active,
+                                      parent=parent)
+        DynamicConstraint.__init__(self, exp_t=exp_t,
+                                   t_range=t_range, name=name,
+                                   description=description,
+                                   active=active, parent=parent)
+
+
+class TechnicalConstraint(Constraint):
+    """
+    **Description**
+
+        Defining a category of constraint: TechnicalConstraint.
+        To model a constraint which is linked to
+        technical issues
+        Must be different from Definition and Actor constraints.
+        This kind of constraint is mainly a negotiable constraint.
+
+
+            example: not implemented yet, see TechnicalDynamicConstraints
 
     """
 
-    def __init__(self, exp, name='ExCST0', description='', active=True,
+    def __init__(self, exp, name='TechCST0', description='Technical '
+                                                         'constraint',
+                 active=True,
                  parent=None):
         Constraint.__init__(self, exp, name, description, active, parent)
-        self._add_ext_cst_list()
+        self._add_tech_cst_list()
 
-    def _add_ext_cst_list(self):
+    def _add_tech_cst_list(self):
         if self.parent:
-            if self not in self.parent._external_constraints_list:
-                self.parent._external_constraints_list.append(self)
+            if self not in self.parent._technical_constraints_list:
+                self.parent._technical_constraints_list.append(self)
             else:
-                Warning("the external constraint {} should have a parent "
-                        "otherwise the constraint won't be added to the parent "
-                        "_external_constraints_list".format(self.name))
+                Warning("the technical constraint {} should have a parent "
+                        "otherwise the constraint won't be added to the "
+                        "parent "
+                        "_technical_constraints_list".format(self.name))
 
     def deactivate_constraint(self):
-        """ An external constraint can be deactivated :
+        """ An technical constraint can be deactivated :
              - To compare scenarios
              - To try a less constrained problem
         """
         self.active = False
 
 
-class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
+class TechnicalDynamicConstraint(DynamicConstraint, TechnicalConstraint):
     """
     **Description**
 
-        Defining a constraint both external and dynamic
-        (see: DynamicConstraint, ExternalConstraint)
+        Defining a category of constraint: TechnicalDynamicConstraint
+        depending on the time. (see: DynamicConstraint, TechnicalConstraint)
+        Must be different from Definition and Actor constraints.
+        This kind of constraint is mainly a negotiable constraint.
+
+            example: an energy unit may not be able to stop in one time
+            step, but several. The power decreases as a ramp shape:
+            set_max_ramp_down
+
     """
 
-    def __init__(self, exp_t, t_range='for t in time.I', name='EDCST0',
-                 active=True, description='Non-physical and dynamic constraint',
+    def __init__(self, exp_t, t_range='for t in time.I', name='TechCST0',
+                 active=True,
+                 description='Technical and dynamic constraint',
                  parent=None):
-        ExternalConstraint.__init__(self, exp='', name=name,
-                                    description=description,
-                                    active=active, parent=parent)
+        TechnicalConstraint.__init__(self, exp='', name=name,
+                                     description=description,
+                                     active=active, parent=parent)
         DynamicConstraint.__init__(self, exp_t=exp_t, t_range=t_range,
                                    name=name,
                                    description=description, active=active,
                                    parent=parent)
 
 
-class HourlyDynamicConstraint(DynamicConstraint):
+class ActorConstraint(Constraint):
+    """
+    **Description**
+
+        Defining a category of constraint: ActorConstraint
+        (see: DynamicConstraint, TechnicalConstraint)
+        To model a constraint which is due to actor decisions.
+        Must be different from Definition and Technical constraints.
+        This kind of constraint is mainly a negotiable constraint.
+
+            example: to have a minimal level of energy consumption
+            over a period. Constraint : min_energy
+
+    """
+
+    def __init__(self, exp, name='ActCST0', description='', active=True,
+                 parent=None):
+        Constraint.__init__(self, exp, name, description, active, parent)
+        self._add_actor_cst_list()
+
+    def _add_actor_cst_list(self):
+        if self.parent:
+            if self not in self.parent._actor_constraints_list:
+                self.parent._actor_constraints_list.append(self)
+            else:
+                Warning("the actor's constraint {} should have a parent "
+                        "otherwise the constraint won't be added to the "
+                        "parent "
+                        "_actor_constraints_list".format(self.name))
+
+    def deactivate_constraint(self):
+        """ An actor's constraint can be deactivated :
+             - To compare scenarios
+             - To try a less constrained problem
+        """
+        self.active = False
+
+
+class ActorDynamicConstraint(DynamicConstraint, ActorConstraint):
+    """
+    **Description**
+
+        Defining a category of constraint: ActorDynamicConstraint
+        (see: DynamicConstraint, ActorConstraint)
+        Must be different from Definition and Technical constraints.
+        This kind of constraint is mainly a negotiable constraint.
+
+            example: to operate an energy unit only on defined
+            periods. Constraint: daily_dynamic_constraint
+
+    """
+
+    def __init__(self, exp_t, t_range='for t in time.I', name='ActDynCST0',
+                 active=True,
+                 description='Actor and dynamic constraint',
+                 parent=None):
+        ActorConstraint.__init__(self, exp='', name=name,
+                                 description=description,
+                                 active=active, parent=parent)
+        DynamicConstraint.__init__(self, exp_t=exp_t, t_range=t_range,
+                                   name=name,
+                                   description=description, active=active,
+                                   parent=parent)
+
+
+class HourlyDynamicConstraint(ActorDynamicConstraint):
     """
     **Description**
 
@@ -491,12 +640,13 @@ class HourlyDynamicConstraint(DynamicConstraint):
 
         t_range = 'for t in {}'.format(index_list)
 
-        DynamicConstraint.__init__(self, exp_t, t_range=t_range, name=name,
-                                   description=description, active=active,
-                                   parent=parent)
+        ActorDynamicConstraint.__init__(self, exp_t, t_range=t_range,
+                                        name=name,
+                                        description=description, active=active,
+                                        parent=parent)
 
 
-class DailyDynamicConstraint(DynamicConstraint):
+class DailyDynamicConstraint(ActorDynamicConstraint):
     """
     **Description**
 
@@ -521,7 +671,7 @@ class DailyDynamicConstraint(DynamicConstraint):
     """
 
     def __init__(self, exp_t, time, init_time: str = "00:00", final_time: str =
-                 "23:00", name='DDCST0',
+    "23:00", name='daily_dynamic_constraint',
                  description='daily dynamic constraint',
                  active=True, parent=None):
 
@@ -567,16 +717,17 @@ class DailyDynamicConstraint(DynamicConstraint):
 
             except ValueError:
                 # Exception when no values for the last day for instance
-                end_date = time.get_date_for_index(time.LEN-1)
+                end_date = time.get_date_for_index(time.LEN - 1)
                 index_date = time.get_index_for_date_range(
                     starting_date=starting_date, end=end_date)
                 index_list += index_date
 
         t_range = 'for t in {}'.format(index_list)
 
-        DynamicConstraint.__init__(self, exp_t, t_range=t_range, name=name,
-                                   description=description, active=active,
-                                   parent=parent)
+        ActorDynamicConstraint.__init__(self, exp_t, t_range=t_range,
+                                        name=name,
+                                        description=description, active=active,
+                                        parent=parent)
 
 
 class Objective:

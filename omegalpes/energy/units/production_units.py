@@ -58,8 +58,7 @@ from pulp import LpBinary, LpInteger, LpContinuous
 
 from .energy_units import *
 del AssemblyUnit
-from ...general.optimisation.elements import Constraint, DynamicConstraint, \
-    ExtDynConstraint
+from ...general.optimisation.elements import *
 from ...general.optimisation.elements import Objective
 from ...general.optimisation.elements import Quantity
 

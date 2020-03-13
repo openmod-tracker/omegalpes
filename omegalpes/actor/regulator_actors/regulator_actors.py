@@ -23,8 +23,7 @@
     limitations under the License.
 """
 from ..actor import Actor
-from ...general.optimisation.elements import ExternalConstraint, \
-    ExtDynConstraint
+from ...general.optimisation.elements import *
 from ...energy.units.production_units import ProductionUnit
 
 
@@ -80,8 +79,8 @@ class RegulatorActor(Actor):
 
         if isinstance(max_co2, (int, float)):
             exp = '{0} <= {1}'.format(production_p_string, max_co2)
-            setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                       name=cst_name))
+            setattr(self, cst_name, ActorConstraint(exp=exp,
+                                                    name=cst_name))
 
         elif isinstance(max_co2, list):
             if len(max_co2) != time.LEN:
@@ -91,9 +90,10 @@ class RegulatorActor(Actor):
                                                         len(max_co2)))
             else:
                 exp_t = '{0} <= {1}[t]'.format(production_p_string, max_co2)
-                setattr(self, cst_name, ExtDynConstraint(exp_t=exp_t,
-                                                         name=cst_name,
-                                                         t_range='for t in '
+                setattr(self, cst_name, ActorDynamicConstraint(exp_t=exp_t,
+                                                               name=cst_name,
+                                                               t_range='for '
+                                                                       't in '
                                                                  'time.I'))
         else:
             raise TypeError('Your maximal power should be an int, '

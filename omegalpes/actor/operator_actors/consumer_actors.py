@@ -35,8 +35,7 @@
 """
 
 from .operator_actors import OperatorActor
-from ...general.optimisation.elements import ExternalConstraint, \
-    ExtDynConstraint
+from ...general.optimisation.elements import *
 from ...energy.units.consumption_units import ConsumptionUnit
 from ...energy.energy_nodes import EnergyNode
 
@@ -158,9 +157,9 @@ class Consumer(OperatorActor):
             exp = 'lpSum({0} for t in time.I) >= {1}'.format(
                 consumption_p_string, min_e_tot)
 
-            setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                       name=cst_name,
-                                                       parent=self))
+            setattr(self, cst_name, ActorConstraint(exp=exp,
+                                                    name=cst_name,
+                                                    parent=self))
 
         else:
             raise TypeError('min_e_tot in energy_consumption_minimum '
@@ -197,9 +196,9 @@ class Consumer(OperatorActor):
             exp = 'lpSum({0} for t in time.I) <= {1}'.format(
                 consumption_p_string, max_e_tot)
 
-            setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                       name=cst_name,
-                                                       parent=self))
+            setattr(self, cst_name, ActorConstraint(exp=exp,
+                                                    name=cst_name,
+                                                    parent=self))
         else:
             raise TypeError('min_e_tot in energy_consumption_minimum '
                             'constraint should be an int or a float')
@@ -234,9 +233,9 @@ class Consumer(OperatorActor):
 
         if isinstance(min_p, (int, float)):
             exp = '{0} >= {1}'.format(consumption_p_string, min_p)
-            setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                       name=cst_name,
-                                                       parent=self))
+            setattr(self, cst_name, ActorConstraint(exp=exp,
+                                                    name=cst_name,
+                                                    parent=self))
 
         elif isinstance(min_p, list):
             if len(min_p) != time.LEN:
@@ -246,11 +245,12 @@ class Consumer(OperatorActor):
                                                         len(min_p)))
             else:
                 exp_t = '{0} >= {1}[t]'.format(consumption_p_string, min_p)
-                setattr(self, cst_name, ExtDynConstraint(exp_t=exp_t,
-                                                         name=cst_name,
-                                                         t_range='for t in '
+                setattr(self, cst_name, ActorDynamicConstraint(exp_t=exp_t,
+                                                               name=cst_name,
+                                                               t_range='for '
+                                                                       't in '
                                                                  'time.I',
-                                                         parent=self))
+                                                               parent=self))
         else:
             raise TypeError('Your minimal power should be an int, '
                             'a float or a list.')
@@ -285,9 +285,9 @@ class Consumer(OperatorActor):
 
         if isinstance(max_p, (int, float)):
             exp = '{0} <= {1}'.format(consumption_p_string, max_p)
-            setattr(self, cst_name, ExternalConstraint(exp=exp,
-                                                       name=cst_name,
-                                                       parent=self))
+            setattr(self, cst_name, ActorConstraint(exp=exp,
+                                                    name=cst_name,
+                                                    parent=self))
 
         elif isinstance(max_p, list):
             if len(max_p) != time.LEN:
@@ -297,11 +297,11 @@ class Consumer(OperatorActor):
                                                         len(max_p)))
             else:
                 exp_t = '{0} <= {1}[t]'.format(consumption_p_string, max_p)
-                setattr(self, cst_name, ExtDynConstraint(exp_t=exp_t,
-                                                         name=cst_name,
-                                                         t_range='for t in '
+                setattr(self, cst_name, ActorDynamicConstraint(exp_t=exp_t,
+                                                               name=cst_name,
+                                                               t_range='for t in '
                                                                  'time.I',
-                                                         parent=self))
+                                                               parent=self))
         else:
             raise TypeError('Your maximal power should be an int, '
                             'a float or a list.')

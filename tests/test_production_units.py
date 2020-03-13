@@ -26,8 +26,7 @@ from omegalpes.energy.units.production_units import ProductionUnit, \
     FixedProductionUnit, SeveralProductionUnit, \
     SeveralImaginaryProductionUnit, SquareProductionUnit, \
     ShiftableProductionUnit
-from omegalpes.general.optimisation.elements import Constraint, \
-    DynamicConstraint, ExtDynConstraint, Objective
+from omegalpes.general.optimisation.elements import *
 
 
 class TestQuantitiesAndConstraints(unittest.TestCase):
@@ -78,7 +77,8 @@ class TestQuantitiesAndConstraints(unittest.TestCase):
 
     def test_def_start_up(self):
         """ Test the creation of the def_start_up constraint """
-        self.assertIs(self.pu0.def_start_up.__class__, DynamicConstraint)
+        self.assertIs(self.pu0.def_start_up.__class__,
+                      DefinitionDynamicConstraint)
         self.assertIs(self.pu0.def_start_up.name, 'def_start_up')
         self.assertEqual(self.pu0.def_start_up.exp_t,
                          '{0}_u[t+1] - {0}_u[t] <= '
@@ -88,7 +88,8 @@ class TestQuantitiesAndConstraints(unittest.TestCase):
 
     def test_def_no_start_up(self):
         """ Test the creation of the def_start_up constraint """
-        self.assertIs(self.pu0.def_no_start_up.__class__, DynamicConstraint)
+        self.assertIs(self.pu0.def_no_start_up.__class__,
+                      DefinitionDynamicConstraint)
         self.assertIs(self.pu0.def_no_start_up.name, 'def_no_start_up')
         self.assertEqual(self.pu0.def_no_start_up.exp_t,
                          '{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t] + '
@@ -99,7 +100,8 @@ class TestQuantitiesAndConstraints(unittest.TestCase):
     def test_def_switch_off(self):
         """ Test the creation of the def_switch_off constraint """
         self.pu0._add_switch_off()
-        self.assertIs(self.pu0.def_switch_off.__class__, DynamicConstraint)
+        self.assertIs(self.pu0.def_switch_off.__class__,
+                      DefinitionDynamicConstraint)
         self.assertIs(self.pu0.def_switch_off.name, 'def_switch_off')
         self.assertEqual(self.pu0.def_switch_off.exp_t,
                          '{0}_switch_off[t+1] == {0}_start_up[t+1] '
@@ -109,7 +111,8 @@ class TestQuantitiesAndConstraints(unittest.TestCase):
 
     def test_def_init_start_up(self):
         """ Test the creation of the def_init_start_up constraint """
-        self.assertIs(self.pu0.def_init_start_up.__class__, Constraint)
+        self.assertIs(self.pu0.def_init_start_up.__class__,
+                      DefinitionConstraint)
         self.assertIs(self.pu0.def_init_start_up.name, 'def_init_start_up')
         self.assertEqual(self.pu0.def_init_start_up.exp,
                          '{0}_start_up[0] == {0}_u[0]'.format(self.pu0.name))
@@ -117,7 +120,8 @@ class TestQuantitiesAndConstraints(unittest.TestCase):
     def test_def_init_switch_off(self):
         """ Test the creation of the def_init_switch_off constraint """
         self.pu0._add_switch_off()
-        self.assertIs(self.pu0.def_init_switch_off.__class__, Constraint)
+        self.assertIs(self.pu0.def_init_switch_off.__class__,
+                      DefinitionConstraint)
         self.assertIs(self.pu0.def_init_switch_off.name, 'def_init_switch_off')
         self.assertEqual(self.pu0.def_init_switch_off.exp,
                          '{0}_switch_off[0] == 0'.format(self.pu0.name))
@@ -176,7 +180,8 @@ class TestTheConstraintsMethods(unittest.TestCase):
     def test_def_availability_cst_not_none(self):
         """ Test the _def_availability_cst method if availability_hours is not
         none """
-        self.assertIs(self.pu_av_hours.set_availability.__class__, Constraint)
+        self.assertIs(self.pu_av_hours.set_availability.__class__,
+                      ActorConstraint)
         self.assertIs(self.pu_av_hours.set_availability.name,
                       'set_availability')
         self.assertEqual(self.pu_av_hours.set_availability.exp,
@@ -196,7 +201,7 @@ class TestTheConstraintsMethods(unittest.TestCase):
         """ Test the _def_min_up_time_cst method if set_min_up_time is not
         none """
         self.assertIs(self.pu_min_time_on.set_min_up_time.__class__,
-                      ExtDynConstraint)
+                      TechnicalDynamicConstraint)
         self.assertIs(self.pu_min_time_on.set_min_up_time.name,
                       'set_min_up_time')
         self.assertEqual(self.pu_min_time_on.set_min_up_time.exp_t,
@@ -215,7 +220,7 @@ class TestTheConstraintsMethods(unittest.TestCase):
         """ Test the _def_min_down_time_cst method if set_min_down_time is not
         none """
         self.assertIs(self.pu_min_time_off.set_min_down_time.__class__,
-                      ExtDynConstraint)
+                      TechnicalDynamicConstraint)
         self.assertIs(self.pu_min_time_off.set_min_down_time.name,
                       'set_min_down_time')
         self.assertEqual(self.pu_min_time_off.set_min_down_time.exp_t,
@@ -234,7 +239,7 @@ class TestTheConstraintsMethods(unittest.TestCase):
         """ Test the _def_max_ramp_up_cst method if set_max_ramp_up is not
         none """
         self.assertIs(self.pu_max_ramp_up.set_max_ramp_up.__class__,
-                      ExtDynConstraint)
+                      TechnicalDynamicConstraint)
         self.assertIs(self.pu_max_ramp_up.set_max_ramp_up.name,
                       'set_max_ramp_up')
         self.assertEqual(self.pu_max_ramp_up.set_max_ramp_up.exp_t,
@@ -252,7 +257,7 @@ class TestTheConstraintsMethods(unittest.TestCase):
         """ Test the _def_max_ramp_down_cst method if set_max_ramp_down is not
         none """
         self.assertIs(self.pu_max_ramp_down.set_max_ramp_down.__class__,
-                      ExtDynConstraint)
+                      TechnicalDynamicConstraint)
         self.assertIs(self.pu_max_ramp_down.set_max_ramp_down.name,
                       'set_max_ramp_down')
         self.assertEqual(self.pu_max_ramp_down.set_max_ramp_down.exp_t,
@@ -275,7 +280,7 @@ class TestCalculationMethods(unittest.TestCase):
         pu_co2_int = ProductionUnit(time=TimeUnit(periods=24, dt=1),
                                     name='PU0', co2_out=10)
         self.assertEqual(pu_co2_int.calc_co2_emissions.__class__,
-                         DynamicConstraint)
+                         DefinitionDynamicConstraint)
         self.assertEqual(pu_co2_int.calc_co2_emissions.name,
                          'calc_co2_emissions')
         self.assertEqual(pu_co2_int.calc_co2_emissions.exp_t,
@@ -288,7 +293,7 @@ class TestCalculationMethods(unittest.TestCase):
         pu_co2_float = ProductionUnit(time=TimeUnit(periods=24, dt=1),
                                       name='PU0', co2_out=1.5)
         self.assertEqual(pu_co2_float.calc_co2_emissions.__class__,
-                         DynamicConstraint)
+                         DefinitionDynamicConstraint)
         self.assertEqual(pu_co2_float.calc_co2_emissions.name,
                          'calc_co2_emissions')
         self.assertEqual(pu_co2_float.calc_co2_emissions.exp_t,
@@ -307,7 +312,7 @@ class TestCalculationMethods(unittest.TestCase):
         pu_co2_complete_list = ProductionUnit(time=TimeUnit(periods=2, dt=1),
                                               name='PU0', co2_out=[1, 2])
         self.assertEqual(pu_co2_complete_list.calc_co2_emissions.__class__,
-                         DynamicConstraint)
+                         DefinitionDynamicConstraint)
         self.assertEqual(pu_co2_complete_list.calc_co2_emissions.name,
                          'calc_co2_emissions')
         self.assertEqual(pu_co2_complete_list.calc_co2_emissions.exp_t,
@@ -335,7 +340,7 @@ class TestCalculationMethods(unittest.TestCase):
                                           name='PU0', starting_cost=1)
         self.assertIs(pu_starting_cost.calc_start_cost.name, 'calc_start_cost')
         self.assertIs(pu_starting_cost.calc_start_cost.__class__,
-                      DynamicConstraint)
+                      DefinitionDynamicConstraint)
         self.assertEqual(pu_starting_cost.calc_start_cost.exp_t,
                          '{0}_starting_cost[t] == {1} * {0}_start_up[t]'.format(
                              pu_starting_cost.name, 1))
@@ -354,7 +359,7 @@ class TestCalculationMethods(unittest.TestCase):
         pu_op_cost_int = ProductionUnit(time=TimeUnit(periods=24, dt=1),
                                         name='PU0', operating_cost=10)
         self.assertEqual(pu_op_cost_int.calc_operating_cost.__class__,
-                         DynamicConstraint)
+                         DefinitionDynamicConstraint)
         self.assertEqual(pu_op_cost_int.calc_operating_cost.name,
                          'calc_operating_cost')
         self.assertEqual(pu_op_cost_int.calc_operating_cost.exp_t,
@@ -370,7 +375,7 @@ class TestCalculationMethods(unittest.TestCase):
             time=TimeUnit(periods=24, dt=1),
             name='PU0', operating_cost=1.5)
         self.assertEqual(pu_operating_cost_float.calc_operating_cost.__class__,
-                         DynamicConstraint)
+                         DefinitionDynamicConstraint)
         self.assertEqual(pu_operating_cost_float.calc_operating_cost.name,
                          'calc_operating_cost')
         self.assertEqual(pu_operating_cost_float.calc_operating_cost.exp_t,
@@ -389,7 +394,7 @@ class TestCalculationMethods(unittest.TestCase):
         pu_op_cost_complete_list = ProductionUnit(time=TimeUnit(
             periods=2, dt=1), name='PU0', operating_cost=[1, 2])
         self.assertEqual(pu_op_cost_complete_list.calc_operating_cost.__class__,
-                         DynamicConstraint)
+                         DefinitionDynamicConstraint)
         self.assertEqual(pu_op_cost_complete_list.calc_operating_cost.name,
                          'calc_operating_cost')
         self.assertEqual(pu_op_cost_complete_list.calc_operating_cost.exp_t,
@@ -497,7 +502,7 @@ class TestSeveralProductionUnit(unittest.TestCase):
         spu = SeveralProductionUnit(TimeUnit(periods=2, dt=1), 'SPU',
                                     fixed_prod=[1, 2])
         self.assertIs(spu.calc_power_with_nb_unit_cst.__class__,
-                      DynamicConstraint)
+                      DefinitionDynamicConstraint)
         self.assertIs(spu.calc_power_with_nb_unit_cst.name,
                       'calc_power_with_nb_unit')
         self.assertEqual(spu.calc_power_with_nb_unit_cst.exp_t,

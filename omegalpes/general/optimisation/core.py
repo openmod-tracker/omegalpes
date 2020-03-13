@@ -22,7 +22,7 @@ will be based**
 """
 
 from .elements import Quantity, Constraint, Objective, \
-    ExternalConstraint, ExtDynConstraint
+    TechnicalConstraint, TechnicalDynamicConstraint
 
 __docformat__ = "restructuredtext en"
 
@@ -47,7 +47,7 @@ class OptObject:
        (active or not)
      - _constraints_list : list of the constraints of the OptObject(active or
        not)
-     - _external_constraints_list : list of the constraints of the OptObject
+     - _technical_constraints_list : list of the constraints of the OptObject
        (active or not)
      - _objectives_list : list of the objectives of the OptObject
        (active or not)
@@ -82,7 +82,8 @@ class OptObject:
         self.units_list = []
         self._quantities_list = []
         self._constraints_list = []  # all constraints are in this list
-        self._external_constraints_list = []  # only for external constraints
+        self._technical_constraints_list = []  # only for technical constraints
+        self._actor_constraints_list = []  # only for actor's constraints
         self._objectives_list = []
 
         if verbose:
@@ -163,22 +164,39 @@ class OptObject:
             constraints_name_list.append(constraint.name)
         return constraints_name_list
 
-    def get_external_constraints_list(self):
-        """ Get the external constraints associated with the unit
+    def get_technical_constraints_list(self):
+        """ Get the technical constraints associated with the unit
         as a dictionary shape ['constraint_name' , constraint]
         """
-        ext_cst_dict = {}
-        for ext_cst in self._external_constraints_list:
-            ext_cst_dict[ext_cst.name] = ext_cst
-        return ext_cst_dict
+        tech_cst_dict = {}
+        for tech_cst in self._technical_constraints_list:
+            tech_cst_dict[tech_cst.name] = tech_cst
+        return tech_cst_dict
 
-    def get_external_constraints_name_list(self):
+    def get_technical_constraints_name_list(self):
         """ Get the names of the external constraints associated with the
         unit """
-        ext_csts_name_list = []
-        for ext_cst in self._external_constraints_list:
-            ext_csts_name_list.append(ext_cst.name)
-        return ext_csts_name_list
+        tech_csts_name_list = []
+        for tech_cst in self._technical_constraints_list:
+            tech_csts_name_list.append(tech_cst.name)
+        return tech_csts_name_list
+
+    def get_actor_constraints_list(self):
+        """ Get the technical constraints associated with the unit
+        as a dictionary shape ['constraint_name' , constraint]
+        """
+        actor_cst_dict = {}
+        for actor_cst in self._actor_constraints_list:
+            actor_cst_dict[actor_cst.name] = actor_cst
+        return actor_cst_dict
+
+    def get_actor_constraints_name_list(self):
+        """ Get the names of the external constraints associated with the
+        unit """
+        actor_csts_name_list = []
+        for actor_cst in self._actor_constraints_list:
+            actor_csts_name_list.append(actor_cst.name)
+        return actor_csts_name_list
 
     def get_objectives_list(self):
         """ Get objectives associated with the unit
@@ -223,7 +241,8 @@ class OptObject:
             cst_dict = self.get_constraints_list()
             for key in cst_dict:
                 if isinstance(cst_dict[key],
-                              ExternalConstraint or ExtDynConstraint):
+                              TechnicalConstraint or
+                              TechnicalDynamicConstraint):
                     cst_dict[key].deactivate_constraint()
                 else:
                     Warning('Only external constraints can be removed')
@@ -233,7 +252,7 @@ class OptObject:
                 for key in cst_dict:
                     if cst_name == key:
                         if isinstance(cst_dict[key],
-                                      ExternalConstraint or ExtDynConstraint):
+                                      TechnicalConstraint or TechnicalDynamicConstraint):
                             cst_dict[key].deactivate_constraint()
                         else:
                             Warning('Only external constraints can be removed')
