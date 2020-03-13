@@ -12,9 +12,13 @@ Bug fixed
 New Functionalities
 -------------------
 
-EnergyUnits
-+++++++++++
-
+Elements
+++++++++
+Add three classes to make a distinction between different kind of contraints:
+DefinitionConstraint, TechnicalConstraints and ActorCosntraint.
+Considering the DynamicConstraints, three other classes have been created:
+DefinitionDynamicConstraint, TechnicalDynamicConstraints and
+ActorDynamicCosntraint.
 
 Contributors
 ------------
