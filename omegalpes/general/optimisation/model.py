@@ -316,6 +316,8 @@ class OptimisationModel(LpProblem):
                                                  '\t\tself += {0}, '
                                                  ''.format(cst.exp_t),
                                     '"{0}_{1}".format(cst_name, t)\n'
+                                    '\t\tself.constraints[ "{0}_{1}".format('
+                                    'cst_name, t)].cst = cst\n'
                                     '\texcept TypeError:\n'
                                     '\t\twarnings.warn("Possible error")'])
                 exec(loop_exp)
@@ -325,6 +327,11 @@ class OptimisationModel(LpProblem):
                     # Add the constraint to the optimization model
                     self += eval(cst_exp), cst_name
                     # self.addConstraint(eval(cst_exp), cst_name)
+
+                    # Add the whole constraint as an attribute of constraint
+                    # added in the optimization model
+                    self.constraints[cst_name].cst = cst
+
                 except TypeError:
                     warnings.warn('Possible error')
 
@@ -403,12 +410,26 @@ class OptimisationModel(LpProblem):
             print("\n - - - - - UPDATE RESULTS - - - - - ")
             self.update_units()
         else:
-            warnings.warn("Your optimization failed with status : {}.".format(
+            # warnings.warn("Your optimization failed with status : {
+            # }.".format(
+            #     LpStatus[self.status]))
+            print("\n\n/!\ Your optimization FAILED with status : {} "
+                  "/!\.".format(
                 LpStatus[self.status]))
             if LpStatus[self.status] == 'Infeasible':
-                print('If you are a Gurobi user and you want to catch the '
-                      'source of infeasibility, please refer to the method '
-                      '"compute_gurobi_IIS()" in general\optimation\model.')
+                print('\nIf you want to catch the source of infeasibility:\n'
+                      '* Please download LPFICS and use the method '
+                      'find_infeasible_constraint_set(your_model)\n'
+                      'You can also use according to your needs:\n'
+                      '- find_definition_and_actor_infeasible_constraints_set('
+                      'your_model)\n'
+                      '- find_definition_and_technical_'
+                      'infeasible_constraints_set(your_model)')
+                print('* If you are a Gurobi user, you can also refer to the '
+                      'method "compute_gurobi_IIS()" in '
+                      'general\optimation\model.')
+                if find_infeasible_cst_set:
+                    find_infeasible_cst_set
             if LpStatus[self.status] == 'Not Solved':
                 print('You can maybe try with another solver')
 
@@ -483,7 +504,7 @@ def check_if_unit_could_have_parent(unit):
             pass
 
 
-def compute_gurobi_IIS(gurobi_exe_path=r'C:\gurobi800\win64\bin',
+def compute_gurobi_IIS(gurobi_exe_path=r'C:\gurobi810\win64\bin',
                        opt_model=None, MPS_model=None):
     """
     Identifies the constraints in a .ilp file
