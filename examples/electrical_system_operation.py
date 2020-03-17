@@ -45,7 +45,7 @@ from omegalpes.general.utils.plots import plot_quantity, plt
 __docformat__ = "restructuredtext en"
 
 
-def main(work_path, op_cost_a, op_cost_b, consumption_file, write_lp):
+def main(work_path, op_cost_a, op_cost_b, consumption_file):
     """
     :param op_cost_a: operating costs for the energy unit A [€]
     :type op_cost_a: list of 24 float or int
@@ -95,8 +95,7 @@ def main(work_path, op_cost_a, op_cost_b, consumption_file, write_lp):
     model.add_nodes(elec_node)
 
     # Optimisation process
-    if write_lp:
-        model.writeLP(work_path + r'\optim_models\elec_prod_simple_example.lp')
+    model.writeLP(work_path + r'\optim_models\elec_prod_simple_example.lp')
     model.solve_and_update()  # Run optimization and update values
 
     return model, time, dwelling_consumption, grid_production_a, \
@@ -189,8 +188,7 @@ if __name__ == "__main__":
     GRID_PRODUCTION_B = main(work_path=WORK_PATH,
                              op_cost_a=OPERATING_COSTS_A,
                              op_cost_b=OPERATING_COSTS_B,
-                             consumption_file=CONSUMPTION_PROFILE,
-                             write_lp=False)
+                             consumption_file=CONSUMPTION_PROFILE)
 
     # *** SHOW RESULTS ***
     print_results()
