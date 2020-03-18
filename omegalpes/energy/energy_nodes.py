@@ -121,7 +121,7 @@ class EnergyNode(OptObject):
         Connecting all EnergyUnit to the EnergyNode
 
         :param units: EnergyUnits connected to the EnergyNode
-        :type units: list
+        :type units: EnergyUnit
         """
 
         for unit in units:
