@@ -38,10 +38,10 @@ consumption and storage unit will inherit from it.**
  - SeveralEnergyUnit: Energy unit based on a fixed power curve enabling to
   multiply several times (nb_unit) the same power curve.
 
- - AssemblyUnit: assembly units have at least a production unit
- and a consumption unit and they are using one or several energy types. It
- can also integrate reversible energy units. It inherits from OptObject and it
- is the parent class of ConversionUnit and ReversibleUnit.
+ - AssemblyUnit: an assembly unit has at least a production unit and a
+ consumption unit and is using one or several energy types. It can also
+ integrate reversible energy units. It inherits from OptObject and it is the
+ parent class of ConversionUnit and ReversibleUnit.
 
 ..
     Copyright 2018 G2Elab / MAGE
@@ -1253,10 +1253,11 @@ class AssemblyUnit(OptObject):
     """
     **Description**
 
-        Simple Assembly unit: assembly units have at least a production unit
- and a consumption unit and they are using one or several energy types. It
- can also integrate reversible energy units. It inherits from OptObject and it
- is the parent class of ConversionUnit and ReversibleUnit.
+        Simple Assembly unit: assembly units has at least a production unit
+        and a consumption unit and is using one or several energy types.
+        It  can also integrate reversible energy units. It inherits from
+        OptObject and it  is the parent class of ConversionUnit and
+        ReversibleUnit.
 
     **Attributes**
 
