@@ -35,6 +35,19 @@ for ElectricalToHeat and HeatPump energy units
 
    *Figure: Conversion units representation*
 
+Reversible units are represented as single units for simplicity
+purpose, even if they do include a production unit and a consumption unit like
+conversion units. The power flows of the production and consumption units in
+the reversible unit are represented with double arrows, while storage
+units' power flow is represented with a single arrow with a double head.
+Finally, reversible conversion units are represented based on the former
+graphical representations.
+
+.. figure::  images/reversible_and_storage_units.png
+   :align:   center
+   :scale:   40%
+
+   *Figure: Reversible, storage and reversible conversion units representation*
 
 Representing all the energy unit
 --------------------------------
