@@ -48,7 +48,9 @@ class ReversibleUnit(AssemblyUnit):
     """
     **Description**
 
-        Simple Reversible unit
+        Simple Reversible unit inheriting from AssemblyUnit. It is made of a
+        consumption unit and a production unit that can both operate but not
+        at the same time (reversible constraint).
 
     **Attributes**
 
@@ -59,8 +61,7 @@ class ReversibleUnit(AssemblyUnit):
      * def_rev_c (DefinitionDynamicConstraint): definition of the reversible
      constraint in the case where only the consumption is fixed
      * def_rev_p (DefinitionDynamicConstraint): definition of the reversible
-     constraint
-     in the case where only the production is fixed
+     constraint in the case where only the production is fixed
 
     """
 
