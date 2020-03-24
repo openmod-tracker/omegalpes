@@ -7,18 +7,25 @@ Bug fixed
 
 - changing remaining pmin and pmax parameters into p_min and p_max of
   EnergyUnits in conversion units
+- verbose parameter set to False in general/utils/input_data/resample_data()
+  Timeunit
 
 
-New Functionalities
+New functionalities
 -------------------
+time
+++++
+verbose parameter added to TimeUnit in order to be able not to print the
+studied time period.
 
-Elements
+elements
 ++++++++
-Add three classes to make a distinction between different kind of contraints:
-DefinitionConstraint, TechnicalConstraints and ActorCosntraint.
+Adding three classes to make a distinction between different kind of
+constraints:
+DefinitionConstraint, TechnicalConstraints and ActorConstraint.
 Considering the DynamicConstraints, three other classes have been created:
 DefinitionDynamicConstraint, TechnicalDynamicConstraints and
-ActorDynamicCosntraint.
+ActorDynamicConstraint.
 
 Contributors
 ------------
