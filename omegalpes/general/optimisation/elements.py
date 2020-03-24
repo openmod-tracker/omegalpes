@@ -573,11 +573,92 @@ class ActorDynamicConstraint(DynamicConstraint, ActorConstraint):
                                    parent=parent)
 
 
+class ExternalConstraint(Constraint):
+    """
+    **Description**
+
+        +++++++++++++++++++++++++++++++++++++++++++++
+          **DEPRECATED: please use ActorConstraint**
+        +++++++++++++++++++++++++++++++++++++++++++++
+
+        Defining a special type of constraint: the external constraint
+         - This constraint does not translate a physical constraint
+         - This constraint defines an external constraint, which could be
+           relaxed
+ """
+
+    def __init__(self, exp, name='ExCST0', description='', active=True,
+                 parent=None):
+        Constraint.__init__(self, exp, name, description, active, parent)
+
+        import warnings
+        deprecated_msg = "DEPRECATED: HourlyDynamicConstraint is deprecated " \
+                         "and will be removed in omegalpes version 0.4 " \
+                         "Please use DailyDynamicConstraint that allows to " \
+                         "use hour and minutes in the daily constraint " \
+                         "definition"
+        warnings.warn(deprecated_msg, DeprecationWarning)
+
+        self._add_ext_cst_list()
+
+    def _add_ext_cst_list(self):
+        if self.parent:
+            if self not in self.parent._external_constraints_list:
+                self.parent._external_constraints_list.append(self)
+            else:
+                Warning("the external constraint {} should have a parent "
+                        "otherwise the constraint won't be added to the "
+                        "parent "
+                        "_external_constraints_list".format(self.name))
+
+    def deactivate_constraint(self):
+        """ An external constraint can be deactivated :
+             - To compare scenarios
+             - To try a less constrained problem
+        """
+        self.active = False
+
+
+class ExtDynConstraint(DynamicConstraint, ExternalConstraint):
+    """
+    **Description**
+
+        +++++++++++++++++++++++++++++++++++++++++++++++++++
+          **DEPRECATED: please use ActorDynamicConstraint**
+        ++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+        Defining a constraint both external and dynamic
+        (see: DynamicConstraint, ExternalConstraint)
+    """
+
+    def __init__(self, exp_t, t_range='for t in time.I', name='EDCST0',
+                 active=True,
+                 description='Non-physical and dynamic constraint',
+                 parent=None):
+        import warnings
+        deprecated_msg = "DEPRECATED: HourlyDynamicConstraint is deprecated " \
+                         "and will be removed in omegalpes version 0.4 " \
+                         "Please use DailyDynamicConstraint that allows to " \
+                         "use hour and minutes in the daily constraint " \
+                         "definition"
+        warnings.warn(deprecated_msg, DeprecationWarning)
+
+        ExternalConstraint.__init__(self, exp='', name=name,
+                                    description=description,
+                                    active=active, parent=parent)
+        DynamicConstraint.__init__(self, exp_t=exp_t, t_range=t_range,
+                                   name=name,
+                                   description=description, active=active,
+                                   parent=parent)
+
+
 class HourlyDynamicConstraint(ActorDynamicConstraint):
     """
     **Description**
 
-        DEPRECATED: please use DailyDynamicConstraint
+        +++++++++++++++++++++++++++++++++++++++++++++++++
+          **DEPRECATED: please use DailyDynamicConstraint**
+        +++++++++++++++++++++++++++++++++++++++++++++++++
 
         Class that defines an dynamic contraint for a time range
 
