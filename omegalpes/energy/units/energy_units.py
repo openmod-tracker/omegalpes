@@ -520,7 +520,7 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has hours of "
                              "availability defined.".format(self.name))
 
-    def set_operating_time_range(self, operating_time_range=[[str, str]]):
+    def set_operating_time_range(self, operating_time_range: [[str, str]]):
         """
         Add a range of hours during which the energy unit can be operated.
         The final time should be greater than the initial time within a time
