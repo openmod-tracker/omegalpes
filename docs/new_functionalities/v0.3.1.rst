@@ -9,6 +9,7 @@ Bug fixed
   EnergyUnits in conversion units
 - verbose parameter set to False in general/utils/input_data/resample_data()
   Timeunit
+- expected type of *units in connect_units() changed from list to EnergyUnit
 
 
 New functionalities
