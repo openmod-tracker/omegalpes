@@ -151,7 +151,8 @@ def resample_data(input_list=None, dt_origin=1., dt_final=1.,
     """
 
     if dt_origin > dt_final:
-        time = TimeUnit(periods=len(input_list) + 1, dt=dt_origin)
+        time = TimeUnit(periods=len(input_list) + 1, dt=dt_origin,
+                        verbose=False)
         copy_input_list = list(deepcopy(input_list))
         copy_input_list.append(input_list[-1])
         copy_input_list = pd.Series(data=copy_input_list, index=time.DATES)
@@ -165,7 +166,7 @@ def resample_data(input_list=None, dt_origin=1., dt_final=1.,
                 rule=str(dt_final) + 'S').interpolate()
         output_list = output_list[0:len(output_list) - 1]
     else:
-        time = TimeUnit(periods=len(input_list), dt=dt_origin)
+        time = TimeUnit(periods=len(input_list), dt=dt_origin, verbose=False)
         copy_input_list = deepcopy(input_list)
         copy_input_list = pd.Series(data=copy_input_list, index=time.DATES)
         dt_origin = int(dt_origin * 3600.)
