@@ -42,14 +42,16 @@ class TimeUnit:
 
     """
 
-    def __init__(self, start='01/01/2018', end=None, periods=None, dt=1):
+    def __init__(self, start='01/01/2018', end=None, periods=None, dt=1,
+                 verbose=True):
         """
         :param start: start of the studied time period. European or DateTime
             format
         :param end: end of the studied time period. European or DateTime format
         :param periods: number of time step between the start and the end of
             the studied time period
-        :param dt: timestep size, 1 being 1 hour. i.e. 1/6 will be 10 minutes.
+        :param dt: time step size i.e. 1 being 1 hour,  1/6 will be 10 minutes.
+        :param verbose: printing the studied time period if True
         """
         start = convert_european_format(start)
         end = convert_european_format(end)
@@ -59,8 +61,8 @@ class TimeUnit:
         self.DT = dt
         self.LEN = len(self.DATES)
         self.I = np.arange(self.LEN)
-
-        self.print_studied_period()
+        if verbose:
+            self.print_studied_period()
 
     @property
     def get_days(self):
