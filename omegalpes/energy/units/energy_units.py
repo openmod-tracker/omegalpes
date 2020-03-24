@@ -184,7 +184,8 @@ class EnergyUnit(OptObject):
                 self.__setattr__(optobject.name, optobject)
 
         else:
-            raise TypeError('In the add_optobject method, the object should '
+            raise TypeError('In the _set_optobject_as_attr method, '
+                            'the object should '
                             'be an OptObject class and {0} is a '
                             '{1}'.format(optobject, type(optobject)))
 
