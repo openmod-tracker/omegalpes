@@ -1,0 +1,29 @@
+What’s new in version 0.3.2
+===========================
+Version available since xx xx 2020
+
+Bug fixed
+---------
+
+
+
+New functionalities
+-------------------
+
+Main Folder
++++++++++++
+
+Category
+********
+
+
+
+Deprecated
+----------
+
+
+Contributors
+------------
+
+Lou Morriet,
+Sacha Hodencq
