@@ -1,6 +1,6 @@
-What’s new in version 0.3.0 (February 18, 2020)
-===============================================
-
+What’s new in version 0.3.0
+===========================
+Version available since 18th February 2020
 
 Bug fixed
 ---------
@@ -73,7 +73,7 @@ Class
 Contributors
 ------------
 
-Lou Morriet
-Sacha Hodencq
-Mathieu Brugeron
+Lou Morriet,
+Sacha Hodencq,
+Mathieu Brugeron,
 Jaume Fito

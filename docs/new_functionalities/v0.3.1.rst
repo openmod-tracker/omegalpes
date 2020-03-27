@@ -1,6 +1,6 @@
-What’s new in version 0.3.1 (13th March 2020)
-===============================================
-
+What’s new in version 0.3.1
+===========================
+Version available since 13th March 2020
 
 Bug fixed
 ---------
@@ -45,5 +45,5 @@ Class
 Contributors
 ------------
 
-Lou Morriet
+Lou Morriet,
 Sacha Hodencq
