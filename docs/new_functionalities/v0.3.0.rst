@@ -5,7 +5,7 @@ What’s new in version 0.3.0 (February 18, 2020)
 Bug fixed
 ---------
 
-- changing pmin and pmax parameters of VariableEnergyUnits and its derivatives
+- Change pmin and pmax parameters of VariableEnergyUnits and its derivatives
   (SeveralEnergyUnit, VariableConsumptionUnit, SeveralConsumptionUnit,
   VariableProductionUnit, SeveralProductionUnit) into p_min and p_max
 
@@ -13,8 +13,11 @@ Bug fixed
 New Functionalities
 -------------------
 
-EnergyUnits
-+++++++++++
+Energy
+++++++
+
+Units
+*****
 
 - EnergyUnit has "minimize_exergy_destruction" and "minimize_exergy" objectives
 - FixedEnergyUnit takes into account Dataframe for power values
@@ -32,7 +35,7 @@ EnergyUnits
 - StorageUnit has a new attribute self_disch_t
 
 Exergy
-++++++
+******
 
 - Exergy module created. Integration of the exergy approach in OMEGAlpes. With
   the code of this branch, OMEGAlpes will be able to quantify thermal and
@@ -42,27 +45,30 @@ Exergy
 General
 +++++++
 
+Optimisation
+************
+
 - HourlyDynamicConstraint deprecated and changed into
   DailyDynamicConstraint, now used in set_operating_hours() (that replaced
   add_operating_hours() )
 
 Utils
-+++++
+*****
 
 - Titles as parameters in plot_quantities()
-- add function get_value() to get int or list
-- add get_value_with_dates() to get a dataframe
-- resample_data() to change the time step for a data set
+- Add function get_value() to get int or list
+- Add get_value_with_dates() to get a dataframe
+- Add resample_data() to change the time step for a data set
 
 Deprecated
 ----------
 Methods
 +++++++
-add_operating_time_range() in class EnergyUnit
+- Deprecate add_operating_time_range() in class EnergyUnit
 
 Class
 +++++
-HourlyDynamicConstraint in module Elements
+- Deprecate HourlyDynamicConstraint in module Elements
 
 Contributors
 ------------
