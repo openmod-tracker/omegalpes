@@ -35,14 +35,17 @@ Steps Reminder:
 1. Coding & Unit tests time!
 2. Commit to keep a track of your work and do not forget to rebase the master branch 
 onto your branch
+/!\ do not delete part of the code, add a DEPRECATED info
 3. Test the Unittests of OMEGAlpes and adjust your code if it does not work
 4. Do not forget to comment your code and your tests
 5. Update also the main docstring of your modules
 6. Check the PEP-8 for both your code and your tests
 (with pylint lib, on the command prompt, go to the folder of your module
 and write 'pylint file_name.py')
-7. Push on your branch
-8. If you think you're ready you can request a merge
+7. Update with your new functionalities the file docs/new_functionalities/vX.x
+8. Comment related issue if an issue is linked to you code
+9. Push on your branch
+10. If you think you're ready you can request a merge
 
 
 Code Style
