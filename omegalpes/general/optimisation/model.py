@@ -26,7 +26,7 @@ import warnings
 import glob
 import time as pytime
 
-from pulp import LpProblem, LpStatus, LpVariable, lpSum, LpVariableDict
+from pulp import LpProblem, LpStatus, LpVariable, lpSum
 from pulp.solvers import LpSolver
 
 from ..optimisation.core import OptObject
