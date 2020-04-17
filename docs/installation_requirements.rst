@@ -52,7 +52,7 @@ already installed.
 If not, increase the volume and install the following libraries
 with the help below.
 
-    - **PuLP >= 1.6.10**
+    - **PuLP >= 2.1**
 
     PuLP is an LP modeler written in python.
     PuLP can generate MPS or LP files and call GLPK, COIN CLP/CBC,

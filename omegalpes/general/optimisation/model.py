@@ -27,7 +27,7 @@ import glob
 import time as pytime
 
 from pulp import LpProblem, LpStatus, LpVariable, lpSum
-from pulp.solvers import LpSolver
+from pulp.apis import LpSolver
 
 from ..optimisation.core import OptObject
 from ..optimisation.elements import *

@@ -4,7 +4,9 @@ Version available since xx xx 2020
 
 Bug fixed
 ---------
-
+- PuLP library version changed from >=1.6.10 to 2.1: changed imports in
+  *general.optimisation.model*, as well as requirements.txt, setup.py and
+  associated docs.
 
 
 New functionalities
