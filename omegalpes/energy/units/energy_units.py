@@ -1028,7 +1028,7 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
 
         EnergyUnit with shiftable power profile.
 
-    **AttributsAttributes**
+    **Attributes**
 
         * power_values : power profile to shift (kW)
         * mandatory : indicates if the power is mandatory (True) or not (False)
@@ -1086,9 +1086,8 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
                     "{0}_start_up[t-{1}]".format(self.name, i)
 
             cst = DefinitionDynamicConstraint(name=cst_name, exp_t=exp_t,
-                                              t_range="for t in time.I[{"
-                                                      "}:-1]".format(
-                                                  i),
+                                              t_range="for t in time.I[{}:"
+                                                      "-1]".format(i),
                                               parent=self)
             setattr(self, cst_name, cst)
 
