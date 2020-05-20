@@ -124,7 +124,7 @@ class EnergyUnit(OptObject):
         else:
             min_e = -max_e  # only useful with Storage units.
 
-        # Attrbiutes
+        # Attributes
         self.p = Quantity(name='p',
                           description='instantaneous power of the energy unit',
                           value=p, lb=p_lb, ub=p_ub, vlen=time.LEN, unit='kW',
@@ -205,15 +205,15 @@ class EnergyUnit(OptObject):
 
         # Starting cost
         if starting_cost is not None:
-            self.add_starting_cost(starting_cost)
+            self._add_starting_cost(starting_cost)
 
         # Operating cost
         if operating_cost is not None:
-            self.add_operating_cost(operating_cost)
+            self._add_operating_cost(operating_cost)
 
         # CO2 emissions
         if co2_out is not None:
-            self.add_co2_emissions(co2_out)
+            self._add_co2_emissions(co2_out)
 
     def _add_start_up(self):
         time = self.time
@@ -265,7 +265,7 @@ class EnergyUnit(OptObject):
             exp='{0}_switch_off[0] == 0'.format(self.name),
             name='def_init_switch_off', parent=self)
 
-    def add_starting_cost(self, start_cost: float):
+    def _add_starting_cost(self, start_cost: float):
         """
         Add a starting cost associated to the energy unit based on the value
         start_cost.
@@ -302,7 +302,7 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a "
                              "starting cost defined.".format(self.name))
 
-    def add_operating_cost(self, operating_cost: float):
+    def _add_operating_cost(self, operating_cost: float):
         """
         Add an operating cost associated to the energy unit based on the value
         operating_cost.
@@ -351,7 +351,7 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has an "
                              "operating cost defined.".format(self.name))
 
-    def add_co2_emissions(self, co2_out: float):
+    def _add_co2_emissions(self, co2_out: float):
         """
         Add an CO2 emissions associated to the energy unit based on the value
         co2_out.
@@ -407,27 +407,27 @@ class EnergyUnit(OptObject):
 
         # Adding a maximal ramp up
         if max_ramp_up is not None:
-            self.add_max_ramp_up(max_ramp_up)
+            self._add_max_ramp_up(max_ramp_up)
 
         # Adding a maximal ramp down
         if max_ramp_down is not None:
-            self.add_max_ramp_down(max_ramp_down)
+            self._add_max_ramp_down(max_ramp_down)
 
         # Adding a minimum time on
         if min_time_on is not None:
-            self.add_min_time_on(min_time_on)
+            self._add_min_time_on(min_time_on)
 
         # Adding a minimum time off
         if min_time_off is not None:
-            self.add_min_time_off(min_time_off)
+            self._add_min_time_off(min_time_off)
 
         if e_min is not None:
-            self.add_e_min(e_min)
+            self._add_e_min(e_min)
 
         if e_max is not None:
-            self.add_e_max(e_max)
+            self._add_e_max(e_max)
 
-    def add_max_ramp_up(self, max_ramp_up: float):
+    def _add_max_ramp_up(self, max_ramp_up: float):
         """
         Add a maximal ramp value between two consecutive power values
         increasing
@@ -445,7 +445,7 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a maximal "
                              "ramp up defined.".format(self.name))
 
-    def add_max_ramp_down(self, max_ramp_down: float):
+    def _add_max_ramp_down(self, max_ramp_down: float):
         """
         Add a maximal ramp value between two consecutive power values
         decreasing
@@ -463,7 +463,7 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a maximal "
                              "ramp down".format(self.name))
 
-    def add_min_time_on(self, min_time_on: float):
+    def _add_min_time_on(self, min_time_on: float):
         """
         Add a minimal time during which the energy unit should function once
         it is started-up
@@ -485,7 +485,7 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a "
                              "minimum time on.".format(self.name))
 
-    def add_min_time_off(self, min_time_off: float):
+    def _add_min_time_off(self, min_time_off: float):
         """
         Add a minimal time during which the energy unit has to remain off
         once it is switched off
@@ -507,7 +507,7 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has a "
                              "minimum time down.".format(self.name))
 
-    def add_e_min(self, e_min: int or float):
+    def _add_e_min(self, e_min: int or float):
         """
         Add a minimum value for the total energy consumed over the studied
         time period
@@ -522,7 +522,7 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has an e_min "
                              "constraint defined.".format(self.name))
 
-    def add_e_max(self, e_max: int or float):
+    def _add_e_max(self, e_max: int or float):
         """
         Add a maximum value for the total energy consumed over the studied
         time period
@@ -534,7 +534,7 @@ class EnergyUnit(OptObject):
                 exp='time.DT * {0}_e_tot <= {1}'.format(self.name, e_max),
                 name='set_e_max', parent=self)
         else:
-            raise ValueError("The EnergyUnit {} already has an e_min "
+            raise ValueError("The EnergyUnit {} already has an e_max "
                              "constraint defined.".format(self.name))
 
     # Actor constraints
@@ -543,9 +543,9 @@ class EnergyUnit(OptObject):
 
         # Adding a number of available hours of operation
         if availability_hours is not None:
-            self.add_availability(availability_hours)
+            self._add_availability(availability_hours)
 
-    def add_availability(self, av_hours: int):
+    def _add_availability(self, av_hours: int):
         """
         Add a number of hours of availability of the energy unit during the
         study period
@@ -745,7 +745,7 @@ class EnergyUnit(OptObject):
                     'set_end_time_range_{}'.format(operating_time_range[0][1]),
                     set_end_time_range)
 
-    def set_energy_limits_on_time_period(self, e_min=0, e_max=None,
+    def add_energy_limits_on_time_period(self, e_min=0, e_max=None,
                                          start='YYYY-MM-DD HH:MM:SS',
                                          end='YYYY-MM-DD HH:MM:SS',
                                          period_index=None):
