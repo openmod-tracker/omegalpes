@@ -84,7 +84,7 @@ class EnergyUnit(OptObject):
     """
 
     def __init__(self, time, name, flow_direction='in', p=None, p_min=-1e+4,
-                 p_max=1e+4, e_min=-1e6, e_max=1e6, starting_cost=None,
+                 p_max=1e+4, e_min=None, e_max=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
                  availability_hours=None, energy_type=None,
@@ -97,29 +97,34 @@ class EnergyUnit(OptObject):
         self.time = time  # Time unit
         self.energy_type = energy_type
 
-        self.set_e_min = None
-        self.set_e_max = None
-
         if isinstance(p_max, (int, float)):
-            p_ub = max(0, p_max)  # Could be 0 when turn off
-            max_e = p_ub * time.DT * time.LEN
+            max_e = p_max * time.DT * time.LEN  # p_max * number of hours
         elif isinstance(p_max, list):
-            p_ub = [max(0, p) for p in p_max]  # Could be 0 when turn off
-            max_e = max(p_ub) * time.DT * time.LEN
+            max_e = sum(p_max)
+        else:
+            raise TypeError('The parameter p_max should be either an '
+                            'integer, a float or a list but '
+                            'is {0}'.format(type(p_max)))
+
+        min_e = -max_e  # only useful with Storage units.
 
         if isinstance(p_min, (int, float)):
             p_lb = min(0, p_min)  # Could be 0 when turn off
         elif isinstance(p_min, list):
             p_lb = [min(0, p) for p in p_min]  # Could be 0 when turn off
+        else:
+            raise TypeError('The parameter p_min should be either an '
+                            'integer, a float or a list but '
+                            'is {0}'.format(type(p_min)))
 
         self.p = Quantity(name='p',
                           description='instantaneous power of the energy unit',
-                          value=p, lb=p_lb, ub=p_ub, vlen=time.LEN, unit='kW',
+                          value=p, lb=p_lb, ub=p_max, vlen=time.LEN, unit='kW',
                           parent=self)
 
         self.e_tot = Quantity(name='e_tot',
                               description='total energy during the time '
-                                          'period', lb=e_min, ub=e_max, vlen=1,
+                                          'period', lb=min_e, ub=max_e, vlen=1,
                               unit='kWh', parent=self)
 
         self.calc_e_tot = DefinitionConstraint(name='calc_e_tot', parent=self,
@@ -127,17 +132,23 @@ class EnergyUnit(OptObject):
                                                    'lpSum({0}_p[t] for t in '
                                                    'time.I)'
                                                .format(self.name))
+        # CONSTRAINTS
+        if e_min is not None:
+            self.add_e_min = TechnicalConstraint(
+                exp='time.DT * lpSum({0}_p[t] for t in time.I) '
+                    '>= {1}'.format(self.name, e_min),
+                name='add_e_min', parent=self)
+
+        if e_max is not None:
+            if e_max > self.e_tot.ub:
+                self.e_tot.ub = e_max
+
+            self.add_e_max = TechnicalConstraint(
+                exp='time.DT * lpSum({0}_p[t] for t in time.I) <= '
+                    '{1}'.format(self.name, e_max),
+                name='add_e_max', parent=self)
 
         if isinstance(self, VariableEnergyUnit):
-            if max_e > e_max and not isinstance(self, ShiftableEnergyUnit):
-                if not no_warn:
-                    warnings.warn("Your EnergyUnit {0} won't be able to "
-                                  "operate every time steps at its maximal "
-                                  "power {1}.".format(name, max_e /
-                                                      (time.DT * time.LEN)),
-                                  UserWarning)
-
-            # CONSTRAINTS
             self.u = Quantity(name='u',
                               description='indicates if the unit is operating '
                                           'at t',
@@ -714,6 +725,9 @@ class EnergyUnit(OptObject):
             str)
         :param end: Date of end of the time period   YYYY-MM-DD HH:MM:SS (str)
         """
+        self.set_e_min_period = None
+        self.set_e_max_period = None
+
         if period_index is None:
             if start == 'YYYY-MM-DD HH:MM:SS':
                 index_start = ''
@@ -729,19 +743,19 @@ class EnergyUnit(OptObject):
                                                           end=index_end)
 
         if e_min != 0:
-            self.set_e_min = TechnicalConstraint(
+            self.set_e_min_period = TechnicalConstraint(
                 exp='time.DT * lpSum({0}_p[t] for t in {1}) '
                     '>= {2}'.format(self.name, period_index, e_min),
-                name='set_e_min', parent=self)
+                name='set_e_min_period', parent=self)
 
         if e_max is not None:
             if e_max > self.e_tot.ub:
                 self.e_tot.ub = e_max
 
-            self.set_e_max = TechnicalConstraint(
+            self.set_e_max_period = TechnicalConstraint(
                 exp='time.DT * lpSum({0}_p[t] for t in {1}) '
                     '<= {2}'.format(self.name, period_index, e_max),
-                name='set_e_max', parent=self)
+                name='set_e_max_period', parent=self)
 
     # OBJECTIVES #
     def minimize_starting_cost(self, weight=1):
@@ -948,7 +962,7 @@ class FixedEnergyUnit(EnergyUnit):
 
 class VariableEnergyUnit(EnergyUnit):
     def __init__(self, time, name, flow_direction='in', p_min=-1e+4,
-                 p_max=1e+4, e_min=-1e6, e_max=1e6, starting_cost=None,
+                 p_max=1e+4, e_min=None, e_max=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
                  availability_hours=None, energy_type=None,
@@ -992,7 +1006,7 @@ class SquareEnergyUnit(VariableEnergyUnit):
         :param energy_type:
         """
         if not isinstance(t_square, int):
-            raise TypeError('t_squre should be an integer, but is '
+            raise TypeError('t_sqaure should be an integer, but is '
                             'a {}'.format(type(t_square)))
 
         energy = n_square * t_square * p_square
