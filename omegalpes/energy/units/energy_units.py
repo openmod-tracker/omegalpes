@@ -950,8 +950,7 @@ class FixedEnergyUnit(EnergyUnit):
                 "list, a dictionary or a dataframe")
 
         EnergyUnit.__init__(self, time=time, name=name, p=p, p_min=p_min,
-                            p_max=p_max, e_min=e_tot, e_max=e_tot,
-                            flow_direction=flow_direction,
+                            p_max=p_max, flow_direction=flow_direction,
                             starting_cost=starting_cost,
                             operating_cost=operating_cost, min_time_on=None,
                             min_time_off=None, max_ramp_up=None,
