@@ -97,6 +97,7 @@ class EnergyUnit(OptObject):
         self.time = time  # Time unit
         self.energy_type = energy_type
 
+        # p and e_tot lower and upper bounds calculation
         if isinstance(p_max, (int, float)):
             max_e = p_max * time.DT * time.LEN  # p_max * number of hours
         elif isinstance(p_max, list):
@@ -105,9 +106,7 @@ class EnergyUnit(OptObject):
             raise TypeError('The parameter p_max should be either an '
                             'integer, a float or a list but '
                             'is {0}'.format(type(p_max)))
-
-        # Managing min_e
-        if e_min is not None:
+        if e_min is not None:          # Managing min_e
             if e_min >= 0:
                 min_e = 0
             else:
