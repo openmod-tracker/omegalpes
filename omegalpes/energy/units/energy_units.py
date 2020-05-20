@@ -111,7 +111,7 @@ class EnergyUnit(OptObject):
             p_ub = p_max
         elif isinstance(p_max, list):
             max_e = sum(p_max)
-            p_ub = max(p_max)
+            p_ub =p_max
         else:
             raise TypeError('The parameter p_max should be either an '
                             'integer, a float or a list but '
