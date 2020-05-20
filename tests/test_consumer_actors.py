@@ -71,8 +71,8 @@ class TestConsumerActorObjectives(unittest.TestCase):
     def test_minimize_consumption_cost(self):
         """ Test the minimize_consumption_cost objective on two consumption
         units"""
-        self.conso0.add_operating_cost([1, 1])
-        self.conso1.add_operating_cost([2, 2])
+        self.conso0._add_operating_cost([1, 1])
+        self.conso1._add_operating_cost([2, 2])
         self.ca.minimize_consumption_cost()
         self.node.connect_units(self.conso0, self.conso1)
         self.model.add_nodes_and_actors(self.node, self.ca)
@@ -88,8 +88,8 @@ class TestConsumerActorObjectives(unittest.TestCase):
     def test_minimize_co2_consumption(self):
         """ Test the minimize_co2_consumption objective on two consumption
         units"""
-        self.conso0.add_co2_emissions([1, 1])
-        self.conso1.add_co2_emissions([2, 2])
+        self.conso0._add_co2_emissions([1, 1])
+        self.conso1._add_co2_emissions([2, 2])
         self.ca.minimize_co2_consumption()
         self.node.connect_units(self.conso0, self.conso1)
         self.model.add_nodes_and_actors(self.node, self.ca)

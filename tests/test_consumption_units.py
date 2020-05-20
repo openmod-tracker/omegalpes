@@ -129,7 +129,7 @@ class TestMinimizeConsumptionCost(unittest.TestCase):
     def setUp(self):
         self.cu0 = VariableConsumptionUnit(TimeUnit(periods=24, dt=1),
                                            name='CU0')
-        self.cu0.add_operating_cost(3)
+        self.cu0._add_operating_cost(3)
         self.cu0.minimize_consumption_cost()
 
     def test_minimize_consumption_name(self):

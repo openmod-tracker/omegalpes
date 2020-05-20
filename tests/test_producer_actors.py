@@ -87,8 +87,8 @@ class TestProducerActorObjectives(unittest.TestCase):
     def test_minimize_co2_emissions(self):
         """ Test the minimize_co2_production objective on two production
         units"""
-        self.prod0.add_co2_emissions([1, 1])
-        self.prod1.add_co2_emissions([2, 2])
+        self.prod0._add_co2_emissions([1, 1])
+        self.prod1._add_co2_emissions([2, 2])
         self.pa.minimize_co2_emissions()
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)
@@ -104,10 +104,10 @@ class TestProducerActorObjectives(unittest.TestCase):
     def test_minimize_costs(self):
         """ Test the minimize_costs objective considering starting and
         operating costs on two production units"""
-        self.prod0.add_operating_cost([1, 1])
-        self.prod1.add_operating_cost([2, 2])
-        self.prod0.add_starting_cost([3, 3])
-        self.prod1.add_starting_cost([4, 4])
+        self.prod0._add_operating_cost([1, 1])
+        self.prod1._add_operating_cost([2, 2])
+        self.prod0._add_starting_cost([3, 3])
+        self.prod1._add_starting_cost([4, 4])
         self.pa.minimize_costs()
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)
@@ -125,8 +125,8 @@ class TestProducerActorObjectives(unittest.TestCase):
     def test_minimize_operating_costs(self):
         """ Test the minimize_operating_cost objective on two production
         units"""
-        self.prod0.add_operating_cost([1, 1])
-        self.prod1.add_operating_cost([2, 2])
+        self.prod0._add_operating_cost([1, 1])
+        self.prod1._add_operating_cost([2, 2])
         self.pa.minimize_operating_cost()
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)
@@ -142,8 +142,8 @@ class TestProducerActorObjectives(unittest.TestCase):
     def test_minimize_starting_costs(self):
         """ Test the minimize_starting_cost objective on two production
         units"""
-        self.prod0.add_starting_cost([3, 3])
-        self.prod1.add_starting_cost([4, 4])
+        self.prod0._add_starting_cost([3, 3])
+        self.prod1._add_starting_cost([4, 4])
         self.pa.minimize_starting_cost()
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)

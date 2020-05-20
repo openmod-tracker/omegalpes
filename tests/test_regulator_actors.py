@@ -72,8 +72,8 @@ class TestRegulatorActor(unittest.TestCase):
         self.model.solve_and_update()
         self.assertEqual(self.model.get_model_constraints_name_list(),
                          ['node_power_balance', 'prod0_calc_e_tot',
-                          'prod0_calc_co2_emissions', 'prod1_calc_e_tot',
-                          'prod1_calc_co2_emissions',
+                          'prod0_calc_co2_emissions',
+                          'prod1_calc_e_tot', 'prod1_calc_co2_emissions',
                           'ra_max_co2_emission_prod0_prod1'])
         self.assertEqual(self.model._model_constraints_list[5].exp,
                          'prod0_co2_emissions[t] + prod1_co2_emissions[t] <= '
