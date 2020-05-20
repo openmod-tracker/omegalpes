@@ -124,6 +124,7 @@ class EnergyUnit(OptObject):
         else:
             min_e = -max_e  # only useful with Storage units.
 
+        # Attrbiutes
         self.p = Quantity(name='p',
                           description='instantaneous power of the energy unit',
                           value=p, lb=p_lb, ub=p_ub, vlen=time.LEN, unit='kW',
@@ -139,18 +140,8 @@ class EnergyUnit(OptObject):
                                                    'lpSum({0}_p[t] for t in '
                                                    'time.I)'
                                                .format(self.name))
-        # CONSTRAINTS
-        if e_min is not None:
-            self.add_e_min = TechnicalConstraint(
-                exp='time.DT * lpSum({0}_p[t] for t in time.I) '
-                    '>= {1}'.format(self.name, e_min),
-                name='add_e_min', parent=self)
 
-        if e_max is not None:
-            self.add_e_max = TechnicalConstraint(
-                exp='time.DT * lpSum({0}_p[t] for t in time.I) <= '
-                    '{1}'.format(self.name, e_max),
-                name='add_e_max', parent=self)
+        # Defining the operating variable "u"
 
         if isinstance(self, VariableEnergyUnit):
             self.u = Quantity(name='u',
@@ -187,7 +178,7 @@ class EnergyUnit(OptObject):
 
         self._add_opt_parameters(starting_cost, operating_cost, co2_out)
         self._add_tech_constraints(min_time_on, min_time_off, max_ramp_up,
-                                   max_ramp_down)
+                                   max_ramp_down, e_min, e_max)
         self._add_actor_constraints(availability_hours)
 
     def _set_optobject_as_attr(self, optobject: OptObject,
@@ -406,11 +397,13 @@ class EnergyUnit(OptObject):
 
     # Technical constraints
     def _add_tech_constraints(self, min_time_on, min_time_off, max_ramp_up,
-                              max_ramp_down):
+                              max_ramp_down, e_min, e_max):
         self.set_max_ramp_up = None
         self.set_max_ramp_down = None
         self.set_min_up_time = None
         self.set_min_down_time = None
+        self.set_e_min = None
+        self.set_e_max = None
 
         # Adding a maximal ramp up
         if max_ramp_up is not None:
@@ -427,6 +420,12 @@ class EnergyUnit(OptObject):
         # Adding a minimum time off
         if min_time_off is not None:
             self.add_min_time_off(min_time_off)
+
+        if e_min is not None:
+            self.add_e_min(e_min)
+
+        if e_max is not None:
+            self.add_e_max(e_max)
 
     def add_max_ramp_up(self, max_ramp_up: float):
         """
@@ -504,10 +503,39 @@ class EnergyUnit(OptObject):
                                                         min_time_off),
                 t_range='for t in time.I', name='set_min_down_time',
                 parent=self)
-
         else:
             raise ValueError("The EnergyUnit {} already has a "
                              "minimum time down.".format(self.name))
+
+    def add_e_min(self, e_min: int or float):
+        """
+        Add a minimum value for the total energy consumed over the studied
+        time period
+        :param e_min: int or float: minimal value of energy consumed during
+        the studied time period (kWh)
+        """
+        if self.set_e_min is None:
+            self.set_e_min = TechnicalConstraint(
+                exp='time.DT * {0}_e_tot >= {1}'.format(self.name, e_min),
+                name='set_e_min', parent=self)
+        else:
+            raise ValueError("The EnergyUnit {} already has an e_min "
+                             "constraint defined.".format(self.name))
+
+    def add_e_max(self, e_max: int or float):
+        """
+        Add a maximum value for the total energy consumed over the studied
+        time period
+        :param e_max: int or float: maximal value of energy consumed during
+        the studied time period (kWh)
+        """
+        if self.set_e_max is None:
+            self.set_e_max = TechnicalConstraint(
+                exp='time.DT * {0}_e_tot <= {1}'.format(self.name, e_max),
+                name='set_e_max', parent=self)
+        else:
+            raise ValueError("The EnergyUnit {} already has an e_min "
+                             "constraint defined.".format(self.name))
 
     # Actor constraints
     def _add_actor_constraints(self, availability_hours):
@@ -535,6 +563,7 @@ class EnergyUnit(OptObject):
             raise ValueError("The EnergyUnit {} already has hours of "
                              "availability defined.".format(self.name))
 
+    # Additional constraints, not depending on energy unit parameters
     def set_operating_time_range(self, operating_time_range: [[str, str]]):
         """
         Add a range of hours during which the energy unit can be operated.
