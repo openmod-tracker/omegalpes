@@ -782,10 +782,7 @@ class EnergyUnit(OptObject):
                 name='set_e_min_period', parent=self)
 
         if e_max is not None:
-            if e_max > self.e_tot.ub:
-                self.e_tot.ub = e_max
-
-            self.set_e_max_period = TechnicalConstraint(
+             self.set_e_max_period = TechnicalConstraint(
                 exp='time.DT * lpSum({0}_p[t] for t in {1}) '
                     '<= {2}'.format(self.name, period_index, e_max),
                 name='set_e_max_period', parent=self)
