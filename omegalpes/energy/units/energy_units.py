@@ -1222,7 +1222,7 @@ class SeveralEnergyUnit(VariableEnergyUnit):
     """
 
     def __init__(self, time, name, fixed_power, p_min=1e-5, p_max=1e+5,
-                 imaginary=False, e_min=0, e_max=1e6, nb_unit_min=0,
+                 imaginary=False, e_min=None, e_max=None, nb_unit_min=0,
                  nb_unit_max=None, flow_direction='in', starting_cost=None,
                  operating_cost=None, max_ramp_up=None, max_ramp_down=None,
                  co2_out=None, energy_type=None,
