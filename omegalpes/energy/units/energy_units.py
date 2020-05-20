@@ -106,7 +106,14 @@ class EnergyUnit(OptObject):
                             'integer, a float or a list but '
                             'is {0}'.format(type(p_max)))
 
-        min_e = -max_e  # only useful with Storage units.
+        # Managing min_e
+        if e_min is not None:
+            if e_min >= 0:
+                min_e = 0
+            else:
+                min_e = -max_e
+        else:
+            min_e = -max_e  # only useful with Storage units.
 
         if isinstance(p_min, (int, float)):
             p_lb = min(0, p_min)  # Could be 0 when turn off
@@ -140,9 +147,6 @@ class EnergyUnit(OptObject):
                 name='add_e_min', parent=self)
 
         if e_max is not None:
-            if e_max > self.e_tot.ub:
-                self.e_tot.ub = e_max
-
             self.add_e_max = TechnicalConstraint(
                 exp='time.DT * lpSum({0}_p[t] for t in time.I) <= '
                     '{1}'.format(self.name, e_max),
