@@ -74,7 +74,7 @@ class ConsumptionUnit(EnergyUnit):
      """
 
     def __init__(self, time, name, p=None, p_min=1e-5, p_max=1e+5, e_min=0,
-                 e_max=1e6, co2_out=None, starting_cost=None,
+                 e_max=None, co2_out=None, starting_cost=None,
                  consumption_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, availability_hours=None,
                  energy_type=None, verbose=True):
@@ -155,7 +155,7 @@ class VariableConsumptionUnit(VariableEnergyUnit, ConsumptionUnit):
     """
 
     def __init__(self, time, name, p_min=1e-5, p_max=1e+5, e_min=0,
-                 e_max=1e6, co2_out=None, starting_cost=None,
+                 e_max=None, co2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, energy_type=None,
                  verbose=True, no_warn=True):
@@ -187,7 +187,7 @@ class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
     """
 
     def __init__(self, time, name, fixed_cons, p_min=1e-5, p_max=1e+5, e_min=0,
-                 e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
+                 e_max=None, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
                  verbose=True, no_warn=True):
@@ -226,7 +226,7 @@ class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
     """
 
     def __init__(self, time, name, fixed_cons, p_min=1e-5, p_max=1e+5, e_min=0,
-                 e_max=1e6, nb_unit_min=0, nb_unit_max=None, co2_out=None,
+                 e_max=None, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
                  verbose=True, no_warn=True):
