@@ -116,13 +116,10 @@ class EnergyUnit(OptObject):
             raise TypeError('The parameter p_max should be either an '
                             'integer, a float or a list but '
                             'is {0}'.format(type(p_max)))
-        if e_min is not None:          # Managing min_e
-            if e_min >= 0:
-                min_e = 0
-            else:
-                min_e = -max_e
+        if p_min < 0 :          # Managing min_e for storage units
+            min_e = -max_e
         else:
-            min_e = -max_e  # only useful with Storage units.
+            min_e = 0
 
         # Attributes
         self.p = Quantity(name='p',

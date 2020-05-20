@@ -82,7 +82,7 @@ class ProductionUnit(EnergyUnit):
      * max_ramp_down ; the maximal decreasing ramp
     """
 
-    def __init__(self, time, name, p=None, p_min=1e-5, p_max=1e+5, e_min=0,
+    def __init__(self, time, name, p=None, p_min=1e-5, p_max=1e+5, e_min=None,
                  e_max=None, co2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, availability_hours=None,
@@ -157,7 +157,7 @@ class VariableProductionUnit(VariableEnergyUnit, ProductionUnit):
 
     """
 
-    def __init__(self, time, name, p_min=1e-5, p_max=1e+5, e_min=0,
+    def __init__(self, time, name, p_min=1e-5, p_max=1e+5, e_min=None,
                  e_max=None, co2_out=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, energy_type=None,
@@ -191,7 +191,8 @@ class SeveralProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
 
     """
 
-    def __init__(self, time, name, fixed_prod, p_min=1e-5, p_max=1e+5, e_min=0,
+    def __init__(self, time, name, fixed_prod, p_min=1e-5, p_max=1e+5,
+                 e_min=None,
                  e_max=None, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
@@ -229,7 +230,8 @@ class SeveralImaginaryProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
 
     """
 
-    def __init__(self, time, name, fixed_prod, p_min=1e-5, p_max=1e+5, e_min=0,
+    def __init__(self, time, name, fixed_prod, p_min=1e-5, p_max=1e+5,
+                 e_min=None,
                  e_max=None, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
