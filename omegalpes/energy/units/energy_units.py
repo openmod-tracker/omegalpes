@@ -98,10 +98,20 @@ class EnergyUnit(OptObject):
         self.energy_type = energy_type
 
         # p and e_tot lower and upper bounds calculation
+        if isinstance(p_min, (int, float)):
+            p_lb = min(0, p_min)  # Could be 0 when turn off
+        elif isinstance(p_min, list):
+            p_lb = [min(0, p) for p in p_min]  # Could be 0 when turn off
+        else:
+            raise TypeError('The parameter p_min should be either an '
+                            'integer, a float or a list but '
+                            'is {0}'.format(type(p_min)))
         if isinstance(p_max, (int, float)):
             max_e = p_max * time.DT * time.LEN  # p_max * number of hours
+            p_ub = p_max
         elif isinstance(p_max, list):
             max_e = sum(p_max)
+            p_ub = max(p_max)
         else:
             raise TypeError('The parameter p_max should be either an '
                             'integer, a float or a list but '
@@ -114,18 +124,9 @@ class EnergyUnit(OptObject):
         else:
             min_e = -max_e  # only useful with Storage units.
 
-        if isinstance(p_min, (int, float)):
-            p_lb = min(0, p_min)  # Could be 0 when turn off
-        elif isinstance(p_min, list):
-            p_lb = [min(0, p) for p in p_min]  # Could be 0 when turn off
-        else:
-            raise TypeError('The parameter p_min should be either an '
-                            'integer, a float or a list but '
-                            'is {0}'.format(type(p_min)))
-
         self.p = Quantity(name='p',
                           description='instantaneous power of the energy unit',
-                          value=p, lb=p_lb, ub=p_max, vlen=time.LEN, unit='kW',
+                          value=p, lb=p_lb, ub=p_ub, vlen=time.LEN, unit='kW',
                           parent=self)
 
         self.e_tot = Quantity(name='e_tot',
