@@ -395,7 +395,7 @@ class ThermoclineStorage(StorageUnit):
     def __init__(self, time, name, pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5,
                  capacity=None, e_0=None, e_f=None, soc_min=0,
-                 soc_max=1, eff_c=1, eff_d=1, self_disch=0, e_min=-None,
+                 soc_max=1, eff_c=1, eff_d=1, self_disch=0, e_min=None,
                  e_max=None, Tcycl=120, ef_is_e0=False):
         """
         :param time: TimeUnit describing the studied time period
