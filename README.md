@@ -5,6 +5,9 @@ OMEGAlpes Lib for linear energy systems modelling
 
 **OMEGAlpes** aims to be an energy systems modelling tool for linear optimisation (LP, MILP).
 
+A web interface is available at https://mhi-srv.g2elab.grenoble-inp.fr/OMEGAlpes-web-front-end/ to generate scripts
+
+
 We are happy that you will use or develop the OMEGAlpes library. 
 
 It is an **Open Source** project located on GitLab at https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes
@@ -27,6 +30,11 @@ Some examples and article case studies are avalaible as Notebooks at:
 
 A scientific article presenting OMEGAlpes with a detailed example is available here:
 https://hal.archives-ouvertes.fr/hal-02285954v1
+
+**OMEGAlpes-web interface**
+An web interface is available at https://mhi-srv.g2elab.grenoble-inp.fr/OMEGAlpes-web-front-end/ 
+This interface enable you to generate scripts more easily using the graphical representation detailed 
+in https://omegalpes.readthedocs.io/en/latest/OMEGAlpes_grah_representation.html
 
 
 OMEGAlpes' Community
