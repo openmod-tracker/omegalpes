@@ -10,7 +10,8 @@ It aims to be an energy systems modelling tool for linear optimisation (LP, MILP
 It is currently based on the LP modeler PuLP.
 
 It is an Open Source project located on GitLab at `OMEGAlpes Gitlab`_
-
+An associated web interface is avalable at `OMEGAlpes interface`_ to help
+generate scripts
 
 Contents
 --------
@@ -53,3 +54,4 @@ in the framework of the "Investissements d’avenir” program (ANR-15-IDEX-02) 
 .. _CDP Eco-SESA: https://ecosesa.univ-grenoble-alpes.fr/
 .. _OMEGAlpes Gitlab: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes
 .. _OMEGAlpes Examples Documentation: https://omegalpes_examples.readthedocs.io/
+.. _OMEGAlpes interface: https://mhi-srv.g2elab.grenoble-inp.fr/OMEGAlpes-web-front-end/
