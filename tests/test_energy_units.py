@@ -129,6 +129,32 @@ class TestInitEnergyUnit(unittest.TestCase):
         self.assertListEqual(energy_unit.p.ub, [0, 5, 0, 0, 10])
 
 
+class TestEnergyMinMaxValues(unittest.TestCase):
+    def setUp(self):
+        self.eu_no_pmax = EnergyUnit(time=TimeUnit(periods=24, dt=1),
+                              name='energy_unit_no_pmax', p_min=0)
+        self.eu_pmax_int = EnergyUnit(time=TimeUnit(periods=24, dt=1),
+                              name='energy_unit_pmax_int', p_min=-1e6,
+                                      p_max=1e2)
+        self.pmax_list = 12*[1e6] + 12*[1e4]
+        self.pmin_list = 12*[1e2] + 12*[-1e4]
+        self.eu_pmax_list = EnergyUnit(time=TimeUnit(periods=24, dt=1),
+                              name='energy_unit_pmax_list',
+                                       p_min=self.pmin_list,
+                                       p_max=self.pmax_list)
+
+    def test_e_tot_ub(self):
+        self.assertEqual(self.eu_no_pmax.e_tot.ub, 1e4*24)
+        self.assertEqual(self.eu_pmax_int.e_tot.ub, 1e2*24)
+        self.assertEqual(self.eu_pmax_list.e_tot.ub, sum(self.pmax_list))
+
+    def test_e_tot_lb(self):
+        self.assertEqual(self.eu_no_pmax.e_tot.lb, 0)
+        self.assertEqual(self.eu_pmax_int.e_tot.lb, -1e6*24)
+        plb_list = [min(0,p) for p in self.pmin_list]
+        self.assertEqual(self.eu_pmax_list.e_tot.lb, sum(plb_list))
+
+
 class TestSetOperatingTimeRange(unittest.TestCase):
     def setUp(self):
         self.prod_u = ProductionUnit(name='prod_u', time=TimeUnit(
