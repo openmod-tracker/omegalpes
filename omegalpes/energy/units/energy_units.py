@@ -150,16 +150,14 @@ class EnergyUnit(OptObject):
                             'is {0}'.format(type(p_max)))
         if isinstance(p_min, (int, float)):
             p_lb = min(0, p_min)  # Could be 0 when turn off
-            if p_min < 0:          # Managing min_e for storage units
-                min_e = -max_e
-            else:
-                min_e = 0
+            min_e = p_lb * time.DT * time.LEN  # min(p_min,0) times the
+            # number of hours. p_min can be below 0 for storage units.
+
         elif isinstance(p_min, list):
-            p_lb = [min(0, p) for p in p_min]  # Could be 0 when turn off
-            if min(p_min) < 0:          # Managing min_e for storage units
-                min_e = -max_e
-            else:
-                min_e = 0
+            p_lb = [min(0, p) for p in p_min]  # Could be 0 when turn off,
+            # and below 0 for storage units.
+            min_e = sum(p_lb)
+
         else:
             raise TypeError('The parameter p_min should be either an '
                             'integer, a float or a list but '
