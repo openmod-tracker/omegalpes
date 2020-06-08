@@ -27,65 +27,6 @@ from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.consumption_units import ConsumptionUnit
 from omegalpes.energy.units.reversible_units import ReversibleUnit
 
-
-class TestAddEnergyLimitsOnTimePeriod(unittest.TestCase):
-    def setUp(self):
-        periods = random.randint(24, 6000)
-        self.time = TimeUnit(periods=periods)
-        self.emin = random.randint(1, 1000)
-        self.emax = random.randint(self.emin, 2000)
-        self.energy_unit = EnergyUnit(self.time, 'energy_unit')
-        self.start = '2018-01-01 3:00:00'
-        self.end = '2018-01-01 8:00:00'
-
-    def test_empty_start(self):
-        """
-            Test if the period_index is time.I[0:end] when no empty start
-        """
-        self.energy_unit.add_energy_limits_on_time_period(e_min=self.emin,
-                                                          e_max=self.emax,
-                                                          end=self.end)
-        time = self.time
-        period_index = [0, 1, 2, 3, 4, 5, 6, 7]
-
-        self.assertListEqual(list(eval(self.energy_unit.set_e_max_period.exp[
-                                       42:52])),
-                             period_index)
-
-    def test_empty_end(self):
-        """
-            Test if the period_index is time.I[start:] when no empty end
-        """
-        self.energy_unit.add_energy_limits_on_time_period(e_min=self.emin,
-                                                          e_max=self.emax,
-                                                          start=self.start)
-        time = self.time
-        end = self.time.I[-1]
-        period_index = list(range(3, end + 1))
-
-        self.assertListEqual(list(eval(self.energy_unit.set_e_max_period.exp[
-                                       42:52])),
-                             period_index)
-
-    def test_e_min_0(self):
-        """
-            Test if there is no min constraint added with e_min equals to 0
-        """
-        self.energy_unit.add_energy_limits_on_time_period(e_min=0)
-
-        set_e_min_period = getattr(self.energy_unit, 'set_e_min_period')
-        self.assertIsNone(set_e_min_period)
-
-    def test_no_e_max(self):
-        """
-            Test if there is no max constraint added with e_max = None
-        """
-        self.energy_unit.add_energy_limits_on_time_period(e_max=None)
-
-        set_e_max_period = getattr(self.energy_unit, 'set_e_max_period')
-        self.assertIsNone(set_e_max_period)
-
-
 class TestInitEnergyUnit(unittest.TestCase):
     def setUp(self):
         self.time = TimeUnit(periods=5)
@@ -193,6 +134,64 @@ class TestSetOperatingTimeRange(unittest.TestCase):
         end_range = list(range(45, 24*2))+list(range(24*2+45, 24*2*2))
         self.assertEqual(self.prod_u.set_end_time_range_45.t_range,
                          'for t ''in {0}'.format(end_range))
+
+
+class TestAddEnergyLimitsOnTimePeriod(unittest.TestCase):
+    def setUp(self):
+        periods = random.randint(24, 6000)
+        self.time = TimeUnit(periods=periods)
+        self.emin = random.randint(1, 1000)
+        self.emax = random.randint(self.emin, 2000)
+        self.energy_unit = EnergyUnit(self.time, 'energy_unit')
+        self.start = '2018-01-01 3:00:00'
+        self.end = '2018-01-01 8:00:00'
+
+    def test_empty_start(self):
+        """
+            Test if the period_index is time.I[0:end] when no empty start
+        """
+        self.energy_unit.add_energy_limits_on_time_period(e_min=self.emin,
+                                                          e_max=self.emax,
+                                                          end=self.end)
+        time = self.time
+        period_index = [0, 1, 2, 3, 4, 5, 6, 7]
+
+        self.assertListEqual(list(eval(self.energy_unit.set_e_max_period.exp[
+                                       42:52])),
+                             period_index)
+
+    def test_empty_end(self):
+        """
+            Test if the period_index is time.I[start:] when no empty end
+        """
+        self.energy_unit.add_energy_limits_on_time_period(e_min=self.emin,
+                                                          e_max=self.emax,
+                                                          start=self.start)
+        time = self.time
+        end = self.time.I[-1]
+        period_index = list(range(3, end + 1))
+
+        self.assertListEqual(list(eval(self.energy_unit.set_e_max_period.exp[
+                                       42:52])),
+                             period_index)
+
+    def test_e_min_0(self):
+        """
+            Test if there is no min constraint added with e_min equals to 0
+        """
+        self.energy_unit.add_energy_limits_on_time_period(e_min=0)
+
+        set_e_min_period = getattr(self.energy_unit, 'set_e_min_period')
+        self.assertIsNone(set_e_min_period)
+
+    def test_no_e_max(self):
+        """
+            Test if there is no max constraint added with e_max = None
+        """
+        self.energy_unit.add_energy_limits_on_time_period(e_max=None)
+
+        set_e_max_period = getattr(self.energy_unit, 'set_e_max_period')
+        self.assertIsNone(set_e_max_period)
 
 
 class TestWrongAssemblyUnit(unittest.TestCase):
