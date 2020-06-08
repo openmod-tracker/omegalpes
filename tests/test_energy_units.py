@@ -27,6 +27,7 @@ from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.consumption_units import ConsumptionUnit
 from omegalpes.energy.units.reversible_units import ReversibleUnit
 
+
 class TestInitEnergyUnit(unittest.TestCase):
     def setUp(self):
         self.time = TimeUnit(periods=5)
@@ -95,6 +96,29 @@ class TestEnergyMinMaxValues(unittest.TestCase):
         plb_list = [min(0,p) for p in self.pmin_list]
         self.assertEqual(self.eu_pmax_list.e_tot.lb, sum(plb_list))
 
+
+class TestEminEmax(unittest.TestCase):
+    def setUp(self):
+        self.eu_no_emax = EnergyUnit(time=TimeUnit(periods=24, dt=1),
+                                     name='eu_no_emax')
+        self.eu_emax = EnergyUnit(time=TimeUnit(periods=24, dt=1),
+                                  name='eu_emax', e_min=1e2, e_max=1e7)
+
+    def test_no_emax(self):
+        self.assertIs(self.eu_no_emax.set_e_max, None)
+        self.assertIs(self.eu_no_emax.set_e_min, None)
+
+    def test_e_max(self):
+        self.assertIsInstance(self.eu_emax.set_e_max, TechnicalConstraint)
+        exp_emax = 'time.DT * eu_emax_e_tot <= {0}'.format(1e7)
+        self.assertEqual(self.eu_emax.set_e_max.exp, exp_emax)
+        self.assertEqual(self.eu_emax.set_e_max.name, 'set_e_max')
+
+    def test_e_min(self):
+        self.assertIsInstance(self.eu_emax.set_e_min, TechnicalConstraint)
+        exp_emin = 'time.DT * eu_emax_e_tot >= {0}'.format(1e2)
+        self.assertEqual(self.eu_emax.set_e_min.exp, exp_emin)
+        self.assertEqual(self.eu_emax.set_e_min.name, 'set_e_min')
 
 class TestSetOperatingTimeRange(unittest.TestCase):
     def setUp(self):
