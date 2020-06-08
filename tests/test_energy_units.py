@@ -132,7 +132,7 @@ class TestInitEnergyUnit(unittest.TestCase):
 class TestEnergyMinMaxValues(unittest.TestCase):
     def setUp(self):
         self.eu_no_pmax = EnergyUnit(time=TimeUnit(periods=24, dt=1),
-                              name='energy_unit_no_pmax', p_min=0)
+                              name='energy_unit_no_pmax', p_min=10)
         self.eu_pmax_int = EnergyUnit(time=TimeUnit(periods=24, dt=1),
                               name='energy_unit_pmax_int', p_min=-1e6,
                                       p_max=1e2)
