@@ -89,6 +89,46 @@ class EnergyUnit(OptObject):
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
                  availability_hours=None, energy_type=None,
                  no_warn=True, verbose=True):
+        """
+        :param time: TimeUnit for the studied time period
+        :type time: TimeUnit
+        :param name: name of the EnergyUnit
+        :type name: str
+        :param flow_direction: direction of the energy flow for this unit.
+        'in' for consumption, 'out' for production.
+        :param p: power of the energy unit (kW).
+        :param p_min: minimum power value of the operating energy unit (kW).
+        :param p_max: maximum power value of the operating energy unit (kW).
+        :param e_min: if not None, constrains the minimum energy value
+        consumed or produced by the energy unit over the studied time period
+        (kWh).
+        :param e_max: if not None, constrains the maximum energy value consumed
+         or produced by the energy unit over the studied time period (kWh)
+        :param starting_cost: if not None, adds a starting cost for the
+        energy unit (€/start).
+        :param operating_cost: if not None, adds an operating cost for the
+        energy unit (€/kWh)
+        :param min_time_on: if not None, constrains the minimum time the
+        energy unit must be operating.
+        :param min_time_off: if not None, constrains the minimum time the
+        unit must be out of operation.
+        :param max_ramp_up: if not None, constrains the maximum power ramp up
+        the energy unit can operate with between two consecutive time step
+        (kW). Beware the time step value !
+        :param max_ramp_down: if not None, constrains the maximum power ramp
+        down the energy unit can operate with between two consecutive time step
+        (kW). Beware the time step value !
+        :param co2_out: if not None, adds CO2 emissions value depending on
+        the energy consumption (kg_eq_CO2/kWh).
+        :param availability_hours: if not None, constrains the availability
+        time of the energy unit (hours), i.e. the number of hours the energy
+        unit can operate during the studied time period.
+        :param energy_type: energy type of the energy unit.
+        :param no_warn:
+        :param verbose: if True, print a message for the energy unit
+        creation in the prompt.
+        :type verbose: bool
+        """
 
         OptObject.__init__(self, name=name, description='Energy unit',
                            verbose=verbose)
@@ -307,11 +347,12 @@ class EnergyUnit(OptObject):
         Add an operating cost associated to the energy unit based on the value
         operating_cost.
         For each time step the energy unit is running the operating_cost
-        value is multiplied by the power production or consumption and
-        added to the operating_costs.
+        value is multiplied by the power production or consumption, balanced
+        depending on the time step value and added to the operating_costs.
 
         :param operating_cost: float: cost corresponding operation of the
-            energy unit. To be multiplied by the power at each time step
+            energy unit. To be multiplied by the power at each time step and
+            balanced depending on the time step value.
         """
         if self.operating_cost is None:
             # Adding operating cost
@@ -430,10 +471,10 @@ class EnergyUnit(OptObject):
     def _add_max_ramp_up(self, max_ramp_up: float):
         """
         Add a maximal ramp value between two consecutive power values
-        increasing
+        increase
 
         :param max_ramp_up: float: maximal ramp value between two consecutive
-            power values increasing
+            power values increase
         """
         if self.set_max_ramp_up is None:
             self.set_max_ramp_up = TechnicalDynamicConstraint(
