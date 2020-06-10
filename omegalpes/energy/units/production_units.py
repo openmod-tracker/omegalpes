@@ -69,17 +69,9 @@ class ProductionUnit(EnergyUnit):
     """
     **Description**
 
-        Simple Production unit
+        Simple Production unit. The parameters and attributes are described
+        in EnergyUnit parent class.
 
-    **Attributes**
-
-     * co2_out: outside co2 emissions
-     * starting_cost: the starting cost
-     * operating_cost: the operating cost
-     * min_time_on : the minimal operating time
-     * min_time_off : the minimal non-operating time
-     * max_ramp_up : the  maximal increasing ramp
-     * max_ramp_down ; the maximal decreasing ramp
     """
 
     def __init__(self, time, name, p=None, p_min=1e-5, p_max=1e+5, e_min=None,
