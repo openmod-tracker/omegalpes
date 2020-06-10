@@ -9,14 +9,17 @@ consumption and storage unit will inherit from it.**
  energy unit in OMEGAlpes.
 
  The class EnergyUnit includes the following attributes and quantities:
-    - p : instantaneous power of the energy unit (kW)
-    - p_min : minimal power (kW)
-    - p_max : maximal power (kW)
-    - e_tot : total energy during the time period (kWh)
-    - e_min : minimal energy of the unit (kWh)
-    - e_max : maximal energy of the unit (kWh)
-    - u : binary describing if the unit is operating or not at t (delivering or
-      consuming P)
+    - time: instance of TimeUnit describing the studied time period.
+    - energy_type: energy type of the energy unit (see energy.energy_types)
+    - p: instantaneous power of the energy unit (kW)
+    - e_tot: total energy either consumed or produced by the energy unit on
+    the studied time period during the time period (kWh)
+    - u: binary describing if the unit is operating (1) or not (0) at t
+    (i.e. delivering or consuming power)
+    - poles: energy poles of the energy unit (see energy.io.poles)
+
+EnergyUnit parameters can be used to add constraint or calculation to the
+energy unit, such as e_max or starting_cost.
 
  This module also includes the classes:
  - FixedEnergyUnit: energy unit with a fixed power profile
@@ -27,7 +30,7 @@ consumption and storage unit will inherit from it.**
  inheriting from VariableEnergyUnit.
 
  - ShiftableEnergyUnit: energy unit with a power profile that can be time
- shifted , inheriting from VariableEnergyUnit.
+ shifted, inheriting from VariableEnergyUnit.
 
  - TriangleEnergyUnit: energy unit with a defined triangular power profile,
  inheriting from VariableEnergyUnit.
