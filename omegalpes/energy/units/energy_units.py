@@ -18,8 +18,8 @@ consumption and storage unit will inherit from it.**
     (i.e. delivering or consuming power)
     - poles: energy poles of the energy unit (see energy.io.poles)
 
-EnergyUnit parameters can be used to add constraint or calculation to the
-energy unit, such as e_max or starting_cost.
+EnergyUnit parameters can be used to add energy constraints or new attributes
+calculation to the energy unit, such as e_max or starting_cost.
 
  This module also includes the classes:
  - FixedEnergyUnit: energy unit with a fixed power profile
