@@ -122,7 +122,7 @@ class EnergyUnit(OptObject):
         down the energy unit can operate with between two consecutive time step
         (kW). Beware the time step value !
         :param co2_out: if not None, adds CO2 emissions value depending on
-        the energy consumption (kg_eq_CO2/kWh).
+        the energy consumption - production (kg_eq_CO2/kWh).
         :param availability_hours: if not None, constrains the availability
         time of the energy unit (hours), i.e. the number of hours the energy
         unit can operate during the studied time period.
