@@ -62,15 +62,10 @@ class ConsumptionUnit(EnergyUnit):
     """
     **Description**
 
-        Simple Consumption unit
+        Simple Consumption unit. The parameters and attributes are described
+        in EnergyUnit parent class. Here, consumption_cost is the cost
+        associated to the energy consumption of the unit (€/kWh).
 
-    **Attributes**
-
-         * p : instantaneous power demand (kW)
-         * p_max : maximal instantaneous power demand (kW)
-         * p_min : minimal instantaneous power demand (kW)
-         * energy_type : type of energy ('Electrical', 'Heat', ...)
-         * consumption_cost : cost associated to the energy consumption
      """
 
     def __init__(self, time, name, p=None, p_min=1e-5, p_max=1e+5, e_min=None,
