@@ -24,6 +24,7 @@ LP or MILP based on the package PuLP (LpProblem)**
 import os
 import warnings
 import glob
+import collections
 import time as pytime
 
 from pulp import LpProblem, LpStatus, LpVariable, lpSum
@@ -50,12 +51,14 @@ class OptimisationModel(LpProblem):
 
     def __init__(self, time, name='optimisation_model'):
         """
-        :param name: Name of your optimisation model (str)
+        :param time:
+        :param name:
         """
         LpProblem.__init__(self, name)
         self.verbose = 1
         self.noOverlap = False
         self.time = time
+        self.quantities = collections.OrderedDict()
         self._model_units_list = []
         self._model_quantities_list = []
         self._model_constraints_list = []
@@ -229,6 +232,10 @@ class OptimisationModel(LpProblem):
                                q_lb=lb, q_ub=ub, q_opt=opt,
                                parent=quantity.parent)
 
+            # Add the whole variable as an attribute of Variable
+            # added in the optimization model
+            self.quantities[new_name] = quantity
+
     def _add_quantity(self, q_name, q_val, q_type, q_lb, q_ub, q_opt,
                       parent=None):
         """
@@ -242,16 +249,16 @@ class OptimisationModel(LpProblem):
             lb_cst_exp = q_name + '[t] >= ' + str(q_lb) + '[t]'
             setattr(parent, 'set_lb', DefinitionDynamicConstraint(
                 exp_t=lb_cst_exp,
-                                                        name='set_lb',
-                                                        parent=parent))
+                name='set_lb',
+                parent=parent))
             q_lb = min(q_lb)
 
         if isinstance(q_ub, list):
             ub_cst_exp = q_name + '[t] <= ' + str(q_ub) + '[t]'
             setattr(parent, 'set_ub', DefinitionDynamicConstraint(
                 exp_t=ub_cst_exp,
-                                                        name='set_ub',
-                                                        parent=parent))
+                name='set_ub',
+                parent=parent))
             q_ub = max(q_ub)
 
         # If the values are stored in a dictionary
