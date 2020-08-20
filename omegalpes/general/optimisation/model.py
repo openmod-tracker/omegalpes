@@ -26,6 +26,8 @@ import warnings
 import glob
 import collections
 import time as pytime
+import numpy as np
+import copy
 
 from pulp import LpProblem, LpStatus, LpVariable, lpSum
 from pulp.apis import LpSolver
@@ -63,6 +65,7 @@ class OptimisationModel(LpProblem):
         self._model_quantities_list = []
         self._model_constraints_list = []
         self._model_objectives_list = []
+        self._model_pareto_objectives_list = []
 
     def add_nodes(self, *nodes):
         """
@@ -357,8 +360,57 @@ class OptimisationModel(LpProblem):
 
             if self.verbose:
                 print('Adding objective : {0}'.format(obj_name))
-            objective += eval(obj_weight + ' * (' + obj_exp + ')')
+
+            if obj.pareto:
+                self._model_pareto_objectives_list.append(obj)
+            else:
+                objective += eval(obj_weight + ' * (' + obj_exp + ')')
         self += objective, "obj_tot"
+
+    def _pareto_and_solve(self, solver=None, pareto_step=0.1):
+        """
+        Solves the optimization model to produce a pareto front.
+
+        """
+        pareto_models = []
+        time = self.time
+        i = 0
+        if len(self._model_pareto_objectives_list) == 2:
+            for alpha in np.arange(0.0, 1.1, pareto_step):
+                i = i + 1
+                print("\n - - - - RUN OPTIMIZATION {0} - - - - ".format(i))
+                pareto_model = None
+                pareto_model = copy.deepcopy(self)
+                pareto_model.objective += \
+                    eval(str(alpha) + ' * (' +
+                         pareto_model._model_pareto_objectives_list[
+                             0].exp + ')')
+                pareto_model.objective += \
+                    eval(str(1 - alpha) + ' * (' +
+                         pareto_model._model_pareto_objectives_list[
+                             1].exp + ')')
+                print('{0} * {1} + {2} * {3}'.format(
+                    alpha, pareto_model._model_pareto_objectives_list[0].exp,
+                    1 - alpha,
+                    pareto_model._model_pareto_objectives_list[1].exp))
+
+                if solver is None:
+                    pareto_model.solve(solver=solver, use_mps=False)
+                else:
+                    pareto_model.solve(solver=solver)
+
+                if LpStatus[pareto_model.status] != 'Optimal':
+                    print('Your problem should have solution before launching'
+                          'the method pareto_solve()')
+                else:
+                    print("\n- - UPDATE RESULTS IN PARETO MODEL {}"
+                          " - - ".format(i))
+                    pareto_model.update_units()
+                    pareto_models.append(copy.deepcopy(pareto_model))
+            self.pareto_models = pareto_models
+        else:
+            print('Your problem should have only 2 pareto objectives and '
+                  'not {}'.format(len(self._model_pareto_objectives_list)))
 
     def update_units(self):
         """
@@ -397,48 +449,59 @@ class OptimisationModel(LpProblem):
                                 pass
 
     def solve_and_update(self, solver: LpSolver = None,
-                         find_infeasible_cst_set=False) -> None:
+                         find_infeasible_cst_set=False, pareto_step=0.1) -> \
+            None:
         """
         Solves the optimization model and updates all variables values.
 
         :param solver: Optimization solver
         :type solver: LpSolver
+        :param pareto_step: if there are pareto objectives, you can change
+            the step to calculate the pareto front
         """
-        print("\n - - - - - RUN OPTIMIZATION - - - - - ")
-        if solver is None:
-            start_time = pytime.time()
-            self.solve(solver=solver, use_mps=False)
-            print('Resolution duration =', pytime.time() - start_time,
-                  'seconds.')
-        else:
-            self.solve(solver=solver)
+        if not self._model_pareto_objectives_list:
+            print("\n - - - - - RUN OPTIMIZATION - - - - - ")
+            if solver is None:
+                start_time = pytime.time()
+                self.solve(solver=solver, use_mps=False)
+                print('Resolution duration =', pytime.time() - start_time,
+                      'seconds.')
+            else:
+                self.solve(solver=solver)
 
-        if LpStatus[self.status] == 'Optimal':
-            print("\n - - - - - UPDATE RESULTS - - - - - ")
-            self.update_units()
+            if LpStatus[self.status] == 'Optimal':
+                print("\n - - - - - UPDATE RESULTS - - - - - ")
+                self.update_units()
+            else:
+                # warnings.warn("Your optimization failed with status : {
+                # }.".format(
+                #     LpStatus[self.status]))
+                print("\n\n/!\ Your optimization FAILED with status : {} "
+                      "/!\.".format(
+                    LpStatus[self.status]))
+                if LpStatus[self.status] == 'Infeasible':
+                    print(
+                        '\nIf you want to catch the source of infeasibility:\n'
+                        '* Please download LPFICS and use the method '
+                        'find_infeasible_constraint_set(your_model)\n'
+                        'You can also use according to your needs:\n'
+                        '- '
+                        'find_definition_and_actor_infeasible_constraints_set('
+                        'your_model)\n'
+                        '- find_definition_and_technical_'
+                        'infeasible_constraints_set(your_model)')
+                    print(
+                        '* If you are a Gurobi user, you can also refer to '
+                        'the '
+                        'method "compute_gurobi_IIS()" in '
+                        'general\optimation\model.')
+                    if find_infeasible_cst_set:
+                        find_infeasible_cst_set
+                if LpStatus[self.status] == 'Not Solved':
+                    print('You can maybe try with another solver')
         else:
-            # warnings.warn("Your optimization failed with status : {
-            # }.".format(
-            #     LpStatus[self.status]))
-            print("\n\n/!\ Your optimization FAILED with status : {} "
-                  "/!\.".format(
-                LpStatus[self.status]))
-            if LpStatus[self.status] == 'Infeasible':
-                print('\nIf you want to catch the source of infeasibility:\n'
-                      '* Please download LPFICS and use the method '
-                      'find_infeasible_constraint_set(your_model)\n'
-                      'You can also use according to your needs:\n'
-                      '- find_definition_and_actor_infeasible_constraints_set('
-                      'your_model)\n'
-                      '- find_definition_and_technical_'
-                      'infeasible_constraints_set(your_model)')
-                print('* If you are a Gurobi user, you can also refer to the '
-                      'method "compute_gurobi_IIS()" in '
-                      'general\optimation\model.')
-                if find_infeasible_cst_set:
-                    find_infeasible_cst_set
-            if LpStatus[self.status] == 'Not Solved':
-                print('You can maybe try with another solver')
+            self._pareto_and_solve(solver=solver,
+                                   pareto_step=pareto_step)
 
     def get_model_constraints_list(self):
         """ Gets constraints of the model """

@@ -353,10 +353,12 @@ class StorageUnit(VariableEnergyUnit):
                                 'hours between cycling (e[t] = e[t+cycles/dt]')
 
     # OBJECTIVES
-    def minimize_capacity(self, weight=1):
+    def minimize_capacity(self, weight=1, pareto=False):
 
         """
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         def_capacity = DefinitionDynamicConstraint(
             exp_t='{0}_e[t] <= {0}_capacity'
@@ -367,6 +369,7 @@ class StorageUnit(VariableEnergyUnit):
         min_capacity = Objective(name='min_capacity',
                                  exp='{0}_capacity'.format(self.name),
                                  weight=weight,
+                                 pareto=pareto,
                                  parent=self)
 
         setattr(self, 'def_capacity', def_capacity)

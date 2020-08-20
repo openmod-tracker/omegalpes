@@ -91,20 +91,24 @@ class ProductionUnit(EnergyUnit):
                             energy_type=energy_type,
                             verbose=verbose, no_warn=no_warn)
 
-    def minimize_production(self, weight=1):
+    def minimize_production(self, weight=1, pareto=False):
         """
 
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
-        self.minimize_energy(weight=weight)
+        self.minimize_energy(weight=weight, pareto=pareto)
         self.min_energy.name = 'min_production'
 
-    def maximize_production(self, weight=1):
+    def maximize_production(self, weight=1, pareto=False):
         """
 
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
-        self.minimize_energy(weight=-1 * weight)
+        self.minimize_energy(weight=-1 * weight, pareto=pareto)
         self.min_energy.name = 'max_production'
 
 

@@ -830,11 +830,13 @@ class EnergyUnit(OptObject):
                 name='set_e_max_period', parent=self)
 
     # OBJECTIVES #
-    def minimize_starting_cost(self, weight=1):
+    def minimize_starting_cost(self, weight=1, pareto=False):
         """
         Objective to minimize the starting costs
 
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         if self.starting_cost is not None:
             self.min_start_cost = Objective(name='min_start_cost',
@@ -842,16 +844,19 @@ class EnergyUnit(OptObject):
                                                 'for t '
                                                 'in time.I)'
                                             .format(self.name), weight=weight,
+                                            pareto=pareto,
                                             parent=self)
         else:
             raise ValueError("You should add a starting cost before trying "
                              "to minimize_starting_cost.")
 
-    def minimize_operating_cost(self, weight=1):
+    def minimize_operating_cost(self, weight=1, pareto=False):
         """
         Objective to minimize the operating costs
 
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         if self.operating_cost is not None:
             self.min_operating_cost = Objective(
@@ -859,64 +864,83 @@ class EnergyUnit(OptObject):
                 exp='lpSum({}_operating_cost[t] for t in time.I)'.format(
                     self.name),
                 weight=weight,
+                pareto=pareto,
                 parent=self)
         else:
             raise ValueError("You should add an operating cost before trying "
                              "to minimize_operating_cost.")
 
-    def minimize_costs(self, weight=1):
+    def minimize_costs(self, weight=1, pareto=False):
         """
         Objective to minimize the costs (starting and operating costs)
 
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         if self.starting_cost is not None:
-            self.minimize_starting_cost(weight)
+            self.minimize_starting_cost(weight, pareto)
 
         if self.operating_cost is not None:
-            self.minimize_operating_cost(weight)
+            self.minimize_operating_cost(weight, pareto)
 
-    def minimize_energy(self, weight=1):
+    def minimize_energy(self, weight=1, pareto=False):
         """
         Objective to minimize the energy of the energy unit
 
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         self.min_energy = Objective(name='min_energy',
                                     exp='lpSum({0}_p[t] for t in time.I)'
                                     .format(self.name), weight=weight,
+                                    pareto=pareto,
                                     parent=self)
 
-    def minimize_time_of_use(self, weight=1):
+    def minimize_time_of_use(self, weight=1, pareto=False):
         """
         Objective to minimize the time of running of the energy unit
 
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         self.min_time_of_use = Objective(name='min_time_of_use',
                                          exp='lpSum({0}_u[t] for t in time.I)'
                                          .format(self.name), weight=weight,
+                                         pareto=pareto,
                                          parent=self)
 
-    def minimize_co2_emissions(self, weight=1):
+    def minimize_co2_emissions(self, weight=1, pareto=False):
         """
         Objective to minimize the co2 emissions of the energy unit
 
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         self.min_co2_emissions = Objective(name='min_CO2_emissions',
                                            exp='lpSum({0}_co2_emissions[t] '
                                                'for t in time.I)'.format(
                                                self.name),
-                                           weight=weight, parent=self)
+                                           weight=weight,
+                                           pareto=pareto, parent=self)
 
-    def minimize_exergy_destruction(self, weight=1):
-        """ This is the main objective of any exergetic optimization. """
+    def minimize_exergy_destruction(self, weight=1, pareto=False):
+        """
+        This is the main objective of any exergetic optimization.
+
+        :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
+        """
         if hasattr(self, 'exergy_dest'):
             self.min_exergy_dest = Objective(name='min_exergy_destruction',
                                              exp='lpSum({0}_exergy_dest[t] '
                                                  'for t in time.I)'.
                                              format(self.name), weight=weight,
+                                             pareto=pareto,
                                              parent=self)
         else:
             raise ValueError("You should initialize exergy calculations "
@@ -924,15 +948,22 @@ class EnergyUnit(OptObject):
                              "minimize its exergy destruction."
                              .format(self.name))
 
-    def minimize_exergy(self, energy_unit=None, weight=1):
+    def minimize_exergy(self, energy_unit=None, weight=1, pareto=False):
         """ Alternate objective of exergy optimization that may be
-        interesting in some cases. """
+        interesting in some cases.
+
+        :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
+        """
         if hasattr(self, 'exergy'):
             self.min_exergy = Objective(name='min_exergy',
-                                             exp='lpSum({0}_exergy[t] '
+                                        exp='lpSum({0}_exergy[t] '
                                                  'for t in time.I)'.
-                                             format(energy_unit.name), weight=weight,
-                                             parent=energy_unit)
+                                        format(energy_unit.name),
+                                        weight=weight,
+                                        pareto=pareto,
+                                        parent=energy_unit)
         else:
             raise ValueError("You should initialize exergy calculations "
                              "on the unit named {0} before trying to "
@@ -1501,13 +1532,19 @@ class AssemblyUnit(OptObject):
             print('Reversible unit {0} already in the reversible_units list'
                   .format(rev_unit.name))
 
-    def minimize_exergy_destruction(self, weight=1):
-        """ This is the main objective of any exergetic optimization. """
+    def minimize_exergy_destruction(self, weight=1, pareto=False):
+        """ This is the main objective of any exergetic optimization.
+
+        :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
+        """
         if hasattr(self, 'exergy_dest'):
             self.min_exergy_dest = Objective(name='min_exergy_destruction',
                                              exp='lpSum({0}_exergy_dest[t] '
                                                  'for t in time.I)'.
                                              format(self.name), weight=weight,
+                                             pareto=pareto,
                                              parent=self)
         else:
             raise ValueError("You should initialize exergy calculations "

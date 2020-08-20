@@ -4,12 +4,14 @@
 """
 **This module includes the following display utils:**
 
-    - plot_node_energetic_flows() : enables one to plot the energy flows through
-      an EnergyNode
+    - plot_node_energetic_flows() : enables one to plot the energy flows
+      through an EnergyNode
     - plot_energy_mix() : enables one to plot the energy flows connected to a
       node
-    - plot_quantity() : enables one to plot easily a Quantitiy
-    - plot_quantity_bar() : enables one to plot easily a Quantitiy as a bar
+    - plot_pareto2D() : enables one to plot a pareto front based on two
+      quantities
+    - plot_quantity() : enables one to plot easily a Quantity
+    - plot_quantity_bar() : enables one to plot easily a Quantity as a bar
     - sum_quantities_in_quantity() : enables one to to plot several quantities
       in one once the optimisation is done
 
@@ -57,7 +59,8 @@ def plot_node_energetic_flows(node):
     matplotlib.style.use('seaborn')
 
     if not isinstance(node, EnergyNode):
-        raise TypeError('The element {0} should be an EnergyNode.'.format(node))
+        raise TypeError(
+            'The element {0} should be an EnergyNode.'.format(node))
     energy_fig = plt.figure()
 
     print(
@@ -154,7 +157,8 @@ def plot_node_energetic_flows(node):
 
 def plot_energy_mix(node):
     if not isinstance(node, EnergyNode):
-        raise TypeError('The element {0} should be an EnergyNode.'.format(node))
+        raise TypeError(
+            'The element {0} should be an EnergyNode.'.format(node))
     data = []
     legend = []
 
@@ -172,6 +176,49 @@ def plot_energy_mix(node):
 
     plt.title('Energy mix of the node {0}'.format(node.name))
     plt.legend()
+
+
+def plot_pareto2D(model, quantity_1, quantity_2, title=None):
+    """
+    **Description**
+
+    Plot a Pareto front for two quantities.
+    Before using it, you should have added in your model two objectives with
+    the pareto parameter activated (pareto=True)
+
+    **Paramters**
+
+    :param model:
+    :param quantity_1: the first quantity for the pareto front
+    :param quantity_2: the second quantity for the pareto front
+    :param title:
+    """
+    fig = plt.figure()
+    ax = plt.axes()
+
+    legend = []
+    i = 0
+    for model in model.pareto_models:
+        i += 1
+        v1 = model.quantities[quantity_1.parent.name + '_' + quantity_1.name]
+        v2 = model.quantities[quantity_2.parent.name + '_' + quantity_2.name]
+        plt.plot(v1.get_value(), v2.get_value(), marker='+')
+        legend += ['Optimisation {}'.format(i)]
+
+    plt.legend(legend)
+    plt.xlabel('{0}_{1}'.format(quantity_1.parent.name, quantity_1.name))
+    plt.ylabel('{0}_{1}'.format(quantity_2.parent.name, quantity_2.name))
+
+    if title is None:
+        plt.title('Pareto front between {0}_{1} and {2}_{3}'.format(
+            quantity_1.parent.name, quantity_1.name,
+            quantity_2.parent.name, quantity_2.name))
+    elif isinstance(title, str):
+        plt.title(title)
+    else:
+        TypeError('title should be either None or a string')
+
+    plt.show()
 
 
 def plot_quantity(time, quantity, fig=None, ax=None, color=None, label=None,

@@ -85,26 +85,32 @@ class ConsumptionUnit(EnergyUnit):
                             verbose=verbose)
 
     # OBJECTIVES#
-    def minimize_consumption(self, weight=1):
+    def minimize_consumption(self, weight=1, pareto=False):
         """
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
-        self.minimize_energy(weight=weight)
+        self.minimize_energy(weight=weight, pareto=pareto)
         self.min_energy.name = 'min_consumption'
 
-    def maximize_consumption(self, weight=1):
+    def maximize_consumption(self, weight=1, pareto=False):
         """
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
-        self.minimize_energy(weight=-1 * weight)
+        self.minimize_energy(weight=-1 * weight, pareto=pareto)
         self.min_energy.name = 'max_consumption'
 
-    def minimize_consumption_cost(self, weight=1):
+    def minimize_consumption_cost(self, weight=1, pareto=False):
         """
 
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
-        self.minimize_operating_cost(weight)
+        self.minimize_operating_cost(weight, pareto=pareto)
         self.min_operating_cost.name = 'min_consumption_cost'
 
 

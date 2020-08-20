@@ -820,12 +820,19 @@ class Objective:
      **Attributes**
 
       - name (str) :
+      - exp (str) :
       - description (str) :
       - active (bool) :
-      - exp (str) :
       - weight (float) : weighted factor of the objective
       - parent (unit)
       - unit (str) : unit of the cost expression
+      - pareto (str) : if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
+
+    **Methods**
+
+    - _add_objectives_list()
+    - _add_pareto_objectives_list()
 
      .. note::
         Make sure that all the modifications on Objectives are made before
@@ -835,7 +842,7 @@ class Objective:
      """
 
     def __init__(self, exp, name='OBJ0', description='', active=True, weight=1,
-                 unit='s.u.', parent=None):
+                 unit='s.u.', pareto=False, parent=None):
         self.name = name
         self.exp = exp
         self.description = description
@@ -843,9 +850,17 @@ class Objective:
         self.weight = weight
         self.parent = parent
         self.unit = unit
-        self._add_objective_list()
+        self.pareto = pareto
+        if pareto:
+            self._add_pareto_objectives_list()
+        else:
+            self._add_objectives_list()
 
-    def _add_objective_list(self):
+    def _add_objectives_list(self):
+        """
+        Add the objectives in the _objectives_list of its parent (normally an
+        energy_unit or an actor)
+        """
         if self.parent:
             if self not in self.parent._objectives_list:
                 self.parent._objectives_list.append(self)
@@ -853,3 +868,12 @@ class Objective:
             Warning("the objective {} should have a parent otherwise "
                     "the objective won't be added to the parent "
                     "_objectives_list".format(self.name))
+
+    def _add_pareto_objectives_list(self):
+        """
+        Add the objectives for the pareto front in the
+        _pareto_objectives_list of its parent (normally an
+        energy_unit or an actor)
+        """
+        if self not in self.parent._pareto_objectives_list:
+            self.parent._pareto_objectives_list.append(self)

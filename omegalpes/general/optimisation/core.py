@@ -85,6 +85,7 @@ class OptObject:
         self._technical_constraints_list = []  # only for technical constraints
         self._actor_constraints_list = []  # only for actor's constraints
         self._objectives_list = []
+        self._pareto_objectives_list = []
 
         if verbose:
             print(("Creating the {0}.".format(name)))
