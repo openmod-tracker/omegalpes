@@ -4,13 +4,13 @@
 """
 ..
     Copyright 2018 G2Elab / MAGE
-    
+
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
     You may obtain a copy of the License at
-    
+
          http://www.apache.org/licenses/LICENSE-2.0
-    
+
     Unless required by applicable law or agreed to in writing, software
     distributed under the License is distributed on an "AS IS" BASIS,
     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -18,11 +18,20 @@
     limitations under the License.
 """
 
+from omegalpes.economy.economy import *
+from omegalpes.general.optimisation.elements import Quantity, \
+    DynamicConstraint, Constraint
 
-from omegalpes.general.optimisation.core import OptObject
+
+# SPECIFIED CLASS
+# TODO check optobject
+# TODO Add workalendar in requirements
+class Tariff(OptObject):
+    def __init__(self, name):
+        OptObject.__init__(self, name=name)
 
 
-class TURPE5(OptObject):
+class TURPE5(Tariff):
     def __init__(self, time, subscribed_power=[0, 0, 0, 0, 0],
                  voltage_level='HTB2', use='CU', peak='fixed'):
         """
@@ -42,12 +51,13 @@ class TURPE5(OptObject):
             fixed :
             movable :
         """
-        OptObject.__init__(self, name='TURPE5')
+        Tariff.__init__(self, name='TURPE5')
         non_sorted_power = subscribed_power
         subscribed_power.sort()
         if non_sorted_power != subscribed_power:
             raise ValueError("The subscribed power of a period should greater "
-                             "or equal to the subscribed power of the previous "
+                             "or equal to the subscribed power of the "
+                             "previous "
                              "period.")
 
         if voltage_level == 'HTB3':
@@ -140,8 +150,6 @@ class TURPE5(OptObject):
         self.energy_price = energy_price
         self.yearly_subscription_cost = b[0] * subscribed_power[0] \
                                         + sum(b[k] * (subscribed_power[k]
-                                                      - subscribed_power[k - 1])
+                                                      - subscribed_power[
+                                                          k - 1])
                                               for k in range(1, 5))
-
-        self.subscription_cost = self.yearly_subscription_cost * time.DT * \
-                                 time.LEN / 8760
