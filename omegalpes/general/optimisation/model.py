@@ -375,6 +375,10 @@ class OptimisationModel(LpProblem):
         pareto_models = []
         time = self.time
         i = 0
+
+        if pareto_step > 1 or pareto_step <= 0:
+            raise ValueError('The pareto step shouhd be positive and its'
+                             'value should be less than 1')
         if len(self._model_pareto_objectives_list) == 2:
             for alpha in np.arange(0.0, 1.1, pareto_step):
                 i = i + 1
