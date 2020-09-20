@@ -187,56 +187,18 @@ class SeveralProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
 
     """
 
-    def __init__(self, time, name, fixed_prod, p_min=1e-5, p_max=1e+5,
-                 e_min=None,
-                 e_max=None, nb_unit_min=0, nb_unit_max=None, co2_out=None,
+    def __init__(self, time, name, fixed_prod, imaginary=False,
+                 p_min=1e-5, p_max=1e+5, e_min=None, e_max=None,
+                 nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
                  verbose=True, no_warn=True):
         VariableProductionUnit.__init__(self, time=time, name=name,
                                         verbose=verbose)
         SeveralEnergyUnit.__init__(self, time, name=name,
-                                   fixed_power=fixed_prod, p_min=p_min,
-                                   p_max=p_max, imaginary=False, e_min=e_min,
-                                   e_max=e_max, nb_unit_min=nb_unit_min,
-                                   nb_unit_max=nb_unit_max,
-                                   flow_direction='out',
-                                   starting_cost=starting_cost,
-                                   operating_cost=operating_cost,
-                                   max_ramp_up=max_ramp_up,
-                                   max_ramp_down=max_ramp_down,
-                                   co2_out=co2_out, energy_type=energy_type,
-                                   verbose=False,
-                                   no_warn=no_warn)
-
-
-class SeveralImaginaryProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
-    """
-    **Description**
-
-        Production unit based on a fixed production curve enabling to multiply
-        several times (nb_unit) the same production curve.
-        Be careful, the solution may be imaginary as nb_unit can be
-        continuous. The accurate number of the production unit should be
-        calculated later.
-
-    **Attributes**
-
-     * fixed_prod : fixed production curve
-
-    """
-
-    def __init__(self, time, name, fixed_prod, p_min=1e-5, p_max=1e+5,
-                 e_min=None,
-                 e_max=None, nb_unit_min=0, nb_unit_max=None, co2_out=None,
-                 starting_cost=None, operating_cost=None, max_ramp_up=None,
-                 max_ramp_down=None, energy_type=None,
-                 verbose=True, no_warn=True):
-        VariableProductionUnit.__init__(self, time=time, name=name,
-                                        verbose=verbose)
-        SeveralEnergyUnit.__init__(self, time, name=name,
-                                   fixed_power=fixed_prod, p_min=p_min,
-                                   p_max=p_max, imaginary=True, e_min=e_min,
+                                   fixed_power=fixed_prod,
+                                   imaginary=imaginary, p_min=p_min,
+                                   p_max=p_max, e_min=e_min,
                                    e_max=e_max, nb_unit_min=nb_unit_min,
                                    nb_unit_max=nb_unit_max,
                                    flow_direction='out',

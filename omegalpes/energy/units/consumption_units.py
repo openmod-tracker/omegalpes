@@ -187,8 +187,8 @@ class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
 
     """
 
-    def __init__(self, time, name, fixed_cons, p_min=1e-5, p_max=1e+5,
-                 e_min=None,
+    def __init__(self, time, name, fixed_cons, imaginary=False,
+                 p_min=1e-5, p_max=1e+5, e_min=None,
                  e_max=None, nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,
                  max_ramp_down=None, energy_type=None,
@@ -196,48 +196,9 @@ class SeveralConsumptionUnit(VariableConsumptionUnit, SeveralEnergyUnit):
         VariableConsumptionUnit.__init__(self, time=time, name=name,
                                          verbose=verbose)
         SeveralEnergyUnit.__init__(self, time, name=name,
-                                   fixed_power=fixed_cons, p_min=p_min,
-                                   p_max=p_max, imaginary=False, e_min=e_min,
-                                   e_max=e_max, nb_unit_min=nb_unit_min,
-                                   nb_unit_max=nb_unit_max,
-                                   flow_direction='in',
-                                   starting_cost=starting_cost,
-                                   operating_cost=operating_cost,
-                                   max_ramp_up=max_ramp_up,
-                                   max_ramp_down=max_ramp_down,
-                                   co2_out=co2_out, energy_type=energy_type,
-                                   verbose=False,
-                                   no_warn=no_warn)
-
-
-class SeveralImaginaryConsumptionUnit(VariableConsumptionUnit,
-                                      SeveralEnergyUnit):
-    """
-    **Description**
-
-        Consumption unit based on a fixed consumption curve enabling to multiply
-        several times (nb_unit) the same consumption curve.
-        Be careful, the solution may be imaginary as nb_unit can be
-        continuous. The accurate number of the consumption unit should be
-        calculated later.
-
-    **Attributes**
-
-        * fixed_cons : fixed consumption curve
-
-    """
-
-    def __init__(self, time, name, fixed_cons, p_min=1e-5, p_max=1e+5,
-                 e_min=None,
-                 e_max=None, nb_unit_min=0, nb_unit_max=None, co2_out=None,
-                 starting_cost=None, operating_cost=None, max_ramp_up=None,
-                 max_ramp_down=None, energy_type=None,
-                 verbose=True, no_warn=True):
-        VariableConsumptionUnit.__init__(self, time=time, name=name,
-                                         verbose=verbose)
-        SeveralEnergyUnit.__init__(self, time, name=name,
-                                   fixed_power=fixed_cons, p_min=p_min,
-                                   p_max=p_max, imaginary=True, e_min=e_min,
+                                   fixed_power=fixed_cons,
+                                   imaginary=imaginary, p_min=p_min,
+                                   p_max=p_max, e_min=e_min,
                                    e_max=e_max, nb_unit_min=nb_unit_min,
                                    nb_unit_max=nb_unit_max,
                                    flow_direction='in',
