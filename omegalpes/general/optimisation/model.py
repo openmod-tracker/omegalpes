@@ -502,7 +502,7 @@ class OptimisationModel(LpProblem):
                         'method "compute_gurobi_IIS()" in '
                         'general\optimation\model.')
                     if find_infeasible_cst_set:
-                        find_infeasible_cst_set
+                        find_infeasible_constraint_set(self)
                 if LpStatus[self.status] == 'Not Solved':
                     print('You can maybe try with another solver')
         else:
