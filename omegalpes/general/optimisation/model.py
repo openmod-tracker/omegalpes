@@ -39,6 +39,8 @@ from ...energy.energy_nodes import EnergyNode
 from ...actor.actor import Actor
 from ...energy.units.energy_units import AssemblyUnit
 
+from lpfics.lpfics import find_infeasible_constraint_set
+
 __docformat__ = "restructuredtext en"
 
 
@@ -377,10 +379,10 @@ class OptimisationModel(LpProblem):
         i = 0
 
         if pareto_step > 1 or pareto_step <= 0:
-            raise ValueError('The pareto step shouhd be positive and its'
+            raise ValueError('The pareto step should be positive and its'
                              'value should be less than 1')
         if len(self._model_pareto_objectives_list) == 2:
-            for alpha in np.arange(0.0, 1.1, pareto_step):
+            for alpha in np.arange(0.0, 1.00001, pareto_step):
                 i = i + 1
                 print("\n - - - - RUN OPTIMIZATION {0} - - - - ".format(i))
                 pareto_model = None
@@ -413,7 +415,7 @@ class OptimisationModel(LpProblem):
                     pareto_models.append(copy.deepcopy(pareto_model))
             self.pareto_models = pareto_models
         else:
-            print('Your problem should have only 2 pareto objectives and '
+            print('Your problem should have exactly 2 pareto objectives and '
                   'not {}'.format(len(self._model_pareto_objectives_list)))
 
     def update_units(self):
