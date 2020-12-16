@@ -64,7 +64,8 @@ class Producer(OperatorActor):
 
     # OBJECTIVES #
     # Energy objectives
-    def maximize_production(self, obj_operated_unit_list=None, weight=1):
+    def maximize_production(self, obj_operated_unit_list=None, weight=1,
+                            pareto=False):
         """
         To create the objective in order to maximize the production of the
         producer's units (all or part of them).
@@ -76,9 +77,12 @@ class Producer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.maximize_production(weight=weight)
+            if isinstance(operated_unit, ProductionUnit):
+                operated_unit.maximize_production(weight=weight,
+                                                  pareto=pareto)
 
-    def minimize_production(self, obj_operated_unit_list=None, weight=1):
+    def minimize_production(self, obj_operated_unit_list=None, weight=1,
+                            pareto=False):
         """
         To create the objective in order to minimize the production of the
         producer's units (all or part of them).
@@ -86,13 +90,18 @@ class Producer(OperatorActor):
         :param obj_operated_unit_list: List of units on which the
             objective will be applied. Might be empty.
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_production(weight=weight)
+            if isinstance(operated_unit, ProductionUnit):
+                operated_unit.minimize_production(weight=weight,
+                                                  pareto=pareto)
 
-    def minimize_time_of_use(self, obj_operated_unit_list=None, weight=1):
+    def minimize_time_of_use(self, obj_operated_unit_list=None, weight=1,
+                             pareto=False):
         """
         To create the objective in order to minimize the time of use of the
         producer's units (all or part of them).
@@ -100,14 +109,18 @@ class Producer(OperatorActor):
         :param obj_operated_unit_list: List of units on which the
             objective will be applied. Might be empty.
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_time_of_use(weight=weight)
+            operated_unit.minimize_time_of_use(weight=weight,
+                                               pareto=pareto)
 
     # CO2 objectives
-    def minimize_co2_emissions(self, obj_operated_unit_list=None, weight=1):
+    def minimize_co2_emissions(self, obj_operated_unit_list=None, weight=1,
+                               pareto=False):
         """
         To create the objective in order to minimize the co2 emissions of the
         producer's units (all or part of them).
@@ -116,14 +129,19 @@ class Producer(OperatorActor):
         :param obj_operated_unit_list: list of the operated energy units on
             which the objective will be applied
         :param weight: weight of the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_co2_emissions(weight=weight)
+            if issubclass(operated_unit, ProductionUnit):
+                operated_unit.minimize_co2_emissions(weight=weight,
+                                                     pareto=pareto)
 
     # Economic objectives
-    def minimize_costs(self, obj_operated_unit_list=None, weight=1):
+    def minimize_costs(self, obj_operated_unit_list=None, weight=1,
+                       pareto=False):
         """
         To create the objective in order to minimize the cost of the
         producer's units (all or part of them).
@@ -131,13 +149,16 @@ class Producer(OperatorActor):
         :param obj_operated_unit_list: list of the operated energy units on
             which the objective will be applied
         :param weight: weight of the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_costs(weight=weight)
+            operated_unit.minimize_costs(weight=weight, pareto=pareto)
 
-    def minimize_operating_cost(self, obj_operated_unit_list=None, weight=1):
+    def minimize_operating_cost(self, obj_operated_unit_list=None, weight=1,
+                                pareto=False):
         """
         To create the objective in order to minimize the operating costs of the
         producer's units (all or part of them).
@@ -145,13 +166,16 @@ class Producer(OperatorActor):
         :param obj_operated_unit_list: list of the operated energy units on
             which the objective will be applied
         :param weight: weight of the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_operating_cost(weight=weight)
+            operated_unit.minimize_operating_cost(weight=weight, pareto=pareto)
 
-    def minimize_starting_cost(self, obj_operated_unit_list=None, weight=1):
+    def minimize_starting_cost(self, obj_operated_unit_list=None, weight=1,
+                               pareto=False):
         """
         To create the objective in order to minimize the starting costs of the
         producer's units (all or part of them).
@@ -159,16 +183,18 @@ class Producer(OperatorActor):
         :param obj_operated_unit_list: list of the operated energy units on
             which the objective will be applied
         :param weight: weight of the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            operated_unit.minimize_starting_cost(weight=weight)
+            operated_unit.minimize_starting_cost(weight=weight, pareto=pareto)
 
     # CONSTRAINTS #
     # Energy constraints
-    def energy_production_minimum(self, min_e_tot,
-                                  cst_operated_unit_list=None):
+    def add_energy_production_minimum(self, min_e_tot,
+                                      cst_operated_unit_list=None):
         """
         To create the actor constraint of a minimum of energy production.
 
@@ -189,7 +215,8 @@ class Producer(OperatorActor):
 
                 production_p_string = ''
             for production_unit in final_operated_unit_list[:-1]:
-                production_p_string += '{}_p[t] + '.format(production_unit.name)
+                production_p_string += '{}_p[t] + '.format(
+                    production_unit.name)
             production_p_string += '{}_p[t]'.format(
                 final_operated_unit_list[-1].name)
 
@@ -205,8 +232,8 @@ class Producer(OperatorActor):
             raise TypeError('min_e_tot in energy_production_minimum should be '
                             'an int or a float')
 
-    def energy_production_maximum(self, max_e_tot,
-                                  cst_operated_unit_list=None):
+    def add_energy_production_maximum(self, max_e_tot,
+                                      cst_operated_unit_list=None):
         """
         To create the actor constraint of a maximum of energy production.
 
@@ -227,7 +254,8 @@ class Producer(OperatorActor):
 
             production_p_string = ''
             for production_unit in final_operated_unit_list[:-1]:
-                production_p_string += '{}_p[t] + '.format(production_unit.name)
+                production_p_string += '{}_p[t] + '.format(
+                    production_unit.name)
             production_p_string += '{}_p[t] '.format(
                 final_operated_unit_list[-1].name)
 
@@ -243,8 +271,8 @@ class Producer(OperatorActor):
             raise TypeError('max_e_tot in energy_production_maximum should be '
                             'an int or a float')
 
-    def power_production_minimum(self, min_p, time,
-                                 cst_operated_unit_list=None):
+    def add_power_production_minimum(self, min_p, time,
+                                     cst_operated_unit_list=None):
         """
         To create the constraint of a minimum of power production.
 
@@ -288,14 +316,14 @@ class Producer(OperatorActor):
                                                                name=cst_name,
                                                                t_range='for '
                                                                        't in '
-                                                                 'time.I',
+                                                                       'time.I',
                                                                parent=self))
         else:
             raise TypeError('Your minimal power should be an int, '
                             'a float or a list.')
 
-    def power_production_maximum(self, max_p, time,
-                                 cst_operated_unit_list=None):
+    def add_power_production_maximum(self, max_p, time,
+                                     cst_operated_unit_list=None):
         """
         To create the actor constraint of a maximum of power production.
 
@@ -338,9 +366,62 @@ class Producer(OperatorActor):
                 exp_t = '{0} <= {1}[t]'.format(production_p_string, max_p)
                 setattr(self, cst_name, ActorDynamicConstraint(exp_t=exp_t,
                                                                name=cst_name,
-                                                               t_range='for t in '
-                                                                 'time.I',
+                                                               t_range='for '
+                                                                       't in '
+                                                                       'time.I',
                                                                parent=self))
         else:
             raise TypeError('Your maximal power should be an int, '
                             'a float or a list.')
+
+    def add_temporary_stop(self, time, start='YYYY-MM-DD HH:MM:SS',
+                           end='YYYY-MM-DD HH:MM:SS',
+                           period_index=None,
+                           cst_production_unit_list=None):
+        """
+        To create the actor constraint giving the possibility to stop the
+        production during a period.
+
+        :param start: start of the stop period
+        :param end: end of the stop period
+        :param period_index: period index for the stop period, to use
+            instead of start and end
+        :param cst_production_unit_list: List of units on which the constraint
+            will be applied. Might be empty.
+
+        """
+        final_production_unit_list = self._check_operated_unit_list(
+            cst_production_unit_list)
+
+        production_name_string = ''
+        for production_unit in final_production_unit_list:
+            production_name_string += '_{}'.format(
+                production_unit.name)
+
+        production_p_string = ''
+        for production_unit in final_production_unit_list[:-1]:
+            production_p_string += '{}_p[t] + '.format(production_unit.name)
+        production_p_string += '{}_p[t]'.format(
+            final_production_unit_list[-1].name)
+
+        if period_index is None:
+            if start == 'YYYY-MM-DD HH:MM:SS':
+                index_start = ''
+            else:
+                index_start = time.get_index_for_date(start)
+
+            if end == 'YYYY-MM-DD HH:MM:SS':
+                index_end = ''
+            else:
+                index_end = time.get_index_for_date(end)
+
+            period_index = 'time.I[{start}:{end}]'.format(start=index_start,
+                                                          end=index_end)
+
+        exp_t = '{} == 0'.format(production_p_string)
+        cst_name = 'stop_constraint'
+        t_range = 'for t in {}'.format(period_index)
+        setattr(self, cst_name, ActorDynamicConstraint(exp_t=exp_t,
+                                                       name=cst_name,
+                                                       t_range=t_range,
+                                                       parent=self))

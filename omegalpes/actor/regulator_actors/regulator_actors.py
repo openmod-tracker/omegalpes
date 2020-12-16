@@ -45,15 +45,15 @@ class RegulatorActor(Actor):
 
         self.description = 'Regulator Actor OptObject'
 
-    def co2_emission_maximum(self, max_co2, time, cst_production_list):
+    def add_co2_emission_maximum(self, time, co2_max, cst_production_list):
         """
         To create the actor constraint of a maximum of CO2 emission.
 
-        :param max_co2: Minimum of the CO2 emission. May be an int,
+        :param co2_max: Maximum of the CO2 emission. May be an int,
             float or a list with the size of the period study
         :param time: period of the study
-        :param cst_unit_list: List of units on which the constraint
-            will be applied.
+        :param cst_production_list: List of production units on which the
+        constraint will be applied.
 
         """
         for production_unit in cst_production_list:
@@ -77,26 +77,79 @@ class RegulatorActor(Actor):
 
         cst_name = 'max_co2_emission{}'.format(production_name_string)
 
-        if isinstance(max_co2, (int, float)):
-            exp = '{0} <= {1}'.format(production_p_string, max_co2)
+        if isinstance(co2_max, (int, float)):
+            exp = '{0} <= {1}'.format(production_p_string, co2_max)
             setattr(self, cst_name, ActorConstraint(exp=exp,
                                                     name=cst_name))
 
-        elif isinstance(max_co2, list):
-            if len(max_co2) != time.LEN:
+        elif isinstance(co2_max, list):
+            if len(co2_max) != time.LEN:
                 raise IndexError(
-                    "Your maximal power should be the size of the time "
+                    "co2_max should be the size of the time "
                     "period : {} but equals {}.".format(time.LEN,
-                                                        len(max_co2)))
+                                                        len(co2_max)))
             else:
-                exp_t = '{0} <= {1}[t]'.format(production_p_string, max_co2)
+                exp_t = '{0} <= {1}[t]'.format(production_p_string, co2_max)
                 setattr(self, cst_name, ActorDynamicConstraint(exp_t=exp_t,
                                                                name=cst_name,
                                                                t_range='for '
                                                                        't in '
                                                                  'time.I'))
         else:
-            raise TypeError('Your maximal power should be an int, '
+            raise TypeError('co2_max should be an int, '
+                            'a float or a list.')
+
+    def add_particles_emission_maximum(self, time, particle_max,
+                                       cst_production_list):
+        """
+        To create the actor constraint of a maximum of CO2 emission.
+
+        :param particle_max: Maximum of the particle emission. May be an int,
+            float or a list with the size of the period study
+        :param time: period of the study
+        :param cst_production_list: List of production units on which the
+        constraint will be applied.
+
+        """
+        for production_unit in cst_production_list:
+            if isinstance(production_unit, ProductionUnit):
+                pass
+            else:
+                raise TypeError('Should be ProductionUnit type for '
+                                'particle_emission_maximum constraint')
+
+        production_name_string = ''
+        for production_unit in cst_production_list:
+            production_name_string += '_{}'.format(
+                production_unit.name)
+
+        production_p_string = ''
+        for production_unit in cst_production_list[:-1]:
+            production_p_string += '{}_particle_emissions[t] + '.format(
+                production_unit.name)
+        production_p_string += '{}_particle_emissions[t]'.format(
+            cst_production_list[-1].name)
+
+        cst_name = 'max_particle_emission{}'.format(production_name_string)
+
+        if isinstance(particle_max, (int, float)):
+            exp = '{0} <= {1}'.format(production_p_string, particle_max)
+            setattr(self, cst_name, ActorConstraint(exp=exp,
+                                                    name=cst_name))
+
+        elif isinstance(particle_max, list):
+            if len(particle_max) != time.LEN:
+                raise IndexError(
+                    "particle_max should be the size of the time "
+                    "period : {} but equals {}.".format(time.LEN,
+                                                        len(particle_max)))
+            else:
+                exp_t = '{0} <= {1}[t]'.format(production_p_string,
+                                               particle_max)
+                setattr(self, cst_name, ActorDynamicConstraint(
+                    exp_t=exp_t, name=cst_name, t_range='for t in time.I'))
+        else:
+            raise TypeError('particle_max should be an int, '
                             'a float or a list.')
 
 
@@ -113,11 +166,11 @@ class LocalAuthorities(RegulatorActor):
         RegulatorActor.__init__(self, name=name)
 
 
-class PublicAuthorities(RegulatorActor):
+class StateAuthorities(RegulatorActor):
     """
     **Description**
 
-        PublicAuthorities class inherits from the basic class RegulatorActor. It
+        StateAuthorities class inherits from the basic class RegulatorActor. It
         focuses on local Authorities constraints
 
     """

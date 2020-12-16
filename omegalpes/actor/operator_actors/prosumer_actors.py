@@ -98,16 +98,20 @@ class Prosumer(Consumer, Producer):
                                   time,
                                   obj_operated_consumption_unit_list=None,
                                   obj_operated_production_unit_list=None,
-                                  weight=1):
+                                  weight=1,
+                                  pareto=False):
         """
         To create the objective in order to match at each time the consumption
-        with the local production of the prosumer's units (all or part of them).
+        with the local production of the prosumer's units (all or part of
+        them).
 
         :param obj_operated_consumption_unit_list: List of consumption units on
             which the objective will be applied. Might be empty.
         :param obj_operated_production_unit_list: List of production units on
             which the objective will be applied. Might be empty.
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
         final_operated_consumption_unit_list = \
             self._check_operated_consumption_list(
@@ -134,31 +138,27 @@ class Prosumer(Consumer, Producer):
 
         self.calc_conso_prod_match = DefinitionDynamicConstraint(
             name='calc_conso_prod_match',
-            exp_t='{0}_conso_prod_match[t] == ({1} - ( {2} )) * time.DT'.format(
+            exp_t='{0}_conso_prod_match[t] == ({1} - ( {2} )) * '
+                  'time.DT'.format(
                 self.name, production_p_string, consumption_p_string),
             t_range='for t in time.I', parent=self)
 
         self.conso_prod_match_abs = def_abs_value(
             self.conso_prod_match, q_min=-1e+5, q_max=1e+5)
 
-        self.max_conso_prod_match_pos = Objective(
-            name='max_conso_prod_match_pos',
-            exp='lpSum({}_conso_prod_match_pos[t] for t in time.I)'
-                .format(self.name),
-            weight=weight, parent=self)
+        self.max_conso_prod_match = Objective(name='max_conso_prod_match',
+                                              exp='lpSum({'
+                                                  '}_conso_prod_match_abs[t] '
+                                                  'for t in time.I)'.format(
+                                                  self.name),
+                                              weight=weight, pareto=pareto,
+                                              parent=self)
 
-        self.max_conso_prod_match_neg = Objective(
-            name='max_conso_prod_match_neg',
-            exp='lpSum({}_conso_prod_match_neg[t] for t in time.I)'
-                .format(self.name),
-            weight=weight, parent=self)
-
-    def maximize_selfconsumption_rate(self, time,
-                                      obj_operated_production_unit_list=None,
-                                      obj_operated_consumption_unit_list=None,
-                                      obj_operated_selfconsummed_production_export_list=None,
-                                      obj_operated_selfconsummed_production_unit_list=None,
-                                      weight=1):
+    def maximize_selfconsumption_rate(
+            self, time, obj_operated_production_unit_list=None,
+            obj_operated_selfconsummed_production_export_list=None,
+            obj_operated_selfconsummed_production_unit_list=None,
+            weight=1, pareto=False):
         """
         To create the objective in order to maximize the selfconsumption rate
         of the prosumer's units (all or part of them) WHILE maximizing the
@@ -176,13 +176,9 @@ class Prosumer(Consumer, Producer):
             production units on which the objective will be applied. Might be
             empty.
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
-        self.maximize_conso_prod_match(time,
-                                       obj_operated_consumption_unit_list=
-                                       obj_operated_consumption_unit_list,
-                                       obj_operated_production_unit_list=
-                                       obj_operated_production_unit_list)
-
         final_operated_production_unit_list = \
             self._check_operated_production_list(
                 obj_operated_production_unit_list)
@@ -206,7 +202,8 @@ class Prosumer(Consumer, Producer):
             for sc_production_export in \
                     final_operated_selfconsummed_production_export_list[:-1]:
                 sc_production_export_p_string += '{0}_{1}[t] + '.format(
-                    sc_production_export.parent.name, sc_production_export.name)
+                    sc_production_export.parent.name,
+                    sc_production_export.name)
             sc_production_export_p_string += '{0}_{1}[t]'.format(
                 final_operated_selfconsummed_production_export_list[
                     -1].parent.name,
@@ -221,7 +218,8 @@ class Prosumer(Consumer, Producer):
 
         self.selfconsumption_rate = Quantity(
             name='selfconsumption_rate', description='maximize selfconsumption'
-                                                     'rate WHILE maximizing the'
+                                                     'rate WHILE maximizing '
+                                                     'the'
                                                      'load matching',
             vlen=time.LEN, parent=self)
 
@@ -230,30 +228,24 @@ class Prosumer(Consumer, Producer):
             exp_t='{0}_selfconsumption_rate[t] == ({1} + {2} - ( {3} '
                   ')) * time.DT'.format(self.name,
                                         sc_production_export_p_string,
-                                        sc_production_unit_p_string, production_p_string),
+                                        sc_production_unit_p_string,
+                                        production_p_string),
             t_range='for t in time.I', parent=self)
 
         self.selfconsumption_rate_abs = def_abs_value(
             self.selfconsumption_rate, q_min=-1e+5, q_max=1e+5)
 
-        self.max_selfconsumption_rate_pos = Objective(
-            name='max_selfconsumption_rate_pos',
-            exp='lpSum({}_selfconsumption_rate_pos[t] for t in time.I)'
+        self.max_selfconsumption_rate = Objective(
+            name='max_selfconsumption_rate',
+            exp='lpSum({}_selfconsumption_rate_abs[t] for t in time.I)'
                 .format(self.name),
-            weight=weight, parent=self)
+            weight=weight, pareto=pareto, parent=self)
 
-        self.max_selfconsumption_rate_neg = Objective(
-            name='max_selfconsumption_rate_neg',
-            exp='lpSum({}_selfconsumption_rate_neg[t] for t in time.I)'
-                .format(self.name),
-            weight=weight, parent=self)
-
-    def maximize_selfproduction_rate(self, time,
-                                     obj_operated_consumption_unit_list=None,
-                                     obj_operated_production_unit_list=None,
-                                     obj_operated_selfproduced_consumption_export_list=None,
-                                     obj_operated_selfproduced_consumption_unit_list=None,
-                                     weight=1):
+    def maximize_selfproduction_rate(
+            self, time, obj_operated_consumption_unit_list=None,
+            obj_operated_selfproduced_consumption_export_list=None,
+            obj_operated_selfproduced_consumption_unit_list=None,
+            weight=1, pareto=False):
         """
         To create the objective in order to maximize the selfproduction rate
         of the prosumer's units (all or part of them) WHILE maximizing the
@@ -271,13 +263,9 @@ class Prosumer(Consumer, Producer):
             production units on which the objective will be applied.
             Might be empty.
         :param weight: Weight coefficient for the objective
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
         """
-        self.maximize_conso_prod_match(time,
-                                       obj_operated_consumption_unit_list=
-                                       obj_operated_consumption_unit_list,
-                                       obj_operated_production_unit_list=
-                                       obj_operated_production_unit_list)
-
         final_operated_consumption_unit_list = \
             self._check_operated_consumption_list(
                 obj_operated_consumption_unit_list)
@@ -332,36 +320,33 @@ class Prosumer(Consumer, Producer):
         self.selfproduction_rate_abs = def_abs_value(
             self.selfproduction_rate, q_min=-1e+5, q_max=1e+5)
 
-        self.max_selfproduction_rate_pos = Objective(
-            name='max_selfproduction_rate_pos',
-            exp='lpSum({}_selfproduction_rate_pos[t] for t in time.I)'
+        self.max_selfproduction_rate = Objective(
+            name='max_selfproduction_rate',
+            exp='lpSum({}_selfproduction_rate_abs[t] for t in time.I)'
                 .format(self.name),
-            weight=weight, parent=self)
+            weight=weight, pareto=pareto, parent=self)
 
-        self.max_selfproduction_rate_neg = Objective(
-            name='max_selfproduction_rate_neg',
-            exp='lpSum({}_selfproduction_rate_neg[t] for t in time.I)'
-                .format(self.name),
-            weight=weight, parent=self)
+    def add_fixed_repartition_key(self, pv_consumption_list, pv_prod_tot):
+        for i in pv_consumption_list:
+            self.fixed_repartition_key = ActorDynamicConstraint(
+                name='fixed_repartition_key',
+                exp='{}[t]={}[t] for t in time.I'.format(
+                    pv_consumption_list[0], pv_consumption_list[i]),
+                parent=self)
 
+    def add_nb_unit_minimum(self, nb_unit_min, energy_unit):
+        self.nb_unit_min = ActorConstraint(
+            name='nb_unit_min_{}'.format(energy_unit.name),
+            exp='{0}_nb_unit >= {1}'.format(energy_unit.name,
+                                            nb_unit_min)
+        )
 
-class Supplier(Consumer, Producer):
-    """
-    **Description**
+    def add_nb_unit_maximum(self, nb_unit_max, energy_unit):
+        self.nb_unit_max = ActorConstraint(
+            name='nb_unit_max_{}'.format(energy_unit.name),
+            exp='{0}_nb_unit <= {1}'.format(energy_unit.name,
+                                            nb_unit_max)
+        )
 
-        Supplier class inherits from the the class OperatorActor, Consumer
-        and Producer. It enables one to model a supplier.
-    """
-
-    def __init__(self, name, operated_consumption_unit_list,
-                 operated_production_unit_list, verbose=True):
-        Consumer.__init__(self, name=name,
-                          operated_unit_list=operated_consumption_unit_list,
-                          verbose=verbose)
-        Producer.__init__(self, name=name,
-                          operated_unit_list=operated_production_unit_list,
-                          verbose=False)
-        self.operated_consumption_unit_list = operated_consumption_unit_list
-        self.operated_production_unit_list = operated_production_unit_list
-        self.operated_unit_list = operated_consumption_unit_list + \
-                                  operated_production_unit_list
+    # TODO
+    # def add_enedis_default_repartition_key(self, ):

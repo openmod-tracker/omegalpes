@@ -86,6 +86,36 @@ class OperatorActor(Actor):
                         final_operated_unit_list = obj_operated_unit_list
         return final_operated_unit_list
 
+    def _check_operated_node_list(self, obj_operated_node_list):
+        """
+        Check if the objective must be applied to the whole energy nodes
+        under the scope of responsibility (if obj_operated_node_list is
+        empty); or to selected nodes and in this case, check if the nodes are
+        under the scope of responsibility
+
+        :param obj_operated_nodes_list: List of nodes on which the
+            objective will be applied. Might be empty.
+        :return: the list of the operated energy nodes in order to apply
+            the objective on these units
+        """
+        final_operated_node_list = []
+        if not obj_operated_node_list:
+            final_operated_node_list = self.operated_node_list
+        else:
+            if not isinstance(obj_operated_node_list, list):
+                raise TypeError("The operated unit list in order to add an "
+                                "objective should be a list")
+            else:
+                for operated_node in obj_operated_node_list:
+                    if operated_node not in self.operated_node_list:
+                        raise ValueError("the node {0} must be "
+                                         "operated by {1}"
+                                         .format(operated_node.name,
+                                                 self.name))
+                    else:
+                        final_operated_node_list = obj_operated_node_list
+        return final_operated_node_list
+
     def _check_unit_type(self, operated_unit, operated_unit_type_tuple):
         """
         Check if the unit type corresponds to the actor energy unit type
