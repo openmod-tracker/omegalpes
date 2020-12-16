@@ -70,6 +70,43 @@ class EnergyNode(OptObject):
         return self._poles_list
 
     @property
+    def get_input_poles(self):
+        input_poles = []
+
+        for pole in self.get_poles:
+            if not isinstance(pole, FlowPole):
+                raise TypeError('Wrong Type of arguments,\
+                arguments should be an FlowPole')
+            if isinstance(pole[pole.flow], Quantity) and (pole.flow in pole):
+                if pole[pole.direction] == 'out':
+                    # even if, on the node point of view, we look for input
+                    # poles, the direction of the pole is 'out' as it comes
+                    # from a production unit (thus with the direction 'out')
+                    input_poles.append(pole)
+                else:
+                    pass
+        return input_poles
+
+    @property
+    def get_output_poles(self):
+        output_poles = []
+
+        for pole in self.get_poles:
+            if not isinstance(pole, FlowPole):
+                raise TypeError('Wrong Type of arguments,\
+                arguments should be an FlowPole')
+            if isinstance(pole[pole.flow], Quantity) and (pole.flow in pole):
+                if pole[pole.direction] == 'in':
+                    # even if, on the node point of view, we look for output
+                    # poles, the direction of the pole is 'in' as it goes
+                    # into a
+                    # consumption unit (thus with the direction 'in')
+                    output_poles.append(pole)
+                else:
+                    pass
+        return output_poles
+
+    @property
     def get_exports(self):
         """ Return the list of exports to the EnergyNode"""
         return self._exports
