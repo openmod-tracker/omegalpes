@@ -116,7 +116,7 @@ class OptimisationModel(LpProblem):
 
         :param nodes_or_actors: EnergyNode or Actor type
         """
-
+        init_time = pytime.time()
         for node_or_actor in nodes_or_actors:
             if isinstance(node_or_actor, Actor):
                 if node_or_actor not in self._model_units_list:
@@ -155,6 +155,8 @@ class OptimisationModel(LpProblem):
         self._add_quantities()
         self._add_objectives(self.time)
         self._add_constraints(self.time)
+        print('Generation duration =', pytime.time() - init_time,
+              'seconds.')
 
     def _add_unit_parent(self, unit: OptObject) -> None:
         """
