@@ -118,6 +118,7 @@ def read_enedis_data_csv_file(file_path=None, start=None, end=None):
             end = pd.to_datetime(end, dayfirst=True)
             # Select from start to end
             df = df.loc[start: end]
+            df = df[:-1]
         else:
             raise TypeError("start and end values should be entered as string "
                             "'DD/MM/YYYY'")
