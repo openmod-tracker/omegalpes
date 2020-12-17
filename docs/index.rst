@@ -10,11 +10,16 @@ It aims to be an energy systems modelling tool for linear optimisation (LP, MILP
 It is currently based on the LP modeler PuLP.
 
 It is an Open Source project located on GitLab at `OMEGAlpes Gitlab`_
-An associated web interface is avalable at `OMEGAlpes interface`_ to help
+An associated web interface is available at `OMEGAlpes interface`_ to help
 generate scripts
 
 Contents
 --------
+.. toctree::
+   :maxdepth: 2
+
+    about_OMEGAlpes
+
 .. toctree::
    :maxdepth: 1
 
