@@ -430,7 +430,7 @@ class ThermoclineStorage(StorageUnit):
                              soc_min=soc_min, soc_max=soc_max, eff_c=eff_c,
                              eff_d=eff_d, self_disch=self_disch,
                              ef_is_e0=ef_is_e0, e_min=e_min, e_max=e_max,
-                             energy_type='Heat')
+                             energy_type='Thermal')
 
         # DECISION VARIABLES AND PARAMETERS
         # Creation of quantities needed for the Thermocline model
