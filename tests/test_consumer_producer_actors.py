@@ -23,7 +23,7 @@ objectives for consumer_producer actor type.
 """
 
 import unittest
-from omegalpes.actor.operator_actors.consumer_producer_actors import Prosumer
+from omegalpes.actor.operator_actors.prosumer_actors import Prosumer
 from omegalpes.energy.units.consumption_units import ConsumptionUnit
 from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.general.time import TimeUnit
