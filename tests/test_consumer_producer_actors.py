@@ -119,6 +119,7 @@ class TestMaximizeSelfconsumptionRate(unittest.TestCase):
         self.pa = Prosumer(name='pa', operated_consumption_unit_list=[
             self.conso0], operated_production_unit_list=[self.prod0])
         self.pa.maximize_selfconsumption_rate(time=self.time)
+        self.pa.maximize_conso_prod_match(time=self.time)
         self.node = EnergyNode(time=self.time, name='node')
         self.model = OptimisationModel(time=self.time, name='OM')
 
@@ -151,6 +152,7 @@ class TestMaximizeSelfproductionRate(unittest.TestCase):
         self.prod0 = ProductionUnit(time=self.time, name='prod0')
         self.pa = Prosumer(name='pa', operated_consumption_unit_list=[
             self.conso0], operated_production_unit_list=[self.prod0])
+        self.pa.maximize_conso_prod_match(time=self.time)
         self.pa.maximize_selfproduction_rate(time=self.time)
         self.node = EnergyNode(time=self.time, name='node')
         self.model = OptimisationModel(time=self.time, name='OM')
