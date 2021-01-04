@@ -108,24 +108,6 @@ class TestMaximizeConsoProdMatch(unittest.TestCase):
                          'pa_conso_prod_match[t] == (prod0_p[t] - ( conso0_p['
                          't] )) * time.DT')
 
-    def test_max_conso_prod_match_pos(self):
-        """ Test the max_conso_prod_match_pos Objective """
-        self.assertIsInstance(self.pa.max_conso_prod_match_pos,
-                              Objective)
-        self.assertEqual(self.pa.max_conso_prod_match_pos.name,
-                         'max_conso_prod_match_pos')
-        self.assertEqual(self.pa.max_conso_prod_match_pos.exp,
-                         'lpSum(pa_conso_prod_match_pos[t] for t in time.I)')
-
-    def test_max_conso_prod_match_neg(self):
-        """ Test the max_conso_prod_match_neg Objective """
-        self.assertIsInstance(self.pa.max_conso_prod_match_neg,
-                              Objective)
-        self.assertEqual(self.pa.max_conso_prod_match_neg.name,
-                         'max_conso_prod_match_neg')
-        self.assertEqual(self.pa.max_conso_prod_match_neg.exp,
-                         'lpSum(pa_conso_prod_match_neg[t] for t in time.I)')
-
 
 class TestMaximizeSelfconsumptionRate(unittest.TestCase):
     """Test of maximize_selfconsumption_rate method"""
@@ -159,26 +141,6 @@ class TestMaximizeSelfconsumptionRate(unittest.TestCase):
                          'pa_selfconsumption_rate[t] == ( +  - ( prod0_p['
                          't] )) * time.DT')
 
-    def test_max_selfconsumption_rate_pos(self):
-        """ Test the max_selfconsumption_rate_pos Objective """
-        self.assertIsInstance(self.pa.max_selfconsumption_rate_pos,
-                              Objective)
-        self.assertEqual(self.pa.max_selfconsumption_rate_pos.name,
-                         'max_selfconsumption_rate_pos')
-        self.assertEqual(self.pa.max_selfconsumption_rate_pos.exp,
-                         'lpSum(pa_selfconsumption_rate_pos[t] for t in '
-                         'time.I)')
-
-    def test_max_selfconsumption_rate_neg(self):
-        """ Test the max_selfconsumption_rate_neg Objective """
-        self.assertIsInstance(self.pa.max_selfconsumption_rate_neg,
-                              Objective)
-        self.assertEqual(self.pa.max_selfconsumption_rate_neg.name,
-                         'max_selfconsumption_rate_neg')
-        self.assertEqual(self.pa.max_selfconsumption_rate_neg.exp,
-                         'lpSum(pa_selfconsumption_rate_neg[t] for t in '
-                         'time.I)')
-
 
 class TestMaximizeSelfproductionRate(unittest.TestCase):
     """Test of maximize_selfproduction_rate method"""
@@ -211,21 +173,3 @@ class TestMaximizeSelfproductionRate(unittest.TestCase):
         self.assertEqual(self.pa.calc_selfproduction_rate.exp_t,
                          'pa_selfproduction_rate[t] == ( +  - ( conso0_p['
                          't] )) * time.DT')
-
-    def test_max_selfproduction_rate_pos(self):
-        """ Test the max_selfproduction_rate_pos Objective """
-        self.assertIsInstance(self.pa.max_selfproduction_rate_pos,
-                              Objective)
-        self.assertEqual(self.pa.max_selfproduction_rate_pos.name,
-                         'max_selfproduction_rate_pos')
-        self.assertEqual(self.pa.max_selfproduction_rate_pos.exp,
-                         'lpSum(pa_selfproduction_rate_pos[t] for t in time.I)')
-
-    def test_max_selfproduction_rate_neg(self):
-        """ Test the max_selfproduction_rate_neg Objective """
-        self.assertIsInstance(self.pa.max_selfproduction_rate_neg,
-                              Objective)
-        self.assertEqual(self.pa.max_selfproduction_rate_neg.name,
-                         'max_selfproduction_rate_neg')
-        self.assertEqual(self.pa.max_selfproduction_rate_neg.exp,
-                         'lpSum(pa_selfproduction_rate_neg[t] for t in time.I)')
