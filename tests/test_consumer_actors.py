@@ -118,7 +118,7 @@ class TestConsumerActorConstraints(unittest.TestCase):
     def test_energy_consumption_minimum(self):
         """ Test the energy_consumption_minimum constraint on two consumption
         units """
-        self.ca.energy_consumption_minimum(min_e_tot=10)
+        self.ca.add_energy_consumption_minimum(min_e_tot=10)
         self.node.connect_units(self.conso0, self.conso1)
         self.model.add_nodes_and_actors(self.node, self.ca)
         self.model.solve_and_update()
@@ -127,18 +127,19 @@ class TestConsumerActorConstraints(unittest.TestCase):
                           'conso1_calc_e_tot',
                           'ca_min_energy_conso_conso0_conso1'])
         self.assertEqual(self.model._model_constraints_list[3].exp,
-                         'lpSum(conso0_p[t] + conso1_p[t]  for t in time.I) >= '
+                         'lpSum(conso0_p[t] + conso1_p[t]  for t in time.I) '
+                         '>= '
                          '10')
 
     def test_energy_consumption_minimum_without_int_or_float(self):
         """ Test it raises an error if min_e_tot is a list"""
         with self.assertRaises(TypeError):
-            self.ca.energy_consumption_minimum(min_e_tot=[10, 10])
+            self.ca.add_energy_consumption_minimum(min_e_tot=[10, 10])
 
     def test_energy_consumption_maximum(self):
         """ Test the energy_consumption_maximum constraint on two consumption
         units """
-        self.ca.energy_consumption_maximum(max_e_tot=10)
+        self.ca.add_energy_consumption_maximum(max_e_tot=10)
         self.node.connect_units(self.conso0, self.conso1)
         self.model.add_nodes_and_actors(self.node, self.ca)
         self.model.solve_and_update()
@@ -153,84 +154,192 @@ class TestConsumerActorConstraints(unittest.TestCase):
     def test_energy_consumption_maximum_without_int_or_float(self):
         """ Test it raises an error if max_e_tot is a list"""
         with self.assertRaises(TypeError):
-            self.ca.energy_consumption_maximum(max_e_tot=[10, 10])
+            self.ca.add_energy_consumption_maximum(max_e_tot=[10, 10])
 
-    def test_power_consumption_minimum(self):
-        """ Test the power_consumption_minimum constraint on two consumption
-        units """
-        self.ca.power_consumption_minimum(time=self.time, min_p=10)
+    def test_power_consumption_total_minimum(self):
+        """ Test the add_power_consumption_minimum constraint on two
+        consumption units """
+        self.ca.add_power_consumption_total_minimum(time=self.time, min_p=10)
         self.node.connect_units(self.conso0, self.conso1)
         self.model.add_nodes_and_actors(self.node, self.ca)
         self.model.solve_and_update()
         self.assertEqual(self.model.get_model_constraints_name_list(),
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
-                          'ca_min_power_conso_conso0_conso1'])
+                          'ca_min_total_power_conso_conso0_conso1'])
         self.assertEqual(self.model._model_constraints_list[3].exp,
                          'conso0_p[t] + conso1_p[t] >= 10')
 
-    def test_power_consumption_minimum_with_list(self):
-        """ Test the power_consumption_minimum constraint on two consumption
-        units if min_p is a list"""
-        self.ca.power_consumption_minimum(time=self.time, min_p=[10, 10])
+    def test_power_consumption_total_minimum_with_list(self):
+        """ Test the add_power_consumption_total_minimum constraint on two
+        consumption units if min_p is a list"""
+        self.ca.add_power_consumption_total_minimum(time=self.time,
+                                                    min_p=[10, 10])
         self.node.connect_units(self.conso0, self.conso1)
         self.model.add_nodes_and_actors(self.node, self.ca)
         self.model.solve_and_update()
         self.assertEqual(self.model.get_model_constraints_name_list(),
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
-                          'ca_min_power_conso_conso0_conso1'])
+                          'ca_min_total_power_conso_conso0_conso1'])
         self.assertEqual(self.model._model_constraints_list[3].exp,
                          'conso0_p[t] + conso1_p[t] >= [10, 10][t] for t in '
                          'time.I')
 
-    def test_power_consumption_minimum_with_wrong_list(self):
-        """ Test it raises an error if min_e_tot is a list with a wrong
+    def test_power_consumption_total_minimum_with_wrong_list(self):
+        """ Test it raises an error if min_p is a list with a wrong
         dimension considering the unit time"""
         with self.assertRaises(IndexError):
-            self.ca.power_consumption_minimum(time=self.time, min_p=[10])
+            self.ca.add_power_consumption_total_minimum(time=self.time,
+                                                        min_p=[10])
 
-    def test_power_consumption_minimum_with_dic(self):
-        """ Test it raises an error if min_e_tot is a dictionary"""
+    def test_power_consumption_total_minimum_with_dic(self):
+        """ Test it raises an error if min_p is a dictionary"""
         with self.assertRaises(TypeError):
-            self.ca.power_consumption_minimum(time=self.time, min_p={10})
+            self.ca.add_power_consumption_total_minimum(time=self.time,
+                                                        min_p={10})
 
-    def test_power_consumption_maximum(self):
-        """ Test the power_consumption_maximum constraint on two consumption
-        units"""
-        self.ca.power_consumption_maximum(time=self.time, max_p=10)
+    def test_power_consumption_by_unit_minimum(self):
+        """ Test the add_power_consumption_by_unit_minimum constraint on two
+        consumption units """
+        self.ca.add_power_consumption_by_unit_minimum(time=self.time, min_p=10)
         self.node.connect_units(self.conso0, self.conso1)
         self.model.add_nodes_and_actors(self.node, self.ca)
         self.model.solve_and_update()
         self.assertEqual(self.model.get_model_constraints_name_list(),
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
-                          'ca_max_power_conso_conso0_conso1'])
+                          'ca_min_by_unit_power_conso_conso0',
+                          'ca_min_by_unit_power_conso_conso1'])
+        self.assertEqual(self.model._model_constraints_list[3].exp,
+                         'conso0_p[t] >= 10 for t in time.I')
+        self.assertEqual(self.model._model_constraints_list[4].exp,
+                         'conso1_p[t] >= 10 for t in time.I')
+
+    def test_power_consumption_by_unit_minimum_with_list(self):
+        """ Test the add_power_consumption_by_unit_minimum constraint on two
+        consumption units if min_p is a list"""
+        self.ca.add_power_consumption_by_unit_minimum(time=self.time,
+                                                      min_p=[10, 10])
+        self.node.connect_units(self.conso0, self.conso1)
+        self.model.add_nodes_and_actors(self.node, self.ca)
+        self.model.solve_and_update()
+        self.assertEqual(self.model.get_model_constraints_name_list(),
+                         ['node_power_balance', 'conso0_calc_e_tot',
+                          'conso1_calc_e_tot',
+                          'ca_min_by_unit_power_conso_conso0',
+                          'ca_min_by_unit_power_conso_conso1'])
+        self.assertEqual(self.model._model_constraints_list[3].exp,
+                         'conso0_p[t] >= [10, 10][t] for t in time.I')
+        self.assertEqual(self.model._model_constraints_list[4].exp,
+                         'conso1_p[t] >= [10, 10][t] for t in time.I')
+
+    def test_power_consumption_by_unit_minimum_with_wrong_list(self):
+        """ Test it raises an error if min_p is a list with a wrong
+        dimension considering the unit time"""
+        with self.assertRaises(IndexError):
+            self.ca.add_power_consumption_by_unit_minimum(time=self.time,
+                                                          min_p=[10])
+
+    def test_power_consumption_by_unit_minimum_with_dic(self):
+        """ Test it raises an error if min_p is a dictionary"""
+        with self.assertRaises(TypeError):
+            self.ca.add_power_consumption_by_unit_minimum(time=self.time,
+                                                          min_p={10})
+
+    def test_power_consumption_total_maximum(self):
+        """ Test the power_consumption_maximum constraint on two consumption
+        units"""
+        self.ca.add_power_consumption_total_maximum(time=self.time, max_p=10)
+        self.node.connect_units(self.conso0, self.conso1)
+        self.model.add_nodes_and_actors(self.node, self.ca)
+        self.model.solve_and_update()
+        self.assertEqual(self.model.get_model_constraints_name_list(),
+                         ['node_power_balance', 'conso0_calc_e_tot',
+                          'conso1_calc_e_tot',
+                          'ca_max_total_power_conso_conso0_conso1'])
         self.assertEqual(self.model._model_constraints_list[3].exp,
                          'conso0_p[t] + conso1_p[t] <= 10')
 
-    def test_power_consumption_maximum_with_list(self):
+    def test_power_consumption_total_maximum_with_list(self):
         """ Test the power_consumption_maximum constraint on two consumption
         units if max_p is a list"""
-        self.ca.power_consumption_maximum(time=self.time, max_p=[10, 11])
+        self.ca.add_power_consumption_total_maximum(time=self.time, max_p=[10,
+                                                                           11])
         self.node.connect_units(self.conso0, self.conso1)
         self.model.add_nodes_and_actors(self.node, self.ca)
         self.model.solve_and_update()
         self.assertEqual(self.model.get_model_constraints_name_list(),
                          ['node_power_balance', 'conso0_calc_e_tot',
                           'conso1_calc_e_tot',
-                          'ca_max_power_conso_conso0_conso1'])
+                          'ca_max_total_power_conso_conso0_conso1'])
         self.assertEqual(self.model._model_constraints_list[3].exp,
                          'conso0_p[t] + conso1_p[t] <= [10, 11][t] for t in '
                          'time.I')
 
-    def test_power_consumption_maximum_with_wrong_list(self):
-        """ Test it raises an error if max_e_tot is a list with a wrong
+    def test_power_consumption_total_maximum_with_wrong_list(self):
+        """ Test it raises an error if max_p is a list with a wrong
         dimension considering the unit time"""
         with self.assertRaises(IndexError):
-            self.ca.power_consumption_maximum(time=self.time, max_p=[10])
+            self.ca.add_power_consumption_total_maximum(time=self.time, max_p=[
+                10])
 
-    def test_power_consumption_maximum_with_dic(self):
-        """ Test it raises an error if max_e_tot is a list with dictionary"""
+    def test_power_consumption_total_maximum_with_dic(self):
+        """ Test it raises an error if max_p is a list with dictionary"""
         with self.assertRaises(TypeError):
-            self.ca.power_consumption_maximum(time=self.time, max_p={10})
+            self.ca.add_power_consumption_total_maximum(time=self.time, max_p={
+                10})
+
+    def test_power_consumption_by_unit_maximum(self):
+        """ Test the power_consumption_by_unit_maximum constraint on two
+        consumption units"""
+        self.ca.add_power_consumption_by_unit_maximum(time=self.time, max_p=10)
+        self.node.connect_units(self.conso0, self.conso1)
+        self.model.add_nodes_and_actors(self.node, self.ca)
+        self.model.solve_and_update()
+        self.assertEqual(self.model.get_model_constraints_name_list(),
+                         ['node_power_balance', 'conso0_calc_e_tot',
+                          'conso1_calc_e_tot',
+                          'ca_max_by_unit_power_conso_conso0',
+                          'ca_max_by_unit_power_conso_conso1'])
+        self.assertEqual(self.model._model_constraints_list[3].exp,
+                         'conso0_p[t] <= 10 for t in '
+                         'time.I')
+        self.assertEqual(self.model._model_constraints_list[4].exp,
+                         'conso1_p[t] <= 10 for t in '
+                         'time.I')
+
+    def test_power_consumption_by_unit_maximum_with_list(self):
+        """ Test the power_consumption_by_unit_maximum constraint on two
+        consumption units if max_p is a list"""
+        self.ca.add_power_consumption_by_unit_maximum(time=self.time,
+                                                      max_p=[10, 11])
+        self.node.connect_units(self.conso0, self.conso1)
+        self.model.add_nodes_and_actors(self.node, self.ca)
+        self.model.solve_and_update()
+        self.assertEqual(self.model.get_model_constraints_name_list(),
+                         ['node_power_balance', 'conso0_calc_e_tot',
+                          'conso1_calc_e_tot',
+                          'ca_max_by_unit_power_conso_conso0',
+                          'ca_max_by_unit_power_conso_conso1'])
+        self.assertEqual(self.model._model_constraints_list[3].exp,
+                         'conso0_p[t] <= [10, 11][t] for t in '
+                         'time.I')
+        self.assertEqual(self.model._model_constraints_list[4].exp,
+                         'conso1_p[t] <= [10, 11][t] for t in '
+                         'time.I')
+
+    def test_power_consumption_by_unit_maximum_with_wrong_list(self):
+        """ Test it raises an error if max_p is a list with a wrong
+        dimension considering the unit time"""
+        with self.assertRaises(IndexError):
+            self.ca.add_power_consumption_by_unit_maximum(time=self.time,
+                                                          max_p=[
+                                                              10])
+
+    def test_power_consumption_by_unit_maximum_with_dic(self):
+        """ Test it raises an error if max_p is a list with dictionary"""
+        with self.assertRaises(TypeError):
+            self.ca.add_power_consumption_by_unit_maximum(time=self.time,
+                                                          max_p={
+                                                              10})
