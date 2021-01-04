@@ -135,7 +135,7 @@ class Producer(OperatorActor):
         final_operated_unit_list = self._check_operated_unit_list(
             obj_operated_unit_list)
         for operated_unit in final_operated_unit_list:
-            if issubclass(operated_unit, ProductionUnit):
+            if isinstance(operated_unit, ProductionUnit):
                 operated_unit.minimize_co2_emissions(weight=weight,
                                                      pareto=pareto)
 
@@ -271,10 +271,97 @@ class Producer(OperatorActor):
             raise TypeError('max_e_tot in energy_production_maximum should be '
                             'an int or a float')
 
-    def add_power_production_minimum(self, min_p, time,
-                                     cst_operated_unit_list=None):
+    def add_power_production_by_unit_minimum(self, min_p, time,
+                                             cst_operated_unit_list=None):
         """
-        To create the constraint of a minimum of power production.
+        To create the actor constraint of a minimum of power production
+        for each unit.
+
+        :param min_p: Minimum of the power production. May be an int,
+            float or a list with the size of the period study
+        :param time: period of the study
+        :param cst_operated_unit_list: List of units on which the constraint
+            will be applied. Might be empty.
+
+        """
+        final_operated_unit_list = self._check_operated_unit_list(
+            cst_operated_unit_list)
+
+        for production_unit in final_operated_unit_list:
+
+            cst_name = 'min_by_unit_power_prod_{}'.format(
+                production_unit.name)
+
+            if isinstance(min_p, (int, float)):
+                exp_t = '{0}_p[t] >= {1}'.format(
+                    production_unit.name,
+                    min_p)
+                setattr(self, cst_name, ActorDynamicConstraint(
+                    exp_t=exp_t, name=cst_name, parent=self))
+
+            elif isinstance(min_p, list):
+                if len(min_p) != time.LEN:
+                    raise IndexError(
+                        "Your minimal power should be the size of the time "
+                        "period : {} but equals {}.".format(time.LEN,
+                                                            len(min_p)))
+                else:
+                    exp_t = '{0}_p[t] >= {1}[t]'.format(production_unit.name,
+                                                        min_p)
+                    setattr(self, cst_name, ActorDynamicConstraint(
+                        exp_t=exp_t, name=cst_name, parent=self))
+            else:
+                raise TypeError('Your minimal power should be an int, '
+                                'a float or a list.')
+
+    def add_power_production_by_unit_maximum(self, max_p, time,
+                                             cst_operated_unit_list=None):
+        """
+        To create the actor constraint of a maximum of power production
+        for each unit.
+
+        :param max_p: Maximum of the power production. May be an int,
+            float or a list with the size of the period study
+        :param time: period of the study
+        :param cst_operated_unit_list: List of units on which the constraint
+            will be applied. Might be empty.
+
+        """
+        final_operated_unit_list = self._check_operated_unit_list(
+            cst_operated_unit_list)
+
+        for production_unit in final_operated_unit_list:
+
+            cst_name = 'max_by_unit_power_prod_{}'.format(
+                production_unit.name)
+
+            if isinstance(max_p, (int, float)):
+                exp_t = '{0}_p[t] <= {1}'.format(
+                    production_unit.name,
+                    max_p)
+                setattr(self, cst_name, ActorDynamicConstraint(
+                    exp_t=exp_t, name=cst_name, parent=self))
+
+            elif isinstance(max_p, list):
+                if len(max_p) != time.LEN:
+                    raise IndexError(
+                        "Your maximal power should be the size of the time "
+                        "period : {} but equals {}.".format(time.LEN,
+                                                            len(max_p)))
+                else:
+                    exp_t = '{0}_p[t] <= {1}[t]'.format(production_unit.name,
+                                                        max_p)
+                    setattr(self, cst_name, ActorDynamicConstraint(
+                        exp_t=exp_t, name=cst_name, parent=self))
+            else:
+                raise TypeError('Your maximal power should be an int, '
+                                'a float or a list.')
+
+    def add_power_production_total_minimum(self, min_p, time,
+                                           cst_operated_unit_list=None):
+        """
+        To create the constraint of a minimum of power production
+        considering all the units.
 
         :param min_p: Minimum of the power production. May be an int,
             float or a list with the size of the period study
@@ -297,7 +384,7 @@ class Producer(OperatorActor):
         production_p_string += '{}_p[t]'.format(
             final_operated_unit_list[-1].name)
 
-        cst_name = 'min_power_prod{}'.format(production_name_string)
+        cst_name = 'min_total_power_prod{}'.format(production_name_string)
 
         if isinstance(min_p, (int, float)):
             exp = '{0} >= {1}'.format(production_p_string, min_p)
@@ -322,8 +409,8 @@ class Producer(OperatorActor):
             raise TypeError('Your minimal power should be an int, '
                             'a float or a list.')
 
-    def add_power_production_maximum(self, max_p, time,
-                                     cst_operated_unit_list=None):
+    def add_power_production_total_maximum(self, max_p, time,
+                                           cst_operated_unit_list=None):
         """
         To create the actor constraint of a maximum of power production.
 
@@ -348,7 +435,7 @@ class Producer(OperatorActor):
         production_p_string += '{}_p[t]'.format(
             final_operated_unit_list[-1].name)
 
-        cst_name = 'max_power_prod{}'.format(production_name_string)
+        cst_name = 'max_total_power_prod{}'.format(production_name_string)
 
         if isinstance(max_p, (int, float)):
             exp = '{0} <= {1}'.format(production_p_string, max_p)

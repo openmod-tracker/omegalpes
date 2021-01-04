@@ -213,10 +213,10 @@ class TestProducerActorConstraints(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.pa.energy_production_maximum(max_e_tot=[10, 10])
 
-    def test_power_production_minimum(self):
-        """ Test the power_production_minimum constraint on two production
-        units """
-        self.pa.power_production_minimum(time=self.time, min_p=10)
+    def test_power_production_total_minimum(self):
+        """ Test the add_power_production_minimum constraint on two
+        production units """
+        self.pa.add_power_production_total_minimum(time=self.time, min_p=10)
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)
         self.model.solve_and_update()
@@ -225,14 +225,15 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod0_on_off_max', 'prod0_on_off_min',
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
-                          'pa_min_power_prod_prod0_prod1'])
+                          'pa_min_total_power_prod_prod0_prod1'])
         self.assertEqual(self.model._model_constraints_list[7].exp,
                          'prod0_p[t] + prod1_p[t] >= 10')
 
-    def test_power_production_minimum_with_list(self):
-        """ Test the power_production_minimum constraint on two production
-        units if min_p is a list"""
-        self.pa.power_production_minimum(time=self.time, min_p=[10, 10])
+    def test_power_production_total_minimum_with_list(self):
+        """ Test the add_power_production_total_minimum constraint on two
+        production units if min_p is a list"""
+        self.pa.add_power_production_total_minimum(time=self.time,
+                                                   min_p=[10, 10])
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)
         self.model.solve_and_update()
@@ -241,26 +242,28 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod0_on_off_max', 'prod0_on_off_min',
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
-                          'pa_min_power_prod_prod0_prod1'])
+                          'pa_min_total_power_prod_prod0_prod1'])
         self.assertEqual(self.model._model_constraints_list[7].exp,
                          'prod0_p[t] + prod1_p[t] >= [10, 10][t] for t in '
                          'time.I')
 
-    def test_power_production_minimum_with_wrong_list(self):
+    def test_power_production_total_minimum_with_wrong_list(self):
         """ Test it raises an error if min_p is a list with a wrong
         dimension considering the unit time"""
         with self.assertRaises(IndexError):
-            self.pa.power_production_minimum(time=self.time, min_p=[10])
+            self.pa.add_power_production_total_minimum(time=self.time,
+                                                       min_p=[10])
 
-    def test_power_production_minimum_with_dic(self):
+    def test_power_production_total_minimum_with_dic(self):
         """ Test it raises an error if min_p is a dictionary"""
         with self.assertRaises(TypeError):
-            self.pa.power_production_minimum(time=self.time, min_p={10})
+            self.pa.add_power_production_total_minimum(time=self.time,
+                                                       min_p={10})
 
-    def test_power_production_maximum(self):
-        """ Test the power_production_maximum constraint on two production
-        units"""
-        self.pa.power_production_maximum(time=self.time, max_p=10)
+    def test_power_production_by_unit_minimum(self):
+        """ Test the add_power_production_by_unit_minimum constraint on two
+        production units """
+        self.pa.add_power_production_by_unit_minimum(time=self.time, min_p=10)
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)
         self.model.solve_and_update()
@@ -269,14 +272,67 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod0_on_off_max', 'prod0_on_off_min',
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
-                          'pa_max_power_prod_prod0_prod1'])
+                          'pa_min_by_unit_power_prod_prod0',
+                          'pa_min_by_unit_power_prod_prod1'])
+        self.assertEqual(self.model._model_constraints_list[7].exp,
+                         'prod0_p[t] >= 10 for t in time.I')
+        self.assertEqual(self.model._model_constraints_list[8].exp,
+                         'prod1_p[t] >= 10 for t in time.I')
+
+    def test_power_production_by_unit_minimum_with_list(self):
+        """ Test the add_power_production_by_unit_minimum constraint on two
+        production units if min_p is a list"""
+        self.pa.add_power_production_by_unit_minimum(time=self.time,
+                                                     min_p=[10, 10])
+        self.node.connect_units(self.prod0, self.prod1)
+        self.model.add_nodes_and_actors(self.node, self.pa)
+        self.model.solve_and_update()
+        self.assertEqual(self.model.get_model_constraints_name_list(),
+                         ['node_power_balance', 'prod0_calc_e_tot',
+                          'prod0_on_off_max', 'prod0_on_off_min',
+                          'prod1_calc_e_tot', 'prod1_on_off_max',
+                          'prod1_on_off_min',
+                          'pa_min_by_unit_power_prod_prod0',
+                          'pa_min_by_unit_power_prod_prod1'])
+        self.assertEqual(self.model._model_constraints_list[7].exp,
+                         'prod0_p[t] >= [10, 10][t] for t in time.I')
+        self.assertEqual(self.model._model_constraints_list[8].exp,
+                         'prod1_p[t] >= [10, 10][t] for t in time.I')
+
+    def test_power_production_by_unit_minimum_with_wrong_list(self):
+        """ Test it raises an error if min_p is a list with a wrong
+        dimension considering the unit time"""
+        with self.assertRaises(IndexError):
+            self.pa.add_power_production_by_unit_minimum(time=self.time,
+                                                         min_p=[10])
+
+    def test_power_production_by_unit_minimum_with_dic(self):
+        """ Test it raises an error if min_p is a dictionary"""
+        with self.assertRaises(TypeError):
+            self.pa.add_power_production_by_unit_minimum(time=self.time,
+                                                         min_p={10})
+
+    def test_power_production_total_maximum(self):
+        """ Test the power_production_maximum constraint on two production
+        units"""
+        self.pa.add_power_production_total_maximum(time=self.time, max_p=10)
+        self.node.connect_units(self.prod0, self.prod1)
+        self.model.add_nodes_and_actors(self.node, self.pa)
+        self.model.solve_and_update()
+        self.assertEqual(self.model.get_model_constraints_name_list(),
+                         ['node_power_balance', 'prod0_calc_e_tot',
+                          'prod0_on_off_max', 'prod0_on_off_min',
+                          'prod1_calc_e_tot', 'prod1_on_off_max',
+                          'prod1_on_off_min',
+                          'pa_max_total_power_prod_prod0_prod1'])
         self.assertEqual(self.model._model_constraints_list[7].exp,
                          'prod0_p[t] + prod1_p[t] <= 10')
 
-    def test_power_production_maximum_with_list(self):
+    def test_power_production_total_maximum_with_list(self):
         """ Test the power_production_maximum constraint on two production
         units if max_p is a list"""
-        self.pa.power_production_maximum(time=self.time, max_p=[10, 11])
+        self.pa.add_power_production_total_maximum(time=self.time, max_p=[10,
+                                                                          11])
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)
         self.model.solve_and_update()
@@ -285,18 +341,72 @@ class TestProducerActorConstraints(unittest.TestCase):
                           'prod0_on_off_max', 'prod0_on_off_min',
                           'prod1_calc_e_tot', 'prod1_on_off_max',
                           'prod1_on_off_min',
-                          'pa_max_power_prod_prod0_prod1'])
+                          'pa_max_total_power_prod_prod0_prod1'])
         self.assertEqual(self.model._model_constraints_list[7].exp,
                          'prod0_p[t] + prod1_p[t] <= [10, 11][t] for t in '
                          'time.I')
 
-    def test_power_production_maximum_with_wrong_list(self):
+    def test_power_production_total_maximum_with_wrong_list(self):
         """ Test it raises an error if max_p is a list with a wrong
         dimension considering the unit time"""
         with self.assertRaises(IndexError):
-            self.pa.power_production_maximum(time=self.time, max_p=[10])
+            self.pa.add_power_production_total_maximum(time=self.time, max_p=[
+                10])
 
-    def test_power_production_maximum_with_dic(self):
+    def test_power_producion_total_maximum_with_dic(self):
         """ Test it raises an error if max_p is a list with dictionary"""
         with self.assertRaises(TypeError):
-            self.pa.power_production_maximum(time=self.time, max_p={10})
+            self.pa.add_power_production_total_maximum(time=self.time, max_p={
+                10})
+
+    def test_power_production_by_unit_maximum(self):
+        """ Test the power_production_by_unit_maximum constraint on two
+        production units"""
+        self.pa.add_power_production_by_unit_maximum(time=self.time, max_p=10)
+        self.node.connect_units(self.prod0, self.prod1)
+        self.model.add_nodes_and_actors(self.node, self.pa)
+        self.model.solve_and_update()
+        self.assertEqual(self.model.get_model_constraints_name_list(),
+                         ['node_power_balance', 'prod0_calc_e_tot',
+                          'prod0_on_off_max', 'prod0_on_off_min',
+                          'prod1_calc_e_tot', 'prod1_on_off_max',
+                          'prod1_on_off_min',
+                          'pa_max_by_unit_power_prod_prod0',
+                          'pa_max_by_unit_power_prod_prod1'])
+        self.assertEqual(self.model._model_constraints_list[7].exp,
+                         'prod0_p[t] <= 10 for t in time.I')
+        self.assertEqual(self.model._model_constraints_list[8].exp,
+                         'prod1_p[t] <= 10 for t in time.I')
+
+    def test_power_production_by_unit_maximum_with_list(self):
+        """ Test the power_production_by_unit_maximum constraint on two
+        production units if max_p is a list"""
+        self.pa.add_power_production_by_unit_maximum(time=self.time,
+                                                     max_p=[10, 11])
+        self.node.connect_units(self.prod0, self.prod1)
+        self.model.add_nodes_and_actors(self.node, self.pa)
+        self.model.solve_and_update()
+        self.assertEqual(self.model.get_model_constraints_name_list(),
+                         ['node_power_balance', 'prod0_calc_e_tot',
+                          'prod0_on_off_max', 'prod0_on_off_min',
+                          'prod1_calc_e_tot', 'prod1_on_off_max',
+                          'prod1_on_off_min',
+                          'pa_max_by_unit_power_prod_prod0',
+                          'pa_max_by_unit_power_prod_prod1'])
+        self.assertEqual(self.model._model_constraints_list[7].exp,
+                         'prod0_p[t] <= [10, 11][t] for t in time.I')
+        self.assertEqual(self.model._model_constraints_list[8].exp,
+                         'prod1_p[t] <= [10, 11][t] for t in time.I')
+
+    def test_power_production_by_unit_maximum_with_wrong_list(self):
+        """ Test it raises an error if max_p is a list with a wrong
+        dimension considering the unit time"""
+        with self.assertRaises(IndexError):
+            self.pa.add_power_production_by_unit_maximum(time=self.time,
+                                                         max_p=[10])
+
+    def test_power_production_by_unit_maximum_with_dic(self):
+        """ Test it raises an error if max_p is a list with dictionary"""
+        with self.assertRaises(TypeError):
+            self.pa.add_power_production_by_unit_maximum(time=self.time,
+                                                         max_p={10})
