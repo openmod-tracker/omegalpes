@@ -46,8 +46,8 @@ class TestRegulatorActor(unittest.TestCase):
     def test_co2_emission_maximum(self):
         """ Test the co2_emission_maximum constraint on two production
         units"""
-        self.ra.co2_emission_maximum(max_co2=10, time=self.time,
-                                     cst_production_list=[self.prod0,
+        self.ra.add_co2_emission_maximum(co2_max=10, time=self.time,
+                                         cst_production_list=[self.prod0,
                                                           self.prod1])
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.ra)
@@ -64,8 +64,8 @@ class TestRegulatorActor(unittest.TestCase):
     def test_co2_emission_maximum_with_list(self):
         """ Test the co2_emission_maximum constraint on two production
         units if max_co2 is a list"""
-        self.ra.co2_emission_maximum(max_co2=[10, 10], time=self.time,
-                                     cst_production_list=[self.prod0,
+        self.ra.add_co2_emission_maximum(co2_max=[10, 10], time=self.time,
+                                         cst_production_list=[self.prod0,
                                                           self.prod1])
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.ra)
@@ -85,13 +85,13 @@ class TestRegulatorActor(unittest.TestCase):
         """ Test it raises an error if max_co2 is a list with a wrong
         dimension considering the unit time"""
         with self.assertRaises(IndexError):
-            self.ra.co2_emission_maximum(max_co2=[10], time=self.time,
-                                         cst_production_list=[self.prod0,
+            self.ra.add_co2_emission_maximum(co2_max=[10], time=self.time,
+                                             cst_production_list=[self.prod0,
                                                               self.prod1])
 
     def test_power_production_maximum_with_dic(self):
         """ Test it raises an error if max_co2 is a list with dictionary"""
         with self.assertRaises(TypeError):
-            self.ra.co2_emission_maximum(max_co2={10}, time=self.time,
-                                         cst_production_list=[self.prod0,
+            self.ra.add_co2_emission_maximum(co2_max={10}, time=self.time,
+                                             cst_production_list=[self.prod0,
                                                               self.prod1])
