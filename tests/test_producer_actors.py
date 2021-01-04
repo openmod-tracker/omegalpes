@@ -172,7 +172,7 @@ class TestProducerActorConstraints(unittest.TestCase):
     def test_energy_production_minimum(self):
         """ Test the energy_production_minimum constraint on two production
         units """
-        self.pa.energy_production_minimum(min_e_tot=10)
+        self.pa.add_energy_production_minimum(min_e_tot=10)
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)
         self.model.solve_and_update()
@@ -189,12 +189,12 @@ class TestProducerActorConstraints(unittest.TestCase):
     def test_energy_production_minimum_without_int_or_float(self):
         """ Test it raises an error if min_e_tot is a list"""
         with self.assertRaises(TypeError):
-            self.pa.energy_production_minimum(min_e_tot=[10, 10])
+            self.pa.add_energy_production_minimum(min_e_tot=[10, 10])
 
     def test_energy_production_maximum(self):
         """ Test the energy_production_maximum constraint on two production
         units """
-        self.pa.energy_production_maximum(max_e_tot=10)
+        self.pa.add_energy_production_maximum(max_e_tot=10)
         self.node.connect_units(self.prod0, self.prod1)
         self.model.add_nodes_and_actors(self.node, self.pa)
         self.model.solve_and_update()
@@ -211,7 +211,7 @@ class TestProducerActorConstraints(unittest.TestCase):
     def test_energy_production_maximum_without_int_or_float(self):
         """ Test it raises an error if max_e_tot is a list"""
         with self.assertRaises(TypeError):
-            self.pa.energy_production_maximum(max_e_tot=[10, 10])
+            self.pa.add_energy_production_maximum(max_e_tot=[10, 10])
 
     def test_power_production_total_minimum(self):
         """ Test the add_power_production_minimum constraint on two
