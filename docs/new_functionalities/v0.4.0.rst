@@ -21,6 +21,7 @@ Units
 - e_tot upper bound is now set as the p_max value times the number of hours over the studied time period. The lower bound is either set to 0, or minus the upper bound if the unit is a storage unit.
 - the *add* methods put in place with parameters are now *_add* methods.
 - set_e_max constraint changed to set_e_max_period (respectively e_min)
+- the name of the function set_operating_time_range changed to add_operating_time_range for code consistency. set_operating_time_range is now deprecated.
 
 Consumption Units
 *****************

@@ -606,7 +606,7 @@ class EnergyUnit(OptObject):
                              "availability defined.".format(self.name))
 
     # Additional constraints, not depending on energy unit parameters
-    def set_operating_time_range(self, operating_time_range: [[str, str]]):
+    def add_operating_time_range(self, operating_time_range: [[str, str]]):
         """
         Add a range of hours during which the energy unit can be operated.
         The final time should be greater than the initial time within a time
@@ -619,6 +619,10 @@ class EnergyUnit(OptObject):
         HH:MM [[first hour operating: str,
         hour to stop (not operating): str], [second hour operating:
         str, hour to stop (not operating): str], etc]
+
+        NB: the previous version of add_operating_time_range (deprecated
+        since version 0.3.1) had integers instead of str hours as
+        parameters, do not forget to update it if needed !
         """
 
         # get the index of each hour for each range
@@ -719,49 +723,93 @@ class EnergyUnit(OptObject):
                                                        1]),
                     set_end_time_range)
 
-    def add_operating_time_range(self, operating_time_range=[[int, int]]):
+    def set_operating_time_range(self, operating_time_range: [[str, str]]):
         """
-        DEPRECATED : please use set_operating_time_range
-        Add a range of hours during which the energy unit can be operated
+        DEPRECATED: the name of the function changed to
+        add_operating_time_range for code consistency, please use this
+        function !
 
-        example: [[10, 12], [14, 17]]
+        Add a range of hours during which the energy unit can be operated.
+        The final time should be greater than the initial time within a time
+        range, except when the final time is '00:00'.
 
-        :param operating_time_range: [[first hour of functioning : int,
-            hour to stop (not in functioning): int]]
+        example: set_operating_time_range([['10:00', '12:00'], ['14:00',
+        '17:00']])
+
+        :param operating_time_range: list of lists of strings in the format
+        HH:MM [[first hour operating: str,
+        hour to stop (not operating): str], [second hour operating:
+        str, hour to stop (not operating): str], etc]
+
         """
 
-        import warnings
-        deprecated_msg = "DEPRECATED: add_operating_time_range is deprecated" \
-                         " and will be removed in omegalpes version 0.4 " \
-                         "Please use set_operating_time_range that allows to" \
-                         " use hour and minutes in the operating_time_range " \
-                         "definition"
-        warnings.warn(deprecated_msg, DeprecationWarning)
+        # get the index of each hour for each range
 
+        for time_range in range(len(operating_time_range)):
+            (init_h_str, init_min_str) = operating_time_range[
+                time_range][0].split(":")
+            (final_h_str, final_min_str) = operating_time_range[
+                time_range][1].split(":")
+
+            init_h = int(init_h_str)
+            init_min = int(init_min_str)
+            final_h = int(final_h_str)
+            final_min = int(final_min_str)
+
+            start_time = datetime.datetime(year=self.time.get_days[0].year,
+                                           month=self.time.get_days[
+                                               0].month,
+                                           day=self.time.get_days[0].day,
+                                           hour=init_h, minute=init_min)
+            start_index = self.time.get_index_for_date(date=start_time)
+
+            if final_h != 0 or final_min != 0:
+                end_time = datetime.datetime(year=self.time.get_days[0].year,
+                                             month=self.time.get_days[0].month,
+                                             day=self.time.get_days[0].day,
+                                             hour=final_h, minute=final_min)
+                end_index = self.time.get_index_for_date(date=end_time)
+            else:
+                end_index = 24 * 1 / self.time.DT
+
+            operating_time_range[time_range] = [start_index, end_index]
+            print('operating time range index {0}: '.format(time_range + 1),
+                  operating_time_range[time_range])
+
+        # First non-operating period before the first operating time range
         if operating_time_range[0][0] == 0:
             pass
-
         else:
-            set_start_time_range = HourlyDynamicConstraint(
+            final_time = self.time.get_date_for_index(
+                operating_time_range[0][0] - 1)
+
+            set_start_time_range = DailyDynamicConstraint(
                 exp_t='{name}_u[t] == 0'.format(name=self.name),
                 time=self.time,
-                init_h=0,
-                final_h=operating_time_range[0][0] - 1,
+                init_time='00:00',
+                final_time="{0}:{1}".format(final_time.hour,
+                                            final_time.minute),
                 name='set_operating_init_time_range_{}'.format(
-                    operating_time_range[0][0]),
-                parent=self)
+                    operating_time_range[0][0]), parent=self)
             setattr(self, 'set_start_time_range_{}'.format(
-                operating_time_range[0][0]),
-                    set_start_time_range)
+                operating_time_range[0][0]), set_start_time_range)
 
+        # Following non-operating periods between the given time range(s)
         if len(operating_time_range) != 1:
             set_time_range = []
             for i in range(1, len(operating_time_range)):
-                set_time_range.append(HourlyDynamicConstraint(
+                init_time = self.time.get_date_for_index(
+                    operating_time_range[i - 1][1])
+                end_time = self.time.get_date_for_index(
+                    operating_time_range[i][0] - 1)
+
+                set_time_range.append(DailyDynamicConstraint(
                     exp_t='{name}_u[t] == 0'.format(name=self.name),
                     time=self.time,
-                    init_h=operating_time_range[i - 1][1],
-                    final_h=operating_time_range[i][0] - 1,
+                    init_time="{0}:{1}".format(init_time.hour,
+                                               init_time.minute),
+                    final_time="{0}:{1}".format(end_time.hour,
+                                                end_time.minute),
                     name='set_time_range_{}_{}'.format(
                         operating_time_range[i - 1][1],
                         operating_time_range[i][0]),
@@ -772,19 +820,25 @@ class EnergyUnit(OptObject):
                             operating_time_range[i][0]),
                         set_time_range[i - 1])
 
-        if operating_time_range[-1][1] == 23:
+        # Last non-operating period after the last operating time range
+        if operating_time_range[-1][1] == int(24 * 1 / self.time.DT):
             pass
         else:
-            set_end_time_range = HourlyDynamicConstraint(
+            init_time = self.time.get_date_for_index(
+                operating_time_range[-1][1])
+            end_time = self.time.get_date_for_index(
+                int(24 * 1 / self.time.DT - 1))
+            set_end_time_range = DailyDynamicConstraint(
                 exp_t='{name}_u[t] == 0'.format(name=self.name),
                 time=self.time,
-                init_h=operating_time_range[-1][1],
-                final_h=23,
+                init_time="{0}:{1}".format(init_time.hour, init_time.minute),
+                final_time="{0}:{1}".format(end_time.hour, end_time.minute),
                 name='set_operating_final_time_range_{}'.format(
-                    operating_time_range[0][1]),
+                    operating_time_range[-1][1]),
                 parent=self)
             setattr(self,
-                    'set_end_time_range_{}'.format(operating_time_range[0][1]),
+                    'set_end_time_range_{}'.format(operating_time_range[-1][
+                                                       1]),
                     set_end_time_range)
 
     def add_energy_limits_on_time_period(self, e_min=0, e_max=None,
