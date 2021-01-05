@@ -15,7 +15,7 @@ To summarise the flexibility capabilities of Energy Units in OMEGAlpes:
 
 - Finally, you can use the functions:
 
- - add_operating_time_range to define a range of hours during which the energy   unit can be operated every day.
+ - add_operating_time_range to define a range of hours during which the energy  unit can be operated every day.
  - add_energy_limits_on_time_period to define a minimal or maximal energy limit on a given time period of the studied horizon.
 
 Some key articles in open access regarding OMEGAlpes and its use for flexibility studies:
