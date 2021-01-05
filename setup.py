@@ -32,7 +32,7 @@ setup(
               "omegalpes.energy",
               "omegalpes.energy.io",
               "omegalpes.energy.units",
-              "omegalpes.energy.buildings"
+              "omegalpes.energy.buildings",
               "omegalpes.general",
               "omegalpes.general.optimisation",
               "omegalpes.general.utils",
