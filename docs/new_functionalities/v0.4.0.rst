@@ -38,6 +38,11 @@ Energy Nodes
 General
 +++++++
 
+Model
+*****
+- add lpfics (Linear Programming : Find Incompatible Constraint Sets) to
+help finding incompatible constraint sets in OMEGAlpes projects
+
 Utils
 *****
 - add plot_2D_pareto method
