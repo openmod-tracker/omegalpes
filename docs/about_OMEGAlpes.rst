@@ -10,6 +10,7 @@ OMEGAlpes is open-source and written in Python with the licence `Apache 2.0`_.
 It is a generation model tool based on an intuitive and extensible object-oriented library that aims to provide a panel of pre-built energy units with predefined operational options, and associated constraints and objectives taking into account stakeholders.
 
 OMEGAlpes is developed in order to provide various features regarding energy system optimization, and especially energy flexibility:
+
 .. toctree::
    :maxdepth: 2
 
