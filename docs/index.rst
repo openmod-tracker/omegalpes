@@ -18,7 +18,7 @@ Contents
 .. toctree::
    :maxdepth: 2
 
-    about_OMEGAlpes
+   about_OMEGAlpes
 
 .. toctree::
    :maxdepth: 1
