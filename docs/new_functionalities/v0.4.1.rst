@@ -1,0 +1,74 @@
+What’s new in version 0.4.1
+===========================
+Version available since ...
+
+Bug fixed
+---------
+Energy
+++++++
+
+Units
+*****
+- time.DT removed from the e_max and e_min calculation, since it is already
+taken into account in the e_tot calculation (see Issue #66)
+
+
+New functionalities
+-------------------
+
+Energy
+++++++
+
+Units
+*****
+
+Consumption Units
+*****************
+
+Production Units
+****************
+
+
+Energy Nodes
+************
+
+
+General
++++++++
+
+Model
+*****
+
+
+Utils
+*****
+
+
+Actors
+++++++
+
+Producer Actor
+**************
+
+Deprecated
+----------
+
+Energy
+++++++
+
+Consumption Units
+*****************
+
+Production Units
+****************
+
+
+Actors
+++++++
+
+
+Contributors
+------------
+
+Lou Morriet,
+Sacha Hodencq
