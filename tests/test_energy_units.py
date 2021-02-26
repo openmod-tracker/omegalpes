@@ -110,13 +110,13 @@ class TestEminEmax(unittest.TestCase):
 
     def test_e_max(self):
         self.assertIsInstance(self.eu_emax.set_e_max, TechnicalConstraint)
-        exp_emax = 'time.DT * eu_emax_e_tot <= {0}'.format(1e7)
+        exp_emax = 'eu_emax_e_tot <= {0}'.format(1e7)
         self.assertEqual(self.eu_emax.set_e_max.exp, exp_emax)
         self.assertEqual(self.eu_emax.set_e_max.name, 'set_e_max')
 
     def test_e_min(self):
         self.assertIsInstance(self.eu_emax.set_e_min, TechnicalConstraint)
-        exp_emin = 'time.DT * eu_emax_e_tot >= {0}'.format(1e2)
+        exp_emin = 'eu_emax_e_tot >= {0}'.format(1e2)
         self.assertEqual(self.eu_emax.set_e_min.exp, exp_emin)
         self.assertEqual(self.eu_emax.set_e_min.name, 'set_e_min')
 
