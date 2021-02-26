@@ -558,7 +558,7 @@ class EnergyUnit(OptObject):
         """
         if self.set_e_min is None:
             self.set_e_min = TechnicalConstraint(
-                exp='time.DT * {0}_e_tot >= {1}'.format(self.name, e_min),
+                exp='{0}_e_tot >= {1}'.format(self.name, e_min),
                 name='set_e_min', parent=self)
         else:
             raise ValueError("The EnergyUnit {} already has an e_min "
@@ -573,7 +573,7 @@ class EnergyUnit(OptObject):
         """
         if self.set_e_max is None:
             self.set_e_max = TechnicalConstraint(
-                exp='time.DT * {0}_e_tot <= {1}'.format(self.name, e_max),
+                exp='{0}_e_tot <= {1}'.format(self.name, e_max),
                 name='set_e_max', parent=self)
         else:
             raise ValueError("The EnergyUnit {} already has an e_max "
