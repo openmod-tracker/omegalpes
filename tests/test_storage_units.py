@@ -37,6 +37,8 @@ class TestStorageUnitInit(unittest.TestCase):
     def setUp(self):
         self.su0 = StorageUnit(time=TimeUnit(periods=4, dt=1), name='STU',
                                capacity=10)
+        self.su1 = StorageUnit(time=TimeUnit(periods=4, dt=1), name='STU1',
+                               capacity=10, pc_max=1e4, pd_max=1e4)
 
     def test_SOC_error(self):
         """Asserting an error is raised when SOCmin > SOCmax"""
@@ -69,7 +71,18 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.pc.unit, 'kW')
         self.assertEqual(self.su0.pc.vlen, 4)
         self.assertEqual(self.su0.pc.lb, 0)
-        self.assertEqual(self.su0.pc.ub, 1e+5)
+        self.assertIsNone(self.su0.pc.ub)
+        self.assertEqual(self.su1.pc.ub, 1e+4)
+
+    def test_quantity_pc_max(self):
+        """Checking the quantity pc_max parameters"""
+        self.assertEqual(self.su0.pc_max.name, 'pc_max')
+        self.assertEqual(self.su0.pc_max.opt, True)
+        self.assertEqual(self.su1.pc_max.opt, False)
+        self.assertEqual(self.su0.pc_max.unit, 'kW')
+        self.assertEqual(self.su0.pc_max.vlen, 1)
+        self.assertEqual(self.su0.pc_max.lb, 0)
+        self.assertIsNone(self.su0.pc_max.ub)
 
     def test_default_values_pd(self):
         """Checking the default values for the pd Quantity"""
@@ -78,7 +91,18 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.pd.unit, 'kW')
         self.assertEqual(self.su0.pd.vlen, 4)
         self.assertEqual(self.su0.pd.lb, 0)
-        self.assertEqual(self.su0.pd.ub, 1e+5)
+        self.assertIsNone(self.su0.pd.ub)
+        self.assertEqual(self.su1.pd.ub, 1e+4)
+
+    def test_quantity_pd_max(self):
+        """Checking the quantity pc_max parameters"""
+        self.assertEqual(self.su0.pd_max.name, 'pd_max')
+        self.assertEqual(self.su0.pd_max.opt, True)
+        self.assertEqual(self.su1.pd_max.opt, False)
+        self.assertEqual(self.su0.pd_max.unit, 'kW')
+        self.assertEqual(self.su0.pd_max.vlen, 1)
+        self.assertEqual(self.su0.pd_max.lb, 0)
+        self.assertIsNone(self.su0.pd_max.ub)
 
     def test_default_values_uc(self):
         """Checking the default values for the uc Quantity"""
@@ -182,6 +206,8 @@ class TestOnOffStor(unittest.TestCase):
 class TestMaxMinCharging(unittest.TestCase):
     def setUp(self):
         self.suc = StorageUnit(name='su_c', time=TimeUnit(periods=4, dt=1))
+        self.suc1 = StorageUnit(name='su_c1', time=TimeUnit(periods=4,
+                                                            dt=1), pc_max=1e4)
 
     def test_max_charging(self):
         """Checking the max_charging constraint"""
@@ -191,19 +217,27 @@ class TestMaxMinCharging(unittest.TestCase):
                                                           '{0}_uc[t] * {1} '
                                                           '<= 0'
                          .format('su_c', 1e+5))
+        self.assertEqual(self.suc1.def_max_charging.name, 'def_max_charging')
+        self.assertEqual(self.suc1.def_max_charging.t_range, 'for t in time.I')
+        self.assertEqual(self.suc1.def_max_charging.exp_t, '{0}_pc[t] - '
+                                                          '{0}_uc[t] * {1} '
+                                                          '<= 0'
+                         .format('su_c1', "su_c1_pc_max"))
 
     def test_min_charging(self):
         """Checking the min_charging constraint"""
         self.assertEqual(self.suc.def_min_charging.name, 'def_min_charging')
         self.assertEqual(self.suc.def_min_charging.t_range, 'for t in time.I')
-        self.assertEqual(self.suc.def_min_charging.exp_t, '{0}_pc[t] - {'
-                                                          '0}_uc[t] * {1} >= 0'
+        self.assertEqual(self.suc.def_min_charging.exp_t, '{0}_pc[t] - {0}_uc'
+                                                          '[t] * {1} >= 0'
                          .format('su_c', 1e-5))
 
 
 class TestMaxMinDischarging(unittest.TestCase):
     def setUp(self):
         self.sud = StorageUnit(name='su_d', time=TimeUnit(periods=4, dt=1))
+        self.sud1 = StorageUnit(name='su_d1', time=TimeUnit(periods=4,
+                                                            dt=1), pd_max=1e4)
 
     def test_max_discharging(self):
         """Checking the max_discharging constraint"""
@@ -215,6 +249,15 @@ class TestMaxMinDischarging(unittest.TestCase):
                                                              '1 - {0}_uc['
                                                              't]) * {1} <= 0'
                          .format('su_d', 1e+5))
+        self.assertEqual(self.sud1.def_max_discharging.name,
+                         'def_max_discharging')
+        self.assertEqual(self.sud1.def_max_discharging.t_range, 'for t in '
+                                                                'time.I')
+        self.assertEqual(self.sud1.def_max_discharging.exp_t, '{0}_pd[t] - '
+                                                              '(1 - {0}_uc[t])'
+                                                              ' * {1} '
+                                                              '<= 0'
+                         .format('su_d1', "su_d1_pd_max"))
 
     def test_min_discharging(self):
         """Checking the min_discharging constraint"""
@@ -222,9 +265,9 @@ class TestMaxMinDischarging(unittest.TestCase):
                          'def_min_discharging')
         self.assertEqual(self.sud.def_min_discharging.t_range, 'for t in '
                                                                'time.I')
-        self.assertEqual(self.sud.def_min_discharging.exp_t, '{0}_pd[t] + ({'
-                                                             '0}_uc[t] - {'
-                                                             '0}_u[t]) * {1} '
+        self.assertEqual(self.sud.def_min_discharging.exp_t, '{0}_pd[t] + '
+                                                             '({0}_uc[t] - {0}'
+                                                             ' u[t]) * {1} '
                                                              '>= 0'.format(
             'su_d', 1e-5))
 
@@ -401,6 +444,12 @@ class TestMinCapacity(unittest.TestCase):
         self.suMinCapa = StorageUnit(name='su_min_capa', time=TimeUnit(
             periods=4, dt=1))
         self.suMinCapa.minimize_capacity()
+        self.sucMinCapa = StorageUnit(name='suc_min_capa', time=TimeUnit(
+            periods=4, dt=1))
+        self.sucMinCapa.minimize_capacity(pc_max_ratio=1/4)
+        self.sudMinCapa = StorageUnit(name='sud_min_capa', time=TimeUnit(
+            periods=4, dt=1))
+        self.sudMinCapa.minimize_capacity(pd_max_ratio=1/3)
 
     def test_def_capacity(self):
         """Checking the def_capacity constraint is properly defined"""
@@ -408,8 +457,8 @@ class TestMinCapacity(unittest.TestCase):
         self.assertEqual(self.suMinCapa.def_capacity.name, 'def_capacity')
         self.assertEqual(self.suMinCapa.def_capacity.t_range, 'for t in '
                                                               'time.I')
-        self.assertEqual(self.suMinCapa.def_capacity.exp_t, '{0}_e[t] <= {'
-                                                            '0}_capacity'
+        self.assertEqual(self.suMinCapa.def_capacity.exp_t, '{0}_e[t] <= {0}'
+                                                            '_capacity'
                          .format('su_min_capa'))
 
     def test_min_capacity(self):
@@ -419,6 +468,41 @@ class TestMinCapacity(unittest.TestCase):
         self.assertEqual(self.suMinCapa.min_capacity.weight, 1)
         self.assertEqual(self.suMinCapa.min_capacity.exp,
                          '{0}_capacity'.format('su_min_capa'))
+
+    def test_pc_max_ratio(self):
+        """Checking the pc_max_ratio works properly"""
+        self.assertIsInstance(self.sucMinCapa.def_pc_max_calc, Constraint)
+        self.assertEqual(self.sucMinCapa.def_pc_max_calc.exp,
+                         '{0}_pc_max == {0}_capacity*{1}'.format(
+                        self.sucMinCapa.name, 1/4))
+        self.assertEqual(self.sucMinCapa.def_pc_max_calc.name,
+                         'def_pc_max_calc')
+        self.assertIsInstance(self.sucMinCapa.def_pc_max, DynamicConstraint)
+        self.assertEqual(self.sucMinCapa.def_pc_max.exp_t,
+                         '{0}_pc[t] <= {0}_pc_max'.format(
+                             self.sucMinCapa.name))
+        self.assertEqual(self.sucMinCapa.def_pc_max.t_range,'for t in time.I')
+        self.assertEqual(self.sucMinCapa.def_pc_max.name, 'def_pc_max')
+
+    def test_pd_max_ratio(self):
+        """Checking the pc_max_ratio works properly"""
+        self.assertIsInstance(self.sudMinCapa.def_pd_max_calc, Constraint)
+        self.assertEqual(self.sudMinCapa.def_pd_max_calc.exp,
+                         '{0}_pd_max == {0}_capacity*{1}'.format(
+                        self.sudMinCapa.name, 1/3))
+        self.assertEqual(self.sudMinCapa.def_pd_max_calc.name,
+                         'def_pd_max_calc')
+        self.assertIsInstance(self.sudMinCapa.def_pd_max, DynamicConstraint)
+        self.assertEqual(self.sudMinCapa.def_pd_max.exp_t,
+                         '{0}_pd[t] <= {0}_pd_max'.format(
+                             self.sudMinCapa.name))
+        self.assertEqual(self.sudMinCapa.def_pd_max.t_range,'for t in time.I')
+        self.assertEqual(self.sudMinCapa.def_pd_max.name, 'def_pd_max')
+
+    def test_float_pmax_ratio_error(self):
+        """Asserting an error is raised when pmax ratio is not a float"""
+        with self.assertRaises(ValueError):
+            self.suMinCapa.minimize_capacity(pc_max_ratio='one')
 
 
 class TestThermoclineStorageSocMax(unittest.TestCase):
