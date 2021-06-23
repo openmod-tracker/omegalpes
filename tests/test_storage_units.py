@@ -267,7 +267,7 @@ class TestMaxMinDischarging(unittest.TestCase):
                                                                'time.I')
         self.assertEqual(self.sud.def_min_discharging.exp_t, '{0}_pd[t] + '
                                                              '({0}_uc[t] - {0}'
-                                                             ' u[t]) * {1} '
+                                                             '_u[t]) * {1} '
                                                              '>= 0'.format(
             'su_d', 1e-5))
 
