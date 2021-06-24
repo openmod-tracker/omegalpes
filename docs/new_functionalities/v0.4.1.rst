@@ -9,8 +9,7 @@ Energy
 
 Units
 *****
-- time.DT removed from the e_max and e_min calculation, since it is already
-taken into account in the e_tot calculation (see Issue #66)
+- time.DT removed from the e_max and e_min calculation, since it is already taken into account in the e_tot calculation (see Issue #66)
 
 
 New functionalities
@@ -22,12 +21,9 @@ Energy
 Units
 *****
 
-Consumption Units
-*****************
-
-Production Units
-****************
-
+Storage Units
+*************
+- Adding pd_max and pc_max ratio to link it to the storage capacity when optimising it with the minimize_capacity objective. Adding pc_max and pd_max quantities
 
 Energy Nodes
 ************
