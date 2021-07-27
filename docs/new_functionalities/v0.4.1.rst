@@ -62,9 +62,14 @@ Production Units
 Actors
 ++++++
 
+Documentation
+-------------
+Completing OMEGAlpes documentation with exergy module and actors package description.
 
 Contributors
 ------------
 
 Lou Morriet,
-Sacha Hodencq
+Sacha Hodencq,
+Mathieu Brugeron,
+Jaume Fito

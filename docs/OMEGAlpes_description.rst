@@ -17,6 +17,15 @@ The energy units are detailed in the energy package
 
    api/energy_package
 
+The energy package also includes an exergy module
+
+The energy units are detailed in the energy package
+
+.. toctree::
+   :maxdepth: 2
+
+   api/exergy
+
 The **actor classes** enables to build the energy model considering pre-defined
 stakeholders' constraints and objectives
 
