@@ -40,16 +40,16 @@ def create_energy_model_and_energy_units(work_path, elec2therm_ratio=0.9, pc_max
                                           energy_type='Thermal')
 
     # Creating the thermal storage
-    if obj == "energy":
-        thermal_storage = StorageUnit(time, 'thermal_storage',
-                                      pc_min=pc_min, pd_min=pd_min,
-                                      e_0=0)
-    else:
+    if obj == "energy_model":
         thermal_storage = StorageUnit(time, 'thermal_storage', pc_max=pc_max,
                                       energy_type='Thermal', pd_max=pd_max,
                                       pc_min=pc_min, pd_min=pd_min,
                                       e_0=0, ef_is_e0=True,
                                       self_disch_t=self_disch_t)
+    else:
+        thermal_storage = StorageUnit(time, 'thermal_storage',
+                                      pc_min=pc_min, pd_min=pd_min,
+                                      e_0=0)
 
     # Creating the heat pump
     heat_pump = HeatPump(time, 'heat_pump', cop=cop_hp,
