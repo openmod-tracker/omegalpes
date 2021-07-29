@@ -1,7 +1,7 @@
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, \
     VariableConsumptionUnit
 from omegalpes.energy.units.conversion_units import \
-    ElectricalToThermalConversionUnit, HeatPump
+    ElectricalToThermalConversionUnit, HeatPump, ReversibleUnit
 from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
@@ -66,4 +66,7 @@ def create_energy_model_and_energy_units(work_path, elec2therm_ratio=0.9, pc_max
                                      max_ramp_up = ramp_limit,
                                      energy_type='Thermal')
 
-    return model, time, indus, dissipation, thermal_storage, heat_pump, district_heat_load, heat_production
+    # Creating the electric grid
+    electric_grid = ReversibleUnit(time, name = 'electric_grid')
+
+    return model, time, indus, dissipation, thermal_storage, heat_pump, district_heat_load, heat_production, electric_grid
