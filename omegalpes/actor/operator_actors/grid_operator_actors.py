@@ -32,6 +32,7 @@ from .operator_actors import OperatorActor
 from ...general.optimisation.elements import *
 from ...energy.units.consumption_units import ConsumptionUnit
 from ...energy.units.production_units import ProductionUnit
+from ...energy.units.storage_units import StorageUnit
 from ...energy.energy_nodes import EnergyNode
 
 __docformat__ = "restructuredtext en"
@@ -49,10 +50,9 @@ class ElectricityGridOperator(OperatorActor):
     def __init__(self, name, operated_node_list,
                  verbose=True):
         OperatorActor.__init__(self, name=name,
-                               operated_unit_type_tuple=EnergyNode,
+                               operated_unit_type_tuple=(EnergyNode, StorageUnit),
                                operated_node_list=operated_node_list,
                                verbose=verbose)
-
 
     def add_energy_transfer_maximum(self, max_e_tot,
                                     cst_operated_unit_list=None,
@@ -155,6 +155,42 @@ class ElectricityGridOperator(OperatorActor):
                                           pareto=pareto,
                                           weight=weight))
 
+    def minimize_capacity(self, obj_operated_unit_list=None, weight=1, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None,
+                            pareto=False):
+        """
+        To create the objective in order to minimize the capacity of the thermal storage
+        of the HeatGridOperator's units (all or part of them).
+
+        :param obj_operated_unit_list: List of units on which the
+            objective will be applied. Might be empty.
+        :param weight: Weight coefficient for the objective
+        :param max_capacity: maximal capacity that can be ensured (kWh)
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
+        """
+        index_unit = 0
+        final_operated_unit_list = self._check_operated_unit_list(
+            obj_operated_unit_list)
+        for operated_unit in final_operated_unit_list:
+            if isinstance(operated_unit, StorageUnit):
+                if max_capacity == None:
+                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio,
+                                                        pareto=pareto, max_capacity = max_capacity)
+                    index_unit += 1
+
+                else:
+                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio,
+                                                        pareto=pareto, max_capacity = max_capacity[index_unit])
+
+                    del operated_unit.def_max_capacity
+                    operator_storage_cst = ActorConstraint(
+                        exp="{0}_capacity <= {1}".format(operated_unit.name, max_capacity[index_unit]),
+                        name="def_min_capacity_prosumer",
+                        parent=operated_unit)
+
+                    setattr(operated_unit, "def_min_capacity_prosumer", operator_storage_cst)
+                    index_unit += 1
+
 
 class HeatGridOperator(OperatorActor):
     """
@@ -170,6 +206,7 @@ class HeatGridOperator(OperatorActor):
                  verbose=True):
         OperatorActor.__init__(self, name=name,
                                operated_unit_type_tuple=(ProductionUnit,
+                                                         StorageUnit,
                                                          EnergyNode),
                                operated_unit_list=operated_unit_list,
                                operated_node_list=operated_node_list,
@@ -195,6 +232,42 @@ class HeatGridOperator(OperatorActor):
             if isinstance(operated_unit, ProductionUnit):
                 operated_unit.minimize_production(weight=weight,
                                                   pareto=pareto)
+
+    def minimize_capacity(self, obj_operated_unit_list=None, weight=1, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None,
+                            pareto=False):
+        """
+        To create the objective in order to minimize the capacity of the thermal storage
+        of the HeatGridOperator's units (all or part of them).
+
+        :param obj_operated_unit_list: List of units on which the
+            objective will be applied. Might be empty.
+        :param weight: Weight coefficient for the objective
+        :param max_capacity: maximal capacity that can be ensured (kWh)
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
+        """
+        index_unit = 0
+        final_operated_unit_list = self._check_operated_unit_list(
+            obj_operated_unit_list)
+        for operated_unit in final_operated_unit_list:
+            if isinstance(operated_unit, StorageUnit):
+                if max_capacity == None:
+                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio,
+                                                        pareto=pareto, max_capacity = max_capacity)
+                    index_unit += 1
+
+                else:
+                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio,
+                                                        pareto=pareto, max_capacity = max_capacity[index_unit])
+
+                    del operated_unit.def_max_capacity
+                    operator_storage_cst = ActorConstraint(
+                        exp="{0}_capacity <= {1}".format(operated_unit.name, max_capacity[index_unit]),
+                        name="def_min_capacity_prosumer",
+                        parent=operated_unit)
+
+                    setattr(operated_unit, "def_min_capacity_prosumer", operator_storage_cst)
+                    index_unit += 1
 
     def maximize_RR_energy_rate(self, weight=1, pareto=False):
         """

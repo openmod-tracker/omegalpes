@@ -22,6 +22,7 @@
 
 from omegalpes.actor.operator_actors.consumer_actors import Consumer
 from omegalpes.actor.operator_actors.producer_actors import Producer
+from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.elements import *
 from omegalpes.general.utils.maths import def_abs_value
 
@@ -29,6 +30,7 @@ __docformat__ = "restructuredtext en"
 
 
 class Prosumer(Consumer, Producer):
+    # TODO : rajouter le stockage dans les unités opérées
     """
     **Description**
 
@@ -38,7 +40,8 @@ class Prosumer(Consumer, Producer):
     """
 
     def __init__(self, name, operated_consumption_unit_list,
-                 operated_production_unit_list, operated_node_list=None,
+                 operated_production_unit_list,
+                 operated_storage_unit_list, operated_node_list=None,
                  verbose=True):
         Consumer.__init__(self, name=name,
                           operated_unit_list=operated_consumption_unit_list,
@@ -50,6 +53,7 @@ class Prosumer(Consumer, Producer):
                           verbose=False)
         self.operated_consumption_unit_list = operated_consumption_unit_list
         self.operated_production_unit_list = operated_production_unit_list
+        self.operated_storage_unit_list = operated_storage_unit_list
         self.operated_unit_list = operated_consumption_unit_list + \
                                   operated_production_unit_list
 
@@ -93,7 +97,28 @@ class Prosumer(Consumer, Producer):
                 obj_operated_unit_list)
         return final_operated_unit_list
 
+    def _check_operated_storage_list(self, obj_operated_unit_list):
+        """
+        Check if the objective must be applied to the whole energy units
+        under the scope of responsibility (if obj_operated_unit_list is
+        empty); or to selected units and in this case, if the units are under
+        the scope of responsibility. Only for production units
+
+        :param obj_operated_unit_list: List of units on which the
+            objective will be applied. Might be empty.
+        :return: the list of the operated energy unit in order to apply
+            the objective on these units
+        """
+        final_operated_unit_list = []
+        if not obj_operated_unit_list:
+            final_operated_unit_list = self.operated_storage_unit_list
+        else:
+            final_operated_unit_list = self._check_operated_unit_list(
+                obj_operated_unit_list)
+        return final_operated_unit_list
+
     # OBJECTIVE #
+    #TODO : rajouter le minimize capacity comme objectif
     def maximize_conso_prod_match(self,
                                   time,
                                   obj_operated_consumption_unit_list=None,
@@ -240,6 +265,41 @@ class Prosumer(Consumer, Producer):
             exp='lpSum({}_selfconsumption_rate_abs[t] for t in time.I)'
                 .format(self.name),
             weight=weight, pareto=pareto, parent=self)
+
+    def minimize_capacity(self, obj_operated_unit_list=None, weight=1, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None,
+                            pareto=False):
+        """
+        To create the objective in order to minimize the capacity of the thermal storage
+        of the HeatGridOperator's units (all or part of them).
+
+        :param obj_operated_unit_list: List of units on which the
+            objective will be applied. Might be empty.
+        :param weight: Weight coefficient for the objective
+        :param max_capacity: maximal capacity that can be ensured (kWh)
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
+        """
+        index_unit = 0
+        final_operated_unit_list = self._check_operated_unit_list(obj_operated_unit_list)
+        for operated_unit in final_operated_unit_list:
+            if isinstance(operated_unit, StorageUnit):
+                if max_capacity == None:
+                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio,
+                                                        pareto=pareto, max_capacity = max_capacity)
+                    index_unit += 1
+
+                else:
+                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio,
+                                                        pareto=pareto, max_capacity = max_capacity[index_unit])
+
+                    del operated_unit.max_storage_cst
+                    operator_storage_cst = ActorConstraint(
+                        exp="{0}_capacity <= {1}".format(operated_unit.name, max_capacity[index_unit]),
+                        name="def_min_capacity_prosumer",
+                        parent=operated_unit)
+
+                    setattr(operated_unit, "def_min_capacity_prosumer", operator_storage_cst)
+                    index_unit += 1
 
     def maximize_selfproduction_rate(
             self, time, obj_operated_consumption_unit_list=None,
