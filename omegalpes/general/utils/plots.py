@@ -178,7 +178,7 @@ def plot_energy_mix(node):
     plt.legend()
 
 
-def plot_pareto2D(model, quantity_1, quantity_2, title=None):
+def plot_pareto2D(model, quantity_1, quantity_2, title=None, legend_on=True):
     """
     **Description**
 
@@ -210,12 +210,13 @@ def plot_pareto2D(model, quantity_1, quantity_2, title=None):
                   "} and is thus summed".format(v1.vlen))
             v1 = sum(v1.get_value()) * model.time.DT
         if v2.vlen > 1:
-            print("Becareful, the length of the second quantity is {"
+            print("Be careful, the length of the second quantity is {"
                   "} and is thus summed".format(v2.vlen))
             v2 = sum(v2.get_value()) * model.time.DT
 
         plt.plot(v1, v2, marker='+')
-        legend += ['Optimisation {}'.format(i)]
+        if legend_on:
+            legend += ['Optimisation {}'.format(i)]
 
     plt.legend(legend)
     plt.xlabel('{0}_{1}'.format(quantity_1.parent.name, quantity_1.name))
