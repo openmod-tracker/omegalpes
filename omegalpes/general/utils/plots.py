@@ -186,7 +186,7 @@ def plot_pareto2D(model, quantity_1, quantity_2, title=None):
     Before using it, you should have added in your model two objectives with
     the pareto parameter activated (pareto=True)
 
-    **Paramters**
+    **Parameters**
 
     :param model:
     :param quantity_1: the first quantity for the pareto front
@@ -206,11 +206,11 @@ def plot_pareto2D(model, quantity_1, quantity_2, title=None):
         v2 = model.quantities[quantity_2.parent.name + '_' +
                               quantity_2.name]
         if v1.vlen > 1:
-            print("Becarefull, the length of the first quantity is {"
+            print("Be careful, the length of the first quantity is {"
                   "} and is thus summed".format(v1.vlen))
             v1 = sum(v1.get_value()) * model.time.DT
         if v2.vlen > 1:
-            print("Becarefull, the length of the second quantity is {"
+            print("Becareful, the length of the second quantity is {"
                   "} and is thus summed".format(v2.vlen))
             v2 = sum(v2.get_value()) * model.time.DT
 
