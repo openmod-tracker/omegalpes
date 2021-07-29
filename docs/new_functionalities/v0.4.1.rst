@@ -24,6 +24,7 @@ Units
 Storage Units
 *************
 - Adding pd_max and pc_max ratio to link it to the storage capacity when optimising it with the minimize_capacity objective. Adding pc_max and pd_max quantities
+- Modifying the min_capacity objective by taking into account a maximum capacity
 
 Energy Nodes
 ************
@@ -45,6 +46,23 @@ Actors
 
 Producer Actor
 **************
+
+Prosumer Actor
+**************
+- adding the operated_storage_unit_list in order to allow the consideration of storage units into the prosumer area of responsibility
+- add a min_capacity actor objective which activate the min_capacity for all storage units in the prosumer area of responsability
+
+HeatGridOperator
+****************
+- allowing the StorageUnit class into the operated_unit_type_tuple parameter
+- add a min_capacity actor objective which activate the min_capacity for all storage units in the prosumer area of responsability
+
+
+ElectricityGridOperator
+***********************
+- allowing the StorageUnit class into the operated_unit_type_tuple parameter
+- add a min_capacity actor objective which activate the min_capacity for all storage units in the prosumer area of responsability
+
 
 Deprecated
 ----------
@@ -70,6 +88,4 @@ Contributors
 ------------
 
 Lou Morriet,
-Sacha Hodencq,
-Mathieu Brugeron,
-Jaume Fito
+Sacha Hodencq

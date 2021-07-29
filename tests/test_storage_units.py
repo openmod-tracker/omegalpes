@@ -30,6 +30,7 @@ from omegalpes.general.optimisation.elements import DynamicConstraint, \
     TechnicalConstraint, Constraint
 from omegalpes.general.optimisation.elements import Objective
 
+# Todo: change the test for minimize capacity
 
 class TestStorageUnitInit(unittest.TestCase):
     """Checking the initialisation of the StorageUnit class"""

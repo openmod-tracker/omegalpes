@@ -388,7 +388,7 @@ class StorageUnit(VariableEnergyUnit):
                                 'hours between cycling (e[t] = e[t+cycles/dt]')
 
     # OBJECTIVES
-    def minimize_capacity(self, pc_max_ratio=None, pd_max_ratio=None,
+    def minimize_capacity(self, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None,
                           weight=1, pareto=False):
 
         """
@@ -402,13 +402,31 @@ class StorageUnit(VariableEnergyUnit):
         pc_max_ratio is 1/2, and capacity is 2 kWh, pc_max=1kW
         :param pd_max_ratio : ratio of the capacity that is pd_max i.e. if
         pd_max_ratio is 1/2, and capacity is 2 kWh, pd_max=1kW
+        :param max_capacity : maximal capacity that can be ensured (kWh)
         :param pareto: if True, OMEGAlpes calculates a pareto front based on
             this objective (two objectives needed)
         """
-        def_capacity = DefinitionDynamicConstraint(
-            exp_t='{0}_e[t] <= {0}_capacity'.format(self.name),
-            t_range='for t in time.I',
-            name='def_capacity', parent=self)
+
+        if max_capacity == None:
+            def_capacity = DefinitionDynamicConstraint(
+                exp_t='{0}_e[t] <= {0}_capacity'.format(self.name),
+                t_range='for t in time.I',
+                name='def_capacity', parent=self)
+        else:
+            def_capacity = DefinitionDynamicConstraint(
+                exp_t='{0}_e[t] <= {0}_capacity'.format(self.name),
+                t_range='for t in time.I',
+                name='def_capacity', parent=self)
+
+            max_storage_cst = TechnicalConstraint(
+                exp="{0}_capacity <= {1}".format(self.name, max_capacity),
+                name="def_max_capacity",
+                parent=self)
+
+            setattr(self, "def_max_capacity", max_storage_cst)
+
+
+
 
         # Todo : unit tests
         if pc_max_ratio is not None:

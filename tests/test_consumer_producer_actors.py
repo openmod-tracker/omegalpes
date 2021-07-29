@@ -26,12 +26,14 @@ import unittest
 from omegalpes.actor.operator_actors.prosumer_actors import Prosumer
 from omegalpes.energy.units.consumption_units import ConsumptionUnit
 from omegalpes.energy.units.production_units import ProductionUnit
+from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.time import TimeUnit
 from omegalpes.general.optimisation.model import OptimisationModel
 from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.general.optimisation.elements import Quantity, \
     DynamicConstraint, Objective
 
+#TODO: Add to test for minimize capacity
 
 class TestProsumerActor(unittest.TestCase):
     """Test of ProsumerActor definition"""
@@ -40,8 +42,10 @@ class TestProsumerActor(unittest.TestCase):
         self.time = TimeUnit(periods=2, dt=1)
         self.conso0 = ConsumptionUnit(time=self.time, name='conso0')
         self.prod0 = ProductionUnit(time=self.time, name='prod0')
+        self.stor0 = StorageUnit(time = self.time, name = "stor0")
         self.pa = Prosumer(name='pa', operated_consumption_unit_list=[
-            self.conso0], operated_production_unit_list=[self.prod0])
+            self.conso0], operated_production_unit_list=[self.prod0],
+                           operated_storage_unit_list = [self.stor0])
         self.node = EnergyNode(time=self.time, name='node')
         self.model = OptimisationModel(time=self.time, name='OM')
 
@@ -60,8 +64,10 @@ class TestCheckOperatedList(unittest.TestCase):
         self.time = TimeUnit(periods=2, dt=1)
         self.conso0 = ConsumptionUnit(time=self.time, name='conso0')
         self.prod0 = ProductionUnit(time=self.time, name='prod0')
+        self.stor0 = StorageUnit(time = self.time, name = "stor0")
         self.pa = Prosumer(name='pa', operated_consumption_unit_list=[
-            self.conso0], operated_production_unit_list=[self.prod0])
+            self.conso0], operated_production_unit_list=[self.prod0],
+                           operated_storage_unit_list = [self.stor0])
         self.pa.maximize_conso_prod_match(time=self.time)
         self.node = EnergyNode(time=self.time, name='node')
         self.model = OptimisationModel(time=self.time, name='OM')
@@ -80,6 +86,13 @@ class TestCheckOperatedList(unittest.TestCase):
         self.assertEqual(operated_prod_list,
                          self.pa.operated_production_unit_list)
 
+    def test_check_operated_storage_list(self):
+        """ Test _check_operated_production_list method """
+        operated_stor_list = self.pa._check_operated_storage_list(
+            obj_operated_unit_list=None)
+        self.assertEqual(operated_stor_list,
+                         self.pa.operated_storage_unit_list)
+
 
 class TestMaximizeConsoProdMatch(unittest.TestCase):
     """Test of maximize_conso_prod_match method"""
@@ -88,8 +101,10 @@ class TestMaximizeConsoProdMatch(unittest.TestCase):
         self.time = TimeUnit(periods=2, dt=1)
         self.conso0 = ConsumptionUnit(time=self.time, name='conso0')
         self.prod0 = ProductionUnit(time=self.time, name='prod0')
+        self.stor0 = StorageUnit(time = self.time, name = "stor0")
         self.pa = Prosumer(name='pa', operated_consumption_unit_list=[
-            self.conso0], operated_production_unit_list=[self.prod0])
+            self.conso0], operated_production_unit_list=[self.prod0],
+                           operated_storage_unit_list = [self.stor0])
         self.pa.maximize_conso_prod_match(time=self.time)
         self.node = EnergyNode(time=self.time, name='node')
         self.model = OptimisationModel(time=self.time, name='OM')
@@ -116,8 +131,10 @@ class TestMaximizeSelfconsumptionRate(unittest.TestCase):
         self.time = TimeUnit(periods=2, dt=1)
         self.conso0 = ConsumptionUnit(time=self.time, name='conso0')
         self.prod0 = ProductionUnit(time=self.time, name='prod0')
+        self.stor0 = StorageUnit(time = self.time, name = "stor0")
         self.pa = Prosumer(name='pa', operated_consumption_unit_list=[
-            self.conso0], operated_production_unit_list=[self.prod0])
+            self.conso0], operated_production_unit_list=[self.prod0],
+                           operated_storage_unit_list = [self.stor0])
         self.pa.maximize_selfconsumption_rate(time=self.time)
         self.pa.maximize_conso_prod_match(time=self.time)
         self.node = EnergyNode(time=self.time, name='node')
@@ -150,8 +167,10 @@ class TestMaximizeSelfproductionRate(unittest.TestCase):
         self.time = TimeUnit(periods=2, dt=1)
         self.conso0 = ConsumptionUnit(time=self.time, name='conso0')
         self.prod0 = ProductionUnit(time=self.time, name='prod0')
+        self.stor0 = StorageUnit(time = self.time, name = "stor0")
         self.pa = Prosumer(name='pa', operated_consumption_unit_list=[
-            self.conso0], operated_production_unit_list=[self.prod0])
+            self.conso0], operated_production_unit_list=[self.prod0],
+                           operated_storage_unit_list = [self.stor0])
         self.pa.maximize_conso_prod_match(time=self.time)
         self.pa.maximize_selfproduction_rate(time=self.time)
         self.node = EnergyNode(time=self.time, name='node')

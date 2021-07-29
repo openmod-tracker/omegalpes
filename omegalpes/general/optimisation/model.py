@@ -415,6 +415,7 @@ class OptimisationModel(LpProblem):
                           " - - ".format(i))
                     pareto_model.update_units()
                     pareto_models.append(copy.deepcopy(pareto_model))
+                    del pareto_model
             self.pareto_models = pareto_models
         else:
             print('Your problem should have exactly 2 pareto objectives and '
