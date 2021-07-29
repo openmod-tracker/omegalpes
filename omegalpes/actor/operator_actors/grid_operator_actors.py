@@ -53,6 +53,7 @@ class ElectricityGridOperator(OperatorActor):
                                operated_node_list=operated_node_list,
                                verbose=verbose)
 
+
     def add_energy_transfer_maximum(self, max_e_tot,
                                     cst_operated_unit_list=None,
                                     cst_operated_exports_list=None,
