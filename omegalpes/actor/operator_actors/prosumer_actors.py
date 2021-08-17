@@ -55,7 +55,8 @@ class Prosumer(Consumer, Producer):
         self.operated_production_unit_list = operated_production_unit_list
         self.operated_storage_unit_list = operated_storage_unit_list
         self.operated_unit_list = operated_consumption_unit_list + \
-                                  operated_production_unit_list
+                                  operated_production_unit_list + \
+                                  operated_storage_unit_list
 
     def _check_operated_consumption_list(self, obj_operated_unit_list):
         """
@@ -292,7 +293,7 @@ class Prosumer(Consumer, Producer):
                     operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio,
                                                         pareto=pareto, max_capacity = max_capacity[index_unit])
 
-                    del operated_unit.max_storage_cst
+                    del operated_unit.def_max_capacity
                     operator_storage_cst = ActorConstraint(
                         exp="{0}_capacity <= {1}".format(operated_unit.name, max_capacity[index_unit]),
                         name="def_min_capacity_prosumer",
