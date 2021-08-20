@@ -405,7 +405,7 @@ class OptimisationModel(LpProblem):
                 if solver is None:
                     pareto_model.solve(solver=solver, use_mps=False)
                 else:
-                    pareto_model.solve(solver=solver)
+                    pareto_model.solve(solver=solver, use_mps=False)
 
                 if LpStatus[pareto_model.status] != 'Optimal':
                     print('Your problem should have solution before launching'
