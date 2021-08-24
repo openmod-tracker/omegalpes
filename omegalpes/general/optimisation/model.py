@@ -28,6 +28,7 @@ import collections
 import time as pytime
 import numpy as np
 import copy
+from pulp import PULP_CBC_CMD
 
 from pulp import LpProblem, LpStatus, LpVariable, lpSum
 from pulp.apis import LpSolver
@@ -403,7 +404,7 @@ class OptimisationModel(LpProblem):
                     pareto_model._model_pareto_objectives_list[1].exp))
 
                 if solver is None:
-                    pareto_model.solve(solver=solver, use_mps=False)
+                    pareto_model.solve(solver=PULP_CBC_CMD(maxSeconds=30), use_mps=False)
                 else:
                     pareto_model.solve(solver=solver, use_mps=False)
 
