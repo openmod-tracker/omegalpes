@@ -302,6 +302,7 @@ class Prosumer(Consumer, Producer):
                     setattr(operated_unit, "def_min_capacity_prosumer", operator_storage_cst)
                     index_unit += 1
 
+
     def maximize_selfproduction_rate(
             self, time, obj_operated_consumption_unit_list=None,
             obj_operated_selfproduced_consumption_export_list=None,
