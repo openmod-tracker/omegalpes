@@ -388,7 +388,7 @@ class StorageUnit(VariableEnergyUnit):
                                 'hours between cycling (e[t] = e[t+cycles/dt]')
 
     # OBJECTIVES
-    def minimize_capacity(self, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None,
+    def minimize_capacity(self, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None, soc_0 = None,
                           weight=1, pareto=False):
 
         """
@@ -473,6 +473,11 @@ class StorageUnit(VariableEnergyUnit):
                                  weight=weight,
                                  pareto=pareto,
                                  parent=self)
+
+        if soc_0 is not None:
+            self.set_e_0 = ActorConstraint(name='set_e_0',
+                                           exp='{0}_e[0] == {1}*{0}_capacity'.format(self.name, soc_0),
+                                           parent=self)
 
         setattr(self, 'def_capacity', def_capacity)
         setattr(self, 'min_capacity', min_capacity)

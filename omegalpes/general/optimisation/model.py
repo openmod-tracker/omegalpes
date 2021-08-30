@@ -404,7 +404,7 @@ class OptimisationModel(LpProblem):
                     pareto_model._model_pareto_objectives_list[1].exp))
 
                 if solver is None:
-                    pareto_model.solve(solver=PULP_CBC_CMD(maxSeconds=30), use_mps=False)
+                    pareto_model.solve(solver=PULP_CBC_CMD(timeLimit=30), use_mps=False)
                 else:
                     pareto_model.solve(solver=solver, use_mps=False)
 

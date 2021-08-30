@@ -233,7 +233,7 @@ class HeatGridOperator(OperatorActor):
                 operated_unit.minimize_production(weight=weight,
                                                   pareto=pareto)
 
-    def minimize_capacity(self, obj_operated_unit_list=None, weight=1, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None,
+    def minimize_capacity(self, obj_operated_unit_list=None, weight=1, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None, soc_0 = None,
                             pareto=False):
         """
         To create the objective in order to minimize the capacity of the thermal storage
@@ -252,12 +252,12 @@ class HeatGridOperator(OperatorActor):
         for operated_unit in final_operated_unit_list:
             if isinstance(operated_unit, StorageUnit):
                 if max_capacity == None:
-                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio,
+                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio, soc_0 = soc_0,
                                                         pareto=pareto, max_capacity = max_capacity)
                     index_unit += 1
 
                 else:
-                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio,
+                    operated_unit.minimize_capacity(weight=weight, pc_max_ratio=pc_max_ratio, pd_max_ratio=pd_max_ratio, soc_0 = soc_0,
                                                         pareto=pareto, max_capacity = max_capacity[index_unit])
 
                     del operated_unit.def_max_capacity

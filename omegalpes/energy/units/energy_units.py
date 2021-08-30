@@ -522,7 +522,7 @@ class EnergyUnit(OptObject):
                 exp_t='{0}_u[t] >= lpSum({0}_start_up[i] for i in range('
                       'max(t - {1} + 1, 0), t))'.format(self.name,
                                                         min_time_on),
-                t_range='for t in time.I', name='set_min_up_time', parent=self)
+                t_range='for t in time.I[int({0}/time.DT):]'.format(min_time_on), name='set_min_up_time', parent=self)
         else:
             raise ValueError("The EnergyUnit {} already has a "
                              "minimum time on.".format(self.name))
