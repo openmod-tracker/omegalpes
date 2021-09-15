@@ -24,7 +24,7 @@ Units
 Storage Units
 *************
 - Adding pd_max and pc_max ratio to link it to the storage capacity when optimising it with the minimize_capacity objective. Adding pc_max and pd_max quantities
-- Modifying the min_capacity objective by taking into account a maximum capacity
+- Modifying the min_capacity objective by taking into account a maximum capacity and a initial value to SOC
 
 Energy Nodes
 ************
@@ -35,7 +35,7 @@ General
 
 Model
 *****
-
+- Modifying the Pareto creation method by assigning a time limite of 60 seconds for the solving of each optimization problem
 
 Utils
 *****

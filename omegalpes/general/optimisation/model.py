@@ -404,7 +404,7 @@ class OptimisationModel(LpProblem):
                     pareto_model._model_pareto_objectives_list[1].exp))
 
                 if solver is None:
-                    pareto_model.solve(solver=PULP_CBC_CMD(timeLimit=30), use_mps=False)
+                    pareto_model.solve(solver=PULP_CBC_CMD(timeLimit=60), use_mps=False)
                 else:
                     pareto_model.solve(solver=solver, use_mps=False)
 
@@ -418,6 +418,12 @@ class OptimisationModel(LpProblem):
                     pareto_models.append(copy.deepcopy(pareto_model))
                     del pareto_model
             self.pareto_models = pareto_models
+            print("\n- - WARNING - -")
+            print(" A time limit has been set at 60 seconds")
+            print("A way to change it is to change the solve method of the model with the following script")
+            print("\n (solver=PULP_CBC_CMD(timeLimit = T ), use_mps=False)")
+            print("\n with T the number of seconds you need to perform your pareto assessment")
+            print("\n- - WARNING - -")
         else:
             print('Your problem should have exactly 2 pareto objectives and '
                   'not {}'.format(len(self._model_pareto_objectives_list)))
