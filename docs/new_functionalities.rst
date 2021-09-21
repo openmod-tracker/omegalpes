@@ -1,7 +1,7 @@
 What's new in the latest versions
 =================================
 
-The new version of OMEGAlpes v0.4.0 is available!
+The new version of OMEGAlpes v0.4.1 is available!
 The release is from 5th of January 2021.
 
 .. toctree::
