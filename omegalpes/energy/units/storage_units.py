@@ -483,6 +483,81 @@ class StorageUnit(VariableEnergyUnit):
         setattr(self, 'def_capacity', def_capacity)
         setattr(self, 'min_capacity', min_capacity)
 
+    def minimize_gwp(self, gwp_per_Wh=None, pc_max_ratio=None,
+                     pd_max_ratio=None, weight=1, pareto=False):
+
+        """
+        Objective of minimizing the Global Warming Potential of the battery. If
+        pc_max_ratio and pd_max_ratio are set AND pc_max and pd_max have None
+        value in the StorageUnit, pc_max and pd_max are constrained to have
+        values in accordance with the given ratio of the capacity.
+
+        :param weight: Weight coefficient for the objective
+        :param pc_max_ratio : ratio of the capacity that is pc_max i.e. if
+        pc_max_ratio is 1/2, and capacity is 2 kWh, pc_max=1kW
+        :param pd_max_ratio : ratio of the capacity that is pd_max i.e. if
+        pd_max_ratio is 1/2, and capacity is 2 kWh, pd_max=1kW
+        :param pareto: if True, OMEGAlpes calculates a pareto front based on
+            this objective (two objectives needed)
+        """
+        def_capacity = DefinitionDynamicConstraint(
+            exp_t='{0}_e[t] <= {0}_capacity'.format(self.name),
+            t_range='for t in time.I',
+            name='def_capacity', parent=self)
+
+        # # Todo : unit tests
+        if pc_max_ratio is not None:
+            if isinstance(pc_max_ratio, float):
+                # pc_max calculation with the pc_max_ratio
+                def_pc_max_calc = Constraint(
+                    exp='{0}_pc_max == {0}_capacity*{1}'.format(
+                        self.name, pc_max_ratio), name='def_pc_max',
+                    parent=self)
+                # pc_max definition with the dynamic pc[t]
+                def_pc_max = DynamicConstraint(exp_t='{0}_pc[t] <= '
+                                                     '{0}_pc_max'
+                                               .format(self.name),
+                                               t_range='for t in time.I',
+                                               name='def_pc_max_calc',
+                                               parent=self)
+                setattr(self, 'def_pc_max', def_pc_max)
+                setattr(self, 'def_pc_max_calc', def_pc_max_calc)
+            else:
+                raise ValueError('pc_max ratio should be a float')
+
+        # # Todo : unit tests
+        if pd_max_ratio is not None:
+            if isinstance(pd_max_ratio, float):
+                # pd_max calculation with the pd_max_ratio
+                def_pd_max_calc = Constraint(
+                    exp='{0}_pd_max == {0}_capacity*{1}'.format(
+                        self.name, pd_max_ratio), name='def_pd_max',
+                    parent=self)
+                # pd_max definition with the dynamic pd[t]
+                def_pd_max = DynamicConstraint(exp_t='{0}_pd[t] <= '
+                                                     '{0}_pd_max'
+                                               .format(self.name),
+                                               t_range='for t in time.I',
+                                               name='def_pd_max_calc',
+                                               parent=self)
+                setattr(self, 'def_pd_max', def_pd_max)
+                setattr(self, 'def_pd_max_calc', def_pd_max_calc)
+            else:
+                raise ValueError('pd_max_ratio should be a float')
+
+        if gwp_per_Wh is not None:
+            min_gwp = Objective(name='min_gwp',
+                                exp='{0}_capacity*{1}'.format(self.name,
+                                                              gwp_per_Wh),
+                                weight=weight,
+                                pareto=pareto,
+                                parent=self)
+        else:
+            raise ValueError('gwp_per_Wh should have a value')
+
+        setattr(self, 'def_capacity', def_capacity)
+        setattr(self, 'min_gwp', min_gwp)
+
 
 class ThermoclineStorage(StorageUnit):
     """
