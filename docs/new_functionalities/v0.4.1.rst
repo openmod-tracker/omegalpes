@@ -1,6 +1,6 @@
 What’s new in version 0.4.1
 ===========================
-Version available since september 2021
+Version available since September 21, 2021
 
 Bug fixed
 ---------
