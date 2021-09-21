@@ -1,6 +1,6 @@
 What’s new in version 0.4.1
 ===========================
-Version available since ...
+Version available since september 2021
 
 Bug fixed
 ---------
@@ -25,6 +25,7 @@ Storage Units
 *************
 - Adding pd_max and pc_max ratio to link it to the storage capacity when optimising it with the minimize_capacity objective. Adding pc_max and pd_max quantities
 - Modifying the min_capacity objective by taking into account a maximum capacity and a initial value to SOC
+- Adding a minimize_gwp objective
 
 Energy Nodes
 ************
@@ -87,5 +88,6 @@ Completing OMEGAlpes documentation with exergy module and actors package descrip
 Contributors
 ------------
 
-Lou Morriet,
-Sacha Hodencq
+Sacha Hodencq,
+Mathieu Brugeron,
+Lou Morriet
