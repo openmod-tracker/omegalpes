@@ -420,7 +420,7 @@ class OptimisationModel(LpProblem):
             self.pareto_models = pareto_models
             print("\n- - WARNING - -")
             print(" A time limit has been set at 60 seconds")
-            print("A way to change it is to change the solve method of the model with the following script")
+            print(" A way to change it is to change the solve method of the model with the following script")
             print("\n (solver=PULP_CBC_CMD(timeLimit = T ), use_mps=False)")
             print("\n with T the number of seconds you need to perform your pareto assessment")
             print("\n- - WARNING - -")

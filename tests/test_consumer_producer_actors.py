@@ -53,7 +53,8 @@ class TestProsumerActor(unittest.TestCase):
         """ Test operator unit lists """
         self.assertEqual(self.pa.operated_consumption_unit_list, [self.conso0])
         self.assertEqual(self.pa.operated_production_unit_list, [self.prod0])
-        self.assertEqual(self.pa.operated_unit_list, [self.conso0, self.prod0])
+        self.assertEqual(self.pa.operated_storage_unit_list, [self.stor0])
+        self.assertEqual(self.pa.operated_unit_list, [self.conso0, self.prod0, self.stor0])
 
 
 class TestCheckOperatedList(unittest.TestCase):
