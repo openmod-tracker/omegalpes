@@ -38,7 +38,18 @@ Contents
 .. toctree::
    :maxdepth: 1
 
+   how_to
+
+.. toctree::
+   :maxdepth: 1
+
+   graphical_interface
+
+.. toctree::
+   :maxdepth: 1
+
    new_functionalities
+
 
 .. toctree::
    :maxdepth: 1

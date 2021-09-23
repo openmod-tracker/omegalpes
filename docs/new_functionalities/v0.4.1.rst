@@ -83,7 +83,7 @@ Actors
 
 Documentation
 -------------
-Completing OMEGAlpes documentation with exergy module and actors package description.
+Completing OMEGAlpes documentation with exergy module and actors package description. Adding pages about the use of OMEGAlpes and the graphical interface
 
 Contributors
 ------------
