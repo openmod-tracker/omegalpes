@@ -2,7 +2,8 @@
 #  -*- coding: utf-8 -*-
 
 """
-This module contains the exergy assessment routines of OMEGALPES. This module:
+**This module contains the exergy assessment routines of OMEGALPES. This
+module**:
 
 1) Determines inlet, outlet or contained exergy of, respectively, any
    ConsumptionUnit, ProductionUnit or StorageUnit.
@@ -12,11 +13,11 @@ This module contains the exergy assessment routines of OMEGALPES. This module:
 4) Can proceed with only one temperature value or with a list of temperatures.
    4.1. Formulates exergy for one single EnergyUnit and temperature.
    4.2. Formulates timely exergy if one single EnergyUnit and a list of
-        temperatures is provided.
+   temperatures is provided.
    4.3. Formulates exergy for each unit within a list of EnergyUnits if only
-        one temperature is provided.
+    one temperature is provided.
    4.4. Formulates timely exergy for each unit within a list of EnergyUnits if
-        a list of temperatures is provided.
+    a list of temperatures is provided.
 
 The exergy-related classes defined in this module are not physical units. They
 are virtual units attached to their energetic counterparts. Consequently,
@@ -24,7 +25,6 @@ the exergy and exergy destruction calculated in this module are attached to
 the EnergyUnit as a Quantity at the moment of calculating it.
 
 ..
-
     Copyright 2018 G2Elab / MAGE
 
     Licensed under the Apache License, Version 2.0 (the "License");
