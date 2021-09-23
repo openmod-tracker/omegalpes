@@ -1,14 +1,26 @@
 OMEGAlpes Structure
-====================
+===================
 
 The models are bases on **general**, **energy** and **actor** classes.
-The structure of the library is described on the following class diagram:
+The structure of the library is described on the following class diagrams:
 
-.. figure::  images/class_diagram.png
+.. figure::  images/general_class_diagram.png
    :align:   center
    :scale:   40%
 
-   *Figure: OMEGAlpes class diagram*
+   *Figure: OMEGAlpes general class diagram*
+
+.. figure::  images/energy_class_diagram.png
+   :align:   center
+   :scale:   40%
+
+   *Figure: OMEGAlpes energy class diagram*
+
+.. figure::  images/actor_class_diagram.png
+   :align:   center
+   :scale:   40%
+
+   *Figure: OMEGAlpes actor class diagram*
 
 The energy units are detailed in the energy package
 
@@ -18,8 +30,6 @@ The energy units are detailed in the energy package
    api/energy_package
 
 The energy package also includes an exergy module
-
-The energy units are detailed in the energy package
 
 .. toctree::
    :maxdepth: 2
