@@ -43,6 +43,127 @@ class TestConversionUnit(unittest.TestCase):
         self.assertIsInstance(conv_u, AssemblyUnit)
 
 
+class TestSingleConvUnit(unittest.TestCase):
+    def setUp(self):
+        self.tu = TimeUnit(periods=4, dt=1)
+        self.sing = SingleConversionUnit(time=self.tu, name='sing',
+                                         energy_type_in=elec,
+                                         energy_type_out=thermal)
+
+    def test_prod_unit(self):
+        """Checking the production_unit is properly defined"""
+        self.assertIsInstance(self.sing.production_unit, ProductionUnit)
+        self.assertEqual(self.sing.production_unit.time.DT, self.tu.DT)
+        pd.testing.assert_index_equal(
+            self.sing.production_unit.time.DATES,
+            self.tu.DATES)
+        self.assertEqual(self.sing.production_unit.name,
+                         'sing_prod')
+        self.assertEqual(self.sing.production_unit.p.value, {0: 0,
+                                                                    1: 0, 2: 0,
+                                                                    3: 0})
+        self.assertEqual(self.sing.production_unit.energy_type,
+                         'Thermal')
+
+    def test_cons_unit(self):
+        """Checking the consumption_unit is properly defined"""
+        self.assertIsInstance(self.sing.consumption_unit, ConsumptionUnit)
+        self.assertEqual(self.sing.consumption_unit.time.DT, self.tu.DT)
+        pd.testing.assert_index_equal(
+            self.sing.consumption_unit.time.DATES,
+            self.tu.DATES)
+        self.assertEqual(self.sing.consumption_unit.name, 'sing_cons')
+        self.assertEqual(self.sing.consumption_unit.p.value, {0: 0,
+                                                                  1: 0, 2: 0,
+                                                                  3: 0})
+        self.assertEqual(self.sing.consumption_unit.energy_type,
+                         'Electrical')
+
+
+class TestEfficiencyRatioFloat(unittest.TestCase):
+    def setUp(self):
+        self.sing = SingleConversionUnit(time=TimeUnit(periods=4, dt=1),
+                                         name='eff_inf',
+                                         efficiency_ratio=0.5)
+
+    def test_conversion_constraint(self):
+        """Checking the conversion constraint"""
+        self.assertIsInstance(self.sing.conversion, DynamicConstraint)
+        self.assertEqual(self.sing.conversion.name, 'conversion')
+        self.assertEqual(self.sing.conversion.t_range, 'for t in time.I')
+        self.assertEqual(self.sing.conversion.exp_t,
+                         '{0}_p[t] == {1} * {2}_p[t]'
+                         .format('eff_inf_prod', 0.5,
+                                 'eff_inf_cons'))
+
+    def test_eff_ratio_sup(self):
+        """Asserting an error is raised when the efficiency ratio value is
+        over 1"""
+        with self.assertRaises(ValueError):
+            eff_sup = SingleConversionUnit(
+                time=TimeUnit(periods=4, dt=1), name='eff_sup',
+                efficiency_ratio=4)
+
+
+class TestEffRatioList(unittest.TestCase):
+    def setUp(self):
+        self.eff_r_list = [0.8, 0.5, 0.5, 1]
+        self.sing = \
+            SingleConversionUnit(time=TimeUnit(periods=4, dt=1),
+                                 name='eff_inf',
+                                 efficiency_ratio=self.eff_r_list)
+
+    def test_conversion_constraint(self):
+        """Checking the conversion constraint with a list
+        efficiency_ratio"""
+        self.assertIsInstance(self.sing.conversion, DynamicConstraint)
+        self.assertEqual(self.sing.conversion.name, 'conversion')
+        self.assertEqual(self.sing.conversion.t_range, 'for t in time.I')
+        self.assertEqual(self.sing.conversion.exp_t,
+                         '{0}_p[t] == {1}[t] * {2}_p[t]'
+                         .format('eff_inf_prod', self.eff_r_list,
+                                 'eff_inf_cons'))
+
+    def test_eff_r_sup(self):
+        """Asserting an error is raised when at least one element of the
+        efficiency_ratio list is over 1"""
+        with self.assertRaises(ValueError):
+            sing_sup = SingleConversionUnit(
+                time=TimeUnit(periods=4, dt=1), name='sing_sup',
+                efficiency_ratio=[0.5, 0.8, 1.2, 1])
+
+    def test_eff_r_sup_dict(self):
+        """Asserting an error is raised when at least one element of the
+        efficiency_ratio dict is over 1"""
+        with self.assertRaises(ValueError):
+            sing_sup = \
+                SingleConversionUnit(time=TimeUnit(periods=4,
+                                                                dt=1),
+                                                  name='eff_sup',
+                                                  efficiency_ratio={1: 0.5,
+                                                                       2: 0.8,
+                                                                       3: 1.2,
+                                                                       4: 1})
+
+    def test_eff_r_too_long(self):
+        """Asserting an error is raised when the efficiency_ratio list is
+        longer than the studied time period"""
+        with self.assertRaises(IndexError):
+            sing_long = SingleConversionUnit(time=TimeUnit(
+                periods=4, dt=1), name='eff_long',
+                efficiency_ratio=[0.5, 0.8, 1, 0.2, 1])
+
+    def test_eff_r_wrong_type(self):
+        """Asserting an error is raised when the efficiency_ratio is a
+        string"""
+        with self.assertRaises(TypeError):
+            eff_wrong = SingleConversionUnit(
+                time=TimeUnit(periods=4,
+                              dt=1),
+                name='eff_wrong',
+                efficiency_ratio='lala')
+
+
 class TestElec2ThermalConvUnit(unittest.TestCase):
     def setUp(self):
         self.tu = TimeUnit(periods=4, dt=1)

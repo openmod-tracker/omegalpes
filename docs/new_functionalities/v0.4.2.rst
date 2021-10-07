@@ -19,8 +19,9 @@ Energy
 Units
 *****
 
-Storage Units
-*************
+Conversion Units
+****************
+- New SingleConversionUnit that can have any energy vector as input or output (but single input and single output), ElectricalToThermal now deprecated
 
 Energy Nodes
 ************

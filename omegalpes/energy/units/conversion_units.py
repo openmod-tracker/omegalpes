@@ -37,6 +37,7 @@ from .consumption_units import FixedConsumptionUnit, VariableConsumptionUnit
 from .production_units import FixedProductionUnit, VariableProductionUnit
 from .reversible_units import ReversibleUnit
 from ...general.optimisation.elements import *
+from ..energy_types import *
 
 __docformat__ = "restructuredtext en"
 
@@ -64,9 +65,127 @@ class ConversionUnit(AssemblyUnit):
                               rev_units=rev_units, verbose=verbose)
 
 
+class SingleConversionUnit(ConversionUnit):
+    """
+    **Description**
+
+    Conversion unit made of a single consumption unit and a single production
+    unit. It can be used for any energy vector, and an efficiency ratio
+    between the input (consumption) and the output (production)
+
+    **Attributes**
+    * production_unit: output of the conversion unit
+    * consumption_unit: input of the conversion unit
+    * conversion: Definition Dynamic Constraint linking the input to the
+    output through a ratio
+    """
+
+    def __init__(self, time, name, pmin_in=1e-5, pmax_in=1e+5, p_in=None,
+                 energy_type_in=None, pmin_out=1e-5, pmax_out=1e+5,
+                 p_out=None, energy_type_out=None, efficiency_ratio=1,
+                 verbose=True):
+
+        """
+        :param time: TimeUnit describing the studied time period
+        :param name: name of the single conversion unit
+        :param pmin_in: minimal incoming power
+        :param pmax_in: maximal incoming power
+        :param energy_type_in: energy type of the input of the conversion
+        unit: either elec, thermal or gas (see energy_types)
+        :param p_in: power input for the electrical consumption unit
+        :param pmin_out: minimal power output
+        :param pmax_out: maximal power output
+        :param p_out: power output
+        :param energy_type_out: energy type of the output of the conversion
+        unit: either elec, thermal or gas (see energy_types)
+        :param efficiency_ratio: consumption to production ratio <=1
+        """
+
+        if p_out is None:
+            self.production_unit = VariableProductionUnit(
+                time, name + '_prod', energy_type=energy_type_out,
+                p_min=pmin_out, p_max=pmax_out, verbose=verbose)
+        else:
+            self.production_unit = FixedProductionUnit(
+                time, name + '_prod', energy_type=energy_type_out,
+                p=p_out, verbose=verbose)
+
+        if p_in is None:
+            self.consumption_unit = VariableConsumptionUnit(
+                time, name + '_cons', p_min=pmin_in,
+                p_max=pmax_in, energy_type=energy_type_in,
+                verbose=verbose)
+        else:
+            self.consumption_unit = FixedConsumptionUnit(
+                time, name + '_cons', p=p_in,
+                energy_type=energy_type_in, verbose=verbose)
+
+        ConversionUnit.__init__(self, time, name,
+                                prod_units=[self.production_unit],
+                                cons_units=[self.consumption_unit])
+
+        if isinstance(efficiency_ratio, (int, float)):
+            if efficiency_ratio <= 1:
+                self.conversion = DefinitionDynamicConstraint(
+                    exp_t='{0}_p[t] == {1} * {2}_p[t]'.format(
+                        self.production_unit.name,
+                        efficiency_ratio,
+                        self.consumption_unit.name),
+                    t_range='for t in time.I', name='conversion', parent=self)
+            else:
+                raise ValueError('The efficiency_ratio should be lower '
+                                 'than 1 (production<=consumption)')
+
+        elif isinstance(efficiency_ratio, list):
+            if len(efficiency_ratio) == self.time.LEN:  # it must have the
+                #  right size, i.e. the TimeUnit length.
+                if all(e <= 1 for e in efficiency_ratio):
+                    self.conversion = DefinitionDynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.production_unit.name,
+                            efficiency_ratio,
+                            self.consumption_unit.name),
+                        t_range='for t in time.I', name='conversion',
+                        parent=self)
+                else:
+                    raise ValueError(
+                        'The efficiency_ratio values should be '
+                        'lower than 1 (production<=consumption)')
+            else:
+                raise IndexError('The length of the efficiency_ratio '
+                                 'vector should be of the same length as the '
+                                 'TimeUnit of the studied period')
+
+        elif isinstance(efficiency_ratio, dict):  # efficiency_ratio is a dict
+            # of values
+            if len(efficiency_ratio) == self.time.LEN:
+                if all(e <= 1 for e in efficiency_ratio.values()):
+                    self.conversion = DefinitionDynamicConstraint(
+                        exp_t='{0}_p[t] == {1}[t] * {2}_p[t]'.format(
+                            self.production_unit.name,
+                            efficiency_ratio,
+                            self.consumption_unit.name),
+                        t_range='for t in time.I', name='conversion',
+                        parent=self)
+                else:
+                    raise ValueError(
+                        'The efficiency_ratio values should be '
+                        'lower than 1 (production<=consumption)')
+            else:
+                raise IndexError('The length of the efficiency_ratio '
+                                 'dictionary should be of the same length as '
+                                 'the TimeUnit of the studied period')
+        else:
+            raise TypeError(
+                "Efficiency ratio should be a mean value or a "
+                "vector (list or dict) on the whole time period !")
+
+
 class ElectricalToThermalConversionUnit(ConversionUnit):
     """
     **Description**
+        DEPRECATED: please now use SingleConversionUnit with relevant energy
+        types
 
         Electrical to thermal Conversion unit with an electricity consumption
         and a thermal production
@@ -81,7 +200,8 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
        the thermal output through the electrical to thermal ratio
 
     """
-
+    print("DEPRECATED: please now use SingleConversionUnit with relevant energy"
+          "types")
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
                  p_in_elec=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
                  p_out_therm=None, elec_to_therm_ratio=1,
