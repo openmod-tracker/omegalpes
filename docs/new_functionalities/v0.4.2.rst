@@ -21,7 +21,7 @@ Units
 
 Conversion Units
 ****************
-- New SingleConversionUnit that can have any energy vector as input or output (but single input and single output), ElectricalToThermal now deprecated
+- New SingleConversionUnit that can have any energy vector as input or output (but single input and single output)
 
 Energy Nodes
 ************
@@ -43,7 +43,7 @@ Actors
 
 Deprecated
 ----------
-
+ElectricalToThermalConversionUnit now deprecated
 Energy
 ++++++
 
@@ -59,7 +59,9 @@ Actors
 
 Documentation
 -------------
-Changing the jpeg general class diagram into png to show it in the doc
+- Changing the jpeg general class diagram into png to show it in the doc
+- Updating the authors
+- Providing the publications
 
 Contributors
 ------------
