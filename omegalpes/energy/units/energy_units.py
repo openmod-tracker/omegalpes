@@ -612,7 +612,7 @@ class EnergyUnit(OptObject):
         The final time should be greater than the initial time within a time
         range, except when the final time is '00:00'.
 
-        example: set_operating_time_range([['10:00', '12:00'], ['14:00',
+        example: add_operating_time_range([['10:00', '12:00'], ['14:00',
         '17:00']])
 
         :param operating_time_range: list of lists of strings in the format
