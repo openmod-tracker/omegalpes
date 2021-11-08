@@ -158,7 +158,6 @@ class StorageUnit(VariableEnergyUnit):
                           unit='kWh', vlen=time.LEN,
                           lb=0, ub=capacity, parent=self)
 
-
         self.pc_max = Quantity(name='pc_max', description='maximum charging '
                                                           'power', unit='kW',
                                value=pc_max, lb=0, parent=self)
