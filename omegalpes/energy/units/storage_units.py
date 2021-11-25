@@ -388,7 +388,8 @@ class StorageUnit(VariableEnergyUnit):
                                 'hours between cycling (e[t] = e[t+cycles/dt]')
 
     # OBJECTIVES
-    def minimize_capacity(self, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None, soc_0 = None,
+    def minimize_capacity(self, pc_max_ratio=None, pd_max_ratio=None,
+                          max_capacity=None, soc_0=None,
                           weight=1, pareto=False):
 
         """
@@ -398,16 +399,17 @@ class StorageUnit(VariableEnergyUnit):
         accordance with the given ratio of the capacity.
 
         :param weight: Weight coefficient for the objective
-        :param pc_max_ratio : ratio of the capacity that is pc_max i.e. if
+        :param pc_max_ratio: ratio of the capacity that is pc_max i.e. if
         pc_max_ratio is 1/2, and capacity is 2 kWh, pc_max=1kW
-        :param pd_max_ratio : ratio of the capacity that is pd_max i.e. if
+        :param pd_max_ratio: ratio of the capacity that is pd_max i.e. if
         pd_max_ratio is 1/2, and capacity is 2 kWh, pd_max=1kW
-        :param max_capacity : maximal capacity that can be ensured (kWh)
+        :param max_capacity: maximal capacity that can be ensured (kWh)
+        :param soc_0: initial state of charge for the storage
         :param pareto: if True, OMEGAlpes calculates a pareto front based on
             this objective (two objectives needed)
         """
 
-        if max_capacity == None:
+        if max_capacity is None:
             def_capacity = DefinitionDynamicConstraint(
                 exp_t='{0}_e[t] <= {0}_capacity'.format(self.name),
                 t_range='for t in time.I',
@@ -424,9 +426,6 @@ class StorageUnit(VariableEnergyUnit):
                 parent=self)
 
             setattr(self, "def_max_capacity", max_storage_cst)
-
-
-
 
         # Todo : unit tests
         if pc_max_ratio is not None:
@@ -476,7 +475,8 @@ class StorageUnit(VariableEnergyUnit):
 
         if soc_0 is not None:
             self.set_e_0 = ActorConstraint(name='set_e_0',
-                                           exp='{0}_e[0] == {1}*{0}_capacity'.format(self.name, soc_0),
+                                           exp='{0}_e[0] == {1}*{0}_capacity'
+                                           .format(self.name, soc_0),
                                            parent=self)
 
         setattr(self, 'def_capacity', def_capacity)
@@ -491,10 +491,11 @@ class StorageUnit(VariableEnergyUnit):
         value in the StorageUnit, pc_max and pd_max are constrained to have
         values in accordance with the given ratio of the capacity.
 
+        :param gwp_per_Wh: Global Warming Potential per WattHour of capacity.
         :param weight: Weight coefficient for the objective
-        :param pc_max_ratio : ratio of the capacity that is pc_max i.e. if
+        :param pc_max_ratio: ratio of the capacity that is pc_max i.e. if
         pc_max_ratio is 1/2, and capacity is 2 kWh, pc_max=1kW
-        :param pd_max_ratio : ratio of the capacity that is pd_max i.e. if
+        :param pd_max_ratio: ratio of the capacity that is pd_max i.e. if
         pd_max_ratio is 1/2, and capacity is 2 kWh, pd_max=1kW
         :param pareto: if True, OMEGAlpes calculates a pareto front based on
             this objective (two objectives needed)
