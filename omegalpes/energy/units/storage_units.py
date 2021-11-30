@@ -129,10 +129,15 @@ class StorageUnit(VariableEnergyUnit):
         studied period
         """
 
+        # Giving an equivalent value to pc and pd maximal value in case they
+        # are not defined
+        self.pc_max = pc_max if pc_max is not None else capacity
+        self.pd_max = pd_max if pd_max is not None else capacity
+
         VariableEnergyUnit.__init__(self, time, name, flow_direction='in',
-                                    p_min=-1e5, e_min=e_min,
+                                    p_min=-self.pd_max, e_min=e_min,
                                     e_max=e_max,
-                                    p_max=1e5,
+                                    p_max=self.pc_max,
                                     energy_type=energy_type)
 
         # --- Checking the state of charge boundaries of the storage system ---
@@ -148,18 +153,6 @@ class StorageUnit(VariableEnergyUnit):
             raise ValueError('soc_min and soc_max should not be None')
 
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
-                                 lb=0, vlen=1, parent=self)
-
-        # Giving an equivalent value to pc and pd maximal value in case they
-        # are not defined
-
-        pc_max = pc_max if pc_max is not None else capacity
-        pd_max = pd_max if pc_max is not None else capacity
-
-        self.pc_max = Quantity(name='pc_max', unit='kW', value=pc_max,
-                                 lb=0, vlen=1, parent=self)
-
-        self.pd_max = Quantity(name='pd_max', unit='kW', value=pd_max,
                                  lb=0, vlen=1, parent=self)
 
         self.e = Quantity(name='e', opt=True,
@@ -398,6 +391,13 @@ class StorageUnit(VariableEnergyUnit):
         """
         # Replacing pc and pd max by quantities to optimise them. pc and pd
         # can either have been assigned, or None.
+        self.pc_max = Quantity(name='pc_max', description='maximum charging '
+                                                          'power', unit='kW',
+                               value=self.pc_max, lb=0, parent=self)
+
+        self.pd_max = Quantity(name='pd_max', description='maximum '
+                                                          'discharging power',
+                               unit='kW', value=self.pd_max, lb=0, parent=self)
 
         if max_capacity is None:
             def_capacity = DefinitionDynamicConstraint(
@@ -547,6 +547,8 @@ class StorageUnit(VariableEnergyUnit):
 
         setattr(self, 'def_capacity', def_capacity)
         setattr(self, 'min_gwp', min_gwp)
+
+
 
 
 class ThermoclineStorage(StorageUnit):
