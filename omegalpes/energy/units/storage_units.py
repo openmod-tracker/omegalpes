@@ -32,7 +32,9 @@
 
 from pulp import LpBinary
 
-from .energy_units import VariableEnergyUnit
+from .energy_units import AssemblyUnit, VariableEnergyUnit
+from .production_units import VariableProductionUnit
+from .consumption_units import VariableConsumptionUnit
 from ...general.optimisation.elements import *
 
 __docformat__ = "restructuredtext en"
@@ -127,15 +129,10 @@ class StorageUnit(VariableEnergyUnit):
         studied period
         """
 
-        # Giving an equivalent value to pc and md maximal value in case they
-        # are note defined
-        self.pc_max_eq = pc_max if pc_max is not None else 1e5
-        self.pd_max_eq = pd_max if pd_max is not None else 1e5
-
         VariableEnergyUnit.__init__(self, time, name, flow_direction='in',
-                                    p_min=-self.pd_max_eq, e_min=e_min,
+                                    p_min=-1e5, e_min=e_min,
                                     e_max=e_max,
-                                    p_max=self.pc_max_eq,
+                                    p_max=1e5,
                                     energy_type=energy_type)
 
         # --- Checking the state of charge boundaries of the storage system ---
@@ -153,19 +150,22 @@ class StorageUnit(VariableEnergyUnit):
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
                                  lb=0, vlen=1, parent=self)
 
+        # Giving an equivalent value to pc and pd maximal value in case they
+        # are not defined
+
+        pc_max = pc_max if pc_max is not None else capacity
+        pd_max = pd_max if pc_max is not None else capacity
+
+        self.pc_max = Quantity(name='pc_max', unit='kW', value=pc_max,
+                                 lb=0, vlen=1, parent=self)
+
+        self.pd_max = Quantity(name='pd_max', unit='kW', value=pd_max,
+                                 lb=0, vlen=1, parent=self)
+
         self.e = Quantity(name='e', opt=True,
                           description='energy at t in the storage',
                           unit='kWh', vlen=time.LEN,
                           lb=0, ub=capacity, parent=self)
-
-
-        self.pc_max = Quantity(name='pc_max', description='maximum charging '
-                                                          'power', unit='kW',
-                               value=pc_max, lb=0, parent=self)
-
-        self.pd_max = Quantity(name='pd_max', description='maximum '
-                                                          'discharging power',
-                               unit='kW', value=pd_max, lb=0, parent=self)
 
         self.self_disch_t = self_disch_t
 
@@ -195,10 +195,10 @@ class StorageUnit(VariableEnergyUnit):
 
         # --- Charging and discharging powers ---
         self.pc = Quantity(name='pc', opt=True, unit='kW', vlen=time.LEN, lb=0,
-                           ub=pc_max,
+                           ub=self.pc_max,
                            parent=self)
         self.pd = Quantity(name='pd', opt=True, unit='kW', vlen=time.LEN, lb=0,
-                           ub=pd_max,
+                           ub=self.pd_max,
                            parent=self)
 
         self.uc = Quantity(name="uc", vtype=LpBinary, vlen=time.LEN, opt=True,
@@ -240,31 +240,18 @@ class StorageUnit(VariableEnergyUnit):
             name='on_off_stor', parent=self)
 
         # Limits to avoid charging and discharging at the same time
-        if self.pc_max.opt:
-            self.def_max_charging = DefinitionDynamicConstraint(
-                exp_t='{0}_pc[t] - {0}_uc[t] * {1} <= 0'
-                    .format(self.name, self.pc_max_eq),
-                t_range='for t in time.I',
-                name='def_max_charging', parent=self)
-        else:
-            self.def_max_charging = DefinitionDynamicConstraint(
-                exp_t='{0}_pc[t] - {0}_uc[t] * {0}_pc_max <= 0'.format(
-                    self.name),
-                t_range='for t in time.I',
-                name='def_max_charging', parent=self)
 
-        if self.pd_max.opt:
-            self.def_max_discharging = DefinitionDynamicConstraint(
-                exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} <= 0'.format(
-                    self.name, self.pd_max_eq),
-                t_range='for t in time.I',
-                name='def_max_discharging', parent=self)
-        else:
-            self.def_max_discharging = DefinitionDynamicConstraint(
-                exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {0}_pd_max <= 0'.format(
-                    self.name),
-                t_range='for t in time.I',
-                name='def_max_discharging', parent=self)
+        self.def_max_charging = DefinitionDynamicConstraint(
+            exp_t='{0}_pc[t] - {0}_uc[t] * {1} <= 0'
+                .format(self.name, self.pc_max),
+            t_range='for t in time.I',
+            name='def_max_charging', parent=self)
+
+        self.def_max_discharging = DefinitionDynamicConstraint(
+            exp_t='{0}_pd[t] - (1 - {0}_uc[t]) * {1} <= 0'.format(
+                self.name, self.pd_max),
+            t_range='for t in time.I',
+            name='def_max_discharging', parent=self)
 
         self.def_min_charging = DefinitionDynamicConstraint(
             exp_t='{0}_pc[t] - {0}_uc[t] * {1} >= 0'.format(self.name, pc_min),
@@ -389,7 +376,8 @@ class StorageUnit(VariableEnergyUnit):
                                 'hours between cycling (e[t] = e[t+cycles/dt]')
 
     # OBJECTIVES
-    def minimize_capacity(self, pc_max_ratio=None, pd_max_ratio=None, max_capacity = None, soc_0 = None,
+    def minimize_capacity(self, pc_max_ratio=None, pd_max_ratio=None,
+                          max_capacity=None, soc_0=None,
                           weight=1, pareto=False):
 
         """
@@ -399,16 +387,19 @@ class StorageUnit(VariableEnergyUnit):
         accordance with the given ratio of the capacity.
 
         :param weight: Weight coefficient for the objective
-        :param pc_max_ratio : ratio of the capacity that is pc_max i.e. if
+        :param pc_max_ratio: ratio of the capacity that is pc_max i.e. if
         pc_max_ratio is 1/2, and capacity is 2 kWh, pc_max=1kW
-        :param pd_max_ratio : ratio of the capacity that is pd_max i.e. if
+        :param pd_max_ratio: ratio of the capacity that is pd_max i.e. if
         pd_max_ratio is 1/2, and capacity is 2 kWh, pd_max=1kW
-        :param max_capacity : maximal capacity that can be ensured (kWh)
+        :param max_capacity: maximal capacity that can be ensured (kWh)
+        :param soc_0: initial state of charge for the storage
         :param pareto: if True, OMEGAlpes calculates a pareto front based on
             this objective (two objectives needed)
         """
+        # Replacing pc and pd max by quantities to optimise them. pc and pd
+        # can either have been assigned, or None.
 
-        if max_capacity == None:
+        if max_capacity is None:
             def_capacity = DefinitionDynamicConstraint(
                 exp_t='{0}_e[t] <= {0}_capacity'.format(self.name),
                 t_range='for t in time.I',
@@ -425,9 +416,6 @@ class StorageUnit(VariableEnergyUnit):
                 parent=self)
 
             setattr(self, "def_max_capacity", max_storage_cst)
-
-
-
 
         # Todo : unit tests
         if pc_max_ratio is not None:
@@ -477,7 +465,8 @@ class StorageUnit(VariableEnergyUnit):
 
         if soc_0 is not None:
             self.set_e_0 = ActorConstraint(name='set_e_0',
-                                           exp='{0}_e[0] == {1}*{0}_capacity'.format(self.name, soc_0),
+                                           exp='{0}_e[0] == {1}*{0}_capacity'
+                                           .format(self.name, soc_0),
                                            parent=self)
 
         setattr(self, 'def_capacity', def_capacity)
@@ -492,10 +481,11 @@ class StorageUnit(VariableEnergyUnit):
         value in the StorageUnit, pc_max and pd_max are constrained to have
         values in accordance with the given ratio of the capacity.
 
+        :param gwp_per_Wh: Global Warming Potential per WattHour of capacity.
         :param weight: Weight coefficient for the objective
-        :param pc_max_ratio : ratio of the capacity that is pc_max i.e. if
+        :param pc_max_ratio: ratio of the capacity that is pc_max i.e. if
         pc_max_ratio is 1/2, and capacity is 2 kWh, pc_max=1kW
-        :param pd_max_ratio : ratio of the capacity that is pd_max i.e. if
+        :param pd_max_ratio: ratio of the capacity that is pd_max i.e. if
         pd_max_ratio is 1/2, and capacity is 2 kWh, pd_max=1kW
         :param pareto: if True, OMEGAlpes calculates a pareto front based on
             this objective (two objectives needed)

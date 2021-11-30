@@ -40,6 +40,7 @@ from omegalpes.general.utils.plots import plt, plot_quantity, \
     plot_node_energetic_flows
 from omegalpes.general.utils.output_data import save_energy_flows
 from omegalpes.general.time import TimeUnit
+from lpfics.lpfics import find_infeasible_constraint_set
 
 __docformat__ = "restructuredtext en"
 
@@ -73,9 +74,9 @@ def main(work_path, load_profile, production_pmax, storage_pcharge_max,
 
     # Create the storage
     storage = StorageUnit(time, name='storage', pc_max=storage_pcharge_max,
-                          pd_max=storage_pdischarge_max, soc_min=0.1,
-                          soc_max=0.9, self_disch=0.01, ef_is_e0=True)
-    storage.minimize_capacity()  # Minimize the storage capacity
+                          pd_max=storage_pdischarge_max, soc_min=0.,
+                          soc_max=1., self_disch=0.001, ef_is_e0=False)
+    storage.minimize_capacity(pc_max_ratio= 1., pd_max_ratio=1.)  # Minimize the storage capacity
 
     # Create the energy node and connect units
     node = EnergyNode(time, 'energy_node')
@@ -115,7 +116,7 @@ def print_results():
         # Power curves
         plot_node_energetic_flows(NODE)
         # SOC curve
-        plot_quantity(TIME, STORAGE.e.get_value())
+        plot_quantity(TIME, STORAGE.e)
         plt.xlabel('Time (h)')
         plt.ylabel('Energy (kWh)')
         plt.title('State of charge of the storage system')
@@ -123,6 +124,7 @@ def print_results():
 
     elif LpStatus[MODEL.status] == 'Infeasible':
         print("Sorry, the optimisation problem has no feasible solution !")
+        find_infeasible_constraint_set(MODEL)
 
     elif LpStatus[MODEL.status] == 'Unbounded':
         print("The cost function of the optimisation problem is unbounded !")
@@ -149,7 +151,7 @@ if __name__ == '__main__':
     PRODUCTION_P_MAX = 15
 
     # Storage maximal charging and discharging powers
-    (STORAGE_PC_MAX, STORAGE_PD_MAX) = 20, 20
+    (STORAGE_PC_MAX, STORAGE_PD_MAX) = None, None
 
     # Run main
     MODEL, TIME, LOAD, PRODUCTION, STORAGE, NODE = \
