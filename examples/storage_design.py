@@ -41,11 +41,12 @@ from omegalpes.general.utils.plots import plt, plot_quantity, \
 from omegalpes.general.utils.output_data import save_energy_flows
 from omegalpes.general.time import TimeUnit
 
+from lpfics.lpfics import find_infeasible_constraint_set
+
 __docformat__ = "restructuredtext en"
 
 
-def main(work_path, load_profile, production_pmax, storage_pcharge_max,
-         storage_pdischarge_max):
+def main(work_path, load_profile, storage_pcharge_max, storage_pdischarge_max, production_pmax):
     """
     :param work_path: Path to the working directory
     :param production_pmax: Maximal power delivered by the production unit [kW]
@@ -72,17 +73,16 @@ def main(work_path, load_profile, production_pmax, storage_pcharge_max,
                                         p_max=production_pmax)
 
     # Create the storage
-    storage = StorageUnit(time, name='storage', pc_max=storage_pcharge_max,
-                          pd_max=storage_pdischarge_max, soc_min=0.1,
+    storage = StorageUnit(time, name='storage', soc_min=0.1, pc_max= storage_pcharge_max, pd_max= storage_pdischarge_max,
                           soc_max=0.9, self_disch=0.01, ef_is_e0=True)
-    storage.minimize_capacity()  # Minimize the storage capacity
+    storage.minimize_capacity(pc_max_ratio= 1.0, pd_max_ratio= 1.0)  # Minimize the storage capacity
 
     # Create the energy node and connect units
     node = EnergyNode(time, 'energy_node')
 
     # Add the energy node to the model
     node.connect_units(load, production,
-                       storage)  # Connect all units on the same energy node
+                       storage.production_unit, storage.consumption_unit)  # Connect all units on the same energy node
     model.add_nodes(node)  # Add node to the model
 
     # Optimisation process
@@ -109,7 +109,7 @@ def print_results():
     if LpStatus[MODEL.status] == 'Optimal':
         print("\n - - - - - OPTIMISATION RESULTS - - - - - ")
         print("The optimal storage capacity is {0} kWh".format(
-            STORAGE.capacity.get_value()))
+            STORAGE.capacity.value))
 
         # Show the graph
         # Power curves
@@ -123,6 +123,7 @@ def print_results():
 
     elif LpStatus[MODEL.status] == 'Infeasible':
         print("Sorry, the optimisation problem has no feasible solution !")
+        find_infeasible_constraint_set(MODEL)
 
     elif LpStatus[MODEL.status] == 'Unbounded':
         print("The cost function of the optimisation problem is unbounded !")
@@ -153,10 +154,8 @@ if __name__ == '__main__':
 
     # Run main
     MODEL, TIME, LOAD, PRODUCTION, STORAGE, NODE = \
-        main(work_path=WORK_PATH, load_profile=LOAD_PROFILE,
-             production_pmax=PRODUCTION_P_MAX,
-             storage_pcharge_max=STORAGE_PC_MAX,
-             storage_pdischarge_max=STORAGE_PD_MAX)
+        main(work_path=WORK_PATH, load_profile=LOAD_PROFILE, storage_pcharge_max = STORAGE_PC_MAX, storage_pdischarge_max = STORAGE_PD_MAX,
+             production_pmax=PRODUCTION_P_MAX)
 
     # Save energy flows into a CSV file
     save_energy_flows(NODE, file_name=WORK_PATH + r'\results\storage_design')

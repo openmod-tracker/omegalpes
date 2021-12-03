@@ -131,7 +131,7 @@ class ThermalExergy(OptObject):
         _check_energy_type(energy_unit, thermal)
         self._check_temperature(energy_unit, temp_heat)
 
-        if isinstance(energy_unit, EnergyUnit):
+        if isinstance(energy_unit, EnergyUnit) or isinstance(energy_unit, StorageUnit):
             energy_unit.exergy = Quantity(name='exergy',
                                           description='Exergy content of the energy'
                                                       ' flow interacting with this unit',
@@ -349,12 +349,12 @@ class ThermalExergy(OptObject):
 def _check_energy_unit(energy_unit):
     if isinstance(energy_unit, list):
         for energy_unit in energy_unit:
-            if not isinstance(energy_unit, EnergyUnit):
+            if not isinstance(energy_unit, EnergyUnit) and not isinstance(energy_unit, AssemblyUnit):
                 raise TypeError("You are trying to assess exergy on an object "
                                 "that is not an EnergyUnit. Please re-check "
                                 "your exergy instantiations.")
     else:
-        if not isinstance(energy_unit, EnergyUnit):
+        if not isinstance(energy_unit, EnergyUnit) and not isinstance(energy_unit, AssemblyUnit):
             raise TypeError("You are trying to assess exergy on an object "
                             "that is not an EnergyUnit. Please re-check "
                             "your exergy instantiations.")

@@ -53,8 +53,7 @@ class TestStorageDesign(unittest.TestCase):
                                    load_profile=load_profile,
                                    production_pmax=self.production_p_max,
                                    storage_pcharge_max=self.storage_pcharge_max,
-                                   storage_pdischarge_max=
-                                   self.storage_pdischarge_max)
+                                   storage_pdischarge_max=self.storage_pdischarge_max)
 
         self.assertListEqual(load_profile, load.p.value)
 
