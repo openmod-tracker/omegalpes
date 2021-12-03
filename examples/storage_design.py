@@ -115,7 +115,7 @@ def print_results():
         # Power curves
         plot_node_energetic_flows(NODE)
         # SOC curve
-        plot_quantity(TIME, STORAGE.e.get_value())
+        plot_quantity(TIME, STORAGE.e)
         plt.xlabel('Time (h)')
         plt.ylabel('Energy (kWh)')
         plt.title('State of charge of the storage system')
