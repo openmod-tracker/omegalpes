@@ -8,7 +8,10 @@ The conversion_units module defines various classes of conversion units,
 from generic to specific ones.
 
 It includes :
- - ConversionUnit : simple conversion unit. It inherits from AssemblyUnit.
+ - ConversionUnit: simple conversion unit. It inherits from AssemblyUnit.
+ - SingleConversionUnit: Conversion unit made of a single consumption unit
+   and a single production unit. It can be used for any energy vector, and an
+   efficiency ratio between the input (consumption) and the output (production)
  - ElectricalToThermalConversionUnit : Electrical to thermal Conversion unit
    with an electricity consumption and a thermal production linked by and
    electrical to thermal ratio. It inherits from ConversionUnit
@@ -200,8 +203,10 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
        the thermal output through the electrical to thermal ratio
 
     """
-    print("DEPRECATED: please now use SingleConversionUnit with relevant energy"
-          "types")
+    print(
+        "DEPRECATED: please now use SingleConversionUnit with relevant energy"
+        "types")
+
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
                  p_in_elec=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
                  p_out_therm=None, elec_to_therm_ratio=1,
@@ -626,7 +631,7 @@ class HeatPump(ConversionUnit):
     def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
                  p_in_elec=None, pmin_in_therm=1e-5, pmax_in_therm=1e+5,
                  p_in_therm=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
-                 p_out_therm=None, cop=3, losses=0, min_time_on = None):
+                 p_out_therm=None, cop=3, losses=0, min_time_on=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the heat pump
@@ -640,13 +645,15 @@ class HeatPump(ConversionUnit):
         :param pmax_out_therm: maximal power output (thermal)
         :param p_out_therm: power output (thermal)
         :param cop: Coefficient Of Performance of the Heat Pump (cop>1)
-        :param losses: losses as a percentage of thermal energy produced (p_out)
+        :param losses: losses as a percentage of thermal energy produced (
+        p_out)
         """
 
         if p_out_therm is None:
             self.thermal_production_unit = VariableProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
-                p_min=pmin_out_therm, p_max=pmax_out_therm, min_time_on = min_time_on)
+                p_min=pmin_out_therm, p_max=pmax_out_therm,
+                min_time_on=min_time_on)
         else:
             self.thermal_production_unit = FixedProductionUnit(
                 time, name + '_therm_prod', energy_type='Thermal',
