@@ -67,4 +67,4 @@ Contributors
 ------------
 
 Sacha Hodencq,
-Mathieu Brugeron,
+Mathieu Brugeron
