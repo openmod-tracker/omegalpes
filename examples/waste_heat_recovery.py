@@ -44,7 +44,7 @@ from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, \
     VariableConsumptionUnit
 from omegalpes.energy.units.conversion_units import \
-    ElectricalToThermalConversionUnit, HeatPump
+    SingleConversionUnit, HeatPump
 from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
@@ -54,10 +54,10 @@ from omegalpes.general.utils.plots import plt, plot_node_energetic_flows
 __docformat__ = "restructuredtext en"
 
 
-def main(work_path, elec2therm_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
+def main(work_path, elec2therm_ratio=0.9, pc_max=5000, pd_max=5000,
+         pc_min=1000,
          pd_min=1000, capa=20000, cop_hp=3, pmax_elec_hp=1000,
          storage_soc_0=0.2):
-
     # OPTIMIZATION MODEL
     # Creating the unit dedicated to time management
     time = TimeUnit(periods=24 * 7, dt=1)
@@ -72,9 +72,10 @@ def main(work_path, elec2therm_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
 
     # Creating the electro-intensive industry unit
     indus_cons = [c for c in map(float, indus_cons_file)]
-    indus = ElectricalToThermalConversionUnit(time, 'indus',
-                                              elec_to_therm_ratio=elec2therm_ratio,
-                                              p_in_elec=indus_cons)
+    indus = SingleConversionUnit(time, 'indus', energy_type_in='Electrical',
+                                 energy_type_out='Thermal',
+                                 efficiency_ratio=elec2therm_ratio,
+                                 p_in=indus_cons)
 
     # Creating unit for heat dissipation from the industrial process
     dissipation = VariableConsumptionUnit(time, 'dissipation',
@@ -108,7 +109,7 @@ def main(work_path, elec2therm_ratio=0.9, pc_max=5000, pd_max=5000, pc_min=1000,
                                   energy_type='Thermal')
 
     # Connecting units to the nodes
-    heat_node_bef_valve.connect_units(indus.thermal_production_unit,
+    heat_node_bef_valve.connect_units(indus.production_unit,
                                       dissipation)
     heat_node_bef_valve.export_to_node(
         heat_node_aft_valve)  # Export after the valve
@@ -159,7 +160,7 @@ def print_results():
         print('District consumption = {0} kWh.'.format(
             DISTRICT_HEAT_LOAD.e_tot.get_value()))
         print('Industry consumption = {0} kWh.'.format(
-            INDUS.elec_consumption_unit.e_tot.get_value()))
+            INDUS.consumption_unit.e_tot.get_value()))
         print('District heat network production = {0} kWh.'.format(
             HEAT_PRODUCTION.e_tot.get_value()))
         print('Industry heat exported = {0} kWh.'.format(
