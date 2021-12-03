@@ -27,7 +27,7 @@ from omegalpes.energy.energy_nodes import EnergyNode
 from omegalpes.energy.units.consumption_units import FixedConsumptionUnit, \
     VariableConsumptionUnit
 from omegalpes.energy.units.conversion_units import \
-    ElectricalToThermalConversionUnit, HeatPump
+    SingleConversionUnit, HeatPump
 from omegalpes.energy.units.production_units import ProductionUnit
 from omegalpes.energy.units.storage_units import StorageUnit
 from omegalpes.general.optimisation.model import OptimisationModel
@@ -67,7 +67,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                    pmax_elec_hp=self.p_max_hp,
                                                    storage_soc_0=self.soc_0)
 
-        self.assertEqual(indus.elec_consumption_unit.p.value, indus_cons)
+        self.assertEqual(indus.consumption_unit.p.value, indus_cons)
 
     def test_file_cons(self):
         """Checking the text file for the district heat load consumption is
@@ -204,7 +204,7 @@ class TestWasteHeatRecoverySystem(unittest.TestCase):
                                                    cop_hp=self.cop,
                                                    pmax_elec_hp=self.p_max_hp,
                                                    storage_soc_0=self.soc_0)
-        self.assertIsInstance(indus, ElectricalToThermalConversionUnit)
+        self.assertIsInstance(indus, SingleConversionUnit)
 
     def test_fourth_cons(self):
         """Checking the 4th return is a consumption unit"""
