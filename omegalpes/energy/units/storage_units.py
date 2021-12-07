@@ -46,6 +46,8 @@ class StorageUnit(AssemblyUnit):
 
         Simple Storage unit
 
+        If storage capacity isn't an optimization variable, please assign a capacity value.
+
     **Attributes**
 
      * capacity (Quantity): maximal energy that can be stored [kWh]
@@ -92,7 +94,7 @@ class StorageUnit(AssemblyUnit):
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
         :param pc_min: minimal charging power [kW]
-        :param pc_max: maximal charging power [kW]
+        :param pc_max: maximal charging power [kW], if not assigned
         :param pd_min: minimal discharging power [kW]
         :param pd_max: maximal discharging power [kW]
         :param capacity: maximal energy that can be stored [kWh]
