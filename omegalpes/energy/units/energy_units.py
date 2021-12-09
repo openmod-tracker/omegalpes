@@ -1117,7 +1117,7 @@ class FixedEnergyUnit(EnergyUnit):
 
 
 class VariableEnergyUnit(EnergyUnit):
-    def __init__(self, time, name, flow_direction='in', p_min=-1e+4,
+    def __init__(self, time, name, flow_direction='in', p_min=1e-4,
                  p_max=1e+4, e_min=None, e_max=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
