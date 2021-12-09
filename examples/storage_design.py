@@ -73,7 +73,7 @@ def main(work_path, load_profile, storage_pcharge_max, storage_pdischarge_max, p
                                         p_max=production_pmax)
 
     # Create the storage
-    storage = StorageUnit(time, name='storage', soc_min=0.1, pc_max= storage_pcharge_max, pd_max= storage_pdischarge_max,
+    storage = StorageUnit(time, name='storage', soc_min=0.1, pc_max= storage_pcharge_max,
                           soc_max=0.9, self_disch=0.01, ef_is_e0=True)
     storage.minimize_capacity(pc_max_ratio= 1.0, pd_max_ratio= 1.0)  # Minimize the storage capacity
 
@@ -82,7 +82,7 @@ def main(work_path, load_profile, storage_pcharge_max, storage_pdischarge_max, p
 
     # Add the energy node to the model
     node.connect_units(load, production,
-                       storage.production_unit, storage.consumption_unit)  # Connect all units on the same energy node
+                       storage.discharge, storage.charge)  # Connect all units on the same energy node
     model.add_nodes(node)  # Add node to the model
 
     # Optimisation process

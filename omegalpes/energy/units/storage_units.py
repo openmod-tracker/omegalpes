@@ -50,15 +50,16 @@ class StorageUnit(AssemblyUnit):
 
     **Attributes**
 
+     * charge (VariableConsumptionUnit) : represents the charge part of the storage unit
+     * discharge (VariableProductionUnit) : represents the discharge part of the storage unit
      * capacity (Quantity): maximal energy that can be stored [kWh]
      * e (Quantity): energy at time t in the storage [kWh]
+     * p (Quantity): power at time t in the storage [kW]
+     * e (Quantity): energy at time t in the storage [Binary]
      * set_soc_min (TechnicalDynamicConstraint): constraining the energy to be
        above the value : soc_min*capacity
      * set_soc_max (TechnicalDynamicConstraint): constraining the energy to be
        below the value : soc_max*capacity
-     * pc (Quantity) : charging power [kW]
-     * pd (Quantity) : discharging power [kW]
-     * uc (Quantity) : binary variable describing the charge of the
        storage unit : 0 : Not charging & 1 : charging
      * calc_e (DefinitionDynamicConstraint) : energy calculation at time t ;
        relation power/energy
@@ -94,9 +95,11 @@ class StorageUnit(AssemblyUnit):
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
         :param pc_min: minimal charging power [kW]
-        :param pc_max: maximal charging power [kW], if not assigned
+        :param pc_max: maximal charging power [kW], if not assigned, if storage capacity isn't a optimization variable, its value is equal to the capacity vlalue
+                        if storage capacity is a optimisation variable, pc_max also is an optimisation variable
         :param pd_min: minimal discharging power [kW]
-        :param pd_max: maximal discharging power [kW]
+        :param pd_max: maximal discharging power [kW], if not assigned, if storage capacity isn't a optimization variable, its value is equal to the capacity vlalue
+                        if storage capacity is a optimisation variable, pd_max also is an optimisation variable
         :param capacity: maximal energy that can be stored [kWh]
         :param e_0: initial level of energy [kWh]
         :param e_f: final level of energy [kWh]
@@ -117,30 +120,27 @@ class StorageUnit(AssemblyUnit):
         studied period
         """
 
-        if pc_max == None and pd_max == None:
+        if pc_max == None:
             if capacity == None:
-                self.production_unit = VariableProductionUnit(time, name + '_prod', p_min=pd_min,
-                                                              energy_type=energy_type)
-
-                self.consumption_unit = VariableConsumptionUnit(time, name + '_cons', p_min=pc_min,
-                                                                energy_type=energy_type)
+                pc_max = 1e5
             else:
-                self.production_unit = VariableProductionUnit(time, name + '_prod', p_min=pd_min, p_max = capacity,
-                                                              energy_type=energy_type)
+                pc_max = capacity
 
-                self.consumption_unit = VariableConsumptionUnit(time, name + '_cons', p_min=pc_min, p_max = capacity,
-                                                                energy_type=energy_type)
+        if pd_max == None:
+            if capacity == None:
+                pd_max = 1e5
+            else:
+                pd_max = capacity
 
-        else:
-            self.production_unit = VariableProductionUnit(time, name + '_prod', p_min=pd_min, p_max = pd_max,
+        self.discharge = VariableProductionUnit(time, name + '_discharge', p_min=pd_min, p_max = pd_max,
                                                           energy_type=energy_type)
 
-            self.consumption_unit = VariableConsumptionUnit(time, name + '_cons', p_min=pc_min, p_max = pc_max,
+        self.charge = VariableConsumptionUnit(time, name + '_charge', p_min=pc_min, p_max = pc_max,
                                                             energy_type=energy_type)
 
         AssemblyUnit.__init__(self, time, name,
-                              prod_units=[self.production_unit],
-                              cons_units=[self.consumption_unit])
+                              prod_units=[self.discharge],
+                              cons_units=[self.charge])
 
         # --- Checking the state of charge boundaries of the storage system ---
         if isinstance(soc_min, (float, int)) and isinstance(soc_max, (float,
@@ -172,18 +172,18 @@ class StorageUnit(AssemblyUnit):
         self.p = Quantity(name='p', opt=True,
                           description='power at t in the storage',
                           unit='kW', vlen=time.LEN,
-                          lb=-pd_max if pd_max is not None else -1e5, ub=pc_max if pc_max is not None else 1e5, parent=self)
+                          lb=-pd_max, ub=pc_max, parent=self)
 
         # Giving an equivalent value to pc and pd maximal value in case they
         # are not defined
 
         self.pc_max = Quantity(name='pc_max', description='maximum charging '
                                                           'power', unit='kW',
-                               value=pc_max if pc_max is not None else capacity, lb=0, vlen=1, parent=self)
+                               value=pc_max, lb=0, vlen=1, parent=self)
 
         self.pd_max = Quantity(name='pd_max', description='maximum '
                                                           'discharging power',
-                               unit='kW', value=pd_max if pd_max is not None else capacity, lb=0, vlen = 1, parent=self)
+                               unit='kW', value=pd_max, lb=0, vlen = 1, parent=self)
 
         self.self_disch_t = self_disch_t
 
@@ -231,7 +231,7 @@ class StorageUnit(AssemblyUnit):
                                             .format(self.name, self_disch_t,
                                                     self_disch,
                                                     eff_c, eff_d,
-                                                    self.consumption_unit.name, self.production_unit.name), parent=self)
+                                                    self.charge.name, self.discharge.name), parent=self)
 
         else:
             raise ValueError('self_disch & self_disch_t should have values '
@@ -240,14 +240,14 @@ class StorageUnit(AssemblyUnit):
 
         # Power flow equals charging power minus discharging power
         self.calc_p = DefinitionDynamicConstraint(
-            exp_t='{0}_p[t] == {1}_p[t] - {2}_p[t]'.format(self.name, self.consumption_unit.name, self.production_unit.name),
+            exp_t='{0}_p[t] == {1}_p[t] - {2}_p[t]'.format(self.name, self.charge.name, self.discharge.name),
             t_range='for t in time.I', name='calc_p', parent=self)
 
         # For storage, as the power can be both positive and negative,
         # an other constraint is needed to make u[t] match with on/off
         self.on_off_stor = DefinitionDynamicConstraint(
             exp_t='{1}_p[t] + {2}_p[t] - {0}_u[t] * {eps}'
-                  ' >= 0'.format(self.name, self.consumption_unit.name, self.production_unit.name, eps=0.001),
+                  ' >= 0'.format(self.name, self.charge.name, self.discharge.name, eps=0.001),
             t_range='for t in time.I',
             name='on_off_stor', parent=self)
 
@@ -302,7 +302,7 @@ class StorageUnit(AssemblyUnit):
                      '{8}_p[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
                  .format(self.name, time.I[-1], time.DT, eff_c,
                          eff_d, self_disch_t, self_disch,
-                         self.consumption_unit.name, self.production_unit.name), parent=self)
+                         self.charge.name, self.discharge.name), parent=self)
         else:
             self.e_f = Quantity(name='e_f', opt=True,
                                 description='energy in the storage at the end '
@@ -340,7 +340,7 @@ class StorageUnit(AssemblyUnit):
                      '{8}_p[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
                  .format(self.name, time.I[-1], time.DT, eff_c,
                          eff_d, self_disch_t, self_disch,
-                         self.consumption_unit.name, self.production_unit.name), parent=self)
+                         self.charge.name, self.discharge.name), parent=self)
 
         # Impose ef_is_e0 on the time period
         if ef_is_e0:
@@ -401,7 +401,7 @@ class StorageUnit(AssemblyUnit):
                     # pc_max definition with the dynamic pc[t]
                     def_pc_max = DynamicConstraint(exp_t='{1}_p[t] <= '
                                                               '{0}_pc_max'
-                                                        .format(self.name, self.consumption_unit.name),
+                                                        .format(self.name, self.charge.name),
                                                         t_range='for t in time.I',
                                                         name='def_pc_max',
                                                         parent=self)
@@ -422,7 +422,7 @@ class StorageUnit(AssemblyUnit):
                     # pd_max definition with the dynamic pd[t]
                     def_pd_max = DynamicConstraint(exp_t='{1}_p[t] <= '
                                                               '{0}_pd_max'
-                                                        .format(self.name, self.production_unit.name),
+                                                        .format(self.name, self.discharge.name),
                                                         t_range='for t in time.I',
                                                         name='def_pd_max',
                                                         parent=self)
@@ -529,7 +529,7 @@ class StorageUnitTm1(StorageUnit):
                                         '{6}_p[t]*1/{4}- {2}*'
                                         '{0}_capacity) == 0'
                                   .format(self.name, self_disch_t, self_disch,
-                                          eff_c, eff_d, self.consumption_unit.name, self.production_unit.name), parent=self)
+                                          eff_c, eff_d, self.charge.name, self.discharge.name), parent=self)
 
         else:
             raise ValueError('self_disch & self_disch_t should have values '
