@@ -30,6 +30,7 @@ from pulp import LpBinary
 from ..general.optimisation.core import OptObject
 from ..energy.io.poles import FlowPole, Epole
 from .units.energy_units import EnergyUnit, AssemblyUnit
+from .units.storage_units import StorageUnit
 from ..general.optimisation.elements import *
 
 __docformat__ = "restructuredtext en"
@@ -134,7 +135,40 @@ class EnergyNode(OptObject):
                                                               self.energy_type)
                                     )
                 self.add_pole(unit.poles[1])
-        elif isinstance(unit, AssemblyUnit):
+        elif isinstance(unit, StorageUnit):
+            charge = unit.charge
+            discharge = unit.discharge
+            if charge not in self.get_connected_energy_units:
+                self._connected_energy_units.append(charge)
+
+                if charge.energy_type is None:
+                    charge.energy_type = self.energy_type
+
+                elif self.energy_type is None:
+                    self.energy_type = charge.energy_type
+
+                elif charge.energy_type != self.energy_type:
+                    raise TypeError('You cannot connect an {0} EnergyUnit to a'
+                                    ' {1} EnergyNode.'.format(charge.energy_type,
+                                                              self.energy_type)
+                                    )
+                self.add_pole(charge.poles[1])
+            if discharge not in self.get_connected_energy_units:
+                self._connected_energy_units.append(discharge)
+
+                if discharge.energy_type is None:
+                    discharge.energy_type = self.energy_type
+
+                elif self.energy_type is None:
+                    self.energy_type = discharge.energy_type
+
+                elif discharge.energy_type != self.energy_type:
+                    raise TypeError('You cannot connect an {0} EnergyUnit to a'
+                                    ' {1} EnergyNode.'.format(
+                        discharge.energy_type, self.energy_type)
+                                    )
+                self.add_pole(discharge.poles[1])
+        elif isinstance(unit, AssemblyUnit) and not isinstance(unit, StorageUnit):
             raise TypeError(
                 "The unit {0} is an AssemblyUnit: you should connect "
                 "the Energy units within this assembly unit to the "
