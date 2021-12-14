@@ -125,12 +125,17 @@ class StorageUnit(AssemblyUnit):
                 pc_max_eq = 1e5
             else:
                 pc_max_eq = capacity
+        else:
+            pc_max_eq = pc_max
+
 
         if pd_max == None:
             if capacity == None:
                 pd_max_eq = 1e5
             else:
                 pd_max_eq = capacity
+        else:
+            pd_max_eq = pd_max
 
         self.discharge = VariableProductionUnit(time, name + '_discharge', p_min=pd_min, p_max = pd_max_eq,
                                                           energy_type=energy_type)
@@ -174,9 +179,17 @@ class StorageUnit(AssemblyUnit):
                           unit='kW', vlen=time.LEN,
                           lb=-pd_max_eq, ub=pc_max_eq, parent=self)
 
-        # TODO: Travailler sur l'emplacement de pc_max ici ou dans le
-        #  minimize_capacity
 
+        self.e_tot = Quantity(name='e_tot',
+                              description='total energy during the time '
+                                          'period', lb=0, ub=capacity, vlen=1,
+                              unit='kWh', parent=self)
+
+        self.calc_e_tot = DefinitionConstraint(name='calc_e_tot', parent=self,
+                                               exp='{0}_e_tot == time.DT * '
+                                                   'lpSum({0}_p[t] for t in '
+                                                   'time.I)'
+                                               .format(self.name))
         # Giving an equivalent value to pc and pd maximal value in case they
         # are not defined
 
@@ -250,11 +263,19 @@ class StorageUnit(AssemblyUnit):
         # two constraints are needed to make u[t] match with on/off
 
         # This constraint forces the discharge to be off when the charge is on
-        self.def_max_discharging = DefinitionDynamicConstraint(
-            exp_t='{2}_p[t] - (1 - {1}_u[t]) * {2}_p_max <= 0'.format(
-                self.name, self.charge.name, self.discharge.name),
-            t_range='for t in time.I',
-            name='def_max_discharging', parent=self)
+
+        if self.pc_max.opt:
+            self.def_max_discharging = DefinitionDynamicConstraint(
+                exp_t='{2}_p[t] - (1 - {1}_u[t]) * {0}_pc_max <= 0'.format(
+                    self.name, self.charge.name, self.discharge.name),
+                t_range='for t in time.I',
+                name='def_max_discharging', parent=self)
+        else:
+            self.def_max_discharging = DefinitionDynamicConstraint(
+                exp_t='{2}_p[t] - (1 - {1}_u[t]) * 1e5 <= 0'.format(
+                    self.name, self.charge.name, self.discharge.name),
+                t_range='for t in time.I',
+                name='def_max_discharging', parent=self)
 
 
         # --- Constraints for initial and final states of charge ---
@@ -397,7 +418,6 @@ class StorageUnit(AssemblyUnit):
 
         # # Todo : unit tests
 
-        # todo : define DEfinition constraint or techical constraint
         if pc_max_ratio is not None:
             if self.pc_max.value == None or self.pc_max.value == 0:
                 if isinstance(pc_max_ratio, float):
