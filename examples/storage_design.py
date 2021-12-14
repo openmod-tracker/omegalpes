@@ -82,7 +82,7 @@ def main(work_path, load_profile, storage_pcharge_max, storage_pdischarge_max, p
 
     # Add the energy node to the model
     node.connect_units(load, production,
-                       storage.discharge, storage.charge)  # Connect all units on the same energy node
+                       storage)  # Connect all units on the same energy node
     model.add_nodes(node)  # Add node to the model
 
     # Optimisation process
