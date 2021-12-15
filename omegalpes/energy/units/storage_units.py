@@ -262,6 +262,12 @@ class StorageUnit(AssemblyUnit):
         # For storage, as the power can be both positive and negative,
         # two constraints are needed to make u[t] match with on/off
 
+        self.on_off_stor = DefinitionDynamicConstraint(
+            exp_t='{0}_charge_p[t] + {0}_discharge_p[t] - {0}_u[t] * {eps}'
+                  ' >= 0'.format(self.name, eps=0.001),
+            t_range='for t in time.I',
+            name='on_off_stor', parent=self)
+
         # This constraint forces the discharge to be off when the charge is on
 
         if self.pc_max.opt:

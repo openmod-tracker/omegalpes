@@ -67,13 +67,13 @@ class TestStorageUnitInit(unittest.TestCase):
 
     def test_default_values_pc(self):
         """Checking the default values for the pc Quantity"""
-        self.assertEqual(self.su0.consumption_unit.p.name, 'p')
-        self.assertEqual(self.su0.consumption_unit.p.opt, {0: True, 1: True, 2: True, 3: True})
-        self.assertEqual(self.su0.consumption_unit.p.unit, 'kW')
-        self.assertEqual(self.su0.consumption_unit.p.vlen, 4)
-        self.assertEqual(self.su0.consumption_unit.p.lb, 0)
-        self.assertEqual(self.su0.consumption_unit.p.ub, self.su0.capacity.value)
-        self.assertEqual(self.su1.consumption_unit.p.ub, 1e+4)
+        self.assertEqual(self.su0.charge.p.name, 'p')
+        self.assertEqual(self.su0.charge.p.opt, {0: True, 1: True, 2: True, 3: True})
+        self.assertEqual(self.su0.charge.p.unit, 'kW')
+        self.assertEqual(self.su0.charge.p.vlen, 4)
+        self.assertEqual(self.su0.charge.p.lb, 0)
+        self.assertEqual(self.su0.charge.p.ub, self.su0.capacity.value)
+        self.assertEqual(self.su1.charge.p.ub, 1e+4)
 
     def test_quantity_pc_max(self):
         """Checking the quantity pc_max parameters"""
@@ -87,13 +87,14 @@ class TestStorageUnitInit(unittest.TestCase):
 
     def test_default_values_pd(self):
         """Checking the default values for the pd Quantity"""
-        self.assertEqual(self.su0.production_unit.p.name, 'p')
-        self.assertEqual(self.su0.production_unit.p.opt, {0: True, 1: True, 2: True, 3: True})
-        self.assertEqual(self.su0.production_unit.p.unit, 'kW')
-        self.assertEqual(self.su0.production_unit.p.vlen, 4)
-        self.assertEqual(self.su0.production_unit.p.lb, 0)
-        self.assertEqual(self.su0.production_unit.p.ub, self.su0.capacity.value)
-        self.assertEqual(self.su1.production_unit.p.ub, 1e+4)
+        self.assertEqual(self.su0.discharge.p.name, 'p')
+        self.assertEqual(self.su0.discharge.p.opt, {0: True, 1: True, 2: True,
+                                            3: True})
+        self.assertEqual(self.su0.discharge.p.unit, 'kW')
+        self.assertEqual(self.su0.discharge.p.vlen, 4)
+        self.assertEqual(self.su0.discharge.p.lb, 0)
+        self.assertEqual(self.su0.discharge.p.ub, self.su0.capacity.value)
+        self.assertEqual(self.su1.discharge.p.ub, 1e+4)
 
     def test_quantity_pd_max(self):
         """Checking the quantity pc_max parameters"""
@@ -154,8 +155,8 @@ class TestSelfDisch(unittest.TestCase):
         self.assertEqual(self.suSelf.calc_e.t_range, 'for t in time.I[:-1]')
         self.assertEqual(self.suSelf.calc_e.exp_t,
                          '{0}_e[t+1] - {0}_e[t]*(1-{1}*time.DT)'
-                         ' - time.DT * ({0}_cons_p[t]*{3}- '
-                         '{0}_prod_p[t]*1/{4}- {2}*'
+                         ' - time.DT * ({0}_charge_p[t]*{3}- '
+                         '{0}_discharge_p[t]*1/{4}- {2}*'
                          '{0}_capacity) == 0'
                          .format('su_self', 2e-3,
                                  1e-3, 1, 1))
@@ -183,8 +184,8 @@ class TestCalcP(unittest.TestCase):
 
     def test_calc_p(self):
         """Checking the power calculation is properly set"""
-        self.assertEqual(self.suCalcP.calc_p.exp_t, '{0}_p[t] == {0}_cons_p[t] - '
-                                                    '{0}_prod_p[t]'
+        self.assertEqual(self.suCalcP.calc_p.exp_t, '{0}_p[t] == {0}_charge_p[t] - '
+                                                    '{0}_discharge_p[t]'
                          .format('su_calcP'))
         self.assertEqual(self.suCalcP.calc_p.name, 'calc_p')
         self.assertEqual(self.suCalcP.calc_p.t_range, 'for t in time.I')
@@ -198,7 +199,7 @@ class TestOnOffStor(unittest.TestCase):
         """Checking the on_off_stor is properly set"""
         self.assertEqual(self.suoos.on_off_stor.name, 'on_off_stor')
         self.assertEqual(self.suoos.on_off_stor.t_range, 'for t in time.I')
-        self.assertEqual(self.suoos.on_off_stor.exp_t, '{0}_cons_p[t] + {0}_prod_p['
+        self.assertEqual(self.suoos.on_off_stor.exp_t, '{0}_charge_p[t] + {0}_discharge_p['
                                                         't] - {0}_u[t] * {1}'
                                                         ' >= 0'
                          .format('su_oos', 0.001))
@@ -259,8 +260,8 @@ class Test_e_f(unittest.TestCase):
         """Checking the set_e_f is properly set"""
         self.assertEqual(self.suFloat_ef.set_e_f.name, 'set_e_f')
         self.assertEqual(self.suFloat_ef.set_e_f.exp, '{0}_e_f-{0}_e[{1}] == '
-                                                      '{2}*({0}_cons_p[{1}]*{3}-'
-                     '{0}_prod_p[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
+                                                      '{2}*({0}_charge_p[{1}]*{3}-'
+                     '{0}_discharge_p[{1}]*1/{4}-{5}*{0}_e[{1}]-{6}*{0}_capacity)'
                  .format('sueff', self.time.I[-1], 1, 1, 1, 0, 0))
 
     def test_no_e_f_SOC_float(self):
@@ -285,8 +286,8 @@ class Test_e_f(unittest.TestCase):
         """Checking the calc_e_f is properly set"""
         self.assertEqual(self.suFloat_no_ef.calc_e_f.name, 'calc_e_f')
         self.assertEqual(self.suFloat_no_ef.calc_e_f.exp, '{0}_e_f-{0}_e[{1}] '
-                                                        '== {2}*({0}_cons_p[{1}]*'
-                                                         '{3}-{0}_prod_p[{1}]*1/'
+                                                        '== {2}*({0}_charge_p[{1}]*'
+                                                         '{3}-{0}_discharge_p[{1}]*1/'
                                                          '{4}-{5}*{0}_e[{1}]-'
                                                          '{6}*{0}_capacity)'
                  .format('sunoeff', self.time.I[-1], 1, 1, 1, 0, 0))
@@ -309,7 +310,7 @@ class Teste0eF(unittest.TestCase):
         self.assertIsInstance(self.sue.set_e_f, Constraint)
         self.assertEqual(self.sue.set_e_f.name, 'set_e_f')
         self.assertEqual(self.sue.set_e_f.exp, '{0}_e_f-{0}_e[{1}] == {3}*('
-                                               '{0}_cons_p[{1}]*{4}-{0}_prod_p[{1}]*'
+                                               '{0}_charge_p[{1}]*{4}-{0}_discharge_p[{1}]*'
                                                '1/{5}-{6}*{0}_e[{1}]-{7}*'
                                                '{0}_capacity)'
                          .format('su_e', self.time.I[-1], 0, 1, 1, 1, 0, 0))
@@ -410,7 +411,7 @@ class TestMinCapacity(unittest.TestCase):
                          'def_pc_max_calc')
         self.assertIsInstance(self.sucMinCapa.def_pc_max, DynamicConstraint)
         self.assertEqual(self.sucMinCapa.def_pc_max.exp_t,
-                         '{0}_cons_p[t] <= {0}_pc_max'.format(
+                         '{0}_charge_p[t] <= {0}_pc_max'.format(
                              self.sucMinCapa.name))
         self.assertEqual(self.sucMinCapa.def_pc_max.t_range,'for t in time.I')
         self.assertEqual(self.sucMinCapa.def_pc_max.name, 'def_pc_max')
@@ -425,7 +426,7 @@ class TestMinCapacity(unittest.TestCase):
                          'def_pd_max_calc')
         self.assertIsInstance(self.sudMinCapa.def_pd_max, DynamicConstraint)
         self.assertEqual(self.sudMinCapa.def_pd_max.exp_t,
-                         '{0}_prod_p[t] <= {0}_pd_max'.format(
+                         '{0}_discharge_p[t] <= {0}_pd_max'.format(
                              self.sudMinCapa.name))
         self.assertEqual(self.sudMinCapa.def_pd_max.t_range,'for t in time.I')
         self.assertEqual(self.sudMinCapa.def_pd_max.name, 'def_pd_max')
@@ -485,3 +486,4 @@ class TestThermoclineStorageSocMax(unittest.TestCase):
                                                       'k] for k in range(t-{'
                                                       '1}+1, t)) >= 1'
                          .format('ts', 120))
+
