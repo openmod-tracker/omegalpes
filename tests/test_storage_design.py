@@ -82,7 +82,7 @@ class TestStorageDesign(unittest.TestCase):
                                    storage_pdischarge_max=storage_p_min)
 
         for power in stor.p.value.values():
-            self.assertGreaterEqual(power, storage_p_min)
+            self.assertGreaterEqual(power, -storage_p_min)
 
     def test_p_max_storage(self):
         """ Check if the p_max constraint is respected for the storage. """

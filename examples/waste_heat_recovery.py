@@ -64,6 +64,7 @@ def main(work_path, elec2therm_ratio=0.9, pc_max=5000, pd_max=5000,
 
     # Creating an empty model
     model = OptimisationModel(time=time, name='waste_e_recovery_model')
+    model.verbose = 0
 
     # Importing time-dependent data from files
     indus_cons_file = open(work_path + "/data/indus_cons_week.txt", "r")
@@ -113,7 +114,7 @@ def main(work_path, elec2therm_ratio=0.9, pc_max=5000, pd_max=5000,
                                       dissipation)
     heat_node_bef_valve.export_to_node(
         heat_node_aft_valve)  # Export after the valve
-    heat_node_aft_valve.connect_units(thermal_storage.production_unit, thermal_storage.consumption_unit,
+    heat_node_aft_valve.connect_units(thermal_storage,
                                       heat_pump.thermal_consumption_unit)
 
     heat_node_aft_hp.connect_units(heat_pump.thermal_production_unit,
