@@ -416,8 +416,22 @@ class StorageUnit(AssemblyUnit):
             t_range='for t in time.I',
             name='def_capacity', parent=self)
 
-        if pc_max_ratio is not None:
-            if self.pc_max.opt:
+        if self.pc_max.opt:
+            if pc_max_ratio is None:
+                def_pc_max_calc = TechnicalConstraint(
+                    exp='{0}_pc_max == {0}_capacity*{1}'.format(
+                        self.name, 1/3), name='def_pc_max_calc',
+                    parent=self)
+                # pc_max definition with the dynamic pc[t]
+                def_pc_max = TechnicalDynamicConstraint(exp_t='{1}_p[t] <= '
+                                                          '{0}_pc_max'
+                                                    .format(self.name, self.charge.name),
+                                                    t_range='for t in time.I',
+                                                    name='def_pc_max',
+                                                    parent=self)
+                setattr(self, 'def_pc_max', def_pc_max)
+                setattr(self, 'def_pc_max_calc', def_pc_max_calc)
+            else:
                 if isinstance(pc_max_ratio, float):
                     # pc_max calculation with the pc_max_ratio
                     def_pc_max_calc = TechnicalConstraint(
@@ -436,8 +450,22 @@ class StorageUnit(AssemblyUnit):
                 else:
                     raise ValueError('pc_max ratio should be a float')
 
-        if pd_max_ratio is not None:
-            if self.pd_max.opt:
+        if self.pd_max.opt:
+            if pd_max_ratio is None:
+                def_pd_max_calc = TechnicalConstraint(
+                        exp='{0}_pd_max == {0}_capacity*{1}'.format(
+                            self.name, 1/3), name='def_pd_max_calc',
+                        parent=self)
+                # pd_max definition with the dynamic pd[t]
+                def_pd_max = TechnicalDynamicConstraint(exp_t='{1}_p[t] <= '
+                                                          '{0}_pd_max'
+                                                    .format(self.name, self.discharge.name),
+                                                    t_range='for t in time.I',
+                                                    name='def_pd_max',
+                                                    parent=self)
+                setattr(self, 'def_pd_max', def_pd_max)
+                setattr(self, 'def_pd_max_calc', def_pd_max_calc)
+            else:
                 if isinstance(pd_max_ratio, float):
                     # pd_max calculation with the pd_max_ratio
                     def_pd_max_calc = TechnicalConstraint(
