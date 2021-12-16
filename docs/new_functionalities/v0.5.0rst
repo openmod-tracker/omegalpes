@@ -27,11 +27,7 @@ Storage Units
 ****************
 - StorageUnit updated from EnergyUnit to AssemblyUnit
 - Possibility to assign the capacity without assigning the maximum power of charging and discharging, default value equals to capacity value
-
-Energy Nodes
-****************
-- Adapt the connect_units to the new StorageUnit
-
+- Update of the begginer_examples which implies StorageUnit
 
 Exergy
 ++++++
