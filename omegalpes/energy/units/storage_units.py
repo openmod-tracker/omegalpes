@@ -37,6 +37,7 @@ from .energy_units import VariableEnergyUnit
 from .production_units import VariableProductionUnit
 from .consumption_units import VariableConsumptionUnit
 from ...general.optimisation.elements import *
+import warnings
 
 __docformat__ = "restructuredtext en"
 
@@ -125,6 +126,11 @@ class StorageUnit(AssemblyUnit):
                 pc_max_eq = 1e5
             else:
                 pc_max_eq = capacity
+                print(
+                    "---------------------------------------------------------------------------------------")
+                print("pc_max is not defined: the maximum charging power is set to the value of the capacity")
+                print(
+                    "---------------------------------------------------------------------------------------")
         else:
             pc_max_eq = pc_max
 
@@ -134,6 +140,12 @@ class StorageUnit(AssemblyUnit):
                 pd_max_eq = 1e5
             else:
                 pd_max_eq = capacity
+                print(
+                    "---------------------------------------------------------------------------------------")
+                print("pd_max is not defined: the maximum charging power is "
+                      "set to the value of the capacity")
+                print(
+                    "---------------------------------------------------------------------------------------")
         else:
             pd_max_eq = pd_max
 
@@ -163,6 +175,10 @@ class StorageUnit(AssemblyUnit):
 
         self.capacity = Quantity(name='capacity', unit='kWh', value=capacity,
                                  lb=0, vlen=1, parent=self)
+
+        if capacity is None:
+            warnings.warn("If you are not using minimize_capacity, "
+                             "the capacity value should be defined")
 
         self.e = Quantity(name='e', opt=True,
                           description='energy at t in the storage',
@@ -197,9 +213,19 @@ class StorageUnit(AssemblyUnit):
                                                           'power', unit='kW',
                                value=pc_max if pc_max is not None else capacity, lb=0, vlen=1, parent=self)
 
+        if pc_max is None:
+            warnings.warn("If you are not using minimize_capacity, "
+                             "the maximum charge value should be "
+                          "defined")
+
         self.pd_max = Quantity(name='pd_max', description='maximum '
                                                           'discharging power',
                                unit='kW', value=pd_max if pd_max is not None else capacity, lb=0, vlen = 1, parent=self)
+
+        if pd_max is None:
+            warnings.warn("If you are not using minimize_capacity, "
+                             "the maximum discharge value should be "
+                          "defined")
 
         self.self_disch_t = self_disch_t
 
