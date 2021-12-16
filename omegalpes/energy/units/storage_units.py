@@ -416,10 +416,8 @@ class StorageUnit(AssemblyUnit):
             t_range='for t in time.I',
             name='def_capacity', parent=self)
 
-        # # Todo : unit tests
-
         if pc_max_ratio is not None:
-            if self.pc_max.value == None or self.pc_max.value == 0:
+            if self.pc_max.opt:
                 if isinstance(pc_max_ratio, float):
                     # pc_max calculation with the pc_max_ratio
                     def_pc_max_calc = TechnicalConstraint(
@@ -438,9 +436,8 @@ class StorageUnit(AssemblyUnit):
                 else:
                     raise ValueError('pc_max ratio should be a float')
 
-        # # Todo : unit tests
         if pd_max_ratio is not None:
-            if self.pd_max.value == None or self.pd_max.value == 0:
+            if self.pd_max.opt:
                 if isinstance(pd_max_ratio, float):
                     # pd_max calculation with the pd_max_ratio
                     def_pd_max_calc = TechnicalConstraint(
