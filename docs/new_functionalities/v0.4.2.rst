@@ -1,6 +1,6 @@
 What’s new in version 0.4.2
 ===========================
-Version available since ...
+Version available since December 3, 2021
 
 Bug fixed
 ---------
@@ -23,31 +23,8 @@ Conversion Units
 ****************
 - New SingleConversionUnit that can have any energy vector as input or output (but single input and single output)
 
-Storage Units
-****************
-- StorageUnit updated from EnergyUnit to AssemblyUnit
-- Possibility to assign the capacity without assigning the maximum power of charging and discharging, default value equals to capacity value
-- Update of the begginer_examples which implies StorageUnit
-
-Exergy
-++++++
-
-Units
-*****
-
-Thermal Exergy
-****************
-Updated in order to consider the new StorageUnit as an AssemblyUnit (methods _check_energy_unit and _check_energy_type)
-
-Electrical Exergy
-****************
-Updated in order to consider the new StorageUnit as an AssemblyUnit (methods _check_energy_unit and _check_energy_type)
-
-
-
 Energy Nodes
 ************
-
 
 General
 +++++++
@@ -58,10 +35,8 @@ Model
 Utils
 *****
 
-
 Actors
 ++++++
-
 
 Deprecated
 ----------
@@ -74,7 +49,6 @@ Consumption Units
 
 Production Units
 ****************
-
 
 Actors
 ++++++
