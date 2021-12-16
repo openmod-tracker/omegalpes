@@ -272,13 +272,13 @@ class StorageUnit(AssemblyUnit):
 
         if self.pc_max.opt:
             self.def_max_discharging = DefinitionDynamicConstraint(
-                exp_t='{2}_p[t] - (1 - {1}_u[t]) * {0}_pc_max <= 0'.format(
+                exp_t='{2}_p[t] - (1 - {1}_u[t]) * 1e5 <= 0'.format(
                     self.name, self.charge.name, self.discharge.name),
                 t_range='for t in time.I',
                 name='def_max_discharging', parent=self)
         else:
             self.def_max_discharging = DefinitionDynamicConstraint(
-                exp_t='{2}_p[t] - (1 - {1}_u[t]) * 1e5 <= 0'.format(
+                exp_t='{2}_p[t] - (1 - {1}_u[t]) * {0}_pc_max <= 0'.format(
                     self.name, self.charge.name, self.discharge.name),
                 t_range='for t in time.I',
                 name='def_max_discharging', parent=self)
