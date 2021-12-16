@@ -419,7 +419,7 @@ class StorageUnit(AssemblyUnit):
                                 'hours between cycling (e[t] = e[t+cycles/dt]')
 
     # OBJECTIVES
-    def minimize_capacity(self, pc_max_ratio: float=None, pd_max_ratio: float=None,
+    def minimize_capacity(self, pc_max_ratio=None, pd_max_ratio=None,
                           weight=1):
 
         """
