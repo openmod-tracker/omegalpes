@@ -1,4 +1,4 @@
-What’s new in version 0.4.2
+What’s new in version 0.5.0
 ===========================
 Version available since ...
 
@@ -21,7 +21,6 @@ Units
 
 Conversion Units
 ****************
-- New SingleConversionUnit that can have any energy vector as input or output (but single input and single output)
 
 Storage Units
 ****************
@@ -85,9 +84,7 @@ Actors
 
 Documentation
 -------------
-- Changing the jpeg general class diagram into png to show it in the doc
 - Updating the authors
-- Providing the publications
 
 Contributors
 ------------
