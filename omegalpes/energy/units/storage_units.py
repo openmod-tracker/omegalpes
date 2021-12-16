@@ -227,12 +227,6 @@ class StorageUnit(AssemblyUnit):
                                                                  soc_max),
                 name='set_soc_max', parent=self)
 
-        # --- Charging and discharging powers ---
-        self.uc = Quantity(name="uc", vtype=LpBinary, vlen=time.LEN, opt=True,
-                           description='binary variable 0:No charging & '
-                                       '1:charging',
-                           parent=self)
-
         # CONSTRAINTS
         # Relation power/energy
         if 0 <= self_disch <= 1 and 0 <= self_disch_t <= 1:
