@@ -106,15 +106,6 @@ class TestStorageUnitInit(unittest.TestCase):
         self.assertEqual(self.su0.pd_max.lb, 0)
         self.assertIsNone(self.su0.pd_max.ub)
 
-    def test_default_values_uc(self):
-        """Checking the default values for the uc Quantity"""
-        self.assertEqual(self.su0.uc.name, 'uc')
-        self.assertEqual(self.su0.uc.vtype, LpBinary)
-        self.assertEqual(self.su0.uc.vlen, 4)
-        self.assertEqual(self.su0.uc.opt, {0: True, 1: True, 2: True, 3: True})
-        self.assertEqual(self.su0.uc.description, 'binary variable 0:No '
-                                                  'charging & 1:charging')
-
 
 class TestSOCStorageUnits(unittest.TestCase):
     def setUp(self):
