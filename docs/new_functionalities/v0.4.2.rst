@@ -63,8 +63,4 @@ Contributors
 ------------
 
 Sacha Hodencq,
-<<<<<<< HEAD
 Mathieu Brugeron
-=======
-Mathieu Brugeron
->>>>>>> origin/master
