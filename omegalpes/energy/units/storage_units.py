@@ -216,21 +216,11 @@ class StorageUnit(AssemblyUnit):
                                value=pc_max if pc_max is not None else capacity,
                                lb=0, vlen=1, parent=self)
 
-        if pc_max is None:
-            warnings.warn("If you are not using minimize_capacity, "
-                          "the maximum charge value should be "
-                          "defined")
-
         self.pd_max = Quantity(name='pd_max', description='maximum '
                                                           'discharging power',
                                unit='kW',
                                value=pd_max if pd_max is not None else capacity,
                                lb=0, vlen=1, parent=self)
-
-        if pd_max is None:
-            warnings.warn("If you are not using minimize_capacity, "
-                          "the maximum discharge value should be "
-                          "defined")
 
         self.self_disch_t = self_disch_t
 
