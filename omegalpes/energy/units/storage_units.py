@@ -48,12 +48,15 @@ class StorageUnit(AssemblyUnit):
 
         Simple Storage unit
 
-        If storage capacity isn't an optimization variable, please assign a capacity value.
+        If storage capacity isn't an optimization variable, please assign a
+        capacity value.
 
     **Attributes**
 
-     * charge (VariableConsumptionUnit) : represents the charge part of the storage unit
-     * discharge (VariableProductionUnit) : represents the discharge part of the storage unit
+     * charge (VariableConsumptionUnit) : represents the charge part of the
+     storage unit
+     * discharge (VariableProductionUnit) : represents the discharge part of
+     the storage unit
      * capacity (Quantity): maximal energy that can be stored [kWh]
      * e (Quantity): energy at time t in the storage [kWh]
      * p (Quantity): power at time t in the storage [kW]
@@ -92,16 +95,23 @@ class StorageUnit(AssemblyUnit):
                  pd_min=1e-5, pd_max=None, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=1, eff_c=1, eff_d=1,
                  self_disch=0, self_disch_t=0, ef_is_e0=False, cycles=None,
-                 energy_type=None, e_min=None, e_max=None):
+                 energy_type=None, e_min_ch=None, e_max_ch=None,
+                 e_min_disch=None, e_max_disch=None):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
         :param pc_min: minimal charging power [kW]
-        :param pc_max: maximal charging power [kW], if not assigned, if storage capacity isn't a optimization variable, its value is equal to the capacity vlalue
-                        if storage capacity is a optimisation variable, pc_max also is an optimisation variable
+        :param pc_max: maximal charging power [kW], if not assigned,
+        if storage capacity isn't a optimization variable, its value is
+        equal to the capacity vlalue
+                        if storage capacity is a optimisation variable,
+                        pc_max also is an optimisation variable
         :param pd_min: minimal discharging power [kW]
-        :param pd_max: maximal discharging power [kW], if not assigned, if storage capacity isn't a optimization variable, its value is equal to the capacity vlalue
-                        if storage capacity is a optimisation variable, pd_max also is an optimisation variable
+        :param pd_max: maximal discharging power [kW], if not assigned,
+        if storage capacity isn't a optimization variable, its value is
+        equal to the capacity vlalue
+                        if storage capacity is a optimisation variable,
+                        pd_max also is an optimisation variable
         :param capacity: maximal energy that can be stored [kWh]
         :param e_0: initial level of energy [kWh]
         :param e_f: final level of energy [kWh]
@@ -116,28 +126,35 @@ class StorageUnit(AssemblyUnit):
         :param cycles: number of hours between cycling :e[t] = e[
         t+cycles/dt] [hours]
         :param energy_type: energy type the storage unit is used with
-        :param e_min: minimal energy consumed by the storage on the whole
+        :param e_min_ch: minimal energy charged by the storage on the whole
         studied period
-        :param e_max: maximal energy consumed by the storage on the whole
+        :param e_max_ch: maximal energy charged by the storage on the whole
         studied period
+        :param e_min_disch: minimal energy discharged by the storage on the
+        whole studied period
+        :param e_max_disch: maximal energy discharged by the storage on the
+        whole studied period
         """
 
-        if pc_max == None:
-            if capacity == None:
+        if pc_max is None:
+            if capacity is None:
                 pc_max_eq = 1e5
             else:
                 pc_max_eq = capacity
                 print(
-                    "---------------------------------------------------------------------------------------")
+                    "---------------------------------------------------------"
+                    "------------------------------")
                 print(
-                    "pc_max is not defined: the maximum charging power is set to the value of the capacity")
+                    "pc_max is not defined: the maximum charging power is set"
+                    " to the value of the capacity")
                 print(
-                    "---------------------------------------------------------------------------------------")
+                    "---------------------------------------------------------"
+                    "------------------------------")
         else:
             pc_max_eq = pc_max
 
-        if pd_max == None:
-            if capacity == None:
+        if pd_max is None:
+            if capacity is None:
                 pd_max_eq = 1e5
             else:
                 pd_max_eq = capacity
@@ -154,10 +171,13 @@ class StorageUnit(AssemblyUnit):
 
         self.discharge = VariableProductionUnit(time, name + '_discharge',
                                                 p_min=pd_min, p_max=pd_max_eq,
+                                                e_min=e_min_disch,
+                                                e_max=e_max_disch,
                                                 energy_type=energy_type)
 
         self.charge = VariableConsumptionUnit(time, name + '_charge',
                                               p_min=pc_min, p_max=pc_max_eq,
+                                              e_min=e_min_ch, e_max=e_max_ch,
                                               energy_type=energy_type)
 
         AssemblyUnit.__init__(self, time, name,
@@ -215,13 +235,15 @@ class StorageUnit(AssemblyUnit):
 
         self.pc_max = Quantity(name='pc_max', description='maximum charging '
                                                           'power', unit='kW',
-                               value=pc_max if pc_max is not None else capacity,
+                               value=pc_max if pc_max is not None else
+                               capacity,
                                lb=0, vlen=1, parent=self)
 
         self.pd_max = Quantity(name='pd_max', description='maximum '
                                                           'discharging power',
                                unit='kW',
-                               value=pd_max if pd_max is not None else capacity,
+                               value=pd_max if pd_max is not None else
+                               capacity,
                                lb=0, vlen=1, parent=self)
 
         self.self_disch_t = self_disch_t
@@ -684,7 +706,8 @@ class ThermoclineStorage(StorageUnit):
           for is_soc_max
         * def_is_soc_max_sup (DynamicConstraint) : setting the right value
           for is_soc_max
-        * force_soc_max (TechnicalDynamicConstraint) : The energy has to be at least
+        * force_soc_max (TechnicalDynamicConstraint) : The energy has to be
+        at least
           once at its maximal value during the period Tcycl.
     """
 
