@@ -714,8 +714,9 @@ class ThermoclineStorage(StorageUnit):
     def __init__(self, time, name, pc_min=1e-5, pc_max=1e+5,
                  pd_min=1e-5, pd_max=1e+5,
                  capacity=None, e_0=None, e_f=None, soc_min=0,
-                 soc_max=1, eff_c=1, eff_d=1, self_disch=0, e_min=None,
-                 e_max=None, Tcycl=120, ef_is_e0=False):
+                 soc_max=1, eff_c=1, eff_d=1, self_disch=0, e_min_ch=None,
+                 e_max_ch=None, e_min_disch=None, e_max_disch=None,
+                 Tcycl=120, ef_is_e0=False):
         """
         :param time: TimeUnit describing the studied time period
         :param name: name of the storage unit
@@ -745,8 +746,9 @@ class ThermoclineStorage(StorageUnit):
                              capacity=capacity, e_0=e_0, e_f=e_f,
                              soc_min=soc_min, soc_max=soc_max, eff_c=eff_c,
                              eff_d=eff_d, self_disch=self_disch,
-                             ef_is_e0=ef_is_e0, e_min=e_min, e_max=e_max,
-                             energy_type='Heat')
+                             ef_is_e0=ef_is_e0, e_min_ch=e_min_ch,
+                             e_max_ch=e_max_ch, e_min_disch=e_min_disch,
+                             e_max_disch=e_max_disch, energy_type='Thermal')
 
         # DECISION VARIABLES AND PARAMETERS
         # Creation of quantities needed for the Thermocline model
