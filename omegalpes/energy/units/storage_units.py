@@ -142,11 +142,13 @@ class StorageUnit(AssemblyUnit):
             else:
                 pd_max_eq = capacity
                 print(
-                    "---------------------------------------------------------------------------------------")
+                    "---------------------------------------------------------"
+                    "------------------------------")
                 print("pd_max is not defined: the maximum charging power is "
                       "set to the value of the capacity")
                 print(
-                    "---------------------------------------------------------------------------------------")
+                    "---------------------------------------------------------"
+                    "------------------------------")
         else:
             pd_max_eq = pd_max
 
@@ -445,14 +447,24 @@ class StorageUnit(AssemblyUnit):
             if pc_max_ratio is None:
                 def_pc_max_calc = TechnicalConstraint(
                     exp='{0}_pc_max == {0}_capacity*{1}'.format(
-                        self.name, 1 / 3), name='def_pc_max_calc',
+                        self.name, 1), name='def_pc_max_calc',
                     parent=self)
+                print(
+                    "---------------------------------------------------------"
+                    "------------------------------")
+                print("pc_max_ratio is not defined: the maximum charging "
+                      "power is set to the value of the capacity")
+                print(
+                    "---------------------------------------------------------"
+                    "------------------------------")
                 # pc_max definition with the dynamic pc[t]
                 def_pc_max = TechnicalDynamicConstraint(exp_t='{1}_p[t] <= '
                                                               '{0}_pc_max'
                                                         .format(self.name,
-                                                                self.charge.name),
-                                                        t_range='for t in time.I',
+                                                                self.charge
+                                                                .name),
+                                                        t_range='for t in '
+                                                                'time.I',
                                                         name='def_pc_max',
                                                         parent=self)
                 setattr(self, 'def_pc_max', def_pc_max)
@@ -481,14 +493,24 @@ class StorageUnit(AssemblyUnit):
             if pd_max_ratio is None:
                 def_pd_max_calc = TechnicalConstraint(
                     exp='{0}_pd_max == {0}_capacity*{1}'.format(
-                        self.name, 1 / 3), name='def_pd_max_calc',
+                        self.name, 1), name='def_pd_max_calc',
                     parent=self)
+                print(
+                    "---------------------------------------------------------"
+                    "------------------------------")
+                print("pd_max_ratio is not defined: the maximum charging "
+                      "power is set to the value of the capacity")
+                print(
+                    "---------------------------------------------------------"
+                    "------------------------------")
                 # pd_max definition with the dynamic pd[t]
                 def_pd_max = TechnicalDynamicConstraint(exp_t='{1}_p[t] <= '
                                                               '{0}_pd_max'
                                                         .format(self.name,
-                                                                self.discharge.name),
-                                                        t_range='for t in time.I',
+                                                                self.discharge
+                                                                .name),
+                                                        t_range='for t in '
+                                                                'time.I',
                                                         name='def_pd_max',
                                                         parent=self)
                 setattr(self, 'def_pd_max', def_pd_max)
