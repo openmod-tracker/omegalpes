@@ -61,11 +61,9 @@ Licence
 OMEGAlpes is open-source and written in Python with the licence `Apache 2.0`_.
 This documentation is licensed with the `Creative Commons Attribution 4.0 International (CC BY 4.0)`_
 
-Authors (alphabetical order):
------------------------------
-B. DELINCHANT, M. BRUGERON, J. FITO, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, J. RAMOUSSE, V. REINBOLD, F. WURTZ
-
-To see the details of the contributions, see the `Contributors in OMEGAlpes repository`_.
+Authors:
+--------
+See `AUTHORS in OMEGAlpes repository`_.
 
 Acknowledgments
 ---------------
@@ -82,3 +80,4 @@ in the framework of the "Investissements d’avenir” program (ANR-15-IDEX-02) 
 .. _OMEGAlpes Gitlab: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes
 .. _OMEGAlpes Examples Documentation: https://omegalpes_examples.readthedocs.io/
 .. _OMEGAlpes interface: https://mhi-srv.g2elab.grenoble-inp.fr/OMEGAlpes-web-front-end/
+.. _`AUTHORS in OMEGAlpes repository`: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes/-/blob/master/AUTHORS.rst
