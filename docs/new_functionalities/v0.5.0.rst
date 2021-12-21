@@ -69,7 +69,7 @@ Actors
 
 Deprecated
 ----------
-ElectricalToThermalConversionUnit now deprecated
+
 Energy
 ++++++
 
@@ -85,7 +85,7 @@ Actors
 
 Documentation
 -------------
-- Updating the authors
+- Updating the authors in the README, docs and authors, and adding partners in the development of OMEGAlpes.
 
 Contributors
 ------------
