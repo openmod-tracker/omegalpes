@@ -56,17 +56,26 @@ Contents
 
    examples
 
+Licence
+-------
+OMEGAlpes is open-source and written in Python with the licence `Apache 2.0`_.
+
+Authors (alphabetical order):
+-----------------------------
+B. DELINCHANT, M. BRUGERON, J. FITO, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, J. RAMOUSSE, V. REINBOLD, F. WURTZ
+
+To see the details of the contributions, see the `Contributors in OMEGAlpes repository`_.
 
 Acknowledgments
 ---------------
 Vincent Reinbold - Library For Linear Modeling of Energetic Systems : https://github.com/ReinboldV
 
-Mathieu Brugeron
-
 This work has been partially supported by the `CDP Eco-SESA`_ receiving fund from the French National Research Agency
 in the framework of the "Investissements d’avenir” program (ANR-15-IDEX-02) and the VALOCAL project
 (CNRS Interdisciplinary Mission and INSIS)
 
+.. _`Contributors in OMEGAlpes repository`: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes/-/graphs/master
+.. _`Apache 2.0`: https://www.apache.org/licenses/LICENSE-2.0.html
 .. _CDP Eco-SESA: https://ecosesa.univ-grenoble-alpes.fr/
 .. _OMEGAlpes Gitlab: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes
 .. _OMEGAlpes Examples Documentation: https://omegalpes_examples.readthedocs.io/
