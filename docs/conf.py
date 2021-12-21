@@ -133,8 +133,7 @@ latex_elements = {
 #  author, documentclass [howto, manual, or own class]).
 latex_documents = [
     (master_doc, 'OMEGAlpes.tex', 'OMEGAlpes Documentation',
-     'B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, F. WURTZ',
-     'manual'),
+     author, 'manual'),
 ]
 
 # -- Options for manual page output ------------------------------------------
