@@ -207,25 +207,30 @@ Enjoy your time developing OMEGAlpes!
 
 Library Installation Requirements
 ---------------------------------
-PuLP > 1.6.10
+PuLP > 2.1
 
 Matplotlib > 2.2.2
 
 Numpy > 1.14.2
 
-Pandas > 0.22.0
+Pandas > 0.25.0
 
-
-Main Authors: 
-=============
-B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, V. REINBOLD,
-F. WURTZ
-
+lpfics >= 0.0.1
 
 Partners:
 =========
-Univ. Grenoble Alpes, CNRS, Grenoble INP, G2Elab, CEA, Université Paris-Sud
-
+OMEGAlpes is mainly developped in the Grenoble Elctrical Engineering 
+Laboratory (University Grenoble Alpes, CNRS, Grenoble INP, G2Elab, F-38000 Grenoble, France). 
+Other teams took part in the tool development:    
+- LOCIE (Laboratoire Optimisation de la Conception et Ingénierie de l’Environnement (LOCIE), CNRS UMR
+5271—Université Savoie Mont Blanc, Polytech Annecy-Chambéry, Campus Scientifique, Savoie Technolac,
+CEDEX, 73376 Le Bourget-Du-Lac,) in thermal engineering for the exergy 
+package in particular  
+- PACTE (Université Grenoble-Alpes, UMR 5194 PACTE) in social sciences for 
+the actors package in particular  
+- MIAGE (Master Méthodes informatiques appliquées à la gestion des 
+        entreprises, Université Grenoble-Alpes) master students in computing for the GUI 
+        development.  
 
 Acknowledgments:
 ================
