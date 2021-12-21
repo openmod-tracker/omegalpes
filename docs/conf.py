@@ -20,10 +20,9 @@ sys.path.insert(0, os.path.abspath('..'))
 # -- Project information -----------------------------------------------------
 
 project = 'OMEGAlpes'
-copyright = '2018, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, ' \
-            'C. PAJOT, F. WURTZ'
-author = 'B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, ' \
-         'F. WURTZ'
+copyright = 'Since 2018 - OMEGAlpes contributors listed in AUTHORS (Apache ' \
+            '2.0 licensed). This documentation is CC-BY 4.0 licensed.'
+author = 'See OMEGAlpes authors'
 
 # The short X.Y version
 version = ''
