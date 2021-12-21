@@ -1,24 +1,25 @@
 Authors (alphabetical order):
 =============================
-- B. DELINCHANT
 
-- M. BRUGERON
+- Benoit DELINCHANT
 
-- J. FITO
+- Mathieu BRUGERON
 
-- S. HODENCQ
+- Jaume FITO
 
--Y. MARECHAL
+- Sacha HODENCQ
 
-- L. MORRIET
+- Yves MARECHAL
 
-- C. PAJOT
+- Lou MORRIET
 
-- J. RAMOUSSE
+- Camille PAJOT
 
-- V. REINBOLD
+- Julien RAMOUSSE
 
-- F. WURTZ
+- Vincent REINBOLD
+
+- Frédéric WURTZ
 
 To see the details of the contributions, see the `Contributors in OMEGAlpes repository`_.
 
