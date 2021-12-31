@@ -1,6 +1,8 @@
 Authors (alphabetical order):
 =============================
 
+- Gilles DEBIZET
+
 - Benoit DELINCHANT
 
 - Mathieu BRUGERON
@@ -18,6 +20,8 @@ Authors (alphabetical order):
 - Julien RAMOUSSE
 
 - Vincent REINBOLD
+
+- Benoit STUTZ
 
 - Frédéric WURTZ
 
