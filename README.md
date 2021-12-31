@@ -224,8 +224,7 @@ Laboratory (University Grenoble Alpes, CNRS, Grenoble INP, G2Elab, F-38000 Greno
 Other teams took part in the tool development:    
 - LOCIE (Laboratoire Optimisation de la Conception et Ingénierie de l’Environnement (LOCIE), CNRS UMR
 5271—Université Savoie Mont Blanc, Polytech Annecy-Chambéry, Campus Scientifique, Savoie Technolac,
-CEDEX, 73376 Le Bourget-Du-Lac,) in thermal engineering for the exergy - in collaboration with Jaume Fito, Julien Ramousse and Benoit Stutz
-package in particular  
+CEDEX, 73376 Le Bourget-Du-Lac,) in thermal engineering for the exergy package in particular  - in collaboration with Jaume Fito, Julien Ramousse and Benoit Stutz
 - PACTE (Université Grenoble-Alpes, UMR 5194 PACTE) in social sciences for 
 the actors package in particular  - in collaboration with Gilles Debizet
 - MIAGE (Master Méthodes informatiques appliquées à la gestion des entreprises, Université Grenoble-Alpes) master students in computing for the GUI development.  
