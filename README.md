@@ -219,7 +219,7 @@ lpfics >= 0.0.1
 
 Partners:
 =========
-OMEGAlpes is mainly developped in the Grenoble Elctrical Engineering 
+OMEGAlpes is mainly developped in the Grenoble Electrical Engineering 
 Laboratory (University Grenoble Alpes, CNRS, Grenoble INP, G2Elab, F-38000 Grenoble, France). 
 Other teams took part in the tool development:    
 - LOCIE (Laboratoire Optimisation de la Conception et Ingénierie de l’Environnement (LOCIE), CNRS UMR
