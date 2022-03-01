@@ -64,7 +64,7 @@ def plot_node_energetic_flows(node):
     energy_fig = plt.figure()
 
     print(
-        "\nPreparing to plot the energetic flows through the node {0}.".format(
+        "\nPreparing to plot the energy flows through the node {0}.".format(
             node.name))
 
     cons = energy_fig.add_subplot(111)
