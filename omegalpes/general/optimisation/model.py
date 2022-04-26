@@ -273,7 +273,7 @@ class OptimisationModel(LpProblem):
         if isinstance(q_val, dict):
             if any(i for i in q_opt.values()):
                 globals()[q_name] = LpVariable.dict(name=q_name,
-                                                    indexs=q_val.keys(),
+                                                    indices=q_val.keys(),
                                                     lowBound=q_lb,
                                                     upBound=q_ub,
                                                     cat=q_type)
