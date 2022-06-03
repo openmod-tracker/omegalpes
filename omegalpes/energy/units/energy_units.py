@@ -1038,7 +1038,7 @@ class FixedEnergyUnit(EnergyUnit):
 
     """
 
-    def __init__(self, time, name: str, p: list or dict or pd.DataFrame,
+    def __init__(self, time, name: str, p: list or dict or pd.DataFrame or int or float,
                  flow_direction='in',
                  starting_cost=None, operating_cost=None, co2_out=None,
                  energy_type=None, verbose=True):
@@ -1048,11 +1048,17 @@ class FixedEnergyUnit(EnergyUnit):
                 "You have to define the power profile (p) for the "
                 "FixedEnergyUnit !")
 
-        # p may be a list, a dict or a dataframe (1 column only)
+        # p may be a list, a dict, a dataframe (1 column only), or an int/float. The latter corresponding to a constant value.
         if isinstance(p, list):
             e_tot = sum(p) * time.DT
             p_min = min(p)
             p_max = max(p)
+
+        elif isinstance(p, int) or isinstance(p, float):
+            p_min = p
+            p_max = p
+            p = [p for i in range(len(time.DATES))]
+            e_tot = sum(p) * time.DT
 
         elif isinstance(p, dict):
             # Checking the length of the dictionary corresponds to the length
