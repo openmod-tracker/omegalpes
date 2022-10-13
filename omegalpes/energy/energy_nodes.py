@@ -279,7 +279,7 @@ class EnergyNode(OptObject):
                                                            node.name,
                                                            export_max),
                 name='set_export_to_{0}_max'.format(node.name), parent=self)
-            setattr(self, 'set_export_max', set_export_max)
+            setattr(self, 'set_export_to_{0}_max'.format(node.name), set_export_max)
 
         self._exports.append(energy_export)
         node._imports.append(energy_export)
