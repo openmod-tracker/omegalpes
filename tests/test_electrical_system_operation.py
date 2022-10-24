@@ -115,18 +115,18 @@ class TestElectricalSystemOperation(unittest.TestCase):
                                op_cost_b=self.operating_costs_b,
                                consumption_file=self.consumption_file)
 
-        self.assertDictEqual(getattr(vpu.p, 'value'), {0: 161.99999,
-                                                       1: 137.99999,
-                                                       2: 90.99999,
+        self.assertDictEqual(getattr(vpu.p, 'value'), {0: 162.0,
+                                                       1: 138.0,
+                                                       2: 91,
                                                        3: 0.0, 4: 0.0, 5: 0.0,
                                                        6: 0.0, 7: 0.0, 8: 0.0,
                                                        9: 0.0, 10: 0.0,
-                                                       11: 93.0, 12: 90.99999,
-                                                       13: 134.99999, 14: 94.0,
+                                                       11: 93.0, 12: 91.0,
+                                                       13: 135.0, 14: 94.0,
                                                        15: 225.0, 16: 96.0,
-                                                       17: 97.0, 18: 149.99999,
-                                                       19: 182.0, 20: 194.99999,
-                                                       21: 142.99999, 22: 198.0,
+                                                       17: 97.0, 18: 150.0,
+                                                       19: 182.0, 20: 195.0,
+                                                       21: 143.0, 22: 198.0,
                                                        23: 137.0})
 
     def test_total_energy_calculation_variable_production(self):
@@ -138,7 +138,7 @@ class TestElectricalSystemOperation(unittest.TestCase):
                                op_cost_b=self.operating_costs_b,
                                consumption_file=self.consumption_file)
 
-        self.assertAlmostEqual(getattr(vpu.e_tot, 'value'), 2226.9999)
+        self.assertAlmostEqual(getattr(vpu.e_tot, 'value'), 2227.0)
 
     def test_operating_cost_calculation_variable_production(self):
         """
@@ -150,10 +150,10 @@ class TestElectricalSystemOperation(unittest.TestCase):
                                consumption_file=self.consumption_file)
 
         self.assertDictEqual(getattr(vpu.operating_cost, 'value'),
-                             {0: 6658.1996, 1: 5698.7096, 2: 3924.3746,
+                             {0: 6658.2, 1: 5698.71, 2: 3924.375,
                               3: 0.0, 4: 0.0, 5: 0.0, 6: 0.0, 7: 0.0,
                               8: 0.0, 9: 0.0, 10: 0.0, 11: 4328.685,
-                              12: 3767.3996, 13: 5264.9996, 14: 3465.78,
+                              12: 3767.4, 13: 5265.0, 14: 3465.78,
                               15: 8235.0, 16: 3758.4, 17: 4239.87,
-                              18: 6779.2495, 19: 8561.28, 20: 8634.5996,
-                              21: 5716.4246, 22: 6893.37, 23: 3888.06})
+                              18: 6779.25, 19: 8561.28, 20: 8634.6,
+                              21: 5716.425, 22: 6893.37, 23: 3888.06})

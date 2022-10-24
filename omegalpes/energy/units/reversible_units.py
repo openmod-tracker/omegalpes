@@ -65,8 +65,8 @@ class ReversibleUnit(AssemblyUnit):
 
     """
 
-    def __init__(self, time, name, pmin_cons=1e-5, pmax_cons=1e+5,
-                 p_cons=None, pmin_prod=1e-5, pmax_prod=1e+5, p_prod=None,
+    def __init__(self, time, name, pmin_cons=0, pmax_cons=1e+5,
+                 p_cons=None, pmin_prod=0, pmax_prod=1e+5, p_prod=None,
                  energy_type_prod=None, energy_type_cons=None, verbose=True):
         """
         :param time: time used in the studies period

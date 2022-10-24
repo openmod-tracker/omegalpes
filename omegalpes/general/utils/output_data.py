@@ -32,7 +32,7 @@ def save_energy_flows(*nodes, file_name=None, sep='\t', decimal_sep='.'):
     """
     Save the optimisation results in a .csv file
 
-    :param nodes: list of the nodes from which should be collected the data
+    :param nodes: one or several nodes from which should be collected the data
     :param file_name: name of the file to save the data
     :param sep: separator for the data
     :param decimal_sep: separator dor the decimals of the data

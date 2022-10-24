@@ -86,7 +86,7 @@ class EnergyUnit(OptObject):
          - storage units
     """
 
-    def __init__(self, time, name, flow_direction='in', p=None, p_min=-1e+4,
+    def __init__(self, time, name, flow_direction='in', p=None, p_min=0,
                  p_max=1e+4, e_min=None, e_max=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
@@ -1123,7 +1123,7 @@ class FixedEnergyUnit(EnergyUnit):
 
 
 class VariableEnergyUnit(EnergyUnit):
-    def __init__(self, time, name, flow_direction='in', p_min=1e-4,
+    def __init__(self, time, name, flow_direction='in', p_min=0,
                  p_max=1e+4, e_min=None, e_max=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
                  max_ramp_up=None, max_ramp_down=None, co2_out=None,
@@ -1384,7 +1384,7 @@ class SeveralEnergyUnit(VariableEnergyUnit):
 
     """
 
-    def __init__(self, time, name, fixed_power, p_min=1e-5, p_max=1e+5,
+    def __init__(self, time, name, fixed_power, p_min=0, p_max=1e+5,
                  imaginary=False, e_min=None, e_max=None, nb_unit_min=0,
                  nb_unit_max=None, flow_direction='in', starting_cost=None,
                  operating_cost=None, max_ramp_up=None, max_ramp_down=None,

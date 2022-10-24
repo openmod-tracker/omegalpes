@@ -83,8 +83,8 @@ class SingleConversionUnit(ConversionUnit):
     output through a ratio
     """
 
-    def __init__(self, time, name, pmin_in=1e-5, pmax_in=1e+5, p_in=None,
-                 energy_type_in=None, pmin_out=1e-5, pmax_out=1e+5,
+    def __init__(self, time, name, pmin_in=0, pmax_in=1e+5, p_in=None,
+                 energy_type_in=None, pmin_out=0, pmax_out=1e+5,
                  p_out=None, energy_type_out=None, efficiency_ratio=1,
                  verbose=True):
 
@@ -207,8 +207,8 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
         "DEPRECATED: please now use SingleConversionUnit with relevant energy"
         "types")
 
-    def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
-                 p_in_elec=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
+    def __init__(self, time, name, pmin_in_elec=0, pmax_in_elec=1e+5,
+                 p_in_elec=None, pmin_out_therm=0, pmax_out_therm=1e+5,
                  p_out_therm=None, elec_to_therm_ratio=1,
                  verbose=True):
 
@@ -326,8 +326,8 @@ class ElectricalConversionUnit(ConversionUnit):
 
     """
 
-    def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
-                 p_in_elec=None, pmin_out_elec=1e-5, pmax_out_elec=1e+5,
+    def __init__(self, time, name, pmin_in_elec=0, pmax_in_elec=1e+5,
+                 p_in_elec=None, pmin_out_elec=0, pmax_out_elec=1e+5,
                  p_out_elec=None, elec_to_elec_ratio=1):
         """
         :param time: TimeUnit describing the studied time period
@@ -444,7 +444,7 @@ class ReversibleConversionUnit(ConversionUnit):
 
     """
 
-    def __init__(self, time, name, pmin_up=1e-5, pmax_up=1e+5, pmin_down=1e-5,
+    def __init__(self, time, name, pmin_up=0, pmax_up=1e+5, pmin_down=0,
                  pmax_down=1e+5, up2down_eff=1, down2up_eff=1,
                  energy_type_up=None, energy_type_down=None, verbose=True):
         """
@@ -628,9 +628,9 @@ class HeatPump(ConversionUnit):
 
     """
 
-    def __init__(self, time, name, pmin_in_elec=1e-5, pmax_in_elec=1e+5,
-                 p_in_elec=None, pmin_in_therm=1e-5, pmax_in_therm=1e+5,
-                 p_in_therm=None, pmin_out_therm=1e-5, pmax_out_therm=1e+5,
+    def __init__(self, time, name, pmin_in_elec=0, pmax_in_elec=1e+5,
+                 p_in_elec=None, pmin_in_therm=0, pmax_in_therm=1e+5,
+                 p_in_therm=None, pmin_out_therm=0, pmax_out_therm=1e+5,
                  p_out_therm=None, cop=3, losses=0, min_time_on=None):
         """
         :param time: TimeUnit describing the studied time period

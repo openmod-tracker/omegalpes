@@ -76,7 +76,7 @@ class ProductionUnit(EnergyUnit):
 
     """
 
-    def __init__(self, time, name, p=None, p_min=1e-5, p_max=1e+5, e_min=None,
+    def __init__(self, time, name, p=None, p_min=0, p_max=1e+5, e_min=None,
                  e_max=None, co2_out=None, particle_emission=None,
                  starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
@@ -221,7 +221,7 @@ class VariableProductionUnit(VariableEnergyUnit, ProductionUnit):
 
     """
 
-    def __init__(self, time, name, p_min=1e-5, p_max=1e+5, e_min=None,
+    def __init__(self, time, name, p_min=0, p_max=1e+5, e_min=None,
                  e_max=None, co2_out=None,
                  particle_emission=None, starting_cost=None,
                  operating_cost=None, min_time_on=None, min_time_off=None,
@@ -261,7 +261,7 @@ class SeveralProductionUnit(VariableProductionUnit, SeveralEnergyUnit):
     """
 
     def __init__(self, time, name, fixed_prod, imaginary=False,
-                 p_min=1e-5, p_max=1e+5, e_min=None, e_max=None,
+                 p_min=0, p_max=1e+5, e_min=None, e_max=None,
                  nb_unit_min=0, nb_unit_max=None, co2_out=None,
                  particle_emission=None,
                  starting_cost=None, operating_cost=None, max_ramp_up=None,

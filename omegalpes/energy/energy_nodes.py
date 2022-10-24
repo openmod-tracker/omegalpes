@@ -286,7 +286,7 @@ class EnergyNode(OptObject):
 
         return energy_export
 
-    def export_to_node(self, node, export_min=1e-5, export_max=1e+5):
+    def export_to_node(self, node, export_min=0, export_max=1e+5):
         """ Add an export of power from the node to another node
 
         :param node: EnergyNode to whom power can be exported
@@ -310,7 +310,7 @@ class EnergyNode(OptObject):
             node.add_pole(Epole(p=energy_export, direction='out',
                                 energy_type=self.energy_type))
 
-    def import_from_node(self, node, import_min=1e-5, import_max=1e5):
+    def import_from_node(self, node, import_min=0, import_max=1e5):
         """
 
         :param node: EnergyNode from whom power can be imported

@@ -91,8 +91,8 @@ class StorageUnit(AssemblyUnit):
 
     """
 
-    def __init__(self, time, name, pc_min=1e-5, pc_max=None,
-                 pd_min=1e-5, pd_max=None, capacity=None, e_0=None,
+    def __init__(self, time, name, pc_min=0, pc_max=None,
+                 pd_min=0, pd_max=None, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=1, eff_c=1, eff_d=1,
                  self_disch=0, self_disch_t=0, ef_is_e0=False, cycles=None,
                  energy_type=None, e_min_ch=None, e_max_ch=None,
@@ -609,8 +609,8 @@ class StorageUnitTm1(StorageUnit):
 
     """
 
-    def __init__(self, time, name='StUtm1', pc_min=1e-5, pc_max=1e+5,
-                 pd_min=1e-5, pd_max=1e+5, capacity=None, e_0=None,
+    def __init__(self, time, name='StUtm1', pc_min=0, pc_max=1e+5,
+                 pd_min=0, pd_max=1e+5, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=1, eff_c=1, eff_d=1,
                  self_disch=0, self_disch_t=0, ef_is_e0=False, cycles=None,
                  energy_type=None, operator=None):
@@ -711,8 +711,8 @@ class ThermoclineStorage(StorageUnit):
           once at its maximal value during the period Tcycl.
     """
 
-    def __init__(self, time, name, pc_min=1e-5, pc_max=1e+5,
-                 pd_min=1e-5, pd_max=1e+5,
+    def __init__(self, time, name, pc_min=0, pc_max=1e+5,
+                 pd_min=0, pd_max=1e+5,
                  capacity=None, e_0=None, e_f=None, soc_min=0,
                  soc_max=1, eff_c=1, eff_d=1, self_disch=0, e_min_ch=None,
                  e_max_ch=None, e_min_disch=None, e_max_disch=None,
