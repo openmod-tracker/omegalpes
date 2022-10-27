@@ -129,7 +129,7 @@ def main(work_path, load_profile, EV_load_profile, EV_disconnection_profile, EV_
         warnings.warn("The load and the disconnection profiles of the EV may be unconsistent. "
                       "The vehicle is used while connected at time steps {}.".format(unconsistentTimeSteps))
 
-    return model, time, load, production, EV_storage, main_node, EV_node
+    return model, time, load, production, EV_load, EV_storage, main_node, EV_node
 
 
 def print_results():
@@ -160,7 +160,7 @@ def print_results():
         plot_node_energetic_flows(EV_NODE)
 
         # SOC curve
-        plot_quantity(TIME, STORAGE.e)
+        plot_quantity(TIME, EV_STORAGE.e)
         plt.xlabel('Time (h)')
         plt.ylabel('Energy (kWh)')
         plt.title('State of charge of the EV')
@@ -186,6 +186,7 @@ if __name__ == '__main__':
     # OPTIMIZATION  PARAMETERS #
     WORK_PATH = os.getcwd()
 
+    # Production cost dynamic profile - one value per hour during a day
     PRODUCTION_COST_PROFILE = [20, 20, 20, 20, 20, 20, 20, 20, 40, 40, 40, 40, 20, 20, 20, 20, 40,
                                40, 40, 40, 40, 20, 20, 20]
 
@@ -197,6 +198,7 @@ if __name__ == '__main__':
     EV_LOAD_PROFILE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 0, 10, 10, 0,
                        0, 0, 0, 0, 0, 0, 0]
 
+    # EV disconnection dynamic profile - one value per hour during a day
     EV_DISCONNECTION_PROFILE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0,
                                 0, 0, 0, 0, 0, 0, 0]
 
@@ -207,7 +209,7 @@ if __name__ == '__main__':
     EV_CAPACITY = 50
 
     # Run main
-    MODEL, TIME, LOAD, PRODUCTION, STORAGE, MAIN_NODE, EV_NODE = \
+    MODEL, TIME, LOAD, PRODUCTION, EV_LOAD, EV_STORAGE, MAIN_NODE, EV_NODE = \
         main(work_path=WORK_PATH, load_profile=LOAD_PROFILE, EV_load_profile=EV_LOAD_PROFILE,
              EV_disconnection_profile=EV_DISCONNECTION_PROFILE,
              EV_pcharge_max=EV_PC_MAX, EV_pdischarge_max=EV_PD_MAX,

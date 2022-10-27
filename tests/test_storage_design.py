@@ -47,7 +47,7 @@ class TestStorageDesign(unittest.TestCase):
         """
         load_profile = []
         while len(load_profile) < 24:
-            load_profile.append(random.randrange(0, 50000, step=10000000))
+            load_profile.append(random.randrange(0, 50000))
 
         _, _, load, _, _, _ = main(work_path=self.work_path,
                                    load_profile=load_profile,
@@ -59,7 +59,7 @@ class TestStorageDesign(unittest.TestCase):
 
     def test_p_max_prod(self):
         """ Check if the p_max constraint is respected for the production. """
-        production_p_max = random.randrange(15, 50000, step=10000000)
+        production_p_max = random.randrange(15, 50000)
 
         _, _, _, prod, _, _ = main(work_path=self.work_path,
                                    load_profile=self.load_profile,
@@ -73,7 +73,7 @@ class TestStorageDesign(unittest.TestCase):
 
     def test_p_min_storage(self):
         """ Check if the p_max constraint is respected for the storage. """
-        storage_p_min = random.randrange(0, 20, step=1000)
+        storage_p_min = random.randrange(0, 20)
 
         _, _, _, _, stor, _ = main(work_path=self.work_path,
                                    load_profile=self.load_profile,
@@ -86,7 +86,7 @@ class TestStorageDesign(unittest.TestCase):
 
     def test_p_max_storage(self):
         """ Check if the p_max constraint is respected for the storage. """
-        storage_p_max = random.randrange(20, 5000, step=100000)
+        storage_p_max = random.randrange(20, 5000)
 
         _, _, _, _, stor, _ = main(work_path=self.work_path,
                                    load_profile=self.load_profile,
