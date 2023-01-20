@@ -8,10 +8,10 @@
  associated attributes and methods, from simple to specific ones.
 
  It includes :
-    - StorageUnit : simple storage unit inheriting from EnergyUnit,
+    - StorageUnit: simple storage unit inheriting from EnergyUnit,
       with storage specific attributes. It includes the objective "minimize
       capacity".
-    - Thermocline storage : a thermal storage that need to cycle (i.e.
+    - Thermocline storage: a thermal storage that need to cycle (i.e.
       reach SOC_max) every period of Tcycle
 
 ..
