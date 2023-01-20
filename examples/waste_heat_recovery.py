@@ -17,7 +17,7 @@
      - A thermal storage system
      - A heat pump
      - A district heat network load
-     - A district heat network production unit
+     - A district heat network production unit.
 
      The objective consists in maximizing the recovered waste energy
 
