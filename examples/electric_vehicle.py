@@ -183,7 +183,7 @@ def print_results():
 
 
 if __name__ == '__main__':
-    # OPTIMIZATION PARAMETERS #
+    # OPTIMIZATION  PARAMETERS #
     WORK_PATH = os.getcwd()
 
     PRODUCTION_COST_PROFILE = [20, 20, 20, 20, 20, 20, 20, 20, 40, 40, 40, 40, 20, 20, 20, 20, 40,
