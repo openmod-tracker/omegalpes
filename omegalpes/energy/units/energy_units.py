@@ -139,6 +139,7 @@ class EnergyUnit(OptObject):
         self.parent = None
         self.time = time  # Time unit
         self.energy_type = energy_type
+        self._p_min = p_min
 
         # p and e_tot lower and upper bounds calculation
         if isinstance(p_max, (int, float)):
@@ -513,6 +514,13 @@ class EnergyUnit(OptObject):
         :param min_time_on: float: minimal time during which the energy unit
             should function once it is started-up
         """
+        if self._p_min == 0:
+            self.on_off_min = DefinitionDynamicConstraint(
+                exp_t='{0}_p[t] >= {0}_u[t] * {p_m}'.format(self.name,
+                                                            p_m=1e-5),
+                t_range='for t in time.I', name='on_off_min',
+                parent=self)
+
         if self.set_min_up_time is None:
             if self.start_up is None:
                 self._add_start_up()

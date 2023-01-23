@@ -108,7 +108,7 @@ def plot_node_energetic_flows(node):
         elif isinstance(parent, ConsumptionUnit) or node.is_export_flow(flow):
             cons.plot(node.time.I * node.time.DT, energy_flow, marker='.',
                       label=label,
-                      linewidth=0.8, linestyle='--')
+                      linewidth=1.5, linestyle='dotted', markersize=10)  # linewidth=0.8 linestyle='--'
 
         # If storage
         elif isinstance(parent, StorageUnit):
