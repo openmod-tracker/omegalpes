@@ -50,7 +50,7 @@ import warnings
 __docformat__ = "restructuredtext en"
 
 
-def main(work_path, load_profile, EV_load_profile, EV_disconnection_profile, EV_pcharge_max,
+def main(work_path, load_profile, EV_load_profile, EV_connection_profile, EV_pcharge_max,
          EV_pdischarge_max, EV_capacity, production_cost_profile):
     """
     :param work_path: Path to the working directory
@@ -60,9 +60,9 @@ def main(work_path, load_profile, EV_load_profile, EV_disconnection_profile, EV_
 
     :param EV_load_profile: hourly load profile during a day
     :type EV_load_profile: list of 24 float or int
-    :param EV_disconnection_profile: hourly disconnection profile during a day,
-    1 if the EV is used for a ride, 0 if it stays connected to the system
-    :type EV_disconnection_profile: list of 24 binaries
+    :param EV_connection_profile: hourly connection profile during a day,
+    0 if the EV is used for a ride, 1 if it stays connected to the system
+    :type EV_connection_profile: list of 24 binaries
     :param EV_pcharge_max: Maximal charging power for the storage [kW]
     :type EV_pcharge_max: float or int
     :param EV_pdischarge_max: Maximal discharging power for the storage
@@ -97,7 +97,7 @@ def main(work_path, load_profile, EV_load_profile, EV_disconnection_profile, EV_
     EV_load = FixedConsumptionUnit(time, 'EV_load', p=EV_load_profile)
 
     # Create the energy nodes and connect units
-    main_node = EnergyNode(time, 'energy_node')
+    main_node = EnergyNode(time, 'main_node')
     EV_node = EnergyNode(time, 'EV_node')
 
     # Add the energy nodes to the model
@@ -106,9 +106,9 @@ def main(work_path, load_profile, EV_load_profile, EV_disconnection_profile, EV_
 
     # Connect both nodes, including the availability of the EV
     EV_node.export_to_node(main_node,
-                           export_max=[EV_pdischarge_max if i == 0 else 0 for i in EV_disconnection_profile])
+                           export_max=[EV_pdischarge_max if i == 1 else 0 for i in EV_connection_profile])
     EV_node.import_from_node(main_node,
-                             import_max=[EV_pcharge_max if i == 0 else 0 for i in EV_disconnection_profile])
+                             import_max=[EV_pcharge_max if i == 1 else 0 for i in EV_connection_profile])
 
     # Add nodes to the model
     model.add_nodes(main_node, EV_node)
@@ -120,7 +120,7 @@ def main(work_path, load_profile, EV_load_profile, EV_disconnection_profile, EV_
     # Checking the consistency of the EV load and disconnection profiles
     unconsistentTimeSteps = []
     for t in range(time.LEN):
-        if EV_disconnection_profile[t] == 0 and EV_load_profile[t] != 0:
+        if EV_connection_profile[t] == 1 and EV_load_profile[t] != 0:
             unconsistentTimeSteps.append(t)
         if EV_load_profile[t] > EV_pdischarge_max:
             raise ValueError('The EV load profile exceeds the discharging capacity '
@@ -199,8 +199,8 @@ if __name__ == '__main__':
                        0, 0, 0, 0, 0, 0, 0]
 
     # EV disconnection dynamic profile - one value per hour during a day
-    EV_DISCONNECTION_PROFILE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0,
-                                0, 0, 0, 0, 0, 0, 0]
+    EV_CONNECTION_PROFILE = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1,
+                             1, 1, 1, 1, 1, 1, 1]
 
     # Storage maximal charging and discharging powers
     (EV_PC_MAX, EV_PD_MAX) = 20, 20
@@ -211,7 +211,7 @@ if __name__ == '__main__':
     # Run main
     MODEL, TIME, LOAD, PRODUCTION, EV_LOAD, EV_STORAGE, MAIN_NODE, EV_NODE = \
         main(work_path=WORK_PATH, load_profile=LOAD_PROFILE, EV_load_profile=EV_LOAD_PROFILE,
-             EV_disconnection_profile=EV_DISCONNECTION_PROFILE,
+             EV_connection_profile=EV_CONNECTION_PROFILE,
              EV_pcharge_max=EV_PC_MAX, EV_pdischarge_max=EV_PD_MAX,
              EV_capacity=EV_CAPACITY, production_cost_profile=PRODUCTION_COST_PROFILE)
 
