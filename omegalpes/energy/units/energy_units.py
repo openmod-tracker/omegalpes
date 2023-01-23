@@ -202,6 +202,9 @@ class EnergyUnit(OptObject):
                                                                    p_M=p_max),
                     t_range='for t in time.I', name='on_off_max', parent=self)
 
+            ## WARNING : note that if pmin=0, there is no constraint that imposes u=0 when p=0.
+            ## This is in most cases useless. The only current exception is when a min_time_on constraint is added
+            ## (see the corresponding function).
             if isinstance(p_min, (int, float)):
                 self.on_off_min = DefinitionDynamicConstraint(
                     exp_t='{0}_p[t] >= {0}_u[t] * {p_m}'.format(self.name,
