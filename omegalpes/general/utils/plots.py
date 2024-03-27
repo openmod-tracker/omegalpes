@@ -56,7 +56,10 @@ def plot_node_energetic_flows(node):
 
     :param node: EnergyNode
     """
-    matplotlib.style.use('seaborn')
+    try:
+        matplotlib.style.use('seaborn')
+    except OSError:
+        matplotlib.style.use("seaborn-v0_8-whitegrid")
 
     if not isinstance(node, EnergyNode):
         raise TypeError(
