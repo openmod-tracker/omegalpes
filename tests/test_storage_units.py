@@ -46,6 +46,21 @@ class TestStorageUnitInit(unittest.TestCase):
         with self.assertRaises(ValueError):
             suErr = StorageUnit(time=TimeUnit(periods=24, dt=1), name='STU',
                                 soc_min=1e+3, soc_max=5e+2)
+    def test_SOC_error_list(self):
+        """Asserting an error is raised when SOCmin > SOCmax for all time instants"""
+        with self.assertRaises(ValueError):
+            suErr_1 = StorageUnit(time=TimeUnit(periods=2, dt=1), name='STU1',
+                                soc_min=[0, 1, 0.3], soc_max=[1, 0.5, 0.8])
+        with self.assertRaises(ValueError):
+            suErr_2 = StorageUnit(time=TimeUnit(periods=2, dt=1), name='STU2',
+                                soc_min=[0, 5, 0.3], soc_max=[1, 48, 0.8])
+                    
+    def test_SOC_error_list_length(self):
+        """Asserting an error is raised when the lengths of SOCmin and socmax \
+             != len(time.I) + 1"""
+        with self.assertRaises(ValueError):
+            suErr = StorageUnit(time=TimeUnit(periods=3, dt=1), name='STU',
+                                soc_min=[0, 0.5, 0.3], soc_max=[1, 1, 0.8])
 
     def test_default_values_capacity(self):
         """Checking the default values for the capacity Quantity"""
@@ -111,7 +126,7 @@ class TestSOCStorageUnits(unittest.TestCase):
     def setUp(self):
         self.suFloat = StorageUnit(name='suf', time=TimeUnit(periods=3, dt=1),
                                    soc_min=0.2, soc_max=0.9)
-        self.suList = StorageUnit(name='sul', time=TimeUnit(periods=3, dt=1),
+        self.suList = StorageUnit(name='sul', time=TimeUnit(periods=2, dt=1),
                                   soc_min=[0, 0.5, 0.3], soc_max=[1, 1, 0.8])
 
     def test_SOC_float(self):
@@ -190,10 +205,11 @@ class TestOnOffStor(unittest.TestCase):
         """Checking the on_off_stor is properly set"""
         self.assertEqual(self.suoos.on_off_stor.name, 'on_off_stor')
         self.assertEqual(self.suoos.on_off_stor.t_range, 'for t in time.I')
-        self.assertEqual(self.suoos.on_off_stor.exp_t, '{0}_charge_p[t] + {0}_discharge_p['
-                                                        't] - {0}_u[t] * {1}'
-                                                        ' >= 0'
-                         .format('su_oos', 0.001))
+        self.assertEqual(self.suoos.on_off_stor.exp_t, '{1}_u[t] + {2}_u['
+                                                        't] - {0}_u[t]'
+                                                        ' <= 0'
+                         .format('su_oos','su_oos_charge',
+                                 'su_oos_discharge' ))
 
 class Teste0eFNone(unittest.TestCase):
     def setUp(self):
@@ -215,37 +231,49 @@ class Teste0eFNone(unittest.TestCase):
 
 class Test_e_f(unittest.TestCase):
     def setUp(self):
-        self.time =TimeUnit(periods=3, dt=1)
+        self.time =TimeUnit(periods=2, dt=1)
         self.suFloat_ef = StorageUnit(name='sueff', e_f=5, capacity=10,
-                                      time=TimeUnit(periods=3, dt=1),
+                                      time=TimeUnit(periods=2, dt=1),
                                       soc_min=0.2, soc_max=0.9)
         self.suList_ef = StorageUnit(name='suefl', e_f=5, capacity=10,
-                                     time=TimeUnit(periods=3, dt=1),
+                                     time=TimeUnit(periods=2, dt=1),
                                     soc_min=[0, 0.5, 0.3], soc_max=[1, 1, 0.8])
         self.suFloat_no_ef = StorageUnit(name='sunoeff', capacity=10,
-                                      time=TimeUnit(periods=3, dt=1),
+                                      time=TimeUnit(periods=2, dt=1),
                                       soc_min=0.2, soc_max=0.9)
         self.suList_no_ef = StorageUnit(name='sunoefl', capacity=10,
-                                     time=TimeUnit(periods=3, dt=1),
+                                     time=TimeUnit(periods=2, dt=1),
                                     soc_min=[0, 0.5, 0.3], soc_max=[1, 1, 0.8])
 
     def test_e_f_SOC_float(self):
-        """Checking e_f boundary constraints are properly set when floats"""
+        """Checking e_f boundary constraints are properly set when floats
+        and deactivate it when ef is not none"""
+        self.assertIsInstance(self.suFloat_ef.e_f_min, Constraint)
+        self.assertEqual(self.suFloat_ef.e_f_min.active, False)
         self.assertEqual(self.suFloat_ef.e_f_min.exp, '{0}_e_f >= {1} * '
                                                          '{0}_capacity'.format(
             'sueff', 0.2))
+        
+        self.assertIsInstance(self.suFloat_ef.e_f_max, Constraint)
+        self.assertEqual(self.suFloat_ef.e_f_max.active, False)
         self.assertEqual(self.suFloat_ef.e_f_max.exp, '{0}_e_f <= {1} * '
                                                          '{0}_capacity'.format(
             'sueff', 0.9))
 
     def test_e_f_SOC_list(self):
-        """Checking boundary constraints are properly set when lists"""
+        """Checking boundary constraints are properly set when lists
+        and deactivate it when ef is not none"""
+        self.assertIsInstance(self.suList_ef.e_f_min, Constraint)
+        self.assertEqual(self.suList_ef.e_f_min.active, False)
         self.assertEqual(self.suList_ef.e_f_min.exp, '{0}_e_f >= {1}[{2}] '
                                                         '* {0}_capacity'
-                         .format('suefl', [0, 0.5, 0.3], self.time.I[-1]))
+                         .format('suefl', [0, 0.5, 0.3], self.time.I[-1]+1))
+        
+        self.assertIsInstance(self.suList_ef.e_f_max, Constraint)
+        self.assertEqual(self.suList_ef.e_f_max.active, False)
         self.assertEqual(self.suList_ef.e_f_max.exp, '{0}_e_f <= {1}[{2}] * '
                                                         '{0}_capacity'.format(
-            'suefl', [1, 1, 0.8], self.time.I[-1]))
+            'suefl', [1, 1, 0.8], self.time.I[-1]+1))
 
     def test_set_e_f(self):
         """Checking the set_e_f is properly set"""
@@ -257,21 +285,31 @@ class Test_e_f(unittest.TestCase):
 
     def test_no_e_f_SOC_float(self):
         """Checking e_f boundary constraints are properly set when floats"""
+        self.assertIsInstance(self.suFloat_no_ef.e_f_min, Constraint)
+        self.assertEqual(self.suFloat_no_ef.e_f_min.active, True)
         self.assertEqual(self.suFloat_no_ef.e_f_min.exp, '{0}_e_f >= {1} * '
                                                          '{0}_capacity'.format(
             'sunoeff', 0.2))
+        
+        self.assertIsInstance(self.suFloat_no_ef.e_f_max, Constraint)
+        self.assertEqual(self.suFloat_no_ef.e_f_max.active, True)
         self.assertEqual(self.suFloat_no_ef.e_f_max.exp, '{0}_e_f <= {1} * '
                                                          '{0}_capacity'.format(
             'sunoeff', 0.9))
 
     def test_no_e_f_SOC_list(self):
         """Checking boundary constraints are properly set when lists"""
+        self.assertIsInstance(self.suList_no_ef.e_f_min, Constraint)
+        self.assertEqual(self.suList_no_ef.e_f_min.active, True)
         self.assertEqual(self.suList_no_ef.e_f_min.exp, '{0}_e_f >= {1}[{2}] '
                                                         '* {0}_capacity'
-                         .format('sunoefl', [0, 0.5, 0.3], self.time.I[-1]))
+                         .format('sunoefl', [0, 0.5, 0.3], self.time.I[-1]+1))
+        
+        self.assertIsInstance(self.suList_no_ef.e_f_max, Constraint)
+        self.assertEqual(self.suList_no_ef.e_f_max.active, True)
         self.assertEqual(self.suList_no_ef.e_f_max.exp, '{0}_e_f <= {1}[{2}] * '
                                                         '{0}_capacity'.format(
-            'sunoefl', [1, 1, 0.8], self.time.I[-1]))
+            'sunoefl', [1, 1, 0.8], self.time.I[-1]+1))
 
     def test_calc_e_f(self):
         """Checking the calc_e_f is properly set"""
@@ -286,15 +324,35 @@ class Test_e_f(unittest.TestCase):
 class Teste0eF(unittest.TestCase):
     def setUp(self):
         self.time = TimeUnit(periods=4, dt=1)
-        self.sue = StorageUnit(name='su_e', time=self.time,
-                               e_0=1e+2, e_f=5e+2)
+        self.sue = StorageUnit(time=TimeUnit(periods=4, dt=1),
+                                      name='su_e',
+                                      capacity=100, soc_max=0.9, 
+                                      soc_min=0.2,
+                                      e_0=50, e_f = 50)
+        
+    def test_e0_valid(self):
+        """Checking e_0 is within the defined valid soc range"""
+        with self.assertRaises(ValueError):
+            sue0valid = StorageUnit(time=TimeUnit(periods=4, dt=1),
+                                      name='su_eovalid',
+                                      capacity=100, soc_max=0.9, 
+                                      soc_min=0.2, e_0=1)
+            
+    def test_ef_valid(self):
+        """Checking e_f is within the defined valid soc range"""
+        with self.assertRaises(ValueError):
+            suefvalid = StorageUnit(time=TimeUnit(periods=4, dt=1),
+                                      name='su_efvalid',
+                                      capacity=100, self_disch_t=1,
+                                      soc_max=0.9, soc_min=0.2,
+                                      e_f=1, e_0=50)
 
     def test_e0(self):
         """Checking set_e_0 is properly set"""
         self.assertIsInstance(self.sue.set_e_0, ActorConstraint)
         self.assertEqual(self.sue.set_e_0.name, 'set_e_0')
         self.assertEqual(self.sue.set_e_0.exp, '{0}_e[0] == {1}'
-                         .format('su_e', 1e+2))
+                         .format('su_e', 50))
 
     def test_ef(self):
         """Checking set_e_f is properly set"""
