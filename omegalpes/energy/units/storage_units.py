@@ -333,7 +333,7 @@ class StorageUnit(AssemblyUnit):
                 name='def_max_discharging', parent=self)
         else:
             self.def_max_discharging = DefinitionDynamicConstraint(
-                exp_t='{2}_p[t] - (1 - {1}_u[t]) * {0}_pc_max <= 0'.format(
+                exp_t='{2}_p[t] - (1 - {1}_u[t]) * {0}_pd_max <= 0'.format(
                     self.name, self.charge.name, self.discharge.name),
                 t_range='for t in time.I',
                 name='def_max_discharging', parent=self)
@@ -341,7 +341,7 @@ class StorageUnit(AssemblyUnit):
         # --- Constraints for initial and final states of charge ---
         if capacity is not None:
             if isinstance(soc_min, (int, float)):
-                e0_min = ef_min = soc_min * capacity # should I write this as a quantity?
+                e0_min = ef_min = soc_min * capacity 
             if isinstance(soc_min, list):
                 e0_min = soc_min[time.I[0]] * capacity
                 ef_min = soc_min[time.I[-1]+1] * capacity
