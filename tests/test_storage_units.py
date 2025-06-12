@@ -383,6 +383,30 @@ class TestE0equalEf(unittest.TestCase):
                                                                     dt=1),
                                       e_0=1e+2, e_f=5e+2, ef_is_e0=True)
 
+class TestE0greatequalEf(unittest.TestCase):
+    def test_ef_geq_e0(self):
+        """Checking ef_geq_e0 is properly set"""
+        suefgeq = StorageUnit(name='su_efgeq', time=TimeUnit(periods=4, dt=1),
+                              e_0=1e+2, ef_geq_e0=True)
+        self.assertIsInstance(suefgeq.ef_geq_e0, ActorConstraint)
+        self.assertEqual(suefgeq.ef_geq_e0.name, 'ef_geq_e0')
+        self.assertEqual(suefgeq.ef_geq_e0.exp, '{0}_e_f >= {0}_e[0]'
+                         .format('su_efgeq'))
+
+    def test_ef_geq_e0_error(self):
+        """Asserting e0_geq_ef raises an error when e_f are set to
+        a constant value"""
+        with self.assertRaises(ValueError):
+            suefgeqerror = StorageUnit(name='su_efgeq', time=TimeUnit(periods=4,
+                                                                    dt=1),
+                                      e_0=1e+2, e_f=5e+2, 
+                                      ef_geq_e0=True)
+        with self.assertRaises(ValueError):
+            suefgeqerror = StorageUnit(name='su_efgeq', time=TimeUnit(periods=4,
+                                                                    dt=1),
+                                      e_0=1e+2, 
+                                      ef_geq_e0=True, ef_is_e0=True)
+            
 
 class TestCyclesNone(unittest.TestCase):
     def test_cycles_none(self):

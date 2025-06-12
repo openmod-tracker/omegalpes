@@ -89,7 +89,7 @@ class StorageUnit(AssemblyUnit):
                  pd_min=0, pd_max=None, capacity=None, e_0=None,
                  e_f=None, soc_min=0, soc_max=1, eff_c=1, eff_d=1,
                  self_disch=0, self_disch_t=0, ef_is_e0=False, cycles=None,
-                 energy_type=None, e_min_ch=None, e_max_ch=None,
+                 ef_geq_e0=False,energy_type=None, e_min_ch=None, e_max_ch=None,
                  e_min_disch=None, e_max_disch=None):
         """
         :param time: TimeUnit describing the studied time period
@@ -117,6 +117,8 @@ class StorageUnit(AssemblyUnit):
         :param self_disch_t: part of the energy that is self-discharging [pu/h]
         :param ef_is_e0: binary describing whether the storage is working at
         constant energy during the entire time period (e_0=e_f) or not.
+        :param ef_geq_e0: binary describing whether the storage meets the minimum
+        constant energy during the entire time period (e_f>=e_0) or not.
         :param cycles: number of hours between cycling :e[t] = e[
         t+cycles/dt] [hours]
         :param energy_type: energy type the storage unit is used with
@@ -459,6 +461,16 @@ class StorageUnit(AssemblyUnit):
             else:
                 raise ValueError('When ef_is_e0 is set to True, e_f OR e_0 '
                                  'should remain set to None')
+            
+        if ef_geq_e0:
+            if e_f is None or ef_is_e0 is None or ef_is_e0 is False:
+                self.ef_geq_e0 = ActorConstraint(
+                    exp='{0}_e_f >= {0}_e[0]'.format(self.name),
+                    name='ef_geq_e0', parent=self)
+            if e_f is not None or ef_is_e0 is True:
+                raise ValueError('When ef_geq_e0 is set to True, e_f or ef_is_e0 '
+                                 'should remain set to None/False')
+
 
         if cycles is not None:
             if type(cycles) == int:
