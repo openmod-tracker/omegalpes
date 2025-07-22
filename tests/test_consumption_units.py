@@ -23,7 +23,7 @@
 import unittest
 from omegalpes.general.time import TimeUnit
 from omegalpes.energy.units.consumption_units import ConsumptionUnit, \
-    FixedConsumptionUnit, VariableConsumptionUnit
+    FixedConsumptionUnit, VariableConsumptionUnit, ShiftableConsumptionUnit
 
 
 class TestInitConsumptionUnit(unittest.TestCase):
@@ -151,3 +151,75 @@ class TestFixedConsumptionUnit(unittest.TestCase):
         FixedConsumptionUnit """
         with self.assertRaises(TypeError):
             FixedConsumptionUnit(TimeUnit(periods=24, dt=1))
+
+
+class TestShiftableConsumptionUnit(unittest.TestCase):
+    """check the ShiftableConsumptionUnit class"""
+
+    def setUp(self):
+        self.pv =  [0,0,0,0,0,0,0,0,0,0,24,]
+        self.shu0 = ShiftableConsumptionUnit(time=TimeUnit(periods=11, dt=1), name = "demand1",\
+                                             power_values=[10,1,10,0,0,0,3,0,0,0,0,], \
+                                                mandatory=True)
+        self.shu1 = ShiftableConsumptionUnit(time=TimeUnit(periods=11, dt=1), name = "demand2",\
+                                             power_values=[0,1,10,0,0,0,3,0,0,0,5,], \
+                                                mandatory=False)
+        
+    def test_power_values_cropping_and_epsilon(self):
+        expected_cropped_0 = [10,1,10,0,0,0,3]
+        self.assertEqual(len(self.shu0.power_values.value), len(expected_cropped_0))
+        self.assertEqual(self.shu0.power_values.value, expected_cropped_0)
+        expected_cropped_1 = [1,10,0,0,0,3,0,0,0,5]
+        self.assertEqual(len(self.shu1.power_values.value), len(expected_cropped_1))
+        self.assertEqual(self.shu1.power_values.value, expected_cropped_1)
+    
+    def test_energy_bounds_mandatory_and_nonmandatory(self):
+        # e_max = sum(power_profile) * dt
+        self.assertAlmostEqual(self.shu0._e_max_value, 24)
+        self.assertAlmostEqual(self.shu1._e_max_value, 19)
+        self.assertAlmostEqual(self.shu0._e_min_value, 24)
+        self.assertAlmostEqual(self.shu1._e_min_value, 0)
+
+    def test_no_overshoot_constraint(self):
+        """checking no overshoot constraint is properly set"""
+
+        self.assertEqual(self.shu0.set_no_overshoot.name, "no_overshoot_constraint")
+        self.assertEqual(self.shu0.set_no_overshoot.exp, "lpSum({0}_start_up[t] for \
+                                    t in range({1}-{2},{1}, 1) ) == 0".format(self.shu0.name,11,7))
+        
+        self.assertEqual(self.shu1.set_no_overshoot.name, "no_overshoot_constraint")
+        self.assertEqual(self.shu1.set_no_overshoot.exp, "lpSum({0}_start_up[t] for \
+                                    t in range({1}-{2},{1}, 1) ) == 0".format(self.shu1.name,11,10))
+        
+    def test_shiftable_constraint(self):
+        self.assertEqual(self.shu0.def_0_power_value.name, 'def_0_power_value')
+        self.assertEqual(self.shu0.def_0_power_value.exp_t, "{0}_p[t] >= {0}_power_values[{1}] * " \
+                    "{0}_start_up[t-{1}]".format(self.shu0.name, 0))
+        self.assertEqual(self.shu0.def_6_power_value.name, 'def_6_power_value')
+        self.assertEqual(self.shu0.def_6_power_value.exp_t, "{0}_p[t] >= {0}_power_values[{1}] * " \
+                    "{0}_start_up[t-{1}]".format(self.shu0.name, 6))
+        
+        self.assertEqual(self.shu1.def_5_power_value.name, 'def_5_power_value')
+        self.assertEqual(self.shu1.def_5_power_value.exp_t, "{0}_p[t] >= {0}_power_values[{1}] * " \
+                    "{0}_start_up[t-{1}]".format(self.shu1.name, 5))
+        
+        self.assertEqual(self.shu1.def_9_power_value.name, 'def_9_power_value')
+        self.assertEqual(self.shu1.def_9_power_value.exp_t, "{0}_p[t] >= {0}_power_values[{1}] * " \
+                    "{0}_start_up[t-{1}]".format(self.shu1.name, 9))
+        
+        # the test should generate error since there is no constraint beyond the length\
+        # cropped boundary
+        with self.assertRaises(AttributeError):
+            self.shu0.def_9_power_value
+
+        with self.assertRaises(AttributeError):
+            self.shu1.def_10_power_value
+
+    def test_shiftable_startup(self):
+        """checking add start up constraint is properly set"""
+        self.assertEqual(self.shu0.def_start_up.name, 'def_start_up')
+        self.assertEqual(self.shu1.def_no_start_up.exp_t, '{0}_start_up[t+1] <= ({0}_u[t+1] - {0}_u[t]'
+                  ' + 1)/2'.format('demand2'))
+        self.assertEqual(self.shu0.start_up.vlen, 11)
+        self.assertEqual(self.shu1.def_init_start_up.exp, '{0}_start_up[0] == {0}_u[0]'.format(self.shu1.name))
+        
