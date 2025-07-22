@@ -261,8 +261,7 @@ class ShiftableConsumptionUnit(ShiftableEnergyUnit, VariableConsumptionUnit):
     **Attributes**
 
         * power_values : consumption profile to shift (kW)
-        * mandatory : indicates if the consumption is mandatory (True) or not
-        (False)
+        * mandatory : indicates if the consumption is mandatory (True) or not (False)
         * starting_cost : cost of the starting of the consumption
         * operating_cost : cost of the operation (€/kW)
         * energy_type : type of energy ('Electrical', 'Heat', ...)
