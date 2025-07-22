@@ -222,3 +222,4 @@ class TestShiftableConsumptionUnit(unittest.TestCase):
                   ' + 1)/2'.format('demand2'))
         self.assertEqual(self.shu0.start_up.vlen, 11)
         self.assertEqual(self.shu1.def_init_start_up.exp, '{0}_start_up[0] == {0}_u[0]'.format(self.shu1.name))
+        

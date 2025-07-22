@@ -9,42 +9,38 @@ consumption and storage unit will inherit from it.**
  energy unit in OMEGAlpes.
 
  The class EnergyUnit includes the following attributes and quantities:
-    - time: instance of TimeUnit describing the studied time period.
-    - energy_type: energy type of the energy unit (see energy.energy_types)
-    - p: instantaneous power of the energy unit (kW)
-    - e_tot: total energy either consumed or produced by the energy unit on
-    the studied time period during the time period (kWh)
-    - u: binary describing if the unit is operating (1) or not (0) at t
+    * time: instance of TimeUnit describing the studied time period.
+    * energy_type: energy type of the energy unit (see energy.energy_types)
+    * p: instantaneous power of the energy unit (kW)
+    * e_tot: total energy either consumed or produced by the energy unit on the studied time period during the time period (kWh)
+    * u: binary describing if the unit is operating (1) or not (0) at t \
     (i.e. delivering or consuming power)
-    - poles: energy poles of the energy unit (see energy.io.poles)
+    * poles: energy poles of the energy unit (see energy.io.poles)
 
 EnergyUnit parameters can be used to add energy constraints or new attributes
 calculation to the energy unit, such as e_max or starting_cost.
 
  This module also includes the classes:
- - FixedEnergyUnit: energy unit with a fixed power profile
-
- - VariableEnergyUnit: energy unit with a variable power profile
-
- - SquareEnergyUnit: energy unit with a defined square power profile,
+    * FixedEnergyUnit: energy unit with a fixed power profile
+    * VariableEnergyUnit: energy unit with a variable power profile
+    * SquareEnergyUnit: energy unit with a defined square power profile,\
  inheriting from VariableEnergyUnit.
-
- - ShiftableEnergyUnit: energy unit with a power profile that can be time
+    * ShiftableEnergyUnit: energy unit with a power profile that can be time\
  shifted, inheriting from VariableEnergyUnit.
 
- - TriangleEnergyUnit: energy unit with a defined triangular power profile,
- inheriting from VariableEnergyUnit.
+    * TriangleEnergyUnit: energy unit with a defined triangular power profile,\
+    inheriting from VariableEnergyUnit.
 
- - SawtoothEnergyUnit: energy unit with a defined sawtooth power profile,
- inheriting from VariableEnergyUnit.
+    * SawtoothEnergyUnit: energy unit with a defined sawtooth power profile,\
+    inheriting from VariableEnergyUnit.
 
- - SeveralEnergyUnit: Energy unit based on a fixed power curve enabling to
-  multiply several times (nb_unit) the same power curve.
+    * SeveralEnergyUnit: Energy unit based on a fixed power curve enabling to\
+    multiply several times (nb_unit) the same power curve.
 
- - AssemblyUnit: an assembly unit has at least a production unit and a
- consumption unit and is using one or several energy types. It can also
- integrate reversible energy units. It inherits from OptObject and it is the
- parent class of ConversionUnit and ReversibleUnit.
+    * AssemblyUnit: an assembly unit has at least a production unit and a\
+    consumption unit and is using one or several energy types. It can also\
+    integrate reversible energy units. It inherits from OptObject and it is the\
+    parent class of ConversionUnit and ReversibleUnit.
 
 ..
     Copyright 2018 G2Elab / MAGE
@@ -626,10 +622,10 @@ class EnergyUnit(OptObject):
         example: add_operating_time_range([['10:00', '12:00'], ['14:00',
         '17:00']])
 
-        :param operating_time_range: list of lists of strings in the format
-        HH:MM [[first hour operating: str,
-        hour to stop (not operating): str], [second hour operating:
-        str, hour to stop (not operating): str], etc]
+        :param operating_time_range: list of lists of strings in the format\
+        HH:MM [[first hour operating: str, \
+            hour to stop (not operating): str], [second hour operating:\
+                str, hour to stop (not operating): str], etc]
 
         NB: the previous version of add_operating_time_range (deprecated
         since version 0.3.1) had integers instead of str hours as
@@ -747,10 +743,10 @@ class EnergyUnit(OptObject):
         example: set_operating_time_range([['10:00', '12:00'], ['14:00',
         '17:00']])
 
-        :param operating_time_range: list of lists of strings in the format
-        HH:MM [[first hour operating: str,
-        hour to stop (not operating): str], [second hour operating:
-        str, hour to stop (not operating): str], etc]
+        :param operating_time_range: list of lists of strings in the format\
+        HH:MM [[first hour operating: str, \
+            hour to stop (not operating): str], [second hour operating:\
+                str, hour to stop (not operating): str], etc]
 
         """
 
@@ -1246,6 +1242,9 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
         else:
             e_min = 0
 
+        self._e_max_value = e_max
+        self._e_min_value = e_min
+
         p_min = min(power_profile)
         p_max = max(power_profile)
 
@@ -1262,6 +1261,12 @@ class ShiftableEnergyUnit(VariableEnergyUnit):
                                     no_warn=True)
 
         self._add_start_up()
+
+        self.set_no_overshoot = TechnicalConstraint(name="no_overshoot_constraint"  ,\
+                                   exp ="lpSum({0}_start_up[t] for \
+                                    t in range({1}-{2},{1}, 1) ) == 0".format(self.name,time.LEN,len(power_values)),\
+                                        description= "ensures that the profile does \
+                                            not overshoot the horizon", parent = self)
 
         self.power_values = Quantity(name='power_values', opt=False,
                                      value=power_values, parent=self)
