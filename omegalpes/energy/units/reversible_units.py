@@ -9,9 +9,9 @@
  from AssemblyUnit.
 
  It includes :
-    - ReversibleUnit : simple reversible unit with only one consumption and
-    one production units. It can both produce and consume energy but not at the
-    same time.
+    - ReversibleUnit : simple reversible unit with only one consumption and\
+        one production units. It can both produce and consume energy but not at the\
+        same time.
 
 ..
     Copyright 2018 G2Elab / MAGE
@@ -56,12 +56,11 @@ class ReversibleUnit(AssemblyUnit):
 
      * production_unit (ProductionUnit)
      * consumption_unit (ConsumptionUnit)
-     * def_rev (DefinitionDynamicConstraint): definition of the reversible
-     constraint
-     * def_rev_c (DefinitionDynamicConstraint): definition of the reversible
-     constraint in the case where only the consumption is fixed
-     * def_rev_p (DefinitionDynamicConstraint): definition of the reversible
-     constraint in the case where only the production is fixed
+     * def_rev (DefinitionDynamicConstraint): definition of the reversible constraint
+     * def_rev_c (DefinitionDynamicConstraint): definition of the reversible\
+        constraint in the case where only the consumption is fixed
+     * def_rev_p (DefinitionDynamicConstraint): definition of the reversible \
+        constraint in the case where only the production is fixed
 
     """
 

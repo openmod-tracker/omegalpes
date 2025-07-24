@@ -77,10 +77,10 @@ class SingleConversionUnit(ConversionUnit):
     between the input (consumption) and the output (production)
 
     **Attributes**
-    * production_unit: output of the conversion unit
-    * consumption_unit: input of the conversion unit
-    * conversion: Definition Dynamic Constraint linking the input to the
-    output through a ratio
+        * production_unit: output of the conversion unit
+        * consumption_unit: input of the conversion unit
+        * conversion: Definition Dynamic Constraint linking the input to the \
+        output through a ratio
     """
 
     def __init__(self, time, name, pmin_in=0, pmax_in=1e+5, p_in=None,
@@ -198,9 +198,8 @@ class ElectricalToThermalConversionUnit(ConversionUnit):
      * thermal_production_unit : thermal production unit (thermal output)
      * elec_consumption_unit : electricity consumption unit (electrical
        input)
-     * conversion : Definition Dynamic Constraint linking the electrical
-     input to
-       the thermal output through the electrical to thermal ratio
+     * conversion : Definition Dynamic Constraint linking the electrical input to \
+        the thermal output through the electrical to thermal ratio
 
     """
     print(
@@ -321,8 +320,8 @@ class ElectricalConversionUnit(ConversionUnit):
      * elec_production_unit : electricity production unit (electrical output)
      * elec_consumption_unit : electricity consumption unit (electrical
        input)
-     * conversion : Definition Dynamic Constraint linking the electrical
-     input to the electrical output through the elec_to_elec ratio
+     * conversion : Definition Dynamic Constraint linking the electrical \
+        input to the electrical output through the elec_to_elec ratio
 
     """
 
@@ -433,14 +432,12 @@ class ReversibleConversionUnit(ConversionUnit):
 
      * rev_unit_upstream: reversible unit upstream
      * rev_unit_downstream: reversible unit downstream
-     * conversion_up2down: Definition Dynamic Constraint linking the
-     consumption of the
-     upstream reversible unit to the production of the downstream reversible
-     unit through the up2down_eff
-     * conversion_down2up:  Definition Dynamic Constraint linking the
-     consumption of the
-     downstream reversible unit to the production of the upstream reversible
-     unit through the down2up_eff
+     * conversion_up2down: Definition Dynamic Constraint linking the \
+        consumption of the upstream reversible unit to the production \
+            of the downstream reversible unit through the up2down_eff
+     * conversion_down2up:  Definition Dynamic Constraint linking the consumption of the \
+        downstream reversible unit to the production of the upstream reversible \
+            unit through the down2up_eff
 
     """
 
@@ -621,9 +618,9 @@ class HeatPump(ConversionUnit):
      * thermal_consumption_unit : heay consumption unit (evaporator)
      * COP : Quantity describing the coefficient of performance of the
        heat pump
-     * conversion : Definition Dynamic Constraint linking the electrical
+     * conversion : Definition Dynamic Constraint linking the electrical\
      input to the thermal output through the electrical to thermal ratio
-     * power_flow : Definition Dynamic constraint linking the thermal output
+     * power_flow : Definition Dynamic constraint linking the thermal output\
      to the electrical and thermal inputs in relation to the losses.
 
     """
