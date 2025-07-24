@@ -8,15 +8,19 @@ module**:
 1) Determines inlet, outlet or contained exergy of, respectively, any
    ConsumptionUnit, ProductionUnit or StorageUnit.
 2) Determines exergy destruction within any EnergyUnit.
-2) Recognizes Electrical and Thermal energy.
-3) Can calculate exergy for a single unit or for a list of units.
-4) Can proceed with only one temperature value or with a list of temperatures.
-   4.1. Formulates exergy for one single EnergyUnit and temperature.
-   4.2. Formulates timely exergy if one single EnergyUnit and a list of
-   temperatures is provided.
-   4.3. Formulates exergy for each unit within a list of EnergyUnits if only
+3) Recognizes Electrical and Thermal energy.
+4) Can calculate exergy for a single unit or for a list of units.
+5) Can proceed with only one temperature value or with a list of temperatures.
+
+    5.1. Formulates exergy for one single EnergyUnit and temperature.
+
+    5.2. Formulates timely exergy if one single EnergyUnit and a list of
+    temperatures is provided.
+    
+    5.3. Formulates exergy for each unit within a list of EnergyUnits if only
     one temperature is provided.
-   4.4. Formulates timely exergy for each unit within a list of EnergyUnits if
+    
+    5.4. Formulates timely exergy for each unit within a list of EnergyUnits if
     a list of temperatures is provided.
 
 The exergy-related classes defined in this module are not physical units. They
