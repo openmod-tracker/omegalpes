@@ -25,6 +25,10 @@ Authors (alphabetical order):
 
 - Frédéric WURTZ
 
+- Mainak Dan 
+
+- Nana Kofi Baabu Twum-Duah
+
 To see the details of the contributions, see the `Contributors in OMEGAlpes repository`_.
 
 You can also check `OMEGAlpes publications`_.
