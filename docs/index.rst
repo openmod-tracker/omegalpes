@@ -28,40 +28,24 @@ Contents
 .. toctree::
    :maxdepth: 2
 
-   OMEGAlpes_description
+   examples
 
 .. toctree::
    :maxdepth: 1
 
-   OMEGAlpes_graph_representation
-
-.. toctree::
-   :maxdepth: 1
-
-   how_to
-
-.. toctree::
-   :maxdepth: 1
-
-   graphical_interface
+   omegalpes_architecture
 
 .. toctree::
    :maxdepth: 1
 
    new_functionalities
-
-
-.. toctree::
-   :maxdepth: 1
-
-   examples
-
+   
 Licence
 -------
 OMEGAlpes is open-source and written in Python with the licence `Apache 2.0`_.
 This documentation is licensed with the `Creative Commons Attribution 4.0 International (CC BY 4.0)`_
 
-Authors:
+Authors
 --------
 See `AUTHORS in OMEGAlpes repository`_.
 

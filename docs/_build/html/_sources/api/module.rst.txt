@@ -1,7 +1,0 @@
-OMEG'ALPES
-==========
-
-.. toctree::
-   :maxdepth: 4
-
-   general

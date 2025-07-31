@@ -1,26 +1,48 @@
-OMEG'ALPES structure
-====================
+OMEGAlpes Structure
+===================
 
-The models are bases on **energy objects** and other **general classes**.
+The models are bases on **general**, **energy** and **actor** classes.
+The structure of the library is described on the following class diagrams:
 
-There are four kinds of energy units:
+.. figure::  images/general_class_diagram.png
+   :align:   center
+   :scale:   40%
 
-- ConsumptionUnit
+   *Figure: OMEGAlpes general class diagram*
 
-- ProductionUnit
+.. figure::  images/energy_class_diagram.png
+   :align:   center
+   :scale:   40%
 
-- ConversionUnit
+   *Figure: OMEGAlpes energy class diagram*
 
-- StorageUnit
+.. figure::  images/actor_class_diagram.png
+   :align:   center
+   :scale:   40%
 
-The units inherit from the :class:`~energy.units.energy_units.EnergyUnit` object which itself inherit from the
-:class:`~general.optimisation.units.Unit` object.
+   *Figure: OMEGAlpes actor class diagram*
+
+The energy units are detailed in the energy package
 
 .. toctree::
    :maxdepth: 2
 
-   api/energy
+   api/energy_package
 
+The energy package also includes an exergy module
+
+.. toctree::
+   :maxdepth: 2
+
+   api/exergy
+
+The **actor classes** enables to build the energy model considering pre-defined
+stakeholders' constraints and objectives
+
+.. toctree::
+   :maxdepth: 2
+
+   api/actor
 
 The **general classes** helps to build the units, the model and to plot the results
 
@@ -28,5 +50,3 @@ The **general classes** helps to build the units, the model and to plot the resu
    :maxdepth: 2
 
    api/general
-
-

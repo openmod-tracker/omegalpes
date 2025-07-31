@@ -1,9 +1,16 @@
-How to use OMEGAlpes
-====================
+How to use OMEGAlpes with Examples
+==================================
 
 *This page is under development and wil be updated*
 
 OMEGAlpes use principles will be detailed here.
+
+**Please click on the following link to have a look to
+OMEGAlpes examples and study cases:**
+`OMEGAlpes Examples Documentation`_
+
+
+.. _OMEGAlpes Examples Documentation: https://omegalpes-examples.readthedocs.io/
 
 In the meantime, empty templates for creating OMEGAlpes models including
 actors or not are available in this OMEGAlpes examples folder:

@@ -11,10 +11,10 @@ Install OMEGAlpes
 Do not hesitate to listen to a really nice music to be sure...
 ... it's going to work!
 
-Python 3.6.0
+Python 3.12.0
 ************
-Please use Python 3.6.0 for the project interpreter:
-`Python 3.6 <https://www.python.org/downloads/release/python-360/>`_
+OMEGALpes is developed and tested on Python 3.12.0
+`Python 3.12 <https://www.python.org/downloads/release/python-3120/>`_
 
 
 pip install omegalpes
@@ -39,7 +39,7 @@ Then, you can download (or clone) the OMEGAlpes Examples folder (repository) at 
 Make shure that the name of the examples folder is: "omegalpes_examples".
 
 Launch the examples (with Pycharm for instance) to understand how the OMEGAlpes Lib works.
-Remember that the examples are presented at : `OMEGAlpes Examples Documentation`_
+Remember that the examples are presented at : :doc:`OMEGAlpes Examples Documentation <examples>`
 
 **Enjoy your time using OMEGAlpes !**
 
@@ -52,7 +52,7 @@ already installed.
 If not, increase the volume and install the following libraries
 with the help below.
 
-    - **PuLP >= 2.1**
+    - **PuLP >= 3.1.1**
 
     PuLP is an LP modeler written in python.
     PuLP can generate MPS or LP files and call GLPK, COIN CLP/CBC,
@@ -60,19 +60,19 @@ with the help below.
     `PuLP <https://github.com/coin-or/pulp>`_
 
 
-    - **Matplotlib >= 2.2.2**
+    - **Matplotlib >= 3.10.3**
 
     Matplotlib is a Python 2D plotting library :
     `Matplotlib <https://matplotlib.org/>`_
 
 
-    - **Numpy >= 1.14.2**
+    - **Numpy >= 2.2.6**
 
     NumPy is the fundamental package needed for scientific computing with Python.
     `Numpy <https://github.com/numpy/numpy>`_
 
 
-    - **Pandas >= 0.22.0**
+    - **Pandas >= 2.2.3**
 
     Pandas is a Python package providing fast, flexible, and expressive data
     structures designed to make working with "relational" or "labeled" data
@@ -103,7 +103,7 @@ Install OMEGAlpes as a developer
 --------------------------------
 Installation as a developer and local branch creation
 ******************************************************
-Absolute silence, keep calm and stay focus... you can do it! :`<https://www.youtube.com/watch?v=g4mHPeMGTJM>`_
+Absolute silence, `keep calm and stay focused`_... you can do it!
 
 1. Create a new folder in the suitable path, name it as you wish for instance : OMEGAlpes
 
@@ -144,7 +144,7 @@ Absolute silence, keep calm and stay focus... you can do it! :`<https://www.yout
 
     You can:
 
-    - either select the "Python 3.6" project interpreter but you may change the version
+    - either select the "Python 3.12" project interpreter but you may change the version
       of some library that you could use for another application.
 
     - either create a virtual environment in order to avoid this problem (recommended).
@@ -152,7 +152,7 @@ Absolute silence, keep calm and stay focus... you can do it! :`<https://www.yout
      | Click on "add...".
      | Select "New environment" if it not selected.
      | The location is pre-filled, if not fill it with the path of the folder as folder_path/venv
-     | Select "Python 3.6" as your base interpreter
+     | Select "Python 3.12" as your base interpreter
      | Then click on "Ok"
 
 4. You can install the library on developing mode using the following command in command prompt
@@ -222,13 +222,13 @@ refer to the OMEGAlpes library you are developing::
 If you want to have access to examples and study cases,
 download (or clone) the OMEGAlpes Examples folder (repository) from :
 `OMEGAlpes Examples`_ .    \
-Make shure that the name of the examples folder is: "omegalpes_examples".
-Remember that the examples are presented at : `OMEGAlpes Examples Documentation`_
+Make sure that the name of the examples folder is: "omegalpes_examples".
+Remember that the examples are presented at : :doc:`OMEGAlpes Examples Documentation <examples>`.
 
 
 **Enjoy your time developing OMEGAlpes!**
 
 
 .. _OMEGAlpes Gitlab: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes
-.. _OMEGAlpes Examples Documentation: https://omegalpes_examples.readthedocs.io/
 .. _OMEGAlpes Examples: https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes_examples
+.. _keep calm and stay focused: https://www.youtube.com/watch?v=g4mHPeMGTJM
