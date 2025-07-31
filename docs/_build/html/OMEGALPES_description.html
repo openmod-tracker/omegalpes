@@ -1,60 +1,166 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMEGAlpes Structure &mdash; OMEGAlpes 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css" />
 
-<html xmlns="http://www.w3.org/1999/xhtml">
-  <head>
-    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>OMEG’ALPES structure &#8212; OMEGALPES 0.0.1 documentation</title>
-    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
-    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
-    <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
-    <script type="text/javascript" src="_static/jquery.js"></script>
-    <script type="text/javascript" src="_static/underscore.js"></script>
-    <script type="text/javascript" src="_static/doctools.js"></script>
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="energy package" href="api/energy.html" />
-    <link rel="prev" title="Installation Requirements" href="installation_requirements.html" />
-   
-  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
-  
-  
-  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+    <link rel="next" title="energy package" href="api/energy_package.html" />
+    <link rel="prev" title="OMEGAlpes for Advance Users" href="omegalpes_architecture.html" /> 
+</head>
 
-  </head><body>
-  
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
 
-    <div class="document">
-      <div class="documentwrapper">
-        <div class="bodywrapper">
           
-
-          <div class="body" role="main">
-            
-  <div class="section" id="omeg-alpes-structure">
-<h1>OMEG’ALPES structure<a class="headerlink" href="#omeg-alpes-structure" title="Permalink to this headline">¶</a></h1>
-<p>The models are bases on <strong>energy objects</strong> and other <strong>general classes</strong>.</p>
-<p>There are four kinds of energy units:</p>
-<ul class="simple">
-<li>ConsumptionUnit</li>
-<li>ProductionUnit</li>
-<li>ConversionUnit</li>
-<li>StorageUnit</li>
+          
+          <a href="index.html" class="icon icon-home">
+            OMEGAlpes
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="about_OMEGAlpes.html">About OMEGAlpes</a></li>
 </ul>
-<p>The units inherit from the <code class="xref py py-class docutils literal notranslate"><span class="pre">EnergyUnit</span></code> object which itself inherit from the
-<a class="reference internal" href="api/general.html#general.optimisation.units.Unit" title="general.optimisation.units.Unit"><code class="xref py py-class docutils literal notranslate"><span class="pre">Unit</span></code></a> object.</p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation_requirements.html">OMEGAlpes Installation</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">How to Use OMEGAlpes</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="omegalpes_architecture.html">OMEGAlpes for Advance Users</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="omegalpes_architecture.html#graphical-structure">Graphical Structure</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">OMEGAlpes Structure</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api/energy_package.html">energy package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/exergy.html">exergy module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/actor.html">actor package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/general.html">general package</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="omegalpes_architecture.html#graphical-representation">Graphical Representation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="omegalpes_architecture.html#graphical-interface">Graphical interface</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="new_functionalities.html">What’s new in OMEGAlpes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">OMEGAlpes</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="omegalpes_architecture.html">OMEGAlpes for Advance Users</a></li>
+      <li class="breadcrumb-item active">OMEGAlpes Structure</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/OMEGAlpes_description.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="omegalpes-structure">
+<h1>OMEGAlpes Structure<a class="headerlink" href="#omegalpes-structure" title="Permalink to this heading"></a></h1>
+<p>The models are bases on <strong>general</strong>, <strong>energy</strong> and <strong>actor</strong> classes.
+The structure of the library is described on the following class diagrams:</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="_images/general_class_diagram.png"><img alt="_images/general_class_diagram.png" src="_images/general_class_diagram.png" style="width: 518.4px; height: 248.4px;" /></a>
+<figcaption>
+<p><span class="caption-text"><em>Figure: OMEGAlpes general class diagram</em></span><a class="headerlink" href="#id1" title="Permalink to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="_images/energy_class_diagram.png"><img alt="_images/energy_class_diagram.png" src="_images/energy_class_diagram.png" style="width: 800.0px; height: 424.40000000000003px;" /></a>
+<figcaption>
+<p><span class="caption-text"><em>Figure: OMEGAlpes energy class diagram</em></span><a class="headerlink" href="#id2" title="Permalink to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="_images/actor_class_diagram.png"><img alt="_images/actor_class_diagram.png" src="_images/actor_class_diagram.png" style="width: 789.2px; height: 311.20000000000005px;" /></a>
+<figcaption>
+<p><span class="caption-text"><em>Figure: OMEGAlpes actor class diagram</em></span><a class="headerlink" href="#id3" title="Permalink to this image"></a></p>
+</figcaption>
+</figure>
+<p>The energy units are detailed in the energy package</p>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="api/energy.html">energy package</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-energy-units-module">energy.units.energy_units module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-consumption-units-module">energy.units.consumption_units module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-production-units-module">energy.units.production_units module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-conversion-units-module">energy.units.conversion_units module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-units-storage-units-module">energy.units.storage_units module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/energy.html#energy-energy-nodes-module">energy.energy_nodes module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/energy.html#module-energy.io.poles">energy.io.poles module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/energy_package.html">energy package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.units.energy_units">Energy_units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.units.consumption_units">Consumption_units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.units.production_units">Production_units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.units.conversion_units">Conversion_units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.units.storage_units">Storage_units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.units.reversible_units">Reversible_units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.energy_nodes">Energy_nodes module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.buildings.thermal">Thermal Building module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.exergy">Exergy module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/energy_package.html#module-omegalpes.energy.io.poles">Poles module</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<p>The energy package also includes an exergy module</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/exergy.html">exergy module</a><ul class="simple">
+</ul>
+</li>
+</ul>
+</div>
+<p>The <strong>actor classes</strong> enables to build the energy model considering pre-defined
+stakeholders’ constraints and objectives</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/actor.html">actor package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/actor.html#module-omegalpes.actor.actor">Actor module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/actor.html#area-of-responsibility">Area of responsibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/actor.html#module-omegalpes.actor.operator_actors.operator_actors">Operator_actors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/actor.html#module-omegalpes.actor.operator_actors.consumer_actors">Consumer_actors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/actor.html#module-omegalpes.actor.operator_actors.producer_actors">Producer_actors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/actor.html#prosumer-actors-module">Prosumer_actors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/actor.html#module-omegalpes.actor.regulator_actors.regulator_actors">Regulator_actors module</a></li>
 </ul>
 </li>
 </ul>
@@ -63,69 +169,49 @@
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/general.html">general package</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.optimisation.elements">general.optimisation.elements module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.optimisation.model">general.optimisation.model module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.optimisation.units">general.optimisation.units module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#general-plots-module">general.plots module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-general.time">general.time module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-omegalpes.general.optimisation.elements">Elements module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-omegalpes.general.optimisation.core">Core module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-omegalpes.general.time">Time module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-omegalpes.general.optimisation.model">Model module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-omegalpes.general.utils.input_data">Input Data module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-omegalpes.general.utils.output_data">Output Data module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-omegalpes.general.utils.plots">Plots module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/general.html#module-omegalpes.general.utils.maths">Maths module</a></li>
 </ul>
 </li>
 </ul>
 </div>
-</div>
+</section>
 
 
+           </div>
           </div>
-          
-        </div>
-      </div>
-      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
-        <div class="sphinxsidebarwrapper"><div class="relations">
-<h3>Related Topics</h3>
-<ul>
-  <li><a href="index.html">Documentation overview</a><ul>
-      <li>Previous: <a href="installation_requirements.html" title="previous chapter">Installation Requirements</a></li>
-      <li>Next: <a href="api/energy.html" title="next chapter">energy package</a></li>
-  </ul></li>
-</ul>
-</div>
-  <div role="note" aria-label="source link">
-    <h3>This Page</h3>
-    <ul class="this-page-menu">
-      <li><a href="_sources/OMEGALPES_description.rst.txt"
-            rel="nofollow">Show Source</a></li>
-    </ul>
-   </div>
-<div id="searchbox" style="display: none" role="search">
-  <h3>Quick search</h3>
-    <div class="searchformwrapper">
-    <form class="search" action="search.html" method="get">
-      <input type="text" name="q" />
-      <input type="submit" value="Go" />
-      <input type="hidden" name="check_keywords" value="yes" />
-      <input type="hidden" name="area" value="default" />
-    </form>
-    </div>
-</div>
-<script type="text/javascript">$('#searchbox').show(0);</script>
-        </div>
-      </div>
-      <div class="clearer"></div>
-    </div>
-    <div class="footer">
-      &copy;2018, M. BRUGERON, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, F. WURTZ.
-      
-      |
-      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.7.5</a>
-      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.11</a>
-      
-      |
-      <a href="_sources/OMEGALPES_description.rst.txt"
-          rel="nofollow">Page source</a>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="omegalpes_architecture.html" class="btn btn-neutral float-left" title="OMEGAlpes for Advance Users" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="api/energy_package.html" class="btn btn-neutral float-right" title="energy package" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
-    
+  <hr/>
 
-    
-  </body>
+  <div role="contentinfo">
+    <p>&#169; Copyright Since 2018 - OMEGAlpes contributors listed in AUTHORS (Apache 2.0 licensed). This documentation is CC-BY 4.0 licensed..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
 </html>

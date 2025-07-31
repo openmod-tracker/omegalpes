@@ -1,469 +1,1222 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>general package &mdash; OMEGAlpes 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css" />
 
-<html xmlns="http://www.w3.org/1999/xhtml">
-  <head>
-    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>general package &#8212; OMEGALPES 0.0.1 documentation</title>
-    <link rel="stylesheet" href="../_static/alabaster.css" type="text/css" />
-    <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-    <script type="text/javascript" id="documentation_options" data-url_root="../" src="../_static/documentation_options.js"></script>
-    <script type="text/javascript" src="../_static/jquery.js"></script>
-    <script type="text/javascript" src="../_static/underscore.js"></script>
-    <script type="text/javascript" src="../_static/doctools.js"></script>
+  
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/underscore.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+    <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="OMEG’ALPES Examples" href="../examples.html" />
-    <link rel="prev" title="energy package" href="energy.html" />
-   
-  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
-  
-  
-  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+    <link rel="next" title="OMEGAlpes Graphical Representation" href="../OMEGAlpes_graph_representation.html" />
+    <link rel="prev" title="actor package" href="actor.html" /> 
+</head>
 
-  </head><body>
-  
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
 
-    <div class="document">
-      <div class="documentwrapper">
-        <div class="bodywrapper">
           
-
-          <div class="body" role="main">
-            
-  <div class="section" id="general-package">
-<h1>general package<a class="headerlink" href="#general-package" title="Permalink to this headline">¶</a></h1>
-<div class="section" id="module-general.optimisation.elements">
-<span id="general-optimisation-elements-module"></span><h2>general.optimisation.elements module<a class="headerlink" href="#module-general.optimisation.elements" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="general.optimisation.elements.Constraint">
-<em class="property">class </em><code class="descclassname">general.optimisation.elements.</code><code class="descname">Constraint</code><span class="sig-paren">(</span><em>exp</em>, <em>name='CST0'</em>, <em>description=''</em>, <em>active=True</em>, <em>parent=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#Constraint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.Constraint" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<dl class="docutils">
-<dt><strong>Description</strong></dt>
-<dd>Class that defines a constraint object</dd>
-<dt><strong>Attributes</strong></dt>
-<dd><ul class="first last simple">
-<li>name: name of the constraint</li>
-<li>description: a description of the constraint</li>
-<li>active: False = non-active constraint, True = active constraint</li>
-<li>exp: (str) : expression of the constraint</li>
-<li>parent: (unit) : this constraint belongs to this unit</li>
+          
+          <a href="../index.html" class="icon icon-home">
+            OMEGAlpes
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../about_OMEGAlpes.html">About OMEGAlpes</a></li>
 </ul>
-</dd>
-</dl>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation_requirements.html">OMEGAlpes Installation</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">How to Use OMEGAlpes</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../omegalpes_architecture.html">OMEGAlpes for Advance Users</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../omegalpes_architecture.html#graphical-structure">Graphical Structure</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../OMEGAlpes_description.html">OMEGAlpes Structure</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="energy_package.html">energy package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="exergy.html">exergy module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="actor.html">actor package</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">general package</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../omegalpes_architecture.html#graphical-representation">Graphical Representation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../omegalpes_architecture.html#graphical-interface">Graphical interface</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../new_functionalities.html">What’s new in OMEGAlpes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">OMEGAlpes</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../omegalpes_architecture.html">OMEGAlpes for Advance Users</a></li>
+          <li class="breadcrumb-item"><a href="../OMEGAlpes_description.html">OMEGAlpes Structure</a></li>
+      <li class="breadcrumb-item active">general package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/general.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="general-package">
+<h1>general package<a class="headerlink" href="#general-package" title="Permalink to this heading"></a></h1>
+<p>Please, have a look to the following general modules</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#module-omegalpes.general.optimisation.elements" id="id1">Elements module</a></p></li>
+<li><p><a class="reference internal" href="#module-omegalpes.general.optimisation.core" id="id2">Core module</a></p></li>
+<li><p><a class="reference internal" href="#module-omegalpes.general.time" id="id3">Time module</a></p></li>
+<li><p><a class="reference internal" href="#module-omegalpes.general.optimisation.model" id="id4">Model module</a></p></li>
+<li><p><a class="reference internal" href="#module-omegalpes.general.utils.input_data" id="id5">Input Data module</a></p></li>
+<li><p><a class="reference internal" href="#module-omegalpes.general.utils.output_data" id="id6">Output Data module</a></p></li>
+<li><p><a class="reference internal" href="#module-omegalpes.general.utils.plots" id="id7">Plots module</a></p></li>
+<li><p><a class="reference internal" href="#module-omegalpes.general.utils.maths" id="id8">Maths module</a></p></li>
+</ul>
+</nav>
+<p><strong>Firstly, the main modules to build an energy optimisation
+model are presented :</strong></p>
+<section id="module-omegalpes.general.optimisation.elements">
+<span id="elements-module"></span><h2><a class="toc-backref" href="#contents" role="doc-backlink">Elements module</a><a class="headerlink" href="#module-omegalpes.general.optimisation.elements" title="Permalink to this heading"></a></h2>
+<p><strong>This module includes the optimization elements (quantities, constraints and
+objectives) formulated in LP or MILP</strong></p>
+<blockquote>
+<div><ul>
+<li><p>Quantity : related to the decision variable or parameter</p></li>
+<li><p>Constraint : related to the optimization problem constraints
+4 categories of constraints :</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Constraint: to define a constraint object</p></li>
+<li><p>DefinitionConstraint: to calculate and define quantities or for physical</p></li>
+</ul>
+<p>constraints
+- TechnicalConstraint: linked with technical constraints
+- ActorConstraint: constraint decided by the actors
+2 types of constraints:
+- Constraints : basic constraint
+- DynamicConstraint: basic constraint depending on the time</p>
+</div></blockquote>
+</li>
+<li><p>Objective : related to the objective function</p></li>
+</ul>
+</div></blockquote>
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.ActorConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">ActorConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ActCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#ActorConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.ActorConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.Constraint" title="omegalpes.general.optimisation.elements.Constraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">Constraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>Defining a category of constraint: ActorConstraint
+(see: DynamicConstraint, TechnicalConstraint)
+To model a constraint which is due to actor decisions.
+Must be different from Definition and Technical constraints.
+This kind of constraint is mainly a negotiable constraint.</p>
+<blockquote>
+<div><p>example: to have a minimal level of energy consumption
+over a period. Constraint : min_energy</p>
+</div></blockquote>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.ActorConstraint.deactivate_constraint">
+<span class="sig-name descname"><span class="pre">deactivate_constraint</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#ActorConstraint.deactivate_constraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.ActorConstraint.deactivate_constraint" title="Permalink to this definition"></a></dt>
+<dd><p>An actor’s constraint can be deactivated :
+- To compare scenarios
+- To try a less constrained problem</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.ActorDynamicConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">ActorDynamicConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'for</span> <span class="pre">t</span> <span class="pre">in</span> <span class="pre">time.I'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ActDynCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Actor</span> <span class="pre">and</span> <span class="pre">dynamic</span> <span class="pre">constraint'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#ActorDynamicConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.ActorDynamicConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.DynamicConstraint" title="omegalpes.general.optimisation.elements.DynamicConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicConstraint</span></code></a>, <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.ActorConstraint" title="omegalpes.general.optimisation.elements.ActorConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">ActorConstraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>Defining a category of constraint: ActorDynamicConstraint
+(see: DynamicConstraint, ActorConstraint)
+Must be different from Definition and Technical constraints.
+This kind of constraint is mainly a negotiable constraint.</p>
+<blockquote>
+<div><p>example: to operate an energy unit only on defined
+periods. Constraint: daily_dynamic_constraint</p>
+</div></blockquote>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.Constraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">Constraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#Constraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.Constraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>Class that defines a constraint object</p>
+</div></blockquote>
+<p><strong>Attributes</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>name: name of the constraint</p></li>
+<li><p>description: a description of the constraint</p></li>
+<li><p>active:
+False = non-active constraint;
+True = active constraint</p></li>
+<li><p>exp: (str) : expression of the constraint</p></li>
+<li><p>parent: (unit) : this constraint belongs to this unit</p></li>
+</ul>
+</div></blockquote>
 <div class="admonition note">
-<p class="first admonition-title">Note</p>
-<p class="last">Make sure that all the modifications on Constraints are made before
+<p class="admonition-title">Note</p>
+<p>Make sure that all the modifications on Constraints are made before
 adding the unit to the Model (OptimisationModel.addUnit()).</p>
 </div>
 </dd></dl>
 
-<dl class="class">
-<dt id="general.optimisation.elements.DynamicConstraint">
-<em class="property">class </em><code class="descclassname">general.optimisation.elements.</code><code class="descname">DynamicConstraint</code><span class="sig-paren">(</span><em>exp_t</em>, <em>t_range='for t in time.I'</em>, <em>name='DCST0'</em>, <em>description='dynamic constraint'</em>, <em>active=True</em>, <em>parent=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#DynamicConstraint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.DynamicConstraint" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#general.optimisation.elements.Constraint" title="general.optimisation.elements.Constraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">general.optimisation.elements.Constraint</span></code></a></p>
-<dl class="docutils">
-<dt>** Description **</dt>
-<dd><dl class="first last docutils">
-<dt>Defining a constraint depending on the time.</dt>
-<dd><ul class="first last simple">
-<li>Mandatory for PuLP</li>
-</ul>
-</dd>
-</dl>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="class">
-<dt id="general.optimisation.elements.ExternalConstraint">
-<em class="property">class </em><code class="descclassname">general.optimisation.elements.</code><code class="descname">ExternalConstraint</code><span class="sig-paren">(</span><em>exp</em>, <em>name='ExCST0'</em>, <em>description=''</em>, <em>active=True</em>, <em>parent=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#ExternalConstraint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.ExternalConstraint" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#general.optimisation.elements.Constraint" title="general.optimisation.elements.Constraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">general.optimisation.elements.Constraint</span></code></a></p>
-<dl class="docutils">
-<dt>** Description **</dt>
-<dd><dl class="first last docutils">
-<dt>Defining a special type of constraint <span class="classifier-delimiter">:</span> <span class="classifier">the external constraint</span></dt>
-<dd><ul class="first last simple">
-<li>This constraint does not translate a physical constraint</li>
-<li>This constraint defines an external constraint, which could be relaxed</li>
-</ul>
-</dd>
-</dl>
-</dd>
-</dl>
-<dl class="method">
-<dt id="general.optimisation.elements.ExternalConstraint.deactivate_constraint">
-<code class="descname">deactivate_constraint</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#ExternalConstraint.deactivate_constraint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.ExternalConstraint.deactivate_constraint" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="docutils">
-<dt>An external constraint can be deactivated :</dt>
-<dd><ul class="first last simple">
-<li>To compare scenarios</li>
-<li>To try a less constrained problem</li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="general.optimisation.elements.ExternalDynamicConstraint">
-<em class="property">class </em><code class="descclassname">general.optimisation.elements.</code><code class="descname">ExternalDynamicConstraint</code><span class="sig-paren">(</span><em>exp_t</em>, <em>t_range</em>, <em>name='EDCST0'</em>, <em>active=True</em>, <em>description='Non-physical and dynamic constraint'</em>, <em>parent=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#ExternalDynamicConstraint"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.ExternalDynamicConstraint" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#general.optimisation.elements.DynamicConstraint" title="general.optimisation.elements.DynamicConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">general.optimisation.elements.DynamicConstraint</span></code></a>, <a class="reference internal" href="#general.optimisation.elements.ExternalConstraint" title="general.optimisation.elements.ExternalConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">general.optimisation.elements.ExternalConstraint</span></code></a></p>
-<dl class="docutils">
-<dt>** Description **</dt>
-<dd><dl class="first last docutils">
-<dt>Defining a constraint both external and dynamic</dt>
-<dd>see: DynamicConstraint, ExternalConstraint</dd>
-</dl>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="class">
-<dt id="general.optimisation.elements.Objective">
-<em class="property">class </em><code class="descclassname">general.optimisation.elements.</code><code class="descname">Objective</code><span class="sig-paren">(</span><em>exp</em>, <em>name='OBJ0'</em>, <em>description=''</em>, <em>active=True</em>, <em>coef=1</em>, <em>unit='s.u.'</em>, <em>parent=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#Objective"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.Objective" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<dl class="docutils">
-<dt><strong>Description</strong></dt>
-<dd>Class that defines an optimisation objective</dd>
-<dt><strong>Attributes</strong></dt>
-<dd><ul class="first last simple">
-<li>name (str) :</li>
-<li>description (str) :</li>
-<li>active (bool) :</li>
-<li>exp (str) :</li>
-<li>coef (float) : weighted factor of the objective</li>
-<li>parent (unit)</li>
-<li>unit (str) : unit of the cost expression</li>
-</ul>
-</dd>
-</dl>
-<div class="admonition note">
-<p class="first admonition-title">Note</p>
-<p class="last">Make sure that all the modifications on Objectives are made before
-adding the unit to the OptimisationModel, otherwise, it won’t be taken into account</p>
-</div>
-</dd></dl>
-
-<dl class="class">
-<dt id="general.optimisation.elements.Quantity">
-<em class="property">class </em><code class="descclassname">general.optimisation.elements.</code><code class="descname">Quantity</code><span class="sig-paren">(</span><em>name='var0'</em>, <em>opt=True</em>, <em>unit='s.u'</em>, <em>vlen=None</em>, <em>value=None</em>, <em>ps={}</em>, <em>description=''</em>, <em>vtype='Continuous'</em>, <em>lb=None</em>, <em>ub=None</em>, <em>parent=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/elements.html#Quantity"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.elements.Quantity" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>”
-<strong>Description</strong></p>
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.DailyDynamicConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">DailyDynamicConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'00:00'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">final_time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'23:00'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'daily_dynamic_constraint'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'daily</span> <span class="pre">dynamic</span> <span class="pre">constraint'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#DailyDynamicConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.DailyDynamicConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.ActorDynamicConstraint" title="omegalpes.general.optimisation.elements.ActorDynamicConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">ActorDynamicConstraint</span></code></a></p>
+<p><strong>Description</strong></p>
 <blockquote>
-<div>Class that defines what is a physical quantity.</div></blockquote>
-<dl class="docutils">
-<dt><strong>Attributes</strong></dt>
-<dd><ul class="first last simple">
-<li>name (str) : the name of the quantity</li>
-<li>description (str) :  a description of the physical or mathematical meaning of the quantity</li>
-<li><dl class="first docutils">
-<dt>vtype (PuLP) <span class="classifier-delimiter">:</span> <span class="classifier">the type, depending on PuLP :</span></dt>
-<dd><ul class="first last">
-<li>LpBinary (binary variable)</li>
-<li>LpInteger (integer variable)</li>
-<li>LpContinuous (continuous variable)</li>
+<div><p>Class that defines a daily dynamic constraint for a time range</p>
+<p>Ex: Constraint applying between 7am and 10:30pm</p>
+<p>ex_cst = DailyDynamicConstraint(exp_t, time, init_h=”7:00”,
+final_h=”10:30”, name=’ex_cst’)</p>
+</div></blockquote>
+<p><strong>Attributes</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>name (str) : name of the constraint</p></li>
+<li><p>exp_t (str) : expression of the constraint</p></li>
+<li><p>init_time (str) : starting time of the constraint in the format:</p></li>
+</ul>
+<p>“HH:MM”, consistent with the dt value.
+- final_time (str) : ending time of the constraint in the format:
+“HH:MM”, consistent with the dt value.
+- description (str) : description of the constraint
+- active (bool) : defines if the constraint is active or not
+- parent (OptObject) : parent of the constraint</p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.DefinitionConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">DefinitionConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'DefCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Constraint</span> <span class="pre">for</span> <span class="pre">definitions'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#DefinitionConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.DefinitionConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.Constraint" title="omegalpes.general.optimisation.elements.Constraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">Constraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>Defining a category of constraint: DefinitionConstraint for imposed
+mathematical relation constraints, which may be physical. They are
+used to calculate and define quantities, or to reprensent physical
+phenomenon.
+Must be different from Technical and Actor constraints.
+This kind of constraint is by nature non-negotiable</p>
+<p>Definition constraint: added to the model to calculate a quantity or
+define it considering an other.</p>
+<blockquote>
+<div><p>example: the definition of e_tot: calc_e_tot (e_tot = LpSum(e))</p>
+</div></blockquote>
+<p>Physical constraint: to model a constraint which is linked to the
+physics.</p>
+<blockquote>
+<div><p>example: not implemented yet, see DefinitionDynamicConstraint</p>
+</div></blockquote>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.DefinitionDynamicConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">DefinitionDynamicConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'for</span> <span class="pre">t</span> <span class="pre">in</span> <span class="pre">time.I'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'DefDynCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'dynamic</span> <span class="pre">constraint</span> <span class="pre">for</span> <span class="pre">definition'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#DefinitionDynamicConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.DefinitionDynamicConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.DynamicConstraint" title="omegalpes.general.optimisation.elements.DynamicConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicConstraint</span></code></a>, <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.DefinitionConstraint" title="omegalpes.general.optimisation.elements.DefinitionConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">DefinitionConstraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>Defining a category of constraint: DefinitionDynamicConstraint
+on the time.  (see: DynamicConstraint, DefinitionConstraint)
+Must be different from Technical and Actor constraints.
+This kind of constraint is by nature non-negotiable</p>
+<p>DefinitionDynamicConstraint: to calculate a quantity
+or define it considering an other quantity and depending on the time.</p>
+<blockquote>
+<div><p>example: the definition of a capacity def_capacity
+(energy[t] &lt;= capacity at each time step t)</p>
+</div></blockquote>
+<dl>
+<dt>Physical constraint: to model physical constraints.</dt><dd><blockquote>
+<div><p>example: the power balance in an Energy node: power_balance</p>
+</div></blockquote>
+<p>(LpSum(p_production_unit[t] for the set of production units
+connected to the energy node) = LpSum(p_consumption_unit[t] for the
+consumption units connected to the energy node at each time step t)</p>
+</dd>
+</dl>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.DynamicConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">DynamicConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'for</span> <span class="pre">t</span> <span class="pre">in</span> <span class="pre">time.I'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'DCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'dynamic</span> <span class="pre">constraint'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#DynamicConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.DynamicConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.Constraint" title="omegalpes.general.optimisation.elements.Constraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">Constraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>Class that defines a constraint depending on the time.
+NB : Mandatory for PuLP</p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.ExtDynConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">ExtDynConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'for</span> <span class="pre">t</span> <span class="pre">in</span> <span class="pre">time.I'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'EDCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Non-physical</span> <span class="pre">and</span> <span class="pre">dynamic</span> <span class="pre">constraint'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#ExtDynConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.ExtDynConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.DynamicConstraint" title="omegalpes.general.optimisation.elements.DynamicConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicConstraint</span></code></a>, <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.ExternalConstraint" title="omegalpes.general.optimisation.elements.ExternalConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExternalConstraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><blockquote>
+<div><p><strong>DEPRECATED: please use ActorDynamicConstraint</strong></p>
+</div></blockquote>
+<p>Defining a constraint both external and dynamic
+(see: DynamicConstraint, ExternalConstraint)</p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.ExternalConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">ExternalConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ExCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#ExternalConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.ExternalConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.Constraint" title="omegalpes.general.optimisation.elements.Constraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">Constraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><blockquote>
+<div><p><strong>DEPRECATED: please use ActorConstraint</strong></p>
+</div></blockquote>
+<dl class="simple">
+<dt>Defining a special type of constraint: the external constraint</dt><dd><ul class="simple">
+<li><p>This constraint does not translate a physical constraint</p></li>
+<li><p>This constraint defines an external constraint, which could be
+relaxed</p></li>
 </ul>
 </dd>
 </dl>
-</li>
-<li>vlen (int) : size of the variable</li>
-<li>unit (str) : unit of the quantity</li>
-<li><dl class="first docutils">
-<dt>opt (binary) :</dt>
-<dd><ul class="first last">
-<li>True: this is an optimization variable</li>
-<li>False: this is a constant</li>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.ExternalConstraint.deactivate_constraint">
+<span class="sig-name descname"><span class="pre">deactivate_constraint</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#ExternalConstraint.deactivate_constraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.ExternalConstraint.deactivate_constraint" title="Permalink to this definition"></a></dt>
+<dd><p>An external constraint can be deactivated :
+- To compare scenarios
+- To try a less constrained problem</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.HourlyDynamicConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">HourlyDynamicConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_h</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">final_h</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">24</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'HDCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hourly</span> <span class="pre">dynamic</span> <span class="pre">constraint'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#HourlyDynamicConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.HourlyDynamicConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.ActorDynamicConstraint" title="omegalpes.general.optimisation.elements.ActorDynamicConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">ActorDynamicConstraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><blockquote>
+<div><p><strong>DEPRECATED: please use DailyDynamicConstraint</strong></p>
+</div></blockquote>
+<p>Class that defines an dynamic contraint for a time range</p>
+<p>Ex: Constraint applying between 7am and 10pm</p>
+<p>ex_cst = HourlyDynamicConstraint(exp_t, time, init_h=7, final_h=22,
+name=’ex_cst’)</p>
+</div></blockquote>
+<p><strong>Attributes</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>name (str) : name of the constraint</p></li>
+<li><p>exp_t (str) : expression of the constraint</p></li>
+<li><p>init_h (int) : hour of beginning of the constraint [0-23]</p></li>
+<li><p>final_h (int) : hour of end of the constraint [1-24]</p></li>
+<li><p>description (str) : description of the constraint</p></li>
+<li><p>active (bool) : defines if the constraint is active or not</p></li>
+<li><p>parent (OptObject) : parent of the constraint</p></li>
 </ul>
-</dd>
-</dl>
-</li>
-<li>value (float, list, numpy.array, dict) : value (unused if opt=True)</li>
-<li>ub, lb : upper and lower bounds</li>
-<li>parent (Unit) : the quantity belongs to this unit</li>
-</ul>
-</dd>
-</dl>
-<div class="admonition note">
-<p class="first admonition-title">Note</p>
-<p class="last">Make sure that all the modifications on Quantities are made before
-adding the unit to the Model</p>
-</div>
+</div></blockquote>
 </dd></dl>
 
-<dl class="function">
-<dt id="general.optimisation.elements.maketrans">
-<code class="descclassname">general.optimisation.elements.</code><code class="descname">maketrans</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#general.optimisation.elements.maketrans" title="Permalink to this definition">¶</a></dt>
-<dd><p>Return a translation table usable for str.translate().</p>
-<p>If there is only one argument, it must be a dictionary mapping Unicode
-ordinals (integers) or characters to Unicode ordinals, strings or None.
-Character keys will be then converted to ordinals.
-If there are two arguments, they must be strings of equal length, and
-in the resulting dictionary, each character in x will be mapped to the
-character at the same position in y. If there is a third argument, it
-must be a string, whose characters will be mapped to None in the result.</p>
-</dd></dl>
-
-</div>
-<div class="section" id="module-general.optimisation.model">
-<span id="general-optimisation-model-module"></span><h2>general.optimisation.model module<a class="headerlink" href="#module-general.optimisation.model" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="general.optimisation.model.OptimisationModel">
-<em class="property">class </em><code class="descclassname">general.optimisation.model.</code><code class="descname">OptimisationModel</code><span class="sig-paren">(</span><em>name='optimisation_model'</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pulp.pulp.LpProblem</span></code></p>
-<dl class="docutils">
-<dt>** Description **</dt>
-<dd>This module includes the optimization model formulated in LP or MILP
-- based on the package PuLP (LpProblem)</dd>
-</dl>
-<p><a href="#id1"><span class="problematic" id="id2">**</span></a></p>
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_cst">
-<code class="descname">add_cst</code><span class="sig-paren">(</span><em>time</em>, <em>unit</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_cst"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_cst" title="Permalink to this definition">¶</a></dt>
-<dd><table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>time</strong> (<em>OMEGALPES.general.time.TimeUnit</em>) – Time unit to set time parameters</li>
-<li><strong>unit</strong> (<em>OMEGALPES.general.optimisation.units.Unit</em>) – General unit with constraint to add to the model</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_nodes">
-<code class="descname">add_nodes</code><span class="sig-paren">(</span><em>*nodes</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_nodes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_nodes" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_obj">
-<code class="descname">add_obj</code><span class="sig-paren">(</span><em>time</em>, <em>unit</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_obj"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_obj" title="Permalink to this definition">¶</a></dt>
-<dd><table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>time</strong> – </li>
-<li><strong>unit</strong> – </li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_parent_cst_and_obj">
-<code class="descname">add_parent_cst_and_obj</code><span class="sig-paren">(</span><em>time</em>, <em>unit</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_parent_cst_and_obj"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_parent_cst_and_obj" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_parent_unit_var">
-<code class="descname">add_parent_unit_var</code><span class="sig-paren">(</span><em>unit</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_parent_unit_var"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_parent_unit_var" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_unit">
-<code class="descname">add_unit</code><span class="sig-paren">(</span><em>time</em>, <em>*units</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_unit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_unit" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_unit_cst_and_obj">
-<code class="descname">add_unit_cst_and_obj</code><span class="sig-paren">(</span><em>time</em>, <em>*units</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_unit_cst_and_obj"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_unit_cst_and_obj" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_unit_var">
-<code class="descname">add_unit_var</code><span class="sig-paren">(</span><em>*units</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_unit_var"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_unit_var" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.add_var">
-<code class="descname">add_var</code><span class="sig-paren">(</span><em>unit</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.add_var"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.add_var" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.solve_and_update">
-<code class="descname">solve_and_update</code><span class="sig-paren">(</span><em>solver=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.solve_and_update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.solve_and_update" title="Permalink to this definition">¶</a></dt>
-<dd><table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>solver</strong> – </td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
-<dl class="method">
-<dt id="general.optimisation.model.OptimisationModel.update_units">
-<code class="descname">update_units</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/model.html#OptimisationModel.update_units"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.model.OptimisationModel.update_units" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-</div>
-<div class="section" id="module-general.optimisation.units">
-<span id="general-optimisation-units-module"></span><h2>general.optimisation.units module<a class="headerlink" href="#module-general.optimisation.units" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="general.optimisation.units.Unit">
-<em class="property">class </em><code class="descclassname">general.optimisation.units.</code><code class="descname">Unit</code><span class="sig-paren">(</span><em>name='U0'</em>, <em>description='General unit'</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/units.html#Unit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.units.Unit" title="Permalink to this definition">¶</a></dt>
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.Objective">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">Objective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'OBJ0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'s.u.'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pareto</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#Objective"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.Objective" title="Permalink to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<dl class="docutils">
-<dt><strong>Description</strong></dt>
-<dd><blockquote class="first">
-<div>Unit class is used as an “abstract class”, i.e. it defines some general
-attributes and methods but doesn’t contain variable, constraint nor
-objective. In the OMEGALPES package, all the subsystem models are
-represented by a unit. A model is then generated adding Unit to it.
-Variable, objective and constraints declarations are usually done
-using the __init__ method of the Unit class.</div></blockquote>
-<dl class="docutils">
-<dt><strong>Attributes</strong></dt>
-<dd><ul class="first last simple">
-<li>name</li>
-<li>description</li>
-</ul>
-</dd>
-<dt><strong>Methods</strong></dt>
-<dd><ul class="first last simple">
-<li>get_name</li>
-</ul>
+<blockquote>
+<div><p><strong>Description</strong></p>
+<blockquote>
+<div><p>Class that defines an optimisation objective</p>
+</div></blockquote>
+<p><strong>Attributes</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>name (str) :</p></li>
+<li><p>exp (str) :</p></li>
+<li><p>description (str) :</p></li>
+<li><p>active (bool) :</p></li>
+<li><p>weight (float) : weighted factor of the objective</p></li>
+<li><p>parent (unit)</p></li>
+<li><p>unit (str) : unit of the cost expression</p></li>
+<li><dl class="simple">
+<dt>pareto (str)<span class="classifier">if True, OMEGAlpes calculates a pareto front based on</span></dt><dd><p>this objective (two objectives needed)</p>
 </dd>
 </dl>
-<div class="last admonition note">
-<p class="first admonition-title">Note</p>
-<p class="last">The Unit class shouldn’t be instantiated in a python script, except if
-you want to create your own model from the beginning. In this case, one
-should consider creating a new class NewModel(Unit).</p>
+</li>
+</ul>
+</div></blockquote>
+</div></blockquote>
+<p><strong>Methods</strong></p>
+<ul class="simple">
+<li><p>_add_objectives_list()</p></li>
+<li><p>_add_pareto_objectives_list()</p></li>
+</ul>
+<blockquote>
+<div><div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Make sure that all the modifications on Objectives are made before
+adding the unit to the OptimisationModel, otherwise, it won’t be taken
+into account</p>
 </div>
-</dd>
-</dl>
-<dl class="method">
-<dt id="general.optimisation.units.Unit.get_name">
-<code class="descname">get_name</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/optimisation/units.html#Unit.get_name"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.optimisation.units.Unit.get_name" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
+</div></blockquote>
 </dd></dl>
 
-</div>
-<div class="section" id="general-plots-module">
-<h2>general.plots module<a class="headerlink" href="#general-plots-module" title="Permalink to this headline">¶</a></h2>
-</div>
-<div class="section" id="module-general.time">
-<span id="general-time-module"></span><h2>general.time module<a class="headerlink" href="#module-general.time" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="general.time.TimeUnit">
-<em class="property">class </em><code class="descclassname">general.time.</code><code class="descname">TimeUnit</code><span class="sig-paren">(</span><em>start='01/01/2018'</em>, <em>periods=24</em>, <em>dt=1</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/time.html#TimeUnit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.time.TimeUnit" title="Permalink to this definition">¶</a></dt>
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.Quantity">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">Quantity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'var0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">opt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'s.u'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vlen</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Continuous'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lb</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ub</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#Quantity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.Quantity" title="Permalink to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p><strong>Description</strong></p>
 <blockquote>
-<div>Class defining the time units.</div></blockquote>
-<dl class="docutils">
-<dt><strong>Attributes</strong></dt>
-<dd><ul class="first last simple">
-<li>DATES : dated list of simulation steps</li>
-<li>DT : delta t  between values in hours (int or float)</li>
-<li>LEN : number of simulation steps (length of DATES)</li>
-<li>I : index of time ([0 : LEN])</li>
+<div><p>Class that defines what is a quantity. A quantity can wether be a
+decision variable or a parameter, depending on the opt parameter</p>
+</div></blockquote>
+<p><strong>Attributes</strong></p>
+<blockquote>
+<div><ul>
+<li><p>name (str) : the name of the quantity</p></li>
+<li><p>description (str) :  a description of the meaning of the quantity</p></li>
+<li><p>vtype (PuLP) : the variable type, depending on PuLP</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>LpBinary (binary variable)</p></li>
+<li><p>LpInteger (integer variable)</p></li>
+<li><p>LpContinuous (continuous variable)</p></li>
 </ul>
+</div></blockquote>
+</li>
+<li><p>vlen (int) : size of the variable</p></li>
+<li><p>unit (str) : unit of the quantity</p></li>
+<li><p>opt (binary)</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>True: this is an optimization variable</p></li>
+<li><p>False: this is a constant - a parameter</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p>value (float, list, dict) : value (unused if opt=True)</p></li>
+<li><p>ub, lb : upper and lower bounds</p></li>
+<li><p>parent (OptObject) : the quantity belongs to this unit</p></li>
+</ul>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Make sure that all the modifications on Quantity are made before
+adding the unit to the Model</p>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.Quantity.get_value">
+<span class="sig-name descname"><span class="pre">get_value</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#Quantity.get_value"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.Quantity.get_value" title="Permalink to this definition"></a></dt>
+<dd><p>return the value of the quantity according the type of the value
+in order to be able to use it easily in print and plot methods:
+int -&gt; int
+float -&gt; float
+list -&gt; list
+dict -&gt; list
+ndarray –&gt; list</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.Quantity.get_value_with_date">
+<span class="sig-name descname"><span class="pre">get_value_with_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#Quantity.get_value_with_date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.Quantity.get_value_with_date" title="Permalink to this definition"></a></dt>
+<dd><p>return the values of the quantity associated to a date in a
+dataframe if the values are a list or a dict (only).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.TechnicalConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">TechnicalConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'TechCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Technical</span> <span class="pre">constraint'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#TechnicalConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.TechnicalConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.Constraint" title="omegalpes.general.optimisation.elements.Constraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">Constraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>Defining a category of constraint: TechnicalConstraint.
+To model a constraint which is linked to
+technical issues
+Must be different from Definition and Actor constraints.
+This kind of constraint is mainly a negotiable constraint.</p>
+<blockquote>
+<div><p>example: not implemented yet, see TechnicalDynamicConstraints</p>
+</div></blockquote>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.TechnicalConstraint.deactivate_constraint">
+<span class="sig-name descname"><span class="pre">deactivate_constraint</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#TechnicalConstraint.deactivate_constraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.TechnicalConstraint.deactivate_constraint" title="Permalink to this definition"></a></dt>
+<dd><p>An technical constraint can be deactivated :
+- To compare scenarios
+- To try a less constrained problem</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.elements.TechnicalDynamicConstraint">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.elements.</span></span><span class="sig-name descname"><span class="pre">TechnicalDynamicConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exp_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'for</span> <span class="pre">t</span> <span class="pre">in</span> <span class="pre">time.I'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'TechCST0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Technical</span> <span class="pre">and</span> <span class="pre">dynamic</span> <span class="pre">constraint'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/elements.html#TechnicalDynamicConstraint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.elements.TechnicalDynamicConstraint" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.DynamicConstraint" title="omegalpes.general.optimisation.elements.DynamicConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicConstraint</span></code></a>, <a class="reference internal" href="../omegalpes.general.optimisation.html#omegalpes.general.optimisation.elements.TechnicalConstraint" title="omegalpes.general.optimisation.elements.TechnicalConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">TechnicalConstraint</span></code></a></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>Defining a category of constraint: TechnicalDynamicConstraint
+depending on the time. (see: DynamicConstraint, TechnicalConstraint)
+Must be different from Definition and Actor constraints.
+This kind of constraint is mainly a negotiable constraint.</p>
+<blockquote>
+<div><p>example: an energy unit may not be able to stop in one time
+step, but several. The power decreases as a ramp shape:
+set_max_ramp_down</p>
+</div></blockquote>
+</div></blockquote>
+</dd></dl>
+
+</section>
+<section id="module-omegalpes.general.optimisation.core">
+<span id="core-module"></span><h2><a class="toc-backref" href="#contents" role="doc-backlink">Core module</a><a class="headerlink" href="#module-omegalpes.general.optimisation.core" title="Permalink to this heading"></a></h2>
+<p><strong>This module define the main Core object on which the energy units and actors
+will be based</strong></p>
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.core.</span></span><span class="sig-name descname"><span class="pre">OptObject</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'U0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Optimization</span> <span class="pre">object'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>OptObject class is used as an “abstract class”, i.e. it defines some
+general attributes and methods but doesn’t contain variable,
+constraint nor objective. In the OMEGAlpes package, all the
+subsystem models are represented by a unit. A model is then
+generated adding OptObject to it.
+Variable, objective and constraints declarations are usually done
+using the __init__ method of the OptObject class.</p>
+</div></blockquote>
+<p><strong>Attributes</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>name</p></li>
+<li><p>description</p></li>
+<li><p>_quantities_list : list of the quanitities of the OptObject
+(active or not)</p></li>
+<li><p>_constraints_list : list of the constraints of the OptObject(active or
+not)</p></li>
+<li><p>_technical_constraints_list : list of the constraints of the OptObject
+(active or not)</p></li>
+<li><p>_objectives_list : list of the objectives of the OptObject
+(active or not)</p></li>
+</ul>
+</div></blockquote>
+<p><strong>Methods</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>__str__: defines the</p></li>
+<li><p>__repr__: defines the unit with its name</p></li>
+<li><p>get_constraints_list</p></li>
+<li><p>get_constraints_name_list</p></li>
+<li><p>get_external_constraints_list</p></li>
+<li><p>get_external_constraints_name_list</p></li>
+<li><p>get_objectives_list</p></li>
+<li><p>get_objectives_name_list</p></li>
+<li><p>get_quantities_list</p></li>
+<li><p>get_quantities_name_list</p></li>
+<li><p>deactivate_optobject_external_constraints</p></li>
+</ul>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The OptObject class shouldn’t be instantiated in a python script,
+except if you want to create your own model from the beginning.
+In this case, one should consider creating a new class
+NewModel(OptObject).</p>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.deactivate_optobject_external_constraints">
+<span class="sig-name descname"><span class="pre">deactivate_optobject_external_constraints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ext_cst_name_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.deactivate_optobject_external_constraints"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.deactivate_optobject_external_constraints" title="Permalink to this definition"></a></dt>
+<dd><p>Enable to remove an external constraint linked with an OptObject</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ext_cst_name_list</strong> – list of external constraint that would be
+removed</p>
 </dd>
 </dl>
-<dl class="method">
-<dt id="general.time.TimeUnit.get_date_for_index">
-<code class="descname">get_date_for_index</code><span class="sig-paren">(</span><em>index</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/time.html#TimeUnit.get_date_for_index"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.time.TimeUnit.get_date_for_index" title="Permalink to this definition">¶</a></dt>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_actor_constraints_list">
+<span class="sig-name descname"><span class="pre">get_actor_constraints_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_actor_constraints_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_actor_constraints_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get the technical constraints associated with the unit
+as a dictionary shape [‘constraint_name’ , constraint]</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_actor_constraints_name_list">
+<span class="sig-name descname"><span class="pre">get_actor_constraints_name_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_actor_constraints_name_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_actor_constraints_name_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get the names of the external constraints associated with the
+unit</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_constraints_list">
+<span class="sig-name descname"><span class="pre">get_constraints_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_constraints_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_constraints_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get the constraints associated with the unit
+as a dictionary shape [‘constraint_name’ , constraint]</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_constraints_name_list">
+<span class="sig-name descname"><span class="pre">get_constraints_name_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_constraints_name_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_constraints_name_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get the names of the constraints associated with the unit</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_objectives_list">
+<span class="sig-name descname"><span class="pre">get_objectives_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_objectives_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_objectives_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get objectives associated with the unit
+as a dictionary shape [‘objective_name’ , objective]</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_objectives_name_list">
+<span class="sig-name descname"><span class="pre">get_objectives_name_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_objectives_name_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_objectives_name_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get the names of the objectives associated with the unit</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_quantities_list">
+<span class="sig-name descname"><span class="pre">get_quantities_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_quantities_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_quantities_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get the quantities associated with the unit
+as a dictionary shape [‘quantity_name’ , quantity]</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_quantities_name_list">
+<span class="sig-name descname"><span class="pre">get_quantities_name_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_quantities_name_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_quantities_name_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get the names of the quantities associated with the unit</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_technical_constraints_list">
+<span class="sig-name descname"><span class="pre">get_technical_constraints_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_technical_constraints_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_technical_constraints_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get the technical constraints associated with the unit
+as a dictionary shape [‘constraint_name’ , constraint]</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.core.OptObject.get_technical_constraints_name_list">
+<span class="sig-name descname"><span class="pre">get_technical_constraints_name_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/core.html#OptObject.get_technical_constraints_name_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.core.OptObject.get_technical_constraints_name_list" title="Permalink to this definition"></a></dt>
+<dd><p>Get the names of the external constraints associated with the
+unit</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-omegalpes.general.time">
+<span id="time-module"></span><h2><a class="toc-backref" href="#contents" role="doc-backlink">Time module</a><a class="headerlink" href="#module-omegalpes.general.time" title="Permalink to this heading"></a></h2>
+<p><strong>This module creates the Time object</strong></p>
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.time.</span></span><span class="sig-name descname"><span class="pre">TimeUnit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'01/01/2018'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">periods</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#TimeUnit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.TimeUnit" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>Class defining the studied time period.</p>
+</div></blockquote>
+<p><strong>Attributes</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>DATES : dated list of simulation steps</p></li>
+<li><p>DT : delta t between values in hours (int or float), i.e. 1/6 will
+be 10 minutes.</p></li>
+<li><p>LEN : number of simulation steps (length of DATES)</p></li>
+<li><p>I : index of time ([0 : LEN])</p></li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit.get_date_for_index">
+<span class="sig-name descname"><span class="pre">get_date_for_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#TimeUnit.get_date_for_index"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.TimeUnit.get_date_for_index" title="Permalink to this definition"></a></dt>
+<dd><p>Getting a date for a given index</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> – int value for the index of the wanted dated, between 0
+and LEN (it must be in the studied period)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit.get_days">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_days</span></span><a class="headerlink" href="#omegalpes.general.time.TimeUnit.get_days" title="Permalink to this definition"></a></dt>
+<dd><p>Getting days for the studied period</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return all_days<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of days of the studied period</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit.get_index_for_date">
+<span class="sig-name descname"><span class="pre">get_index_for_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'YYYY-MM-DD</span> <span class="pre">HH:MM:SS'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#TimeUnit.get_index_for_date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.TimeUnit.get_index_for_date" title="Permalink to this definition"></a></dt>
+<dd><p>Getting the index associated with a date</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>date</strong> – date the index of is wanted. Format YYYY-MM-DD
+HH:MM:SS, must be within the studied period and consistent with the
+timestep value</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit.get_index_for_date_range">
+<span class="sig-name descname"><span class="pre">get_index_for_date_range</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">starting_date</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'YYYY-MM-DD</span> <span class="pre">HH:MM:SS'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">periods</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#TimeUnit.get_index_for_date_range"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.TimeUnit.get_index_for_date_range" title="Permalink to this definition"></a></dt>
+<dd><p>Getting a list of index for a date range</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>starting_date</strong> – starting date of the wanted index</p></li>
+<li><p><strong>end</strong> – ending date of the wanted index</p></li>
+<li><p><strong>periods</strong> – number of periods from the starting_date of the
+wanted index</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return index_list<span class="colon">:</span></dt>
+<dd class="field-even"><p>list of indexes for the given dates</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit.get_non_working_dates">
+<span class="sig-name descname"><span class="pre">get_non_working_dates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">month_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">range(0,</span> <span class="pre">12)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hour_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">range(0,</span> <span class="pre">24)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">country</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'France'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#TimeUnit.get_non_working_dates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.TimeUnit.get_non_working_dates" title="Permalink to this definition"></a></dt>
 <dd></dd></dl>
 
-<dl class="method">
-<dt id="general.time.TimeUnit.get_index_for_date">
-<code class="descname">get_index_for_date</code><span class="sig-paren">(</span><em>date='YYYY-MM-DD HH:MM:SS'</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/time.html#TimeUnit.get_index_for_date"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.time.TimeUnit.get_index_for_date" title="Permalink to this definition">¶</a></dt>
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit.get_non_working_days">
+<span class="sig-name descname"><span class="pre">get_non_working_days</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">country</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'France'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#TimeUnit.get_non_working_days"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.TimeUnit.get_non_working_days" title="Permalink to this definition"></a></dt>
 <dd></dd></dl>
 
-<dl class="method">
-<dt id="general.time.TimeUnit.print_studied_period">
-<code class="descname">print_studied_period</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/general/time.html#TimeUnit.print_studied_period"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#general.time.TimeUnit.print_studied_period" title="Permalink to this definition">¶</a></dt>
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit.get_working_dates">
+<span class="sig-name descname"><span class="pre">get_working_dates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">month_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">range(0,</span> <span class="pre">12)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hour_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">range(0,</span> <span class="pre">24)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">country</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'France'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#TimeUnit.get_working_dates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.TimeUnit.get_working_dates" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit.get_working_days">
+<span class="sig-name descname"><span class="pre">get_working_days</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">country</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'France'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#TimeUnit.get_working_days"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.TimeUnit.get_working_days" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.time.TimeUnit.print_studied_period">
+<span class="sig-name descname"><span class="pre">print_studied_period</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#TimeUnit.print_studied_period"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.TimeUnit.print_studied_period" title="Permalink to this definition"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
-</div>
-</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.time.convert_european_format">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.time.</span></span><span class="sig-name descname"><span class="pre">convert_european_format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">date</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/time.html#convert_european_format"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.time.convert_european_format" title="Permalink to this definition"></a></dt>
+<dd><blockquote>
+<div><p>Converting a date with an european format DD/MM/YYYY
+into a datetime format YYYY-MM-DD or return</p>
+</div></blockquote>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>date</strong> – date in european format</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>date in format datetime</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-omegalpes.general.optimisation.model">
+<span id="model-module"></span><h2><a class="toc-backref" href="#contents" role="doc-backlink">Model module</a><a class="headerlink" href="#module-omegalpes.general.optimisation.model" title="Permalink to this heading"></a></h2>
+<p><strong>This module enables to fill the optimization model and formulate it in
+LP or MILP based on the package PuLP (LpProblem)</strong></p>
+<dl class="py class">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.model.</span></span><span class="sig-name descname"><span class="pre">OptimisationModel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'optimisation_model'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">LpProblem</span></code></p>
+<p><strong>Description</strong></p>
+<blockquote>
+<div><p>This class includes the optimization model formulated in LP or MILP
+based on the package PuLP (LpProblem)</p>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.add_nodes">
+<span class="sig-name descname"><span class="pre">add_nodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">nodes</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.add_nodes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.add_nodes" title="Permalink to this definition"></a></dt>
+<dd><p>Add nodes and all connected units to the model
+Check that the time is the same for the model and all the units</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nodes</strong> – EnergyNode</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.add_nodes_and_actors">
+<span class="sig-name descname"><span class="pre">add_nodes_and_actors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">nodes_or_actors</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.add_nodes_and_actors"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.add_nodes_and_actors" title="Permalink to this definition"></a></dt>
+<dd><p>Add nodes, actors and all connected units to the model
+Check that the time is the same for the model and all the units</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nodes_or_actors</strong> – EnergyNode or Actor type</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.get_model_constraints_list">
+<span class="sig-name descname"><span class="pre">get_model_constraints_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.get_model_constraints_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.get_model_constraints_list" title="Permalink to this definition"></a></dt>
+<dd><p>Gets constraints of the model</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.get_model_constraints_name_list">
+<span class="sig-name descname"><span class="pre">get_model_constraints_name_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.get_model_constraints_name_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.get_model_constraints_name_list" title="Permalink to this definition"></a></dt>
+<dd><p>Gets the names of the constraints of the model</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.get_model_objectives_list">
+<span class="sig-name descname"><span class="pre">get_model_objectives_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.get_model_objectives_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.get_model_objectives_list" title="Permalink to this definition"></a></dt>
+<dd><p>Gets objectives of the model</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.get_model_objectives_name_list">
+<span class="sig-name descname"><span class="pre">get_model_objectives_name_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.get_model_objectives_name_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.get_model_objectives_name_list" title="Permalink to this definition"></a></dt>
+<dd><p>Gets the names of the objectives of the model</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.get_model_quantities_list">
+<span class="sig-name descname"><span class="pre">get_model_quantities_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.get_model_quantities_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.get_model_quantities_list" title="Permalink to this definition"></a></dt>
+<dd><p>Gets quantities of the model</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.get_model_quantities_name_list">
+<span class="sig-name descname"><span class="pre">get_model_quantities_name_list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.get_model_quantities_name_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.get_model_quantities_name_list" title="Permalink to this definition"></a></dt>
+<dd><p>Gets the names of the quantities of the model</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.solve_and_update">
+<span class="sig-name descname"><span class="pre">solve_and_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">LpSolver</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">find_infeasible_cst_set</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pareto_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.solve_and_update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.solve_and_update" title="Permalink to this definition"></a></dt>
+<dd><p>Solves the optimization model and updates all variables values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>solver</strong> (<em>LpSolver</em>) – Optimization solver</p></li>
+<li><p><strong>pareto_step</strong> – if there are pareto objectives, you can change
+the step to calculate the pareto front</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.OptimisationModel.update_units">
+<span class="sig-name descname"><span class="pre">update_units</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#OptimisationModel.update_units"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.OptimisationModel.update_units" title="Permalink to this definition"></a></dt>
+<dd><p>Updates all units values with optimization results</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.check_if_unit_could_have_parent">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.model.</span></span><span class="sig-name descname"><span class="pre">check_if_unit_could_have_parent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unit</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#check_if_unit_could_have_parent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.check_if_unit_could_have_parent" title="Permalink to this definition"></a></dt>
+<dd><p>Checks if the unit has an associated parent</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>unit</strong> – unit which parents will be checked</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.optimisation.model.compute_gurobi_IIS">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.optimisation.model.</span></span><span class="sig-name descname"><span class="pre">compute_gurobi_IIS</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gurobi_exe_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'C:\\gurobi810\\win64\\bin'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">opt_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">MPS_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/optimisation/model.html#compute_gurobi_IIS"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.optimisation.model.compute_gurobi_IIS" title="Permalink to this definition"></a></dt>
+<dd><p>Identifies the constraints in a .ilp file</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gurobi_exe_path</strong> – Path to the gurobi solver “gurobi_cl.exe”</p></li>
+<li><p><strong>opt_model</strong> – OptimisationModel to whom compute IIS</p></li>
+<li><p><strong>MPS_model</strong> – name of the mps model</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<p><strong>Then, utils methods are developped and are presented in the
+following module:</strong></p>
+</section>
+<section id="module-omegalpes.general.utils.input_data">
+<span id="input-data-module"></span><h2><a class="toc-backref" href="#contents" role="doc-backlink">Input Data module</a><a class="headerlink" href="#module-omegalpes.general.utils.input_data" title="Permalink to this heading"></a></h2>
+<p><strong>This module includes the following utils for input data management</strong></p>
+<blockquote>
+<div><dl class="simple">
+<dt>It contains the following methods:</dt><dd><ul class="simple">
+<li><p>select_csv_file_between_dates() : select data in a .csv file
+between two dates</p></li>
+<li><p>read_enedis_data_csv_file() : select and rearrange the data in a .csv
+file of Enedis (the French Distribion System Operator company),
+possibly between two dates</p></li>
+</ul>
+</dd>
+</dl>
+</div></blockquote>
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.input_data.read_enedis_data_csv_file">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.input_data.</span></span><span class="sig-name descname"><span class="pre">read_enedis_data_csv_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/input_data.html#read_enedis_data_csv_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.input_data.read_enedis_data_csv_file" title="Permalink to this definition"></a></dt>
+<dd><p>Rearrange the Enedis data in cvs file in oder to have a Dataframe of the
+following form</p>
+<p>DD MM YYYY HH:00 ; a
+DD MM YYYY HH:30 ; b
+…</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>file_path</strong> – path of the file to rearrange</p></li>
+<li><p><strong>start</strong> – DD MM YYYY HH:00 : first date which should be considered</p></li>
+<li><p><strong>end</strong> – DD MM YYYY HH:00 : last date which should be considered</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>df_list: the data as a list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.input_data.resample_data">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.input_data.</span></span><span class="sig-name descname"><span class="pre">resample_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt_origin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt_final</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ffill'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pick_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/input_data.html#resample_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.input_data.resample_data" title="Permalink to this definition"></a></dt>
+<dd><p>Changing data set in a dt_origin time step into data set in a dt_final
+time step
+:param input_list: list to be resample (list or dict)
+:param dt_origin: the time step of the input dataset (in hours)
+:param dt_final: the wanted time step for the output dataset (in hours)
+:param fill_config: choose the configuration of filling when dt_origin &gt;
+dt_final
+by default: ffil, keeping the same data over the time steps
+other way: interpolate, taking into account the time steps)
+:param pick_config: choose the configuration of picking when dt_origin &lt;
+dt_final
+by default: “mean” which determines the mean value of the time steps to
+be reduced
+:return: output_list: resampled list (pandas Series)</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.input_data.select_csv_file_between_dates">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.input_data.</span></span><span class="sig-name descname"><span class="pre">select_csv_file_between_dates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'DD/MM/YYYY</span> <span class="pre">HH:MM'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'DD/MM/YYYY</span> <span class="pre">HH:MM'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v_cols</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">';'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/input_data.html#select_csv_file_between_dates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.input_data.select_csv_file_between_dates" title="Permalink to this definition"></a></dt>
+<dd><p>Select data in a .csv file between two dates</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>file_path</strong> – path of the file to rearrange</p></li>
+<li><p><strong>start</strong> – DD MM YYYY HH:00 : first date which should be considered</p></li>
+<li><p><strong>end</strong> – DD MM YYYY HH:00 : last date which should be considered</p></li>
+<li><p><strong>v_cols</strong> – columns which should be considered</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>df: a dataframe considering the dates</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-omegalpes.general.utils.output_data">
+<span id="output-data-module"></span><h2><a class="toc-backref" href="#contents" role="doc-backlink">Output Data module</a><a class="headerlink" href="#module-omegalpes.general.utils.output_data" title="Permalink to this heading"></a></h2>
+<p><strong>This module includes the following utils for output data management</strong></p>
+<blockquote>
+<div><dl class="simple">
+<dt>It contains the following methods:</dt><dd><ul class="simple">
+<li><p>save_energy_flows() : Save the optimisation results in a .csv file</p></li>
+</ul>
+</dd>
+</dl>
+</div></blockquote>
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.output_data.save_energy_flows">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.output_data.</span></span><span class="sig-name descname"><span class="pre">save_energy_flows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'\t'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decimal_sep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'.'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/output_data.html#save_energy_flows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.output_data.save_energy_flows" title="Permalink to this definition"></a></dt>
+<dd><p>Save the optimisation results in a .csv file</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nodes</strong> – one or several nodes from which should be collected the data</p></li>
+<li><p><strong>file_name</strong> – name of the file to save the data</p></li>
+<li><p><strong>sep</strong> – separator for the data</p></li>
+<li><p><strong>decimal_sep</strong> – separator dor the decimals of the data</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-omegalpes.general.utils.plots">
+<span id="plots-module"></span><h2><a class="toc-backref" href="#contents" role="doc-backlink">Plots module</a><a class="headerlink" href="#module-omegalpes.general.utils.plots" title="Permalink to this heading"></a></h2>
+<p><strong>This module includes the following display utils:</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>plot_node_energetic_flows() : enables one to plot the energy flows
+through an EnergyNode</p></li>
+<li><p>plot_energy_mix() : enables one to plot the energy flows connected to a
+node</p></li>
+<li><p>plot_pareto2D() : enables one to plot a pareto front based on two
+quantities</p></li>
+<li><p>plot_quantity() : enables one to plot easily a Quantity</p></li>
+<li><p>plot_quantity_bar() : enables one to plot easily a Quantity as a bar</p></li>
+<li><p>sum_quantities_in_quantity() : enables one to to plot several quantities
+in one once the optimisation is done</p></li>
+</ul>
+</div></blockquote>
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.plots.plot_energy_mix">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.plots.</span></span><span class="sig-name descname"><span class="pre">plot_energy_mix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/plots.html#plot_energy_mix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.plots.plot_energy_mix" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.plots.plot_node_energetic_flows">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.plots.</span></span><span class="sig-name descname"><span class="pre">plot_node_energetic_flows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/plots.html#plot_node_energetic_flows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.plots.plot_node_energetic_flows" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Description</strong></p>
+<p>This function allows to plot the energy flows through an EnergyNode</p>
+<p>The display is realized :</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>with histograms for production and storage flow</p></li>
+<li><p>with dashed curve for consumption flow</p></li>
+</ul>
+</div></blockquote>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>node</strong> – EnergyNode</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.plots.plot_pareto2D">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.plots.</span></span><span class="sig-name descname"><span class="pre">plot_pareto2D</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantity_1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantity_2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legend_on</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/plots.html#plot_pareto2D"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.plots.plot_pareto2D" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Description</strong></p>
+<p>Plot a Pareto front for two quantities.
+Before using it, you should have added in your model two objectives with
+the pareto parameter activated (pareto=True)</p>
+<p><strong>Parameters</strong></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> – </p></li>
+<li><p><strong>quantity_1</strong> – the first quantity for the pareto front</p></li>
+<li><p><strong>quantity_2</strong> – the second quantity for the pareto front</p></li>
+<li><p><strong>title</strong> – </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.plots.plot_quantity">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.plots.</span></span><span class="sig-name descname"><span class="pre">plot_quantity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/plots.html#plot_quantity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.plots.plot_quantity" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Description</strong></p>
+<blockquote>
+<div><p>Function that plots a OMEGAlpes.general.optimisation.elements.Quantity</p>
+</div></blockquote>
+<p><strong>Parameters</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>time: TimeUnit for the studied horizon as defined in general.time</p></li>
+<li><p>quantity: OMEGAlpes.general.optimisation.elements.Quantity</p></li>
+<li><p>fig: Figure as defined in matplotlib.pyplot.Figure</p></li>
+<li><p>ax: axes as defined in matplotlib.pyplot.Axes</p></li>
+<li><p>color: color of the plot</p></li>
+<li><p>label: label for the quantity</p></li>
+<li><p>title: title of the plot</p></li>
+</ul>
+</div></blockquote>
+<p><strong>Returns</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>arg1 the matplotlib.pyplot.Figure handle object</p></li>
+<li><p>arg2 the matplotlib.pyplot.Axes handle object</p></li>
+<li><p>arg3 the matplotlib.pyplot.Line2D handle object</p></li>
+</ul>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.plots.plot_quantity_bar">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.plots.</span></span><span class="sig-name descname"><span class="pre">plot_quantity_bar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/plots.html#plot_quantity_bar"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.plots.plot_quantity_bar" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Description</strong></p>
+<blockquote>
+<div><p>Function that plots a OMEGALPES.general.optimisation.elements.Quantity
+as a bar</p>
+</div></blockquote>
+<p><strong>Attributes</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>quantity is the OMEGALPES.general.optimisation.elements.Quantity</p></li>
+<li><p>fig could be None, a matplotlib.pyplot.Figure or Axes for multiple
+plots</p></li>
+</ul>
+</div></blockquote>
+<p><strong>Returns</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>arg1 the matplotlib.pyplot.Figure handle object</p></li>
+<li><p>arg2 the matplotlib.pyplot.Axes handle object</p></li>
+<li><p>arg3 the matplotlib.pyplot.Line2D handle object</p></li>
+</ul>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.plots.sum_quantities_in_quantity">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.plots.</span></span><span class="sig-name descname"><span class="pre">sum_quantities_in_quantity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quantities_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tot_quantity_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sum_quantity'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/plots.html#sum_quantities_in_quantity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.plots.sum_quantities_in_quantity" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Description</strong></p>
+<blockquote>
+<div><p>Function that creates a new quantity gathering several values of
+quantities
+Should be used in order to plot several quantities in one once the
+optimisation is done</p>
+</div></blockquote>
+<p><strong>Attributes</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>quantities : a list of Quantities
+(OMEGALPES.general.optimisation.elements.Quantity)</p></li>
+<li><p>tot_quantity_name : string : name of the new quantity</p></li>
+</ul>
+</div></blockquote>
+<p><strong>Returns</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p>tot_quantity : the new quantity created and filled</p></li>
+</ul>
+</div></blockquote>
+</dd></dl>
+
+</section>
+<section id="module-omegalpes.general.utils.maths">
+<span id="maths-module"></span><h2><a class="toc-backref" href="#contents" role="doc-backlink">Maths module</a><a class="headerlink" href="#module-omegalpes.general.utils.maths" title="Permalink to this heading"></a></h2>
+<p><strong>This module includes the following maths utils</strong></p>
+<blockquote>
+<div><dl class="simple">
+<dt>It contains the following methods:</dt><dd><ul class="simple">
+<li><p>def_abs_value() : Define easily absolute value for quantity</p></li>
+</ul>
+</dd>
+</dl>
+</div></blockquote>
+<dl class="py function">
+<dt class="sig sig-object py" id="omegalpes.general.utils.maths.def_abs_value">
+<span class="sig-prename descclassname"><span class="pre">omegalpes.general.utils.maths.</span></span><span class="sig-name descname"><span class="pre">def_abs_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quantity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_min</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_max</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/omegalpes/general/utils/maths.html#def_abs_value"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#omegalpes.general.utils.maths.def_abs_value" title="Permalink to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>quantity</strong> – Quantity whose absolute value is wanted</p></li>
+<li><p><strong>q_min</strong> – Minimal value of the quantity (negative value)</p></li>
+<li><p><strong>q_max</strong> – Maximal value of the quantity (positive value)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A new Quantity whose values equal absolute values of the
+initial Quantity</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
 
 
+           </div>
           </div>
-          
-        </div>
-      </div>
-      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
-        <div class="sphinxsidebarwrapper">
-  <h3><a href="../index.html">Table Of Contents</a></h3>
-  <ul>
-<li><a class="reference internal" href="#">general package</a><ul>
-<li><a class="reference internal" href="#module-general.optimisation.elements">general.optimisation.elements module</a></li>
-<li><a class="reference internal" href="#module-general.optimisation.model">general.optimisation.model module</a></li>
-<li><a class="reference internal" href="#module-general.optimisation.units">general.optimisation.units module</a></li>
-<li><a class="reference internal" href="#general-plots-module">general.plots module</a></li>
-<li><a class="reference internal" href="#module-general.time">general.time module</a></li>
-</ul>
-</li>
-</ul>
-<div class="relations">
-<h3>Related Topics</h3>
-<ul>
-  <li><a href="../index.html">Documentation overview</a><ul>
-  <li><a href="../OMEGALPES_description.html">OMEG’ALPES structure</a><ul>
-      <li>Previous: <a href="energy.html" title="previous chapter">energy package</a></li>
-      <li>Next: <a href="../examples.html" title="next chapter">OMEG’ALPES Examples</a></li>
-  </ul></li>
-  </ul></li>
-</ul>
-</div>
-  <div role="note" aria-label="source link">
-    <h3>This Page</h3>
-    <ul class="this-page-menu">
-      <li><a href="../_sources/api/general.rst.txt"
-            rel="nofollow">Show Source</a></li>
-    </ul>
-   </div>
-<div id="searchbox" style="display: none" role="search">
-  <h3>Quick search</h3>
-    <div class="searchformwrapper">
-    <form class="search" action="../search.html" method="get">
-      <input type="text" name="q" />
-      <input type="submit" value="Go" />
-      <input type="hidden" name="check_keywords" value="yes" />
-      <input type="hidden" name="area" value="default" />
-    </form>
-    </div>
-</div>
-<script type="text/javascript">$('#searchbox').show(0);</script>
-        </div>
-      </div>
-      <div class="clearer"></div>
-    </div>
-    <div class="footer">
-      &copy;2018, M. BRUGERON, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, F. WURTZ.
-      
-      |
-      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.7.5</a>
-      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.11</a>
-      
-      |
-      <a href="../_sources/api/general.rst.txt"
-          rel="nofollow">Page source</a>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="actor.html" class="btn btn-neutral float-left" title="actor package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../OMEGAlpes_graph_representation.html" class="btn btn-neutral float-right" title="OMEGAlpes Graphical Representation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
-    
+  <hr/>
 
-    
-  </body>
+  <div role="contentinfo">
+    <p>&#169; Copyright Since 2018 - OMEGAlpes contributors listed in AUTHORS (Apache 2.0 licensed). This documentation is CC-BY 4.0 licensed..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
 </html>

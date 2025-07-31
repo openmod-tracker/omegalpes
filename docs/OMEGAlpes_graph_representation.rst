@@ -60,10 +60,9 @@ graphical representations.
 
 
 **Please, have a look to the examples to see if applications of this graphical representation**
-`OMEGAlpes Examples Documentation`_
+:doc:`OMEGAlpes Examples Documentation <examples>`
 
 .. note:: This graph representation is not used yet as a graphical
     user interface but we hope that it will be in the near future.
 
 
-.. _OMEGAlpes Examples Documentation: https://omegalpes_examples.readthedocs.io/

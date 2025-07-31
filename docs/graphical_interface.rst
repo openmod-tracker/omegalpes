@@ -9,7 +9,7 @@ latest fucntions such as reversible energy units, and only enable to create
 an OMEGAlpes script, further developments are underway.
 
 The graphical interface of OMEGAlpes is available at this adress:
-https://mhi-srv.g2elab.grenoble-inp.fr/OMEGAlpes-web-front-end/
+https://omegalpes-ote.univ-grenoble-alpes.fr/
 
 The documentation linked to this interface is available in French in the
 gitlab wiki of OMEGAlpes-web_back-end:

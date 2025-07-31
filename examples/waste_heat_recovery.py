@@ -174,9 +174,7 @@ def print_results():
             round(sum(
                 HEAT_NODE_BEF_VALVE.energy_export_to_heat_node_aft_valve
                     .get_value()) /
-                  DISTRICT_HEAT_LOAD.e_tot.get_value() * 100)))  # value is a
-        #  dict,
-        # with time as a key, and power levels as values.
+                  DISTRICT_HEAT_LOAD.e_tot.get_value() * 100)))  # value is a dict,
 
         # SHOW THE GRAPH
         # Recovered and dissipated heat

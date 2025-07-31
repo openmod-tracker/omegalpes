@@ -1,164 +1,367 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMEGAlpes Installation &mdash; OMEGAlpes 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css" />
 
-<html xmlns="http://www.w3.org/1999/xhtml">
-  <head>
-    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Installation Requirements &#8212; OMEGALPES 0.0.1 documentation</title>
-    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
-    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
-    <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
-    <script type="text/javascript" src="_static/jquery.js"></script>
-    <script type="text/javascript" src="_static/underscore.js"></script>
-    <script type="text/javascript" src="_static/doctools.js"></script>
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="OMEG’ALPES structure" href="OMEGALPES_description.html" />
-    <link rel="prev" title="Welcome to OMEGALPES’s documentation!" href="index.html" />
-   
-  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
-  
-  
-  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+    <link rel="next" title="How to Use OMEGAlpes" href="examples.html" />
+    <link rel="prev" title="OMEGAlpes publications" href="api/publications.html" /> 
+</head>
 
-  </head><body>
-  
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
 
-    <div class="document">
-      <div class="documentwrapper">
-        <div class="bodywrapper">
           
-
-          <div class="body" role="main">
-            
-  <div class="section" id="installation-requirements">
-<h1>Installation Requirements<a class="headerlink" href="#installation-requirements" title="Permalink to this headline">¶</a></h1>
-<p>Please install the following packages to use OMEG’ALPES:</p>
-<div class="contents local topic" id="contents">
-<ul class="simple">
-<li><a class="reference internal" href="#python-3-6-0" id="id1">Python 3.6.0</a></li>
-<li><a class="reference internal" href="#pulp-1-6-8" id="id2">PuLP 1.6.8</a></li>
-<li><a class="reference internal" href="#matplotlib-2-2-2" id="id3">Matplotlib 2.2.2</a></li>
-<li><a class="reference internal" href="#seaborn-0-8-1" id="id4">Seaborn 0.8.1</a></li>
-<li><a class="reference internal" href="#numpy-1-14-2" id="id5">Numpy 1.14.2</a></li>
-<li><a class="reference internal" href="#pandas-0-22-0" id="id6">Pandas 0.22.0</a></li>
-<li><a class="reference internal" href="#python-dateutil-2-7-3" id="id7">Python_dateutil 2.7.3</a></li>
+          
+          <a href="index.html" class="icon icon-home">
+            OMEGAlpes
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="about_OMEGAlpes.html">About OMEGAlpes</a></li>
 </ul>
-</div>
-<p>Reminder: To install the packages you can simply use the following command on windows.:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">name_of_the_package</span><span class="o">==</span><span class="n">version</span>
-</pre></div>
-</div>
-<p>example:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">PuLP</span><span class="o">==</span><span class="mf">1.6</span><span class="o">.</span><span class="mi">8</span>
-</pre></div>
-</div>
-<div class="section" id="python-3-6-0">
-<h2><a class="toc-backref" href="#contents">Python 3.6.0</a><a class="headerlink" href="#python-3-6-0" title="Permalink to this headline">¶</a></h2>
-<p>Please use Python 3.6.0 for the project interpreter.
-<a class="reference external" href="https://www.python.org/downloads/release/python-360/">https://www.python.org/downloads/release/python-360/</a></p>
-</div>
-<div class="section" id="pulp-1-6-8">
-<h2><a class="toc-backref" href="#contents">PuLP 1.6.8</a><a class="headerlink" href="#pulp-1-6-8" title="Permalink to this headline">¶</a></h2>
-<p>PuLP is an LP modeler written in python. PuLP can generate MPS or LP files and call GLPK, COIN CLP/CBC, CPLEX, and GUROBI to solve linear problems.
-<a class="reference external" href="https://github.com/coin-or/pulp">https://github.com/coin-or/pulp</a></p>
-</div>
-<div class="section" id="matplotlib-2-2-2">
-<h2><a class="toc-backref" href="#contents">Matplotlib 2.2.2</a><a class="headerlink" href="#matplotlib-2-2-2" title="Permalink to this headline">¶</a></h2>
-<p>Matplotlib is a Python 2D plotting library.
-<a class="reference external" href="https://matplotlib.org/">https://matplotlib.org/</a></p>
-</div>
-<div class="section" id="seaborn-0-8-1">
-<h2><a class="toc-backref" href="#contents">Seaborn 0.8.1</a><a class="headerlink" href="#seaborn-0-8-1" title="Permalink to this headline">¶</a></h2>
-<p>Seaborn helps to produce attractive and informative statistical graphics in Python.
-<a class="reference external" href="https://pypi.org/project/seaborn/">https://pypi.org/project/seaborn/</a></p>
-</div>
-<div class="section" id="numpy-1-14-2">
-<h2><a class="toc-backref" href="#contents">Numpy 1.14.2</a><a class="headerlink" href="#numpy-1-14-2" title="Permalink to this headline">¶</a></h2>
-<p>NumPy is the fundamental package needed for scientific computing with Python.
-<a class="reference external" href="https://github.com/numpy/numpy">https://github.com/numpy/numpy</a></p>
-</div>
-<div class="section" id="pandas-0-22-0">
-<h2><a class="toc-backref" href="#contents">Pandas 0.22.0</a><a class="headerlink" href="#pandas-0-22-0" title="Permalink to this headline">¶</a></h2>
-<p>pandas is a Python package providing fast, flexible, and expressive data structures designed to make working with “relational” or “labeled” data both easy and intuitive.
-<a class="reference external" href="https://pandas.pydata.org/pandas-docs/version/0.23.1/index.html">https://pandas.pydata.org/pandas-docs/version/0.23.1/index.html</a></p>
-</div>
-<div class="section" id="python-dateutil-2-7-3">
-<h2><a class="toc-backref" href="#contents">Python_dateutil 2.7.3</a><a class="headerlink" href="#python-dateutil-2-7-3" title="Permalink to this headline">¶</a></h2>
-<p>Please install Python_dateutil version 2.7.3
-The dateutil module provides powerful extensions to the standard datetime module
-<a class="reference external" href="https://pypi.org/project/python-dateutil/2.7.0/">https://pypi.org/project/python-dateutil/2.7.0/</a></p>
-</div>
-</div>
-
-
-          </div>
-          
-        </div>
-      </div>
-      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
-        <div class="sphinxsidebarwrapper">
-  <h3><a href="index.html">Table Of Contents</a></h3>
-  <ul>
-<li><a class="reference internal" href="#">Installation Requirements</a><ul>
-<li><a class="reference internal" href="#python-3-6-0">Python 3.6.0</a></li>
-<li><a class="reference internal" href="#pulp-1-6-8">PuLP 1.6.8</a></li>
-<li><a class="reference internal" href="#matplotlib-2-2-2">Matplotlib 2.2.2</a></li>
-<li><a class="reference internal" href="#seaborn-0-8-1">Seaborn 0.8.1</a></li>
-<li><a class="reference internal" href="#numpy-1-14-2">Numpy 1.14.2</a></li>
-<li><a class="reference internal" href="#pandas-0-22-0">Pandas 0.22.0</a></li>
-<li><a class="reference internal" href="#python-dateutil-2-7-3">Python_dateutil 2.7.3</a></li>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">OMEGAlpes Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#install-omegalpes">Install OMEGAlpes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#python-3-12-0">Python 3.12.0</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pip-install-omegalpes">pip install omegalpes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#other-installation-requirements">Other installation requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#install-omegalpes-as-a-developer">Install OMEGAlpes as a developer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#installation-as-a-developer-and-local-branch-creation">Installation as a developer and local branch creation</a></li>
 </ul>
 </li>
 </ul>
-<div class="relations">
-<h3>Related Topics</h3>
-<ul>
-  <li><a href="index.html">Documentation overview</a><ul>
-      <li>Previous: <a href="index.html" title="previous chapter">Welcome to OMEGALPES’s documentation!</a></li>
-      <li>Next: <a href="OMEGALPES_description.html" title="next chapter">OMEG’ALPES structure</a></li>
-  </ul></li>
+</li>
 </ul>
-</div>
-  <div role="note" aria-label="source link">
-    <h3>This Page</h3>
-    <ul class="this-page-menu">
-      <li><a href="_sources/installation_requirements.rst.txt"
-            rel="nofollow">Show Source</a></li>
-    </ul>
-   </div>
-<div id="searchbox" style="display: none" role="search">
-  <h3>Quick search</h3>
-    <div class="searchformwrapper">
-    <form class="search" action="search.html" method="get">
-      <input type="text" name="q" />
-      <input type="submit" value="Go" />
-      <input type="hidden" name="check_keywords" value="yes" />
-      <input type="hidden" name="area" value="default" />
-    </form>
-    </div>
-</div>
-<script type="text/javascript">$('#searchbox').show(0);</script>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">How to Use OMEGAlpes</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="omegalpes_architecture.html">OMEGAlpes for Advance Users</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="new_functionalities.html">What’s new in OMEGAlpes</a></li>
+</ul>
+
         </div>
       </div>
-      <div class="clearer"></div>
-    </div>
-    <div class="footer">
-      &copy;2018, M. BRUGERON, B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, C. PAJOT, F. WURTZ.
-      
-      |
-      Powered by <a href="http://sphinx-doc.org/">Sphinx 1.7.5</a>
-      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.11</a>
-      
-      |
-      <a href="_sources/installation_requirements.rst.txt"
-          rel="nofollow">Page source</a>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">OMEGAlpes</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">OMEGAlpes Installation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/installation_requirements.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="omegalpes-installation">
+<h1>OMEGAlpes Installation<a class="headerlink" href="#omegalpes-installation" title="Permalink to this heading"></a></h1>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#install-omegalpes" id="id1">Install OMEGAlpes</a></p></li>
+<li><p><a class="reference internal" href="#other-installation-requirements" id="id2">Other installation requirements</a></p></li>
+<li><p><a class="reference internal" href="#install-omegalpes-as-a-developer" id="id3">Install OMEGAlpes as a developer</a></p></li>
+</ul>
+</nav>
+<section id="install-omegalpes">
+<h2><a class="toc-backref" href="#contents" role="doc-backlink">Install OMEGAlpes</a><a class="headerlink" href="#install-omegalpes" title="Permalink to this heading"></a></h2>
+<p>Do not hesitate to listen to a really nice music to be sure…
+… it’s going to work!</p>
+<section id="python-3-12-0">
+<h3>Python 3.12.0<a class="headerlink" href="#python-3-12-0" title="Permalink to this heading"></a></h3>
+<p>OMEGALpes is developed and tested on Python 3.12.0
+<a class="reference external" href="https://www.python.org/downloads/release/python-3120/">Python 3.12</a></p>
+</section>
+<section id="pip-install-omegalpes">
+<h3>pip install omegalpes<a class="headerlink" href="#pip-install-omegalpes" title="Permalink to this heading"></a></h3>
+<p>Please install OMEGAlpes Lib with pip using on of the following the command prompt:</p>
+<blockquote>
+<div><ul>
+<li><p><strong>If you are admin on Windows or working on a virtual environment</strong>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">omegalpes</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>If you want a local installation or you are not admin</strong>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">user</span> <span class="n">omegalpes</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>If you are admin on Linux</strong>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sudo</span> <span class="n">pip</span> <span class="n">install</span> <span class="n">omegalpes</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<p>Then, you can download (or clone) the OMEGAlpes Examples folder (repository) at :
+<a class="reference external" href="https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes_examples">OMEGAlpes Examples</a>
+Make shure that the name of the examples folder is: “omegalpes_examples”.</p>
+<p>Launch the examples (with Pycharm for instance) to understand how the OMEGAlpes Lib works.
+Remember that the examples are presented at : <a class="reference internal" href="examples.html"><span class="doc">OMEGAlpes Examples Documentation</span></a></p>
+<p><strong>Enjoy your time using OMEGAlpes !</strong></p>
+</section>
+</section>
+<section id="other-installation-requirements">
+<h2><a class="toc-backref" href="#contents" role="doc-backlink">Other installation requirements</a><a class="headerlink" href="#other-installation-requirements" title="Permalink to this heading"></a></h2>
+<p>If the music was enough catchy, the following libraries should be
+already installed.
+If not, increase the volume and install the following libraries
+with the help below.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><strong>PuLP &gt;= 3.1.1</strong></p></li>
+</ul>
+<p>PuLP is an LP modeler written in python.
+PuLP can generate MPS or LP files and call GLPK, COIN CLP/CBC,
+CPLEX, and GUROBI to solve linear problems :
+<a class="reference external" href="https://github.com/coin-or/pulp">PuLP</a></p>
+<ul class="simple">
+<li><p><strong>Matplotlib &gt;= 3.10.3</strong></p></li>
+</ul>
+<p>Matplotlib is a Python 2D plotting library :
+<a class="reference external" href="https://matplotlib.org/">Matplotlib</a></p>
+<ul class="simple">
+<li><p><strong>Numpy &gt;= 2.2.6</strong></p></li>
+</ul>
+<p>NumPy is the fundamental package needed for scientific computing with Python.
+<a class="reference external" href="https://github.com/numpy/numpy">Numpy</a></p>
+<ul class="simple">
+<li><p><strong>Pandas &gt;= 2.2.3</strong></p></li>
+</ul>
+<p>Pandas is a Python package providing fast, flexible, and expressive data
+structures designed to make working with “relational” or “labeled” data
+both easy and intuitive.
+<a class="reference external" href="https://pandas.pydata.org/pandas-docs/version/0.23.1/index.html">Pandas</a></p>
+<p>—
+<strong>Command lover</strong>
+—</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">&lt;</span><span class="n">library_name</span><span class="o">&gt;==</span><span class="n">version</span>
+</pre></div>
+</div>
+<p>If required, the command to upgrade the library is</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">upgrade</span> <span class="o">&lt;</span><span class="n">library_name</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>—
+<strong>Pycharm lover</strong>
+—</p>
+<p>Install automatically the library using pip with Pycharm on “File”, “settings…”, “Project Interpreter”, “+”,
+and choosing the required library</p>
+</div></blockquote>
+</section>
+<section id="install-omegalpes-as-a-developer">
+<h2><a class="toc-backref" href="#contents" role="doc-backlink">Install OMEGAlpes as a developer</a><a class="headerlink" href="#install-omegalpes-as-a-developer" title="Permalink to this heading"></a></h2>
+<section id="installation-as-a-developer-and-local-branch-creation">
+<h3>Installation as a developer and local branch creation<a class="headerlink" href="#installation-as-a-developer-and-local-branch-creation" title="Permalink to this heading"></a></h3>
+<p>Absolute silence, <a class="reference external" href="https://www.youtube.com/watch?v=g4mHPeMGTJM">keep calm and stay focused</a>… you can do it!</p>
+<ol class="arabic">
+<li><p>Create a new folder in the suitable path, name it as you wish for instance : OMEGAlpes</p></li>
+<li><p>Clone the OMEGAlpes library repository</p>
+<blockquote>
+<div><p>—
+<strong>Command lover</strong>
+—</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">gricad</span><span class="o">-</span><span class="n">gitlab</span><span class="o">.</span><span class="n">univ</span><span class="o">-</span><span class="n">grenoble</span><span class="o">-</span><span class="n">alpes</span><span class="o">.</span><span class="n">fr</span><span class="o">/</span><span class="n">omegalpes</span><span class="o">/</span><span class="n">omegalpes</span><span class="o">.</span><span class="n">git</span>
+</pre></div>
+</div>
+<p>—
+<strong>Pycharm lover</strong>
+—</p>
+<div class="line-block">
+<div class="line">Open Pycharm</div>
+<div class="line">On the Pycharm window, click on “Check out from version control” then choose “Git”.</div>
+<div class="line">A “clone repository” window open.</div>
+<div class="line">Copy the following link into the URL corresponding area:</div>
+</div>
+<blockquote>
+<div><p><a class="reference external" href="https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git">https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git</a></p>
+</div></blockquote>
+<div class="line-block">
+<div class="line">Copy the path of the new folder created just before.</div>
+<div class="line">Test if the connection to the git works and if it works click on “Clone”.</div>
+<div class="line">Once OMEGAlpes is cloned, you must be able to see the full OMEGAlpes library on Pycharm
+or on another development environment.</div>
+</div>
+<p>If the connection does not work and if you are working with local protected network,
+please try again with the wifi.</p>
+</div></blockquote>
+</li>
+<li><p>First, choose or change your project interpreter</p>
+<blockquote>
+<div><p>—
+<strong>Pycharm lover</strong>
+—</p>
+<p>Click on the yellow warning link or go to “File”, “settings…”, “Project Interpreter”</p>
+<p>You can:</p>
+<ul class="simple">
+<li><p>either select the “Python 3.12” project interpreter but you may change the version
+of some library that you could use for another application.</p></li>
+<li><p>either create a virtual environment in order to avoid this problem (recommended).</p></li>
+</ul>
+<blockquote>
+<div><div class="line-block">
+<div class="line">Click on the star wheel near the project interpreter box.</div>
+<div class="line">Click on “add…”.</div>
+<div class="line">Select “New environment” if it not selected.</div>
+<div class="line">The location is pre-filled, if not fill it with the path of the folder as folder_path/venv</div>
+<div class="line">Select “Python 3.12” as your base interpreter</div>
+<div class="line">Then click on “Ok”</div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</li>
+</ol>
+<p>4. You can install the library on developing mode using the following command in command prompt
+once your are located it on the former folder.
+If you are calling OMEGAlpes library in another project, the following command enables you to
+refer to the OMEGAlpes library you are developing:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">setup</span><span class="o">.</span><span class="n">py</span> <span class="n">develop</span>
+</pre></div>
+</div>
+<ol class="arabic" start="5">
+<li><p>If it is not already done, install the library requirements.</p>
+<blockquote>
+<div><p>—
+<strong>Command lover</strong>
+—</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">&lt;</span><span class="n">library_name</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>If required, the command to upgrade the library is</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">upgrade</span> <span class="o">&lt;</span><span class="n">library_name</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>—
+<strong>Pycharm lover</strong>
+—</p>
+<p>You should still have a yellow warning.
+You can:</p>
+<ul class="simple">
+<li><p>install automatically the libraries clicking on the yellow bar.</p></li>
+<li><p>install automatically the library using pip with Pycharm on “File”, “settings…”, “Project Interpreter”, “+”,
+and choose the required library as indicated in the Library Installation Requirements
+part.</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p>Finally, you can create your own local development branch.</p>
+<blockquote>
+<div><p>—
+<strong>Command lover</strong>
+—</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">branch</span> <span class="o">&lt;</span><span class="n">branch_name</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>—
+<strong>Pycharm lover</strong>
+—</p>
+<div class="line-block">
+<div class="line">By default you are on a local branch named master.</div>
+<div class="line">Click on “Git: master” located on the bottom write of Pycharm</div>
+<div class="line">Select “+ New Branch”</div>
+<div class="line">Name the branch as you convenience for instance “dev_your_name”</div>
+</div>
+</div></blockquote>
+</li>
+<li><p>Do not forget to “rebase” regularly to update your version of the library.</p>
+<blockquote>
+<div><p>—
+<strong>Command lover</strong>
+—</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">rebase</span> <span class="n">origin</span>
+</pre></div>
+</div>
+<p>—
+<strong>Pycharm lover</strong>
+—</p>
+<p>To do so, click on your branch name on the bottom write of the Pycharm window
+select “Origin/master” and click on “Rebase current onto selected”</p>
+</div></blockquote>
+</li>
+</ol>
+<p>If you want to have access to examples and study cases,
+download (or clone) the OMEGAlpes Examples folder (repository) from :
+<a class="reference external" href="https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes_examples">OMEGAlpes Examples</a> .    Make sure that the name of the examples folder is: “omegalpes_examples”.
+Remember that the examples are presented at : <a class="reference internal" href="examples.html"><span class="doc">OMEGAlpes Examples Documentation</span></a>.</p>
+<p><strong>Enjoy your time developing OMEGAlpes!</strong></p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="api/publications.html" class="btn btn-neutral float-left" title="OMEGAlpes publications" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="examples.html" class="btn btn-neutral float-right" title="How to Use OMEGAlpes" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
-    
+  <hr/>
 
-    
-  </body>
+  <div role="contentinfo">
+    <p>&#169; Copyright Since 2018 - OMEGAlpes contributors listed in AUTHORS (Apache 2.0 licensed). This documentation is CC-BY 4.0 licensed..</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
 </html>
