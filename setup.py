@@ -42,7 +42,7 @@ setup(
               "omegalpes.actor.regulator_actors",
               ],
     author="B. DELINCHANT, S. HODENCQ, Y. MARECHAL, L. MORRIET, "
-           "C. PAJOT, V. REINBOLD, F. WURTZ, M. Dan",
+           "C. PAJOT, V. REINBOLD, F. WURTZ",
     author_email='omegalpes-users@groupes.renater.fr',
     description="OMEGAlpes is a linear energy systems modelling library",
     long_description_content_type='text/markdown',
