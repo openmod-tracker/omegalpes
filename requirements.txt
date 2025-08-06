@@ -1,4 +1,4 @@
-OMEGAlpes >= 0.4.4
+OMEGAlpes >= 0.5.0
 PuLP >= 3.1.1
 Matplotlib >= 3.10.3
 Numpy >= 2.2.6

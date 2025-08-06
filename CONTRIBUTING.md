@@ -60,7 +60,7 @@ checked.
 General
 -------
 
-* Your code must be compatible with Python 3.6+.
+* Your code must be compatible with Python 3.12+.
 * Remove unused imports.
 * Imports must be after module documentation and before anything else.
 
