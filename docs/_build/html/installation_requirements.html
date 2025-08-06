@@ -1,25 +1,22 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en">
+<html class="writer-html5" lang="en" data-content_root="./">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OMEGAlpes Installation &mdash; OMEGAlpes 0.0.1 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
-      <link rel="stylesheet" type="text/css" href="_static/graphviz.css" />
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
 
   
-  <!--[if lt IE 9]>
-    <script src="_static/js/html5shiv.min.js"></script>
-  <![endif]-->
-  
-        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-        <script src="_static/jquery.js"></script>
-        <script src="_static/underscore.js"></script>
-        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="_static/doctools.js"></script>
-        <script src="_static/sphinx_highlight.js"></script>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -99,25 +96,25 @@
            <div itemprop="articleBody">
              
   <section id="omegalpes-installation">
-<h1>OMEGAlpes Installation<a class="headerlink" href="#omegalpes-installation" title="Permalink to this heading"></a></h1>
+<h1>OMEGAlpes Installation<a class="headerlink" href="#omegalpes-installation" title="Link to this heading"></a></h1>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#install-omegalpes" id="id1">Install OMEGAlpes</a></p></li>
-<li><p><a class="reference internal" href="#other-installation-requirements" id="id2">Other installation requirements</a></p></li>
-<li><p><a class="reference internal" href="#install-omegalpes-as-a-developer" id="id3">Install OMEGAlpes as a developer</a></p></li>
+<li><p><a class="reference internal" href="#install-omegalpes" id="id3">Install OMEGAlpes</a></p></li>
+<li><p><a class="reference internal" href="#other-installation-requirements" id="id4">Other installation requirements</a></p></li>
+<li><p><a class="reference internal" href="#install-omegalpes-as-a-developer" id="id5">Install OMEGAlpes as a developer</a></p></li>
 </ul>
 </nav>
 <section id="install-omegalpes">
-<h2><a class="toc-backref" href="#contents" role="doc-backlink">Install OMEGAlpes</a><a class="headerlink" href="#install-omegalpes" title="Permalink to this heading"></a></h2>
+<h2><a class="toc-backref" href="#contents" role="doc-backlink">Install OMEGAlpes</a><a class="headerlink" href="#install-omegalpes" title="Link to this heading"></a></h2>
 <p>Do not hesitate to listen to a really nice music to be sure…
 … it’s going to work!</p>
 <section id="python-3-12-0">
-<h3>Python 3.12.0<a class="headerlink" href="#python-3-12-0" title="Permalink to this heading"></a></h3>
+<h3>Python 3.12.0<a class="headerlink" href="#python-3-12-0" title="Link to this heading"></a></h3>
 <p>OMEGALpes is developed and tested on Python 3.12.0
 <a class="reference external" href="https://www.python.org/downloads/release/python-3120/">Python 3.12</a></p>
 </section>
 <section id="pip-install-omegalpes">
-<h3>pip install omegalpes<a class="headerlink" href="#pip-install-omegalpes" title="Permalink to this heading"></a></h3>
+<h3>pip install omegalpes<a class="headerlink" href="#pip-install-omegalpes" title="Link to this heading"></a></h3>
 <p>Please install OMEGAlpes Lib with pip using on of the following the command prompt:</p>
 <blockquote>
 <div><ul>
@@ -147,7 +144,7 @@ Remember that the examples are presented at : <a class="reference internal" href
 </section>
 </section>
 <section id="other-installation-requirements">
-<h2><a class="toc-backref" href="#contents" role="doc-backlink">Other installation requirements</a><a class="headerlink" href="#other-installation-requirements" title="Permalink to this heading"></a></h2>
+<h2><a class="toc-backref" href="#contents" role="doc-backlink">Other installation requirements</a><a class="headerlink" href="#other-installation-requirements" title="Link to this heading"></a></h2>
 <p>If the music was enough catchy, the following libraries should be
 already installed.
 If not, increase the volume and install the following libraries
@@ -192,12 +189,23 @@ both easy and intuitive.
 —</p>
 <p>Install automatically the library using pip with Pycharm on “File”, “settings…”, “Project Interpreter”, “+”,
 and choosing the required library</p>
+<p>—
+<strong>VS Code lover</strong>
+—</p>
+<p>Install the library using pip from the integrated terminal:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">&lt;</span><span class="n">library_name</span><span class="o">&gt;==</span><span class="n">version</span>
+</pre></div>
+</div>
+<p>You can install all dependencies at once from <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> file:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">r</span> <span class="n">requirements</span><span class="o">.</span><span class="n">txt</span>
+</pre></div>
+</div>
 </div></blockquote>
 </section>
 <section id="install-omegalpes-as-a-developer">
-<h2><a class="toc-backref" href="#contents" role="doc-backlink">Install OMEGAlpes as a developer</a><a class="headerlink" href="#install-omegalpes-as-a-developer" title="Permalink to this heading"></a></h2>
+<h2><a class="toc-backref" href="#contents" role="doc-backlink">Install OMEGAlpes as a developer</a><a class="headerlink" href="#install-omegalpes-as-a-developer" title="Link to this heading"></a></h2>
 <section id="installation-as-a-developer-and-local-branch-creation">
-<h3>Installation as a developer and local branch creation<a class="headerlink" href="#installation-as-a-developer-and-local-branch-creation" title="Permalink to this heading"></a></h3>
+<h3>Installation as a developer and local branch creation<a class="headerlink" href="#installation-as-a-developer-and-local-branch-creation" title="Link to this heading"></a></h3>
 <p>Absolute silence, <a class="reference external" href="https://www.youtube.com/watch?v=g4mHPeMGTJM">keep calm and stay focused</a>… you can do it!</p>
 <ol class="arabic">
 <li><p>Create a new folder in the suitable path, name it as you wish for instance : OMEGAlpes</p></li>
@@ -227,6 +235,25 @@ and choosing the required library</p>
 <div class="line">Once OMEGAlpes is cloned, you must be able to see the full OMEGAlpes library on Pycharm
 or on another development environment.</div>
 </div>
+<p>—
+<strong>VS Code lover</strong>
+—</p>
+<div class="line-block">
+<div class="line">Open Visual Studio Code.</div>
+<div class="line">On the welcome screen, click on “Clone Git Repository”.</div>
+<div class="line">If the welcome screen doesn’t appear, press Ctrl+Shift+P (or Cmd+Shift+P on Mac) to open the Command Palette, then type and select Git: Clone.</div>
+</div>
+<div class="line-block">
+<div class="line">When prompted for the repository URL, paste the following link:</div>
+</div>
+<blockquote>
+<div><p><a class="reference external" href="https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git">https://gricad-gitlab.univ-grenoble-alpes.fr/omegalpes/omegalpes.git</a></p>
+</div></blockquote>
+<div class="line-block">
+<div class="line">Choose or create a local folder where you want the repository to be cloned.</div>
+<div class="line">VS Code will start cloning the repository. If successful, it will ask if you want to open the cloned folder — click “Open”.</div>
+<div class="line">You should now see the full OMEGAlpes library in VS Code’s Explorer panel.</div>
+</div>
 <p>If the connection does not work and if you are working with local protected network,
 please try again with the wifi.</p>
 </div></blockquote>
@@ -253,6 +280,30 @@ of some library that you could use for another application.</p></li>
 <div class="line">Then click on “Ok”</div>
 </div>
 </div></blockquote>
+<p>—
+<strong>VS Code lover</strong>
+—</p>
+<p>Click on the interpreter warning in the bottom-left corner of VS Code, or press <code class="docutils literal notranslate"><span class="pre">Ctrl+Shift+P</span></code> and choose <strong>“Python: Select Interpreter”</strong>.</p>
+<p>You can:</p>
+<ul class="simple">
+<li><p>either select the <strong>“Python 3.12”</strong> global interpreter from the list, but you may change the version</p></li>
+</ul>
+<p>of some library that you could use for another application.</p>
+<ul>
+<li><p>either create a <strong>virtual environment</strong> in order to avoid this problem (recommended).</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Open the integrated terminal in VS Code (``Ctrl+` ``).
+Run: ``python3.12 -m venv venv`` (or replace ``python3.12`` with the correct path).
+Activate the environment:
+    - On **Windows**: ``venv\Scripts\activate``
+    - On **Linux/macOS**: ``source venv/bin/activate``
+
+VS Code should detect and switch to this environment automatically.
+If not, press ``Ctrl+Shift+P``, search **&quot;Python: Select Interpreter&quot;**,
+and choose the one that ends with ``/venv``.
+</pre></div>
+</div>
+</li>
+</ul>
 </div></blockquote>
 </li>
 </ol>
@@ -287,6 +338,29 @@ You can:</p>
 and choose the required library as indicated in the Library Installation Requirements
 part.</p></li>
 </ul>
+<p>—
+<strong>VS Code lover</strong>
+—</p>
+<p>You can:</p>
+<ul class="simple">
+<li><p>install the required library using the integrated terminal.</p></li>
+</ul>
+<p>Open the terminal with <a href="#id1"><span class="problematic" id="id2">``</span></a>Ctrl+` `` and run</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">&lt;</span><span class="n">library_name</span><span class="o">&gt;==</span><span class="n">version</span>
+</pre></div>
+</div>
+<ul>
+<li><p>upgrade the library (if needed) using</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">upgrade</span> <span class="o">&lt;</span><span class="n">library_name</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+</li>
+<li><p>install everything at once from <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> file with</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">r</span> <span class="n">requirements</span><span class="o">.</span><span class="n">txt</span>
+</pre></div>
+</div>
+</li>
+</ul>
 </div></blockquote>
 </li>
 <li><p>Finally, you can create your own local development branch.</p>
@@ -306,6 +380,16 @@ part.</p></li>
 <div class="line">Select “+ New Branch”</div>
 <div class="line">Name the branch as you convenience for instance “dev_your_name”</div>
 </div>
+<p>—
+<strong>VS Code lover</strong>
+—</p>
+<div class="line-block">
+<div class="line">By default, you are on a local branch named <code class="docutils literal notranslate"><span class="pre">master</span></code> or <code class="docutils literal notranslate"><span class="pre">main</span></code>.</div>
+<div class="line">Click on the <strong>branch name</strong> in the bottom-left of VS Code (e.g., <code class="docutils literal notranslate"><span class="pre">master</span></code>).</div>
+<div class="line">Select <strong>“Create new branch…”</strong> from the dropdown.</div>
+<div class="line">Name the branch as you prefer, for example: <code class="docutils literal notranslate"><span class="pre">dev_your_name</span></code>.</div>
+<div class="line">The new branch will be created and checked out automatically.</div>
+</div>
 </div></blockquote>
 </li>
 <li><p>Do not forget to “rebase” regularly to update your version of the library.</p>
@@ -321,6 +405,19 @@ part.</p></li>
 —</p>
 <p>To do so, click on your branch name on the bottom write of the Pycharm window
 select “Origin/master” and click on “Rebase current onto selected”</p>
+<p>—
+<strong>VS Code lover</strong>
+—</p>
+<p>To rebase your local branch onto the latest version of the remote:
+| Open the <strong>Source Control panel</strong> (or use the Git extension).
+| Click on the <strong>branch name</strong> in the bottom-left.
+| Select <strong>“Rebase current branch…”</strong> if available, or open the command palette (<code class="docutils literal notranslate"><span class="pre">Ctrl+Shift+P</span></code>) and run</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Git</span><span class="p">:</span> <span class="n">Rebase</span> <span class="n">Current</span> <span class="n">Branch</span><span class="o">...</span>
+</pre></div>
+</div>
+<div class="line-block">
+<div class="line">Then select the target branch (usually <code class="docutils literal notranslate"><span class="pre">origin/master</span></code> or <code class="docutils literal notranslate"><span class="pre">origin/main</span></code>).</div>
+</div>
 </div></blockquote>
 </li>
 </ol>

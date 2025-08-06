@@ -1,6 +1,6 @@
 What’s new in version 0.5.0
 ===========================
-Version available since ...
+Version available since August 7, 2025
 
 Bug fixed
 ---------
